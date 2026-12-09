@@ -260,3 +260,40 @@ def test_main_collects_analyzes_or_prints_the_usage(run, capsys):
     assert "items all three judges answered in full" in capsys.readouterr().out
     assert json.loads((pm.OUT / "summary.json").read_text())["judges"] == ["haiku", "sonnet", "opus"]
     assert pm.main([]) == 1 and "per_model.py collect" in capsys.readouterr().out
+
+
+def gold(m, id, fmt, correct, cat="math", **kw):
+    """Golden-set calls as tools/golden/run.py writes them: two orders for a pairwise item, one for a pointwise."""
+    return [dict(id=id, format=fmt, category=cat, order=o, correct=c, parsed=True, ok=True, verdict="A",
+                 model_asked=USED[m], model_used=[USED[m]], mismatch=False, text="x" * 400, **kw)
+            for o, c in enumerate(correct)]
+
+
+def test_golden_scores_keep_only_items_answered_in_full_by_the_exact_model():
+    rows = {"haiku": gold("haiku", "p1", "pairwise", (True, False)) + gold("haiku", "q1", "pointwise", (True,))
+            + gold("haiku", "p2", "pairwise", (True,))}  # p2: one order missing
+    rows["haiku"] += [{**gold("haiku", "q2", "pointwise", (True,))[0], "model_used": ["claude-haiku-4-5"]}]
+    got = pm.golden_scores(rows)["haiku"]
+    assert got == {"p1": ("math pairwise", 0.5), "q1": ("math pointwise", 1.0)}
+
+
+def test_golden_compares_the_judges_on_the_same_items_with_holm(tmp_path, monkeypatch):
+    monkeypatch.setattr(pm, "GOLDEN", tmp_path / "out")
+    folders = []
+    for m in pm.JUDGES:
+        rows = [r for k in range(12) for r in gold(m, f"p{k}", "pairwise", (True, m == "opus" or k < 2))]
+        rows += gold(m, "q0", "pointwise", (True,), cat="factual")
+        d = tmp_path / m
+        d.mkdir()
+        (d / "golden.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        (d / "summary.json").write_text(json.dumps({"model_asked": [USED[m]]}))
+        folders.append(d)
+    res = pm.golden(folders)
+    assert res["same_items"] == 13 and set(res["categories"]) == {
+        "ALL pairwise", "ALL pointwise", "factual pointwise", "math pairwise"}
+    d = res["categories"]["math pairwise"]["differences"]["opus-haiku"]
+    assert d["value"] == round(10 * 0.5 / 12, 4) and d["test"]["up"] == 10 and d["test"]["down"] == 0
+    assert d["test"]["p_holm"] == min(1.0, 12 * 2 / 2 ** 10)  # 12 differences; 9 of them have no item that differs
+    assert len(json.loads((tmp_path / "out" / "opus.jsonl").read_text().splitlines()[0])["text"]) == 300
+    with pytest.raises(SystemExit):
+        pm.golden(folders[::-1])  # a folder given for the wrong judge

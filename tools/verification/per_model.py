@@ -10,6 +10,9 @@ Run from the folder that holds data/ (the MT-Bench expert votes are read there, 
       reports/2026-12-follow-up/results/per-model/<EXP>.jsonl (one row per call, sorted)
   python3 ../../tools/verification/per_model.py analyze
       writes reports/2026-12-follow-up/results/per-model/summary.json
+  python3 ../../tools/verification/per_model.py golden HAIKU_RUN SONNET_RUN OPUS_RUN
+      each run folder of tools/golden/run.py + score.py (golden.jsonl, summary.json): copies the calls (reply cut to
+      300 characters) and the score to per-model/golden/, and writes per-model/golden/compare.json
 
 analyze, per judge: (1) the repository's analysis (analyze.py) of the judge's calls; (2) the same on the items that
 all three judges answered in full: every prompt of the item came back, from the model that was asked, and could be
@@ -419,9 +422,75 @@ def analyze() -> dict:
             "analysis": all_rows, "analysis_same_items": on_same}
 
 
+GOLDEN = OUT / "golden"
+
+
+def golden_scores(rows: dict[str, list[dict]]) -> dict[str, dict[str, tuple[str, float]]]:
+    """Judge -> item -> (category with format, item score) for the items the judge answered in full: every call of
+    the item came back from exactly the model asked. The score is the share of its calls judged right, as score.py
+    computes it (an unparsed reply counts as wrong); a pairwise item has two calls, its two orders."""
+    out = {}
+    for m, rs in rows.items():
+        calls = collections.defaultdict(list)
+        for r in rs:
+            calls[r["id"]].append(r)
+        out[m] = {}
+        for i, cs in calls.items():
+            need = 2 if cs[0]["format"] == "pairwise" else 1
+            good = [c for c in cs if c["ok"] and not c["mismatch"] and c.get("model_used") == [MODELS[m]]]
+            if len(good) == need == len(cs):
+                out[m][i] = (f"{cs[0]['category']} {cs[0]['format']}",
+                             sum(bool(c["correct"]) for c in good) / need)
+    return out
+
+
+def golden_compare(scores: dict[str, dict[str, tuple[str, float]]]) -> dict:
+    """Per category (and ALL per format) on the items every judge answered in full: each judge's accuracy and the
+    paired differences, with an exact sign test; Holm over all differences of the golden set."""
+    both = set.intersection(*(set(v) for v in scores.values()))
+    cats = collections.defaultdict(set)
+    for i in both:
+        cat = scores[JUDGES[0]][i][0]
+        cats[cat].add(i)
+        cats["ALL " + cat.split()[-1]].add(i)
+    out = {}
+    for cat, ids in sorted(cats.items()):
+        ids = sorted(ids)
+        acc = {m: round(sum(scores[m][i][1] for i in ids) / len(ids), 4) for m in JUDGES}
+        diffs = {f"{b}-{a}": {"value": round(acc[b] - acc[a], 4),
+                              "test": sign_test([scores[b][i][1] - scores[a][i][1] for i in ids])}
+                 for a, b in PAIRS}
+        out[cat] = {"items": len(ids), "accuracy": acc, "differences": diffs}
+    holm([d["test"] for c in out.values() for d in c["differences"].values()])
+    return {"same_items": len(both), "items_answered": {m: len(v) for m, v in scores.items()}, "categories": out}
+
+
+def golden(folders: list[Path]) -> dict:
+    """Copy each judge's golden calls and score, then compare the judges on the same items."""
+    if len(folders) != len(JUDGES):
+        raise SystemExit("golden takes one run folder per judge: " + " ".join(JUDGES))
+    GOLDEN.mkdir(parents=True, exist_ok=True)
+    rows = {}
+    for m, folder in zip(JUDGES, folders):
+        rows[m] = read(folder / "golden.jsonl")
+        summary = json.loads((folder / "summary.json").read_text())
+        if summary["model_asked"] != [MODELS[m]] or any(r["model_asked"] != MODELS[m] for r in rows[m]):
+            raise SystemExit(f"{folder}: not a run of {MODELS[m]}")
+        cut = [{**r, "text": (r.get("text") or "")[:300]} for r in rows[m]]
+        (GOLDEN / f"{m}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in cut))
+        (GOLDEN / f"{m}-summary.json").write_text(json.dumps(summary, indent=1) + "\n")
+    res = golden_compare(golden_scores(rows))
+    (GOLDEN / "compare.json").write_text(json.dumps(res, indent=1) + "\n")
+    return res
+
+
 def main(argv: list[str]) -> int:
     if argv[:1] == ["collect"] and len(argv) > 1:
         print("new calls written:", collect([Path(a) for a in argv[1:]]))
+        return 0
+    if argv[:1] == ["golden"]:
+        res = golden([Path(a) for a in argv[1:]])
+        print("golden: items all three judges answered in full:", res["same_items"])
         return 0
     if argv == ["analyze"]:
         res = analyze()

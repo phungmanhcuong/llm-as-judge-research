@@ -238,3 +238,24 @@ def test_per_model_summary_names_only_gaps_and_changes_beyond_noise():
     # an interval that excludes 0 with a Holm-adjusted p of 0.2 is not called real either
     measures[0]["differences"]["opus-haiku"]["test"]["p_holm"] = 0.2
     assert "beyond noise: Opus minus Haiku" not in said()
+
+
+def test_golden_section_shows_each_judges_score_and_bolds_only_holm_gaps(tmp_path, monkeypatch):
+    monkeypatch.setattr(gen_docs, "PER_MODEL", tmp_path)
+    assert gen_docs.golden_section() == []
+    g = tmp_path / "golden"
+    g.mkdir()
+    cat = {"items": 40, "accuracy": 0.8, "ci95": [0.7, 0.9]}
+    for j in gen_docs.JUDGE:
+        (g / f"{j}-summary.json").write_text(json.dumps({"items_in_set": 964, "calls": 1623, "errors": 0,
+                                                         "model_mismatch": 0, "unparsed": 2,
+                                                         "categories": {"math pointwise": cat}}))
+    gaps = {k: {"value": 0.1, "test": {"up": 6, "down": 1, "p": 0.1, "p_holm": 0.3}}
+            for k in ("sonnet-haiku", "opus-haiku", "opus-sonnet")}
+    gaps["opus-haiku"] = {"value": 0.2, "test": {"up": 12, "down": 0, "p": 0.0005, "p_holm": 0.0015}}
+    (g / "compare.json").write_text(json.dumps({"same_items": 40, "categories": {
+        "math pointwise": {"items": 40, "accuracy": {"haiku": 0.7, "sonnet": 0.8, "opus": 0.9}, "differences": gaps}}}))
+    text = "\n".join(gen_docs.golden_section())
+    assert "| math pointwise | 80.0% [70.0, 90.0] (n=40) |" in text
+    assert "| math pointwise | 40 | 70.0% | 80.0% | 90.0% | +10.0 (6:1, p=0.300) | **+20.0 (12:0, p=0.002)** |" in text
+    assert all(len(line) <= 120 for line in text.splitlines() if not line.startswith("|"))

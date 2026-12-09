@@ -768,9 +768,66 @@ def per_model_page() -> str:
               "experiment in the [results format](results-format.md); `summary.json` there also holds the full output "
               "of the repository's analysis per judge, on all calls (`analysis`) and on the shared items "
               "(`analysis_same_items`)."),
+        *golden_section(),
         "",
     ]
     return "\n".join(lines)
+
+
+def golden_section() -> list[str]:
+    """The golden set per judge and category, when per_model.py golden has run."""
+    g = PER_MODEL / "golden"
+    if not (g / "compare.json").exists():
+        return []
+    c = json.loads((g / "compare.json").read_text())
+    judges = list(JUDGE)
+    summ = {j: json.loads((g / f"{j}-summary.json").read_text()) for j in judges}
+    wrap = lambda t: textwrap.wrap(t, 120)  # noqa: E731
+    pc = lambda x: "n/a" if x is None else f"{x * 100:.1f}%"  # noqa: E731
+
+    def own(j: str, cat: str) -> str:
+        x = summ[j]["categories"].get(cat)
+        if not x or x["accuracy"] is None:
+            return "n/a"
+        ci = x["ci95"]
+        return f"{pc(x['accuracy'])} [{ci[0] * 100:.1f}, {ci[1] * 100:.1f}] (n={x['items']})" if ci else pc(x["accuracy"])
+
+    def diff(d: dict) -> str:
+        t = d["test"]
+        s = f"{pts(d['value'])} ({t['up']}:{t['down']}, p={p_text(t['p_holm'])})"
+        return f"**{s}**" if t["p_holm"] < 0.05 else s
+
+    calls = "; ".join(f"{JUDGE[j]} {s['calls']:,} calls, {s['errors']} failed, {s['model_mismatch']} answered by "
+                      f"another model, {s['unparsed']} without a verdict" for j, s in summ.items())
+    lines = [
+        "",
+        "## Golden set",
+        "",
+        *wrap("The golden set ([PR #4](https://github.com/phungmanhcuong/llm-as-judge-research/pull/4), "
+              f"{summ['haiku']['items_in_set']} items with a known right verdict) asked each judge every item, a "
+              f"pairwise item in both orders. {calls}. A call counts only when exactly `claude-<judge>-5-5` "
+              "answered. Each judge's own score, from `tools/golden/score.py`, on every item it answered: accuracy "
+              "with a 95% interval (pairwise: an item scores the share of its two orders judged right)."),
+        "",
+        "| Category | Haiku | Sonnet | Opus |",
+        "|---|---|---|---|",
+        *[f"| {cat} | {' | '.join(own(j, cat) for j in judges)} |" for cat in c["categories"]],
+        "",
+        *wrap(f"The same {c['same_items']} items answered in full by all three judges, compared pairwise: the second "
+              "judge minus the first in points, with the items where it scored higher and lower, and the p of an "
+              "exact two-sided sign test after Holm's correction over every difference in this table. **Bold**: "
+              "p < 0.05."),
+        "",
+        "| Category | Items | Haiku | Sonnet | Opus | Sonnet - Haiku | Opus - Haiku | Opus - Sonnet |",
+        "|---|---|---|---|---|---|---|---|",
+        *[f"| {cat} | {x['items']} | {' | '.join(pc(x['accuracy'][j]) for j in judges)} | "
+          f"{' | '.join(diff(x['differences'][k]) for k in ('sonnet-haiku', 'opus-haiku', 'opus-sonnet'))} |"
+          for cat, x in c["categories"].items()],
+        "",
+        *wrap("The calls (reply cut to 300 characters) and each judge's full score are in "
+              "[per-model/golden/](../reports/2026-12-follow-up/results/per-model/golden/)."),
+    ]
+    return lines
 
 
 def outputs() -> dict[Path, str]:
