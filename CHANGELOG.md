@@ -46,6 +46,10 @@ Review of the analysis code and the docs: fixes, recomputed numbers and plainer 
 
 ### Added
 
+- [Golden dataset](docs/golden-dataset.md) for testing judges: items whose labels come from unit tests, hidden tests,
+  exact answers, answer keys, dataset or expert labels, or planted controls, never from a model; a code-review
+  category built from model-ladder programs; `tools/golden/` validator, runner (both orders, cached, stops at a usage
+  limit) and scorer (Wilson and item-bootstrap intervals, exact tests, order flips, controls, mismatches).
 - Close-pair test E1 rerun on 300 pairs (was 80; 3,600 calls, 4 answered by another model and left out): order flips
   Haiku 15.3% vs 9.0% on retest, Sonnet 6.2% vs 3.5%, Opus 10.4% vs 4.3% (299 pairs).
 - Arms E5-E7 ([follow-ups](docs/follow-ups.md); 4,560 calls, 0 failed, 0 from another model). E5 and E6 repeat the
