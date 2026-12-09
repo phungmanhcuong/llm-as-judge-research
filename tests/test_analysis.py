@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "verification"))
+import analyze  # noqa: E402
 import domains  # noqa: E402
 import ideas  # noqa: E402
 
@@ -28,8 +30,14 @@ def summary(tmp_path: Path, files: dict[str, list[dict]], human: list[dict] | No
     if human is not None:
         (tmp_path / "data").mkdir()
         write(tmp_path / "data", "mtbench_human", human)
-    subprocess.run([sys.executable, str(ANALYZE), str(res)], cwd=tmp_path, check=True, capture_output=True)
-    return json.loads((res / "summary.json").read_text())
+    cwd = os.getcwd()
+    os.chdir(tmp_path)  # analyze.py reads data/ from the working folder
+    try:
+        got = analyze.main(res)  # in-process, so coverage records analyze.py
+    finally:
+        os.chdir(cwd)
+    assert json.loads((res / "summary.json").read_text()) == json.loads(json.dumps(got))
+    return got
 
 
 def pair_call(pid, order, verdict, model="haiku", **kw):
@@ -128,3 +136,24 @@ def test_domain_delta_needs_both_orders_in_both_variants():
 def test_small_sample_helpers():
     assert domains.boot([]) is None and domains.wilson(0, 0) is None
     assert [domains.t975(df) for df in (1, 2, 3, 4, 5, 7)] == [12.706, 4.303, 3.182, 2.776, 2.571, 2.571]
+
+
+def test_model_check_is_exact_not_by_family():
+    # E1 had one Opus pair answered partly by claude-opus-4-8; "opus" in "claude-opus-4-8" let it pass the family check
+    row = dict(ok=True, model="opus", model_used=["claude-opus-5-5", "claude-opus-4-8"])
+    assert not ideas.usable(row) and domains.mismatch(row)
+    assert not ideas.usable(dict(ok=True, model="opus", model_used=["claude-opus-4-8"]))
+    assert ideas.usable(dict(ok=True, model="opus", model_used=["claude-opus-5-5"]))
+
+
+def test_model_ids_match_the_judge_layer(work):
+    import judge
+
+    assert domains.MODEL_IDS == judge.MODELS
+
+
+def test_analyze_runs_as_a_script(tmp_path):
+    (tmp_path / "results").mkdir()
+    subprocess.run([sys.executable, str(ANALYZE), str(tmp_path / "results")], cwd=tmp_path, check=True,
+                   capture_output=True)
+    assert json.loads((tmp_path / "results" / "summary.json").read_text())["counts"]["J1"] == dict(total=0, failed=0)

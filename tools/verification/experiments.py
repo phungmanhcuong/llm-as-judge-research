@@ -284,7 +284,8 @@ CHECKLISTS = {
 
 
 def exp_J7():
-    """B1: same correct outputs, same judge, only the checklist wording changes."""
+    """B1: the same correct outputs and judge under three checklists whose criteria differ (answer only, answer and
+    steps, style items the solutions were never asked to meet): the criteria change, not only their wording."""
     jobs = []
     for s in [x for x in solutions() if x['kind'] == 'ok']:
         for name, items in CHECKLISTS.items():
