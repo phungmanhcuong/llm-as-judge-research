@@ -275,6 +275,15 @@ def answered_by_asked(c: dict) -> bool:
     return bool(used) and all(u == MODEL_IDS.get(c["model"], c["model"]) for u in used)
 
 
+REFUSAL_RE = re.compile(r"safeguards flagged|can.t help with this", re.I)
+
+
+def refused(c: dict) -> bool:
+    """A failed call that the model's safeguards declined (the CLI's "... safeguards flagged this message" or "...
+    can't help with this"): it fails the same way on every retry, unlike a timeout or a transient error."""
+    return not c.get("ok") and bool(REFUSAL_RE.search(f"{c.get('error') or ''} {c.get('text') or ''}"))
+
+
 def mismatch(c: dict) -> bool:
     """The call was answered by another model than the one asked for, family included. judge.call marks such a call
     ok=False with error 'model mismatch', so the check runs on every row, not only on ok rows."""

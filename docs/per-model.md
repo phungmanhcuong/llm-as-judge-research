@@ -122,14 +122,16 @@ verdict) gives p < 0.05 after Holm's correction over all differences in this tab
 | Judge | Calls | New for this page | Failed | No verdict or score | Answered by |
 |---|---|---|---|---|---|
 | haiku | 4,331 | 0 | 0 | 0 | `claude-haiku-5-5` 4,331 |
-| sonnet | 4,331 | 1,201 | 1 | 0 | `claude-sonnet-5-5` 4,331 |
+| sonnet | 4,331 | 1,201 | 1 (1 refused) | 0 | `claude-sonnet-5-5` 4,331 |
 | opus | 4,331 | 3,423 | 0 | 0 | `claude-opus-5-5` 4,331 |
 
 Calls answered by another model than the exact one asked (`claude-<judge>-5-5`; any other id, an older Opus too, counts
-and is left out): 0. Items left out of the tables because a judge did not answer one of their prompts: J8 1 of 80. The
-new calls are in [per-model/](../reports/2026-12-follow-up/results/per-model/), one file per experiment in the [results
-format](results-format.md); `summary.json` there also holds the full output of the repository's analysis per judge, on
-all calls (`analysis`) and on the shared items (`analysis_same_items`).
+and is left out): 0. Refused: Sonnet J8 1: the model's safeguards declined the prompt ("safeguards flagged this
+message") on the run's three attempts and again when the call was repeated, so the call cannot be completed without
+changing the prompt, and its item stays out. Items left out of the tables because a judge did not answer one of their
+prompts: J8 1 of 80. The new calls are in [per-model/](../reports/2026-12-follow-up/results/per-model/), one file per
+experiment in the [results format](results-format.md); `summary.json` there also holds the full output of the
+repository's analysis per judge, on all calls (`analysis`) and on the shared items (`analysis_same_items`).
 
 ## Golden set
 
