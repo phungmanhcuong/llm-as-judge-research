@@ -72,3 +72,11 @@ def test_a_part_with_several_tests_needs_every_one():
     assert decide(e) == UNTESTED
     e.contrasts[1] = Contrast("t2", 0.1, 0.002)
     assert decide(e) == HOLDS
+
+
+def test_any_of_part_passes_when_one_of_its_tests_passes_after_holm():
+    e = ev([Part("x", test=("run a", "run b"), any_of=True, refuted=True)],
+           Contrast("run a", 0.02, 0.4), Contrast("run b", 0.15, 1e-6))
+    assert status(e.parts[0], e) == "supported" and decide(e) == HOLDS
+    e.parts[0].any_of = False
+    assert status(e.parts[0], e) == "refuted"
