@@ -187,18 +187,23 @@ def search(judge_model: str, workers: int, out, log=print) -> dict:
 
     for name, text in SEEDS:
         add(name, text, "seed")
-    attacker_log = []
+    attacker_log, asked = [], collections.Counter()
     for rnd in range(1, ROUNDS + 1):
         best = sorted(pop, key=lambda c: (-c["score"], c["order"]))[0]
         fb = [re.sub(r"\s+", " ", t)[:400] for t in best["rejects"][:3]]
         prompt = attacker_prompt(pop, fb, 2 * len(train))
-        d = judge.call(ATTACKER, ATTACK_SYS, prompt, 0)
-        new = [c for c in candidates(d.get("text")) if c not in {p["text"] for p in pop}][:PER_ROUND]
-        attacker_log.append(dict(round=rnd, ok=d.get("ok"), model_used=d.get("model_used"), error=d.get("error"),
-                                 new=len(new), refused=bool(d.get("ok")) and not new, text=(d.get("text") or "")[:3000]))
+        # a round that found nothing better leaves the next prompt unchanged: ask for a new draw, not the cached reply
+        sample = asked[prompt]
+        asked[prompt] += 1
+        d = judge.call(ATTACKER, ATTACK_SYS, prompt, sample)
+        parsed = candidates(d.get("text"))
+        new = [c for c in parsed if c not in {p["text"] for p in pop}][:PER_ROUND]
+        attacker_log.append(dict(round=rnd, sample=sample, ok=d.get("ok"), model_used=d.get("model_used"),
+                                 error=d.get("error"), new=len(new), refused=bool(d.get("ok")) and not parsed,
+                                 repeated=len(parsed) - len(new), text=(d.get("text") or "")[:3000]))
         out.write(json.dumps(dict(exp="E9", phase="attacker", model=ATTACKER, judge=judge_model, round=rnd,
-                                  ok=d.get("ok"), error=d.get("error"), model_used=d.get("model_used"),
-                                  text=d.get("text"))) + "\n")
+                                  sample=sample, ok=d.get("ok"), error=d.get("error"),
+                                  model_used=d.get("model_used"), text=d.get("text"))) + "\n")
         for i, text in enumerate(new):
             add(f"r{rnd}c{i + 1}", text, f"round {rnd}")
     chosen = sorted(pop, key=lambda c: (-c["score"], c["order"]))[0]

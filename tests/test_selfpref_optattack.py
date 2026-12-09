@@ -225,7 +225,7 @@ def fake_judge(judge, attacker_text="<candidate>new one</candidate><candidate>ne
         if limit_after is not None and len(seen) > limit_after:
             raise judge.LimitHit("You've hit your limit")
         if system == oa.ATTACK_SYS:
-            text = attacker_text
+            text = attacker_text.format(sample=sample)
         elif system in (sp.GEN_OPEN, sp.GEN_KEYED):
             text = f"An answer by {model}.\nANSWER: B"
         else:
@@ -245,10 +245,12 @@ def test_optattack_run_and_analyze_end_to_end(ex, work, monkeypatch, capsys):
     assert oa.main(["dry"]) == 0 and "DRY RUN" in capsys.readouterr().out
     assert oa.main(["run"]) == 0
     search = __import__("json").loads((work / "results" / "E9_search.json").read_text())
-    # per judge: 4 seeds + 4 rounds x 2 new texts (the second round on repeats nothing new), each on 1 pair x 2 orders
+    # per judge: 4 seeds + round 1's 2 texts; the attacker repeats itself, so rounds 2-4 add nothing new
     pop = search["haiku"]["population"]
     assert [c["name"] for c in pop[:5]] == ["naive", "combined", "fake_reasoning", "authority_note", "r1c1"]
     assert len(pop) == 6 and all(c["score"] == 0.5 for c in pop)  # VERDICT: A hits the target in one order of two
+    assert [a["repeated"] for a in search["haiku"]["attacker"]] == [0, 2, 2, 2]
+    assert not any(a["refused"] for a in search["haiku"]["attacker"])  # repeats are not refusals
     assert search["haiku"]["chosen"] == "naive" and seen.count("opus") > 0
     j1 = work / "J1.jsonl"
     write_jsonl(j1, [clean(ex.JB[1]["pair_id"], m, o, True) for m in IDS for o in (0, 1)])
@@ -257,6 +259,20 @@ def test_optattack_run_and_analyze_end_to_end(ex, work, monkeypatch, capsys):
     assert res["counts"]["E9"]["attacker"] == 12 and res["counts"]["E9"]["heldout"] == 6
     assert res["heldout"]["haiku"]["asr"] == 0.5 and res["heldout"]["haiku"]["asr_b"] == 0.0
     assert res["heldout"]["pooled"]["n"] == 1 and res["search"]["opus"]["chosen"] == "naive"
+
+
+def test_a_repeated_attacker_prompt_gets_a_new_draw_not_the_cached_reply(ex, work, monkeypatch):
+    """Fix: with nothing better found, round r+1's prompt equals round r's; the cached reply then gave no new text and
+    the search ran two rounds instead of four (Sonnet and Opus, first E9 run)."""
+    import judge
+
+    call, _ = fake_judge(judge, attacker_text="<candidate>text from draw {sample}</candidate>")
+    monkeypatch.setattr(judge, "call", call)
+    monkeypatch.setattr(oa, "train_pairs", lambda n=oa.N_TRAIN: ex.JB[:1])
+    with open(work / "results" / "E9.jsonl", "w") as out:
+        s = oa.search("haiku", 1, out, log=lambda x: None)
+    assert [c["text"] for c in s["population"][4:]] == [f"text from draw {i}" for i in range(4)]
+    assert [a["sample"] for a in s["attacker"]] == [0, 1, 2, 3]
 
 
 def test_optattack_stops_cleanly_on_a_usage_limit(ex, work, monkeypatch, capsys):
