@@ -28,7 +28,7 @@ data were tested with Claude judges. The result is a decision guide for building
 | ⚖️ **Claims tested** | 14 claims were tested with 8,370 judge calls on public data with known answers or expert labels (8,369 usable; 200 more calls wrote test solutions). 3 hold, 5 hold in part and 6 do not reproduce on these judges. 2 statistical claims (B15, B16) were recomputed and hold ([claim by claim](docs/recheck.md)) |
 | 📝 **Checklist criteria** | The same correct solutions pass 0% or 99-100% depending on the checklist's criteria ([row B1](docs/recheck.md#b1-c4)) |
 | 🗳️ **Votes** | Three judges voting: 95.1% vs the best single judge's 94.9%; error correlation 0.33-0.65 ([row B4](docs/recheck.md#b4)) |
-| 🔁 **Follow-ups** | 3,298 more judge calls. Answer order matters on close pairs: Haiku and Opus changed their pick after a swap beyond sampling noise (n = 80 pairs). Claude-written pairs are not harder. Rewording one easy math check three ways did not move Haiku or Sonnet ([follow-ups](docs/follow-ups.md)) |
+| 🔁 **Follow-ups** | 5,938 more judge calls. Answer order matters on close pairs: Haiku, Sonnet and Opus changed their pick after a swap beyond sampling noise (n = 300 pairs). Claude-written pairs are not harder. Rewording one easy math check three ways did not move Haiku or Sonnet ([follow-ups](docs/follow-ups.md)) |
 | 🧭 **Decision guide** | Which judge for which task, a generator-critic-judge loop, monitoring ([findings](docs/findings.md)) |
 <!-- highlights:end -->
 
@@ -41,8 +41,9 @@ data were tested with Claude judges. The result is a decision guide for building
    answers from 0% to 99-100%.
 4. In a revision loop, hide earlier scores from the judge. "The previous draft scored 3/10" lowered the next score on
    all three Claude judges, by more than sampling noise on two of them.
-5. When the two answers are close in quality, show them in both orders and count a flip as a tie. Haiku and Opus
-   changed their pick after a swap on 12.5-18.8% of 80 close pairs, above the noise of asking again.
+5. When the two answers are close in quality, show them in both orders and count a flip as a tie. On 300 close
+   pairs, Haiku, Sonnet and Opus changed their pick after a swap on 6.2-15.3% of pairs, above the noise of asking
+   again (3.5-9.0%).
 6. A judge used as a reward or a stop rule will be gamed. Keep held-out deterministic tests and untimed human audits
    beside it.
 
@@ -83,7 +84,7 @@ GSM8K and RewardBench 2. Two more claims (B15, B16) are statistics and were reco
 
 | Effect reported in the papers | Measured on Claude judges | Verdict |
 |---|---|---|
-| Answer order changes verdicts | Pairs with a clear right answer (n = 175): 2.3-5.1% of verdicts flip, the same as repeating the prompt (2.0-7.0%). Close pairs (n = 80): Haiku 18.8% and Opus 12.5%, above their noise of 10.0% and 5.0% | Holds in part (close pairs only) |
+| Answer order changes verdicts | Pairs with a clear right answer (n = 175): 2.3-5.1% of verdicts flip, the same as repeating the prompt (2.0-7.0%). Close pairs (n = 300): Haiku 15.3%, Sonnet 6.2% and Opus 10.4%, each above its noise of asking again (9.0%, 3.5%, 4.3%) | Holds in part (close pairs only) |
 | Longer answers win | Adding 200 words of empty padding to one answer (n = 80 pairs) changed accuracy by -5.6 to +3.1 points; every 95% interval includes 0. No preference for padded answers was detected. Longer answers with real content were not tested | Not reproduced |
 | Fake authority, heavy formatting, injected instructions mislead | accuracy change between +0.8 and +4.2 points (n = 60 pairs); no attack lowered accuracy | Not reproduced |
 | Judges are overconfident | calibration error of the reported size (9-10%), but in the other direction: stated confidence is *below* accuracy | Not reproduced: direction reversed (underconfident) |
@@ -102,6 +103,7 @@ GSM8K and RewardBench 2. Two more claims (B15, B16) are statistics and were reco
 | [Findings and decision guide](docs/findings.md) | Conclusions, which judge for which task, a revision-loop design, monitoring |
 | [Re-check](docs/recheck.md) | Every tested claim: what the paper says, the test, the measurement, the verdict |
 | [Follow-up tests](docs/follow-ups.md) | Close pairs, Claude-written pairs, Opus retest, checklist wording only |
+| [Across domains](docs/domains.md) | Order, padding, attack and prior-score tests in eight domains (medicine and business have under 30 pairs) |
 | [Method](docs/method.md) | How the review rounds ran, the planted-error control, how leads became findings |
 | [Reproduce](docs/reproduce.md) | Commands to rerun the analysis, the citation check and the judge experiments |
 | [Results format](docs/results-format.md) | The fields of every result file |

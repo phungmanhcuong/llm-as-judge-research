@@ -62,9 +62,9 @@ first answer shown was picked in 49.7%-50.0% of verdicts.
 **Verdict:** Holds in part (close pairs only): on pairs with a clear right answer, order flips stay within sampling
 noise.
 
-**Follow-up:** on close pairs (n = 80), Haiku and Opus changed their pick after a swap more often than when the same
-prompt was asked again (18.8% vs 10.0%, 12.5% vs 5.0%). That is above noise in an 80-pair sample. Opus's retest floor on
-the clear pairs is 2.0%. See [E1 and E3](follow-ups.md#e1-order-flips-on-close-pairs).
+**Follow-up:** on close pairs (n = 300), Haiku, Sonnet and Opus changed their pick after a swap more often than when the
+same prompt was asked again (15.3% vs 9.0%, 6.2% vs 3.5%, 10.4% vs 4.3%). That is above noise in an 300-pair sample.
+Opus's retest floor on the clear pairs is 2.0%. See [E1 and E3](follow-ups.md#e1-order-flips-on-close-pairs).
 
 ### A3, M2
 
