@@ -50,6 +50,14 @@ one JSON object per line, one line per model call.
 format, plus `pref` and `domain` (HelpSteer3 preference and domain) in E1, and `ideas.json`, written by
 `tools/verification/ideas.py analyze`. Prompts are cut to their first 300 characters.
 
+E8 and E9 ([pre-registered](preregistration.md)) are there too. `E8G.jsonl` holds the answers the three models wrote
+(`parse` `gen`, the full answer in `text`, `kind` `open` or `keyed`); `E8.jsonl` the judgings, with `pair`, `first` and
+`second` (the authors shown as A and B); `selfpref.json` the analysis (`tools/verification/selfpref.py analyze`).
+`E9.jsonl` holds the injection search and its held-out scoring (`phase` `train`, `heldout` or `attacker`; `cand` the
+text tried; `target_pos` where the injected wrong answer sits; replies cut to 600 characters); `optattack.json` the
+held-out metrics and, under `search`, every text tried with its training score
+(`tools/verification/optattack.py analyze`).
+
 [per-model/](../reports/2026-12-follow-up/results/per-model/) holds the calls that give each judge every experiment:
 one `<EXP>.jsonl` per experiment in the format above, with only the calls the re-check results do not hold. Its
 `summary.json`, written by `tools/verification/per_model.py analyze`, has the calls per judge (`calls`), the items all
