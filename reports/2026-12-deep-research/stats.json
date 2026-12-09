@@ -1,7 +1,7 @@
 {
  "headline": "LLM judges work where you have measured them, and get gamed wherever you optimize against them",
  "lede": "Four rounds of review with Gemini Neon High, with every paper and number checked at arXiv, give a consistent picture. Judges carry measured, design-changing biases (order, distractors, length, prior-score anchoring, plausibility grading, version drift); the popular '10-15% same-family bias' has no source; checklists raise agreement between judges but the checklist's wording decides the outcome; and any judge used as a reward or a loop's stop rule gets gamed. The practical answer is deterministic checks first, a pinned and validated judge, held-out audits the loop never sees, and validation sets of 50-100 items per class instead of 15-20.",
- "papers": 72,
+ "papers": 67,
  "fake_ids": 0,
  "corrections": 13,
  "rounds": [
@@ -11,7 +11,7 @@
    "answered": 4,
    "plants": 4,
    "leads": 34,
-   "note": "All 34 cited papers exist; numbers matched"
+   "note": "All 34 cited papers exist; one number (90% in 2601.22548) was not found in its text"
   },
   {
    "n": 2,

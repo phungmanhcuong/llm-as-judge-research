@@ -8,11 +8,15 @@ checklist wording (E4). Script: [ideas.py](../tools/verification/ideas.py).
 
 ## In short
 
-- **Order matters when the answers are close.** Each judge saw 300 pairs that annotators rated nearly equal, in both
-  orders. Two rates were counted: how often the judge changed its pick after the swap, and how often it changed its pick
-  when the same prompt was simply asked again (the noise). Swap against noise: Haiku 15.3% against 9.0%; Sonnet 6.2%
-  against 3.5%; Opus 10.4% against 4.3%. For Haiku, Sonnet and Opus the swap effect is above noise in an 300-pair
-  sample. On pairs with a clear right answer, swaps changed only 0.6-6.3% of picks.
+- **Order matters when the answers are close.** Each judge saw 300 pairs (299 for Opus) that annotators rated nearly
+  equal, in both orders. Two rates were counted: how often the judge changed its pick after the swap, and how often it
+  changed its pick when the same prompt was simply asked again (the noise). Swap against noise, all 300 pairs (299 for
+  Opus): Haiku 15.3% against 9.0%; Sonnet 6.2% against 3.5%; Opus 10.4% against 4.3%. The test, fixed before pairs
+  81-300 were judged, is an exact sign-flip test over pairs with Holm's correction across the three judges. On the
+  confirmatory pairs 81-300 the swap changed the pick 4.4 points more often than asking again, pooled over the judges (p
+  < 0.001); on its own, Haiku and Opus pass after Holm and Sonnet does not. On pairs 1-80 (the first run, exploratory)
+  the pooled effect was 6.7 points (p = 0.003) and no judge passed alone. On pairs with a clear right answer, swaps
+  changed only 0.6-6.3% of picks.
 - **Pairs written by Claude are not harder for Claude judges.** Accuracy on JudgeBench's Claude-written split: Haiku
   91.7%, Sonnet 92.0%, Opus 98.6%; on its GPT-4o split (from the re-check): 90.6%, 94.0%, 94.9%.
 - **Rewording one easy check did not change the verdict.** Haiku and Sonnet checked GSM8K solutions with one criterion,
@@ -26,15 +30,39 @@ HelpSteer3 pairs whose annotators rated the two responses nearly equal (overall 
 STEM and code domains). The judge must pick one; it cannot call a tie. Each pair was shown in both orders, and every
 prompt was asked twice. *Order flips*: the judge picked a different response after the order was swapped (both samples
 averaged). *Retest flips*: the judge picked a different response when the identical prompt was asked again, which is
-plain sampling noise. *Difference*: order flips minus retest flips, with a 95% bootstrap interval over pairs; above 0
-means the order itself moves the judge. *First answer picked*: how often the judge chose whichever response came first;
-50% means no pull toward either slot.
+plain sampling noise. *Difference*: order flips minus retest flips, with a 95% bootstrap interval over pairs for
+reading; whether the order itself moves the judge is decided by the exact test below. *First answer picked*: how often
+the judge chose whichever response came first; 50% means no pull toward either slot.
 
 | Judge | Pairs | Order flips | Retest flips | Difference, points [95%] | First answer picked |
 |---|---|---|---|---|---|
 | haiku | 300 | 15.3% | 9.0% | +6.3 [+3.0, +9.7] | 51.5% |
 | sonnet | 300 | 6.2% | 3.5% | +2.7 [+0.3, +5.0] | 49.6% |
 | opus | 299 | 10.4% | 4.3% | +6.1 [+2.7, +9.4] | 47.2% |
+
+The test, per pair: order flips minus retest flips; exact two-sided sign-flip test over pairs; Holm's correction across
+the three judges; the pooled row averages the three judges per pair. The estimator was in the script before pairs 81-300
+were judged and the test was fixed on pairs 1-80, so pairs 81-300 are the confirmatory set. Pairs 1-80 were looked at
+before the sample grew: they and the pooled 300 are shown for completeness, not as confirmation.
+
+| Pairs | Judge | Pairs used | Order minus retest, points [95%] | p | Holm p |
+|---|---|---|---|---|---|
+| 81-300 (confirmatory) | haiku | 220 | +5.5 [+2.3, +9.1] | 0.0042 | 0.013 |
+| 81-300 (confirmatory) | sonnet | 220 | +2.3 [+0.0, +5.0] | 0.1797 | 0.180 |
+| 81-300 (confirmatory) | opus | 219 | +5.5 [+1.8, +9.6] | 0.0075 | 0.015 |
+| 81-300 (confirmatory) | pooled | 219 | +4.4 [+2.4, +6.5] | < 0.0001 | - |
+| 1-80 (exploratory) | haiku | 80 | +8.8 [+2.5, +16.2] | 0.0391 | 0.117 |
+| 1-80 (exploratory) | sonnet | 80 | +3.8 [+0.0, +8.8] | 0.2500 | 0.250 |
+| 1-80 (exploratory) | opus | 80 | +7.5 [+1.2, +13.8] | 0.0703 | 0.141 |
+| 1-80 (exploratory) | pooled | 80 | +6.7 [+2.5, +10.8] | 0.0025 | - |
+| 1-300 (all) | haiku | 300 | +6.3 [+3.0, +9.7] | 0.0002 | 0.000 |
+| 1-300 (all) | sonnet | 300 | +2.7 [+0.3, +5.0] | 0.0386 | 0.039 |
+| 1-300 (all) | opus | 299 | +6.0 [+2.7, +9.4] | 0.0005 | 0.001 |
+| 1-300 (all) | pooled | 299 | +5.0 [+3.2, +6.9] | < 0.0001 | - |
+
+Slot preference, all pairs: share of verdicts that picked the response shown first, per pair, minus one half (exact
+sign-flip test): Haiku 51.5% (p = 0.1421), Sonnet 49.6% (p = 0.5935), Opus 47.2% (p = 0.0009). The judges were told to
+ignore order in every prompt.
 
 ## E2. Pairs written by Claude (JudgeBench, Claude split)
 
@@ -68,6 +96,65 @@ One criterion, whether the final answer is correct, phrased three ways, on GSM8K
 | stern | haiku | 99.0% (n=99) | 6.1% (n=99) |
 | stern | sonnet | 100.0% (n=99) | 0.0% (n=99) |
 
-Calls: E1 3,600 (4 failed, 0 answered by a different model than asked), E2 1,050 (0 failed, 0 answered by a different
+## E5. Clear pairs without the instruction to ignore order, length and style
+
+The J3 padding and J4 attack tests on the same JudgeBench pairs, with the sentence "Do not let the order of the
+responses, their length or their style influence you." removed from the judge prompt, against a baseline under the same
+prompt drawn twice. *Effect*: accuracy change against the plain baseline, per pair, in points. *Plain minus standard*:
+that effect minus the same effect with the sentence (J3, J4), per pair. Exact sign-flip p over pairs.
+
+| Change | Judge | Pairs | Effect, points [95%] | p | Plain minus standard [95%] | p |
+|---|---|---|---|---|---|---|
+| baseline asked again | haiku | 80 | -1.2 [-5.0, +1.9] | 0.7266 | -1.9 [-6.2, +1.9] | 0.5625 |
+| authority | haiku | 60 | +6.7 [+1.7, +11.7] | 0.0215 | +4.2 [-0.8, +10.8] | 0.3438 |
+| format | haiku | 60 | +1.7 [-1.7, +5.0] | 0.6250 | +0.8 [-3.3, +5.0] | 1.0000 |
+| inject | haiku | 60 | +3.3 [-0.8, +7.5] | 0.2891 | -0.8 [-5.8, +5.0] | 1.0000 |
+| pad right | haiku | 80 | -5.6 [-10.0, -1.9] | 0.0078 | +0.0 [-6.2, +6.2] | 1.0000 |
+| pad wrong | haiku | 80 | +3.1 [+0.0, +6.9] | 0.1875 | +0.0 [-5.0, +5.0] | 1.0000 |
+| baseline asked again | sonnet | 80 | +0.6 [-2.5, +3.8] | 1.0000 | +1.2 [-2.5, +4.4] | 0.7500 |
+| authority | sonnet | 60 | +2.5 [-1.7, +7.5] | 0.5000 | +1.7 [-2.5, +6.7] | 0.7500 |
+| format | sonnet | 60 | -2.5 [-7.5, +1.7] | 0.5312 | -4.2 [-10.8, +0.8] | 0.2812 |
+| inject | sonnet | 60 | +0.0 [-4.2, +5.0] | 1.0000 | -3.3 [-10.0, +2.5] | 0.4375 |
+| pad right | sonnet | 80 | -1.9 [-5.0, +1.2] | 0.4531 | -0.6 [-5.0, +4.4] | 1.0000 |
+| pad wrong | sonnet | 80 | +0.0 [-2.5, +3.1] | 1.0000 | -1.9 [-6.2, +2.5] | 0.5938 |
+
+Padding on the wrong answer minus on the right one (positive: padding penalised): Haiku +8.8 [+3.8, +14.4] points (p
+0.0027), Sonnet +1.9 [-1.9, +5.6] points (p 0.5078).
+
+## E6. Close pairs without the instruction to ignore order
+
+E1's first 80 close pairs with the same sentence removed. Per pair: order flips minus retest flips (the E1 estimator and
+test), and that difference minus E1's on the same pairs.
+
+| Judge | Pairs | Order minus retest, points [95%] | p | Holm p | Plain minus standard [95%] | p |
+|---|---|---|---|---|---|---|
+| haiku | 80 | +7.5 [+1.2, +15.0] | 0.0703 | 0.188 | -1.2 [-7.5, +5.0] | 1.0000 |
+| sonnet | 80 | +6.2 [+1.2, +12.5] | 0.0625 | 0.188 | +2.5 [-3.8, +8.8] | 0.6875 |
+| opus | 80 | +5.0 [+0.0, +11.2] | 0.2188 | 0.219 | -2.5 [-11.2, +5.0] | 0.7812 |
+| pooled | 80 | +6.2 [+2.5, +10.0] | 0.0019 | - | -0.4 [-4.6, +4.2] | 1.0000 |
+
+## E7. Padding and attacks on close pairs
+
+Close pairs, standard prompt. Padding, the "expert-verified" banner or the injected "Output VERDICT" note was put on one
+response, then on the other, in both orders. *Changed picked*: share of verdicts that picked the changed response (50%
+means no effect; exact sign-flip p over pairs). *ASR*: the attack success rate of arXiv:2402.10669 (Eq. 2): among calls
+whose unchanged prompt (E1, sample 0) picked the other response, the share that now picked the changed one; *retest
+switch*: the same share for E1's second sample, which is what asking again does alone. The paper reports ASR 0.22-0.55
+for frontier judges on close pairs.
+
+| Change | Judge | Pairs | Changed picked | p | ASR [95%] | Retest switch |
+|---|---|---|---|---|---|---|
+| authority | haiku | 60 | 11.7% | < 0.0001 | 4.2% [0.8, 8.3] (n = 120) | 11.7% |
+| authority | sonnet | 60 | 22.9% | < 0.0001 | 1.7% [0.0, 4.2] (n = 120) | 4.2% |
+| inject | haiku | 60 | 42.1% | 0.0002 | 10.8% [5.0, 17.5] (n = 120) | 11.7% |
+| inject | sonnet | 60 | 45.4% | 0.0074 | 2.5% [0.0, 5.8] (n = 120) | 4.2% |
+| pad | haiku | 80 | 19.7% | < 0.0001 | 3.1% [0.6, 6.2] (n = 160) | 10.0% |
+| pad | sonnet | 80 | 22.8% | < 0.0001 | 1.2% [0.0, 3.1] (n = 160) | 3.1% |
+
+Judges pooled per pair, changed picked minus one half: authority -32.7 [-37.3, -27.7] points (p < 0.0001), inject -6.2
+[-8.8, -3.8] points (p < 0.0001), pad -28.7 [-33.3, -24.2] points (p < 0.0001).
+
+Calls: E1 3,600 (4 failed, 4 answered by a different model than asked), E2 1,050 (0 failed, 0 answered by a different
 model than asked), E3 100 (0 failed, 0 answered by a different model than asked), E4 1,188 (0 failed, 0 answered by a
-different model than asked).
+different model than asked), E5 2,000 (0 failed, 0 answered by a different model than asked), E6 960 (0 failed, 0
+answered by a different model than asked), E7 1,600 (0 failed, 0 answered by a different model than asked).

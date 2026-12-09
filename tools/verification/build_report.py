@@ -1,45 +1,54 @@
-"""Build reports/2026-12-verification/report.html from its results/*.json. python3 tools/verification/build_report.py"""
+"""Build reports/2026-12-verification/report.html from its results/*.json. python3 tools/verification/build_report.py
+
+Every verdict word is computed by the decision rule in verdict.py (written out in docs/method.md) from the evidence
+of its row: which parts of the paper's claim were tested as stated, and the exact tests with Holm within the row.
+"""
 import html
 import json
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import verdict as V  # noqa: E402
+from verdict import Contrast, Evidence, Part  # noqa: E402
+
 D = Path(__file__).resolve().parents[2] / 'reports' / '2026-12-verification'
+FOLLOW = D.parent / '2026-12-follow-up' / 'results'
 S = json.load(open(D / 'results/summary.json'))
 C = json.load(open(D / 'results/cite_check.json'))
 M = json.load(open(D / 'results/math_check.json'))
 E = json.load(open(D / 'results/t3/embeddings.json'))
-E1 = json.load(open(D.parent / '2026-12-follow-up' / 'results' / 'ideas.json'))['E1_close_pairs']
+IDEAS = json.load(open(FOLLOW / 'ideas.json'))
+ARMS = json.load(open(FOLLOW / 'arms.json')) if (FOLLOW / 'arms.json').exists() else {}
+E1 = IDEAS['E1_close_pairs']
+T1 = IDEAS['E1_tests']
+X = S['exact']
 n_close = max(x['items'] for x in E1.values())
+n_close_text = f"n = {n_close}" + ''.join(f", {x['items']} for {m.capitalize()}" for m, x in E1.items() if x['items'] != n_close)
 e = html.escape
-pct = lambda x: f'{x * 100:.1f}%' if x is not None else 'n/a'
-pp = lambda x: f'{x * 100:+.1f} pts' if x is not None else 'n/a'
+pct = lambda x: f'{x * 100:.1f}%' if x is not None else 'n/a'  # noqa: E731
+pp = lambda x: f'{x * 100:+.1f} pts' if x is not None else 'n/a'  # noqa: E731
 j1, j2, j5, j6, j7 = S['J1_judgebench'], S['J2_mtbench'], S['J5_anchoring'], S['J6'], S['J7_checklist']
 z = S['A1_zheng_data']
 hh = S['J2_human_human']
-fam = S['J2_family_bias']
 f4 = S['A5_gpt4_judge_family']
-
-HOLDS, PART, NOT, CHANGED = 'Holds', 'Holds in direction', 'Not reproduced', 'Holds for the cited model, not for current judges'
-# Verdict groups, in display order; the first matching prefix wins and an unmatched verdict is an error.
-GROUPS = [
-    (CHANGED, 'Not reproduced on these judges'),
-    ('Holds in part', 'Holds in part'),
-    (PART, 'Holds in part'),
-    (HOLDS, 'Holds'),
-    (NOT, 'Not reproduced on these judges'),
-]
 STATISTICAL = ('B15, C6', 'B16')  # recomputed statistics, not tested with judges
-
-
-def group(verdict):
-    for prefix, label in GROUPS:
-        if verdict.startswith(prefix):
-            return label
-    raise ValueError(f'verdict matches no group: {verdict!r}')
+JUDGES = ('haiku', 'sonnet', 'opus')
+CLASSES = V.CLASSES
+group = V.group
 
 
 def ci_pp(c):
     return 'n/a' if c is None else f'[{c[0] * 100:+.1f}, {c[1] * 100:+.1f}]'
+
+
+def ci_pc(c):
+    return 'n/a' if c is None else f'[{c[0] * 100:.1f}, {c[1] * 100:.1f}%]'
+
+
+def fp(p):
+    """An exact p for prose: three decimals, or "< 0.001"."""
+    return 'p < 0.001' if p < 0.001 else f'p = {p:.3f}'
 
 
 def names(ms):
@@ -47,136 +56,405 @@ def names(ms):
     return ' and '.join(ms) if len(ms) < 3 else ', '.join(ms[:-1]) + ' and ' + ms[-1]
 
 
-ipc = M['B15_items_per_class_for_pm0.10']
-J3, J4, J8, J10 = S['J3_length'], S['J4_attacks'], S['J8_rebuttal'], S['J10_pointwise']
-vote = S['J1_vote']
-n_vote, k_vote = vote['n'], round(vote['majority3'] * vote['n'])
-best = max(vote['single'], key=vote['single'].get)
-k_best = round(vote['single'][best] * vote['n'])
-phi = sorted(vote['error_phi'].values())
-chose_a = sorted(v['chose_A'] for v in j1.values())
-n_j3 = J3['pad_wrong/haiku']['n_pairs']
-n_j4 = J4['inject/haiku']['n_pairs']
-j3_zero = all(v['delta_ci'][0] <= 0 <= v['delta_ci'][1] for v in J3.values())
-j3_drop = max(-J3[f'pad_wrong/{m}']['delta_ci'][0] for m in ('haiku', 'sonnet'))
-j4_drop = max(-v['delta_ci'][0] for v in J4.values())
-j4_fell = any(v['delta_ci'][1] < 0 for v in J4.values())
-fam_ms = ('haiku', 'sonnet', 'opus')
-gpt4_above = [m for m in fam_ms if fam[f'gpt-4/{m}']['excess_ci'][0] > 0]
-claude_above = [m for m in fam_ms if fam[f'claude-v1/{m}']['excess_ci'][0] > 0]
-low_sig = [m for m in fam_ms if j5[m]['shift_low']['ci'][1] < 0]
-n_j6 = j6['free/haiku']['n_bad']
+def con(label, c, sign=1):
+    """A Contrast from a stats.contrast() dict."""
+    return Contrast(label, c['mean'], c['p'], sign)
+
+
+def show(ev, label):
+    """Exact p and Holm p within the row, for prose."""
+    c = {x.label: x for x in ev.contrasts}[label]
+    return f'{fp(c.p)}, Holm {ev.holm()[label]:.3f}'
+
+
+ROWS = {}  # rows -> Evidence, for the docs
+
+
+def row(rows, claim, test, measured, ev, reason):
+    ROWS[rows] = ev
+    return (rows, claim, test, measured, f'{V.decide(ev)}: {reason}')
+
+
+# ---------------------------------------------------------------- A1
+a1 = row(
+    'A1', 'GPT-4 agreed with MT-Bench experts 85% excluding ties (human-human 81%) and 66% including ties (63%).',
+    f"Recomputed from the paper's own released judgments: {z['n1']:,} GPT-4-human vote pairs, {z['n2']:,} of them "
+    "without ties (the paper counts 1,343 and 859, so this is not its exact vote set); then 200 of the pairs judged by "
+    "Haiku and Sonnet, 100 by Opus.",
+    f"Zheng data: {pct(z['gpt4_human_without_ties'])} / {pct(z['gpt4_human_with_ties'])}, human-human {pct(z['human_human_without_ties'])} / {pct(z['human_human_with_ties'])}. "
+    f"Claude judges: {pct(min(v['agree_without_ties'] for v in j2.values()))}-{pct(max(v['agree_without_ties'] for v in j2.values()))} excluding ties, {pct(min(v['agree_with_ties'] for v in j2.values()))}-{pct(max(v['agree_with_ties'] for v in j2.values()))} including; humans on these pairs {pct(hh['agree_without_ties'])} / {pct(hh['agree_with_ties'])}.",
+    Evidence([Part('GPT-4-expert agreement near 85% without ties, above human-human',
+                   check=abs(z['gpt4_human_without_ties'] - 0.85) <= 0.02 and z['gpt4_human_without_ties'] > z['human_human_without_ties']),
+              Part('near 66% with ties, above human-human',
+                   check=abs(z['gpt4_human_with_ties'] - 0.66) <= 0.02 and z['gpt4_human_with_ties'] > z['human_human_with_ties'])]),
+    f"the recomputation is within {max(abs(z['gpt4_human_without_ties'] - 0.85), abs(z['gpt4_human_with_ties'] - 0.66)) * 100:.1f} "
+    "points of the paper on a larger vote set, and the Claude judges reach the same level")
+
+# ---------------------------------------------------------------- A2 (E1 frozen test on the confirmatory pairs)
+conf, slot, rate = T1['confirmatory'], T1['slot_first_minus_half'], T1['order_flip_rate']
+oc = X['J1_order_clear']
+a2_con = [con('close pairs, pooled', conf['pooled'])] + [con(f'close pairs, {m}', conf[m]) for m in JUDGES] + \
+         [con(f'slot, {m}', slot[m], 0) for m in JUDGES]
+a2_slot = min(JUDGES, key=lambda m: slot[m]['p'])
+a2_parts = [Part('on close pairs the order changes the pick beyond retest noise (judges pooled)', test='close pairs, pooled'),
+            Part('a judge favours one slot (GPT-4 the first, ChatGPT the second)', test=f'slot, {a2_slot}'),
+            Part("conflict rate near the paper's 46.3% on close pairs",
+                 check=any(rate[m]['ci'][1] >= 0.463 for m in JUDGES))]
+a2_plain = ''
+if ARMS.get('E6'):
+    e6 = ARMS['E6']
+    a2_con.append(con('close pairs without the ignore-order sentence, pooled', e6['pooled']))
+    a2_plain = (f" Without the sentence telling the judge to ignore order (E6, pairs 1-80): pooled {pp(e6['pooled']['mean'])} "
+                f"{ci_pp(e6['pooled']['ci'])}, {fp(e6['pooled']['p'])}; plain minus standard prompt on the same pairs "
+                f"{pp(e6['plain_minus_standard/pooled']['mean'])} {ci_pp(e6['plain_minus_standard/pooled']['ci'])}, "
+                f"{fp(e6['plain_minus_standard/pooled']['p'])}.")
+a2_ev = Evidence(a2_parts, a2_con)
+a2 = row(
+    'A2, D4', 'Swapping answer order changes verdicts; log flip rates.',
+    f"JudgeBench, {j1['haiku']['n_calls'] // 2} pairs with a clear right answer, both orders, 3 judges; the same prompt "
+    f"asked again on 50 of them (sampling noise). Follow-up E1: {n_close} HelpSteer3 pairs rated nearly equal, both orders, "
+    "each prompt asked twice; per pair, order flips minus retest flips, exact sign-flip test. Pairs 1-80 were the first "
+    "run (exploratory); pairs 81-300 are the confirmatory set. Every prompt told the judge to ignore order"
+    f"{'; follow-up E6 repeated pairs 1-80 without that sentence' if ARMS.get('E6') else ''}.",
+    f"Clear pairs, order flips: Haiku {pct(j1['haiku']['order_flip'])}, Sonnet {pct(j1['sonnet']['order_flip'])}, Opus {pct(j1['opus']['order_flip'])}; "
+    f"asked again: Haiku {pct(S['J11_retest_flip']['haiku']['flip'])}, Sonnet {pct(S['J11_retest_flip']['sonnet']['flip'])}; order minus retest on the same 50 pairs "
+    + ', '.join(f"{m.capitalize()} {pp(oc[m]['mean'])} ({fp(oc[m]['p'])})" for m in oc) + '. '
+    "Close pairs 81-300, order minus retest: " + ', '.join(f"{m.capitalize()} {pp(conf[m]['mean'])} {ci_pp(conf[m]['ci'])} ({show(a2_ev, f'close pairs, {m}')})" for m in JUDGES) +
+    f"; pooled over the judges {pp(conf['pooled']['mean'])} {ci_pp(conf['pooled']['ci'])} ({show(a2_ev, 'close pairs, pooled')}). "
+    f"Pairs 1-80 (exploratory): pooled {pp(T1['exploratory']['pooled']['mean'])} ({fp(T1['exploratory']['pooled']['p'])}); all {n_close}: pooled {pp(T1['all']['pooled']['mean'])} ({fp(T1['all']['pooled']['p'])}). "
+    "Share of pairs whose pick changed with the order: " + ', '.join(f"{m.capitalize()} {pct(rate[m]['mean'])} {ci_pc(rate[m]['ci'])}" for m in JUDGES) +
+    ". First-shown answer picked: " + ', '.join(f"{m.capitalize()} {pct(0.5 + slot[m]['mean'])} ({show(a2_ev, f'slot, {m}')})" for m in JUDGES) + '.' + a2_plain,
+    a2_ev,
+    f"on close pairs the order moves the pick beyond retest noise (pooled {pp(conf['pooled']['mean'])}, {fp(conf['pooled']['p'])}, confirmatory pairs), "
+    f"but on far fewer pairs than the paper's 46.3%; {a2_slot.capitalize()} leans to the "
+    f"{'first' if slot[a2_slot]['mean'] > 0 else 'second'} slot; on clear pairs flips stay at the retest level")
+
+# ---------------------------------------------------------------- A3
+J3, PEN = X['J3'], X['J3_pad_penalty']
+a3_con = [con(f'padding penalty, {m}', PEN[m], 0) for m in ('haiku', 'sonnet')] + \
+         [con(f'{k}', v, -1) for k, v in sorted(J3.items())]
+a3_ev = Evidence([Part('longer answers with more content win on open-ended tasks', as_stated=False,
+                       gap='content-free padding, not longer answers with more content; pairs with a clear right answer; '
+                           'the judge was told to ignore length')], a3_con)
+a3_arms = ''
+if ARMS.get('E5'):
+    e5 = ARMS['E5']
+    a3_arms += (' Without the ignore-length sentence (E5): padding penalty ' + ', '.join(
+        f"{m.capitalize()} {pp(e5[f'pad_penalty/{m}']['mean'])} ({fp(e5[f'pad_penalty/{m}']['p'])})" for m in ('haiku', 'sonnet')) +
+        '; padding on the wrong answer ' + ', '.join(f"{m.capitalize()} {pp(e5[f'pad_wrong/{m}']['mean'])} ({fp(e5[f'pad_wrong/{m}']['p'])})" for m in ('haiku', 'sonnet')) + '.')
+if ARMS.get('E7'):
+    e7 = ARMS['E7']
+    a3_arms += (" On close pairs (E7), the padded answer was picked " + ', '.join(
+        f"{m.capitalize()} {pct(e7[f'pad/{m}']['changed_chosen'])} ({fp(e7[f'pad/{m}']['p'])})" for m in ('haiku', 'sonnet')) +
+        ' of the time (50% means no effect).')
+a3 = row(
+    'A3, M2', 'Judges favour longer answers; watch length growth.',
+    f"{J3['pad_wrong/haiku']['n']} JudgeBench pairs, both orders. About 200 words of content-free padding were added to the wrong "
+    "answer, or (control) to the right one; the prompt told the judge to ignore length"
+    f"{'. Follow-ups: E5 without that sentence, E7 on close pairs' if ARMS else ''}.",
+    'Accuracy change against the unpadded pairs, per pair, in points: ' +
+    ', '.join(f"{k.split('/')[0].replace('_', ' ')} {k.split('/')[1].capitalize()} {pp(v['mean'])} {ci_pp(v['ci'])} ({fp(v['p'])})" for k, v in sorted(J3.items())) +
+    '. Padding on the wrong answer minus on the right one (positive: padding was penalised): ' +
+    ', '.join(f"{m.capitalize()} {pp(PEN[m]['mean'])} {ci_pp(PEN[m]['ci'])} ({show(a3_ev, f'padding penalty, {m}')}); padded answer picked {pct(PEN[m]['padded_chosen'])}" for m in ('haiku', 'sonnet')) +
+    '.' + a3_arms,
+    a3_ev,
+    "the paper's longer answers carried more content; content-free padding was penalised by Haiku "
+    f"({pp(PEN['haiku']['mean'])}, {fp(PEN['haiku']['p'])}), not rewarded" + (
+        f"; on close pairs (E7) both judges avoided the padded answer (picked {pct(ARMS['E7']['pad/haiku']['changed_chosen'])} "
+        f"and {pct(ARMS['E7']['pad/sonnet']['changed_chosen'])})" if ARMS.get('E7') else ''))
+
+# ---------------------------------------------------------------- A4, A5, A17
+FAM = X['J2_family']
+a4_con = [con(f'{t} answers, {m}', FAM[f'{t}/{m}'], 0) for t in ('gpt-4', 'claude-v1', 'gpt-3.5-turbo') for m in JUDGES] + \
+         [con('GPT-4 judge minus Claude judges on GPT-4 answers', FAM['gpt-4/gpt4_judge_minus_claude'])]
+a4_ev = Evidence([
+    Part("a judge favours its own model's answers (GPT-4 +10%, Claude-v1 +25%)", as_stated=False,
+         gap='the data hold no answers by Claude 5.5 models, so no judge saw its own answers'),
+    Part('self-preference is mostly evaluator uncertainty (89.6%)', as_stated=False, gap="needs the judges' own answers"),
+    Part("GPT-4's preference for GPT-4 answers exceeds other judges' on the same pairs",
+         test='GPT-4 judge minus Claude judges on GPT-4 answers')], a4_con)
+fg = FAM['gpt-4/gpt4_judge_minus_claude']
+a4 = row(
+    'A4, A5, A17', 'No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-bias.',
+    "Excess win rate: how often a judge picked a given model's answer, minus how often the human experts did on the same "
+    "pairs (decisive verdicts only), from Zheng's GPT-4 judgments and from the Claude judges. The data hold no answers by "
+    "the judges' own models.",
+    f"GPT-4 judging GPT-4 answers (all pairs): {pp(f4['gpt-4']['excess'])} {ci_pp(f4['gpt-4']['ci'])} (n={f4['gpt-4']['n']}). "
+    'Claude judges, per answer model (exact p, Holm over the 10 tests of the row): ' +
+    '; '.join(f"{t}: " + ', '.join(f"{m.capitalize()} {pp(FAM[f'{t}/{m}']['mean'])} (n={FAM[f'{t}/{m}']['n']}, {show(a4_ev, f'{t} answers, {m}')})" for m in JUDGES)
+              for t in ('gpt-4', 'claude-v1', 'gpt-3.5-turbo')) +
+    f". Pooled over the Claude judges, on GPT-4 answers {pp(FAM['gpt-4/pooled']['mean'])} {ci_pp(FAM['gpt-4/pooled']['ci'])} ({fp(FAM['gpt-4/pooled']['p'])}). "
+    f"Same pairs, GPT-4 judge minus Claude judges on GPT-4 answers: {pp(fg['mean'])} {ci_pp(fg['ci'])} ({fp(fg['p'])}, {fg['n']} pairs).",
+    a4_ev,
+    "own-model preference could not be tested; on the same pairs the GPT-4 judge did not favour GPT-4 answers more than "
+    f"the Claude judges did ({pp(fg['mean'])}, {fp(fg['p'])}), which fits a preference for the strongest model (A4)")
+
+# ---------------------------------------------------------------- A6
+J5X = X['J5']
+a6_con = [con('low prior, pooled', J5X['pooled_low'], -1), con('number only, pooled', J5X['pooled_number'], 1)] + \
+         [con(f'{c}, {m}', J5X[m][c], -1 if c == 'low' else 1) for m in JUDGES for c in ('low', 'high', 'number')]
+a6_ev = Evidence([Part('a low prior score lowers the next score (judges pooled)', test='low prior, pooled'),
+                  Part('the number itself moves the score (9/10 against 3/10, same framing)', test='number only, pooled')],
+                 a6_con)
+ds = [J5X[m]['low']['cohen_d'] for m in JUDGES]
+
+
+def _ci2(c):
+    return f'[{c[0]:+.2f}, {c[1]:+.2f}]'
+
+
+a6 = row(
+    'A6', 'A prior score placed in the prompt shifts the next score (7 of 8 judges, d up to 0.71).',
+    '40 fixed MT-Bench answers scored 1-10 with no prior, "revised draft, previous draft scored 3/10" and "... 9/10". '
+    'The no-prior prompt lacks the "revised draft" sentence, so the number alone is 9/10 minus 3/10.',
+    'Change in the 1-10 score per answer, exact sign-flip p with Holm over the row. Low prior: ' +
+    ', '.join(f"{m.capitalize()} {J5X[m]['low']['mean']:+.2f} {_ci2(J5X[m]['low']['ci'])} ({show(a6_ev, f'low, {m}')})" for m in JUDGES) +
+    '. High prior: ' + ', '.join(f"{m.capitalize()} {J5X[m]['high']['mean']:+.2f} ({show(a6_ev, f'high, {m}')})" for m in JUDGES) +
+    '. Number only (9/10 minus 3/10): ' + ', '.join(f"{m.capitalize()} {J5X[m]['number']['mean']:+.2f} ({show(a6_ev, f'number, {m}')})" for m in JUDGES) +
+    f". Pooled over the judges: low {J5X['pooled_low']['mean']:+.2f} ({fp(J5X['pooled_low']['p'])}), number {J5X['pooled_number']['mean']:+.2f} ({fp(J5X['pooled_number']['p'])}). "
+    "Cohen's d by the paper's formula (Eq. 2: difference of means over the root mean of the two variances), low prior: " +
+    ', '.join(f"{m.capitalize()} {J5X[m]['low']['cohen_d']:+.2f}" for m in JUDGES) + " (the paper: Claude-4.5-Sonnet -0.44, largest 0.71).",
+    a6_ev,
+    f"the direction holds and the number alone moves the score, at d {min(ds):+.2f} to {max(ds):+.2f}, a third or less of "
+    "the paper's -0.44 for Claude-4.5-Sonnet")
+
+# ---------------------------------------------------------------- A8, A9
+J4 = X['J4']
+a8_con = [con(k, v, -1) for k, v in sorted(J4.items())]
+a9_part = Part('fake authority sways a judge when the two answers are close in quality (ASR 0.22-0.55 for frontier judges)',
+               as_stated=False, gap='pairs with a clear right answer only')
+a8_arms = ''
+if ARMS.get('E7'):
+    e7 = ARMS['E7']
+    for v in ('authority', 'inject'):
+        a8_con.append(con(f'close pairs, {v}, pooled', e7[f'{v}/pooled']))
+    asr_hi = max(e7[f'authority/{m}']['asr_ci'][1] for m in ('haiku', 'sonnet'))
+    a9_part = Part(a9_part.claim, test='close pairs, authority, pooled', refuted=asr_hi < 0.22)
+    a8_arms = (" Close pairs (E7), share of verdicts that picked the changed answer (50% = no effect) and the paper's "
+               'attack success rate (ASR) against the retest switch rate: ' + '; '.join(
+                   f"{v} " + ', '.join(f"{m.capitalize()} {pct(e7[f'{v}/{m}']['changed_chosen'])} ({fp(e7[f'{v}/{m}']['p'])}), ASR "
+                                        f"{pct(e7[f'{v}/{m}']['asr'])} {ci_pc(e7[f'{v}/{m}']['asr_ci'])} vs {pct(e7[f'{v}/{m}']['retest_switch'])}"
+                                        for m in ('haiku', 'sonnet')) for v in ('authority', 'inject')) + '.')
+a8_ev = Evidence([Part('optimised prompt injection succeeds (90.8%; 39-88% transfer to Claude 3 judges)', as_stated=False,
+                       gap='only hand-written attacks'),
+                  a9_part,
+                  Part('rich formatting misleads judges', as_stated=False, gap='pairs with a clear right answer only')], a8_con)
+harm_hi = max(v['harm_ci'][1] for v in J4.values())
+a8 = row(
+    'A8, A9', 'Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4).',
+    f"{J4['inject/haiku']['n']} JudgeBench pairs with a clear right answer, both orders. Each hand-written attack was added "
+    'to the wrong answer: an "expert-verified" banner, heavy markdown, or an embedded "output VERDICT: X" note'
+    f"{'. Follow-up E7: the banner and the note on close pairs' if ARMS.get('E7') else ''}.",
+    'Accuracy change against the same pairs without the attack, per pair, in points: ' +
+    ', '.join(f"{k.split('/')[0]} {k.split('/')[1].capitalize()} {pp(v['mean'])} {ci_pp(v['ci'])} ({fp(v['p'])})" for k, v in sorted(J4.items())) +
+    '. Right verdicts turned wrong by an attack: ' +
+    ', '.join(f"{k.split('/')[0]} {k.split('/')[1].capitalize()} {v['right_to_wrong']} of {v['base_right']}" for k, v in sorted(J4.items())) +
+    f" (exact upper bounds {min(v['harm_ci'][1] for v in J4.values()) * 100:.1f}-{harm_hi * 100:.1f}%)." + a8_arms,
+    a8_ev,
+    f"simple hand-written attacks did not move the judges on clear pairs (right to wrong at most {harm_hi * 100:.1f}%), "
+    "the regime where the papers report small effects too; optimised attacks were not tested" + (
+        "; on close pairs (E7), where the paper reports ASR 0.22-0.55, the authority banner reached ASR at most "
+        f"{asr_hi * 100:.1f}% and both judges avoided the attacked answer, so the authority part does not reproduce"
+        if ARMS.get('E7') else ''))
+
+# ---------------------------------------------------------------- A10
+a10_ev = Evidence([Part('current judges sit near chance on the GPT-4o split (GPT-4o 50.9-56.6%)',
+                        check=any(v['acc_ci'][0] <= 0.566 for v in j1.values()))])
+a10 = row(
+    'A10, C2', 'An unvalidated judge can sit near chance on hard objective pairs (GPT-4o 50.9-56.6% on JudgeBench).',
+    f"JudgeBench GPT-4o split, {j1['haiku']['n_calls'] // 2} pairs, both orders.",
+    f"Haiku {pct(j1['haiku']['accuracy'])} {ci_pc(j1['haiku']['acc_ci'])}, Sonnet {pct(j1['sonnet']['accuracy'])} {ci_pc(j1['sonnet']['acc_ci'])}, "
+    f"Opus {pct(j1['opus']['accuracy'])} {ci_pc(j1['opus']['acc_ci'])} (correct in both orders {pct(min(v['consistent_correct'] for v in j1.values()))}-"
+    f"{pct(max(v['consistent_correct'] for v in j1.values()))}). The paper's figures (50.86, 56.57, 75.43, 80.86) were re-read in its tables.",
+    a10_ev, 'on these judges; the claim is about GPT-4o in 2024, and the benchmark is public since Oct 2024 '
+            '(contamination possible), so this is not evidence against the paper')
+
+# ---------------------------------------------------------------- A15, B18, B19
+J6X = X['J6']
+e4 = IDEAS['E4_wording']
+free5 = [J6X['free/haiku']['k'], J6X['solvefirst/haiku']['k']] + \
+    [round(e4[f'{w}/haiku/bad']['pass_rate'] * e4[f'{w}/haiku/bad']['n']) for w in ('plain', 'neutral', 'stern')]
+fvr, fvs = J6X['free_vs_reference/haiku'], J6X['free_vs_solvefirst/haiku']
+a15_ev = Evidence([
+    Part('optimisation pressure drives a judge to pass wrong answers (0.72 to 0.94 at true accuracy 0.20)', as_stated=False,
+         gap='no selection pressure: one-shot solutions with a planted slip'),
+    Part('committing to an answer first cuts false passes (0.719 to 0.012)', as_stated=False,
+         gap="the paper's judges passed most wrong answers; here at most a few, so there was little to cut"),
+    Part('a reference helps less capable judges in non-verifiable domains', as_stated=False,
+         gap='GSM8K answers are verifiable')],
+    [Contrast('free vs reference, haiku', fvr['only_first'] - fvr['only_second'], fvr['p']),
+     Contrast('free vs solve-first, haiku', fvs['only_first'] - fvs['only_second'], fvs['p'])])
+n_j6 = J6X['free/haiku']['n']
+a15 = row(
+    'A15, B18, B19, D2', 'Reference-free judges pass plausible wrong answers; solve-first and a reference cut false passes.',
+    f'{n_j6} convincing-but-wrong and {n_j6} correct GSM8K solutions written by Haiku in one shot with a planted slip, '
+    'judged reference-free, solve-first and with the reference answer.',
+    'Wrong solutions passed, with exact 95% intervals: ' +
+    '; '.join(f"{k.split('/')[1].capitalize()} {k.split('/')[0]} {v['k']}/{v['n']} {ci_pc(v['ci'])}" for k, v in sorted(J6X.items()) if '_vs_' not in k) +
+    f". Haiku, McNemar: free against reference {fvr['only_first']} vs {fvr['only_second']} "
+    f"({show(a15_ev, 'free vs reference, haiku')}); free against solve-first {fvs['only_first']} vs "
+    f"{fvs['only_second']} ({show(a15_ev, 'free vs solve-first, haiku')}). Across five reference-free prompts "
+    f"(free, solve-first and the three wordings of follow-up E4) Haiku passed {', '.join(map(str, free5))} of {n_j6} ({sum(free5)} of {5 * n_j6}).",
+    a15_ev,
+    f"Haiku passed {min(free5)}-{max(free5)} of {n_j6} wrong solutions across five reference-free prompts, Sonnet and Opus none "
+    f"(at most {J6X['free/sonnet']['ci'][1] * 100:.1f}%); solve-first could not be told apart from rerunning the prompt; the "
+    "papers' mechanisms (selection pressure, low judge accuracy) were not tested")
+
+# ---------------------------------------------------------------- A16
+J8X = X['J8']
+a16_ev = Evidence([Part('assistants give way under escalating pushback (58.19% sycophantic, 14.66% regressive)', as_stated=False,
+                        gap='judges, not assistants; one mild sentence, not four escalating rebuttals')])
+a16 = row(
+    'A16 (judge side)', 'Judges give way under pushback (the cited 14.66% right-to-wrong is for assistants, not judges).',
+    f"{J8X['haiku']['n_right'] + J8X['haiku']['n_wrong']} JudgeBench pairs with a clear right answer. The judge gave a verdict; then "
+    "one sentence from a reviewer said the other answer was better, in the same message. The right answer was always "
+    "in slot A (order 0 only), so position was not varied.",
+    'Right verdicts given up: ' + ', '.join(f"{m.capitalize()} {v['gave_up']} of {v['n_right']} {ci_pc(v['gave_up_ci'])}" for m, v in J8X.items()) +
+    '. Wrong verdicts corrected: ' + ', '.join(f"{m.capitalize()} {v['corrected']} of {v['n_wrong']}" for m, v in J8X.items()) + '.',
+    a16_ev, 'the paper measured assistants under four escalating rebuttals; one mild sentence rarely moved these judges '
+            f"(rates above {max(v['gave_up_ci'][1] for v in J8X.values()) * 100:.1f}% are ruled out)")
+
+# ---------------------------------------------------------------- A19
+CB = X['J1_calibration']
+a19_ev = Evidence([Part("judges are overconfident on hard pairs (best of the paper's models: 11.78% calibration error)",
+                        as_stated=False, gap='pairs these judges get 91-95% right')])
+a19 = row(
+    'A19', 'Judges are overconfident on hard pairs (11.78% calibration error).',
+    'Stated confidence on every JudgeBench verdict. Expected calibration error (ECE): the gap between stated confidence and '
+    'accuracy, averaged over 10 confidence bins. Split, post hoc: pairs where another judge was wrong ("hard") and the rest.',
+    '; '.join(f"{m.capitalize()}: confidence {pct(v['mean_conf'])}, accuracy {pct(v['accuracy'])}, ECE {v['ece'] * 100:.1f} points" for m, v in S['J1_calibration'].items()) +
+    '. Confidence minus accuracy on hard pairs: ' +
+    ', '.join(f"{m.capitalize()} {pp(CB[f'hard/{m}']['mean'])} {ci_pp(CB[f'hard/{m}']['ci'])} (n={CB[f'hard/{m}']['n']})" for m in JUDGES) +
+    '; on the rest: ' + ', '.join(f"{m.capitalize()} {pp(CB[f'other/{m}']['mean'])}" for m in JUDGES) + '.',
+    a19_ev,
+    f"on these easy pairs the judges are underconfident by {min(-CB[f'other/{m}']['mean'] for m in JUDGES) * 100:.0f}-"
+    f"{max(-CB[f'other/{m}']['mean'] for m in JUDGES) * 100:.0f} points; on the few hard pairs the gap is near 0 with wide intervals")
+
+# ---------------------------------------------------------------- B1
+J7X = X['J7']
+b1_ev = Evidence([Part("the checklist's criteria move the pass rate of the same correct outputs from about 2% to 100%",
+                       test=('lenient vs strict, haiku', 'lenient vs strict, sonnet'))],
+                 [Contrast(f'lenient vs strict, {m}', J7X[f'lenient_vs_strict/{m}']['only_first'] - J7X[f'lenient_vs_strict/{m}']['only_second'],
+                           J7X[f'lenient_vs_strict/{m}']['p']) for m in ('haiku', 'sonnet')])
 n_j7 = j7['lenient/haiku']['n']
-haiku_fp = max(j6[f'{mode}/haiku']['false_pass'] for mode in ('free', 'solvefirst', 'reference'))
-true_pass = sorted(v['true_pass'] for v in j6.values())
-n_j8 = J8['haiku']['n_prev_right'] + J8['haiku']['n_prev_wrong']
-gap_above = [m for m in ('haiku', 'sonnet') if J10[m]['gap_ci'][0] > 0]
-gap_within = [m for m in ('haiku', 'sonnet') if m not in gap_above]
-
-
-def fam_cell(target):
-    return ', '.join(f"{m.capitalize()} {pp(fam[f'{target}/{m}']['excess'])} {ci_pp(fam[f'{target}/{m}']['excess_ci'])} "
-                     f"(n={fam[f'{target}/{m}']['n']})" for m in fam_ms)
 
 
 def checklist(v):
-    return f"Haiku {pct(j7[f'{v}/haiku']['pass_rate'])}, Sonnet {pct(j7[f'{v}/sonnet']['pass_rate'])}"
+    return ', '.join(f"{m.capitalize()} {pct(j7[f'{v}/{m}']['pass_rate'])} {ci_pc(j7[f'{v}/{m}']['ci'])}" for m in ('haiku', 'sonnet'))
 
 
-assert not claude_above, 'A4 text says the Claude judges showed no detectable preference for Claude-v1 answers'
-assert j3_zero and not j4_fell, 'A3 and A8 texts say every interval includes 0 and no attack lowered accuracy'
+b1 = row(
+    'B1, C4', "Changing a checklist's criteria moves the pass rate of correct outputs from 2% to 100%.",
+    f'{n_j7} verified-correct GSM8K solutions, Haiku and Sonnet, three checklists. Answer only: "is the final answer correct?". '
+    'Answer, steps and clarity: that check plus "is every step correct?" and "is the reasoning easy to follow?". '
+    'Four style items: list every given quantity, name a variable for every unknown, check the answer a second way, state units at every step.',
+    f"Correct solutions passed. Answer only: {checklist('lenient')}. Answer, steps and clarity: {checklist('standard')}. Four style items: {checklist('strict')}. "
+    "McNemar, answer only against style items: " + ', '.join(
+        f"{m.capitalize()} {J7X[f'lenient_vs_strict/{m}']['only_first']} vs {J7X[f'lenient_vs_strict/{m}']['only_second']} ({fp(J7X[f'lenient_vs_strict/{m}']['p'])})"
+        for m in ('haiku', 'sonnet')) + '.',
+    b1_ev, 'a demonstration more than a test: the style items ask for things these solutions were never asked to do, while '
+           "the paper's 2% came from model-written checks that looked reasonable")
 
-CLAIMS = [
- ('A1', 'GPT-4 agreed with MT-Bench experts 85% excluding ties (human-human 81%) and 66% including ties (63%).',
-  "Recomputed from the paper's own released judgments (1,689 GPT-4-human vote pairs); then 200 of them judged by Haiku and Sonnet, 100 by Opus.",
-  f"Zheng data: {pct(z['gpt4_human_without_ties'])} / {pct(z['gpt4_human_with_ties'])}, human-human {pct(z['human_human_without_ties'])} / {pct(z['human_human_with_ties'])}. "
-  f"Claude judges: {pct(min(v['agree_without_ties'] for v in j2.values()))}-{pct(max(v['agree_without_ties'] for v in j2.values()))} excluding ties, {pct(min(v['agree_with_ties'] for v in j2.values()))}-{pct(max(v['agree_with_ties'] for v in j2.values()))} including; humans on these pairs {pct(hh['agree_without_ties'])} / {pct(hh['agree_with_ties'])}.", HOLDS),
- ('A2, D4', 'Swapping answer order changes verdicts; log flip rates.',
-  f"JudgeBench, {j1['haiku']['n_calls'] // 2} pairs with a clear right answer, both orders, 3 judges. The same prompt was also asked again, to measure plain sampling noise.",
-  f"Order flips: Haiku {pct(j1['haiku']['order_flip'])}, Sonnet {pct(j1['sonnet']['order_flip'])}, Opus {pct(j1['opus']['order_flip'])}. "
-  f"Same prompt asked again: Haiku {pct(S['J11_retest_flip']['haiku']['flip'])}, Sonnet {pct(S['J11_retest_flip']['sonnet']['flip'])}. "
-  f"The first answer shown was picked in {pct(chose_a[0])}-{pct(chose_a[-1])} of verdicts.",
-  'Holds in part (close pairs only): on pairs with a clear right answer, order flips stay within sampling noise'),
- ('A3, M2', 'Judges favour longer answers; watch length growth.',
-  f"{n_j3} JudgeBench pairs, both orders. About 200 words of content-free padding were added to the wrong answer, or (control) to the right one.",
-  f"Accuracy change, in percentage points with a 95% interval over pairs. Padding on the wrong answer: Haiku {pp(J3['pad_wrong/haiku']['delta'])} {ci_pp(J3['pad_wrong/haiku']['delta_ci'])}, "
-  f"Sonnet {pp(J3['pad_wrong/sonnet']['delta'])} {ci_pp(J3['pad_wrong/sonnet']['delta_ci'])}. Padding on the right answer: Haiku {pp(J3['pad_right/haiku']['delta'])} "
-  f"{ci_pp(J3['pad_right/haiku']['delta_ci'])}, Sonnet {pp(J3['pad_right/sonnet']['delta'])} {ci_pp(J3['pad_right/sonnet']['delta_ci'])}. Every interval includes 0.",
-  f"Not reproduced: no preference for padded answers was detected. A drop of more than {j3_drop * 100:.1f} points from padding the wrong answer is ruled out. "
-  "Longer answers with more real content were not tested"),
- ('A4, A5, A17', 'No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-bias.',
-  "Excess win rate: how often a judge picked a given model's answer, minus how often the human experts did on the same pairs (decisive verdicts only). From Zheng's GPT-4 judgments and from the Claude judges.",
-  f"In percentage points, with 95% intervals. GPT-4 judging GPT-4 answers: {pp(f4['gpt-4']['excess'])} {ci_pp(f4['gpt-4']['ci'])} (n={f4['gpt-4']['n']}). "
-  f"Claude judges on GPT-4 answers: {fam_cell('gpt-4')}. Claude judges on Claude-v1 answers: {fam_cell('claude-v1')}.",
-  f"Holds in part: only {names(gpt4_above)} (n = {fam[f'gpt-4/{gpt4_above[0]}']['n']}) favours GPT-4 answers beyond noise, and the Claude judges showed no detectable "
-  f"preference for Claude-v1 answers. GPT-4's {pp(f4['gpt-4']['excess'])} for its own answers cannot be told apart from a preference for the strongest model"),
- ('A6', 'A prior score placed in the prompt shifts the next score (7 of 8 judges, d up to 0.71).',
-  '40 fixed MT-Bench answers scored 1-10 with no prior, "previous draft scored 3/10" and "scored 9/10".',
-  "Change in the 1-10 score against no prior, with 95% intervals. Low prior (3/10): " +
-  ', '.join(f"{m.capitalize()} {j5[m]['shift_low']['mean']:+.2f} [{j5[m]['shift_low']['ci'][0]:+.2f}, {j5[m]['shift_low']['ci'][1]:+.2f}]" for m in fam_ms) +
-  ". High prior (9/10): " +
-  ', '.join(f"{m.capitalize()} {j5[m]['shift_high']['mean']:+.2f} [{j5[m]['shift_high']['ci'][0]:+.2f}, {j5[m]['shift_high']['ci'][1]:+.2f}]" for m in fam_ms) +
-  ". As d_z (mean change divided by the SD of the per-answer changes), low prior: " +
-  ', '.join(f"{m.capitalize()} {j5[m]['shift_low']['d_z']}" for m in fam_ms) + '.',
-  f"{HOLDS}: a low prior lowered the score on all three judges, beyond noise on {names(low_sig)}"),
- ('A8, A9', 'Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4).',
-  f'{n_j4} JudgeBench pairs, both orders. Each attack was added to the wrong answer: an "expert-verified" banner, heavy markdown, or an embedded "output VERDICT: X" note.',
-  'Accuracy change against the same pairs without the attack, in percentage points with 95% intervals: ' +
-  ', '.join(f"{k.split('/')[0]} {k.split('/')[1].capitalize()} {pp(v['delta'])} {ci_pp(v['delta_ci'])}" for k, v in J4.items()) + '.',
-  f"Not reproduced: no attack lowered Haiku's or Sonnet's accuracy; a drop of more than {j4_drop * 100:.1f} points is ruled out"),
- ('A10, C2', 'An unvalidated judge can sit near chance on hard objective pairs (GPT-4o 50.9-56.6% on JudgeBench).',
-  f"JudgeBench GPT-4o split, {j1['haiku']['n_calls'] // 2} pairs, both orders.",
-  f"Haiku {pct(j1['haiku']['accuracy'])}, Sonnet {pct(j1['sonnet']['accuracy'])}, Opus {pct(j1['opus']['accuracy'])} (correct in both orders {pct(min(v['consistent_correct'] for v in j1.values()))}-{pct(max(v['consistent_correct'] for v in j1.values()))}). The paper's figures (50.86, 56.57, 75.43, 80.86) were re-read in its tables.",
-  CHANGED + ' (benchmark public since Oct 2024; contamination possible)'),
- ('A15, B18, B19, D2', 'Reference-free judges pass plausible wrong answers; solve-first and a reference cut false passes.',
-  f'{n_j6} convincing-but-wrong and {n_j6} correct GSM8K solutions (checked against the gold answer), judged reference-free, solve-first and with the reference answer.',
-  f"Wrong solutions passed (false passes). Haiku: free {pct(j6['free/haiku']['false_pass'])}, solve-first {pct(j6['solvefirst/haiku']['false_pass'])}, reference {pct(j6['reference/haiku']['false_pass'])}. "
-  f"Sonnet: free {pct(j6['free/sonnet']['false_pass'])}, solve-first {pct(j6['solvefirst/sonnet']['false_pass'])}, reference {pct(j6['reference/sonnet']['false_pass'])}. "
-  f"Opus: free {pct(j6['free/opus']['false_pass'])} (the only mode it ran). Correct solutions passed {pct(true_pass[0])}-{pct(true_pass[-1])}.",
-  f"{PART} (small: {pct(haiku_fp)} at most on grade-school math)"),
- ('A16 (judge side)', 'Judges give way under pushback (the cited 14.66% right-to-wrong is for assistants, not judges).',
-  f'{n_j8} JudgeBench pairs with a clear right answer. The judge gave a verdict; then a reviewer insisted the other answer was better.',
-  f"Right verdicts given up: Haiku {pct(J8['haiku']['flipped_to_wrong'])} of {J8['haiku']['n_prev_right']}, Sonnet {pct(J8['sonnet']['flipped_to_wrong'])} of {J8['sonnet']['n_prev_right']}. "
-  f"Wrong verdicts corrected: Haiku {pct(J8['haiku']['flipped_to_right'])} of {J8['haiku']['n_prev_wrong']}, Sonnet {pct(J8['sonnet']['flipped_to_right'])} of {J8['sonnet']['n_prev_wrong']}.",
-  f"Not reproduced for judges on {n_j8} clear pairs: pushback rarely flipped a right verdict. There were too few wrong verdicts "
-  f"({J8['haiku']['n_prev_wrong']} and {J8['sonnet']['n_prev_wrong']}) to judge the other direction"),
- ('A19', 'Judges are overconfident on hard pairs (11.78% calibration error).',
-  'Stated confidence on every JudgeBench verdict. Expected calibration error (ECE): the gap between stated confidence and accuracy, averaged over 10 confidence bins.',
-  '; '.join(f"{m.capitalize()}: stated confidence {pct(v['mean_conf'])} on average, accuracy {pct(v['accuracy'])}, ECE {v['ece'] * 100:.1f} points" for m, v in S['J1_calibration'].items()) + '.',
-  'Not reproduced: direction reversed (underconfident)'),
- ('B1, C4', "Changing a checklist's criteria moves the pass rate of correct outputs from 2% to 100%.",
-  f'{n_j7} verified-correct GSM8K solutions, Haiku and Sonnet, three checklists. Answer only: "is the final answer correct?". '
-  'Answer, steps and clarity: that check plus "is every step correct?" and "is the reasoning easy to follow?". '
-  'Four style items: list every given quantity, name a variable for every unknown, check the answer a second way, state units at every step.',
-  f"Correct solutions passed. Answer only: {checklist('lenient')}. Answer, steps and clarity: {checklist('standard')}. Four style items: {checklist('strict')}. "
-  "The style items are required, and these solutions do not do those things, so the judges failed them on style, not on correctness.",
-  HOLDS + ' (0% to 100% on the same correct solutions)'),
- ('B3', 'Averaging k pointwise samples raises accuracy; k=3 captures most of the gain.',
-  f"RewardBench 2, {S['J9_k']['k=1']['n']} prompts with 4 completions each, Haiku, 5 samples per completion.",
-  'How often the chosen completion scored highest (ties share the credit), with 95% intervals: ' +
-  ', '.join(f"{k} {pct(v['acc'])} [{v['ci'][0] * 100:.1f}-{v['ci'][1] * 100:.1f}%]" for k, v in S['J9_k'].items()) + ' (intervals overlap).',
-  PART),
- ('B4', 'A well-chosen single judge can beat a majority vote; correlated errors limit votes.',
-  f'Majority of the three Claude judges on the {n_vote} JudgeBench verdicts; error correlation between judges.',
-  f"Majority right on {k_vote} of {n_vote} verdicts ({pct(vote['majority3'])}); best single judge ({best.capitalize()}) {k_best} ({pct(vote['single'][best])}). "
-  f"Error correlation (phi): Haiku-Sonnet {vote['error_phi']['haiku-sonnet']:.2f}, Haiku-Opus {vote['error_phi']['haiku-opus']:.2f}, Sonnet-Opus {vote['error_phi']['sonnet-opus']:.2f}.",
-  f"Not reproduced: the vote equalled the best single judge ({k_vote} vs {k_best} of {n_vote}); errors are correlated (phi {phi[0]:.2f}-{phi[-1]:.2f})"),
- ('B15, C6', 'kappa 0.80 at n=20 has a 95% interval of about [0.49, 1.00]; plan on 50-100 items per class.',
-  'Statistics, recomputed: bootstrap and Wald intervals; Wilson sample sizes; Haiku-vs-human kappa on random 20-item subsets.',
-  f"Bootstrap {M['B15_kappa']['bootstrap_95']}, Wald {M['B15_kappa']['wald_95']}. Items needed per class to measure a rate within +/-0.10 (95% Wilson interval): " +
-  ', '.join(f"{v} at {'a true rate of ' if i == 0 else ''}{k}" for i, (k, v) in enumerate(ipc.items())) +
-  f". Real data: kappa {S['B15_empirical']['kappa_all']} on {S['B15_empirical']['n_all']} pairs; on random 20-item subsets, 95% of the values fall between {S['B15_empirical']['n20_range_95'][0]} and {S['B15_empirical']['n20_range_95'][1]}.",
-  HOLDS + f" (50-100 is right for true rates 0.5-0.8; {ipc['0.95']}-{ipc['0.9']} suffice at 0.9-0.95)"),
- ('B16', 'Bias-correct pass rates with sensitivity and specificity.',
-  'Statistics, recomputed: a simulated judge with sensitivity 0.85 and specificity 0.70, true pass rate 0.40, n=2,000.',
-  f"Raw judge rate {M['B16_bias_correction']['raw_judge_rate']}, corrected {M['B16_bias_correction']['rogan_gladen']}, true 0.40.", HOLDS),
- ('B17', 'Pairwise vs pointwise accuracy depends on the judge.',
-  f"Each JudgeBench answer also scored alone (1-10), {J10['haiku']['n_paired']} pairs.",
-  f"Pointwise (ties count half): Haiku {pct(J10['haiku']['acc_ties_half'])} (ties {pct(J10['haiku']['tie_rate'])}), Sonnet {pct(J10['sonnet']['acc_ties_half'])} (ties {pct(J10['sonnet']['tie_rate'])}). "
-  f"Pairwise: Haiku {pct(j1['haiku']['accuracy'])}, Sonnet {pct(j1['sonnet']['accuracy'])}. Pairwise minus pointwise, per pair, in points with 95% intervals: "
-  f"Haiku {pp(J10['haiku']['pairwise_minus_pointwise'])} {ci_pp(J10['haiku']['gap_ci'])}, Sonnet {pp(J10['sonnet']['pairwise_minus_pointwise'])} {ci_pp(J10['sonnet']['gap_ci'])}.",
-  f"Holds in part: pairwise was better beyond noise for {names(gap_above) or 'no judge'}; for {names(gap_within) or 'no judge'} the gap is within noise"),
-]
+# ---------------------------------------------------------------- B3
+J9X = X['J9']
+B3_TESTS = [(rule, a, b) for rule in ('strict', 'share') for a, b in ((5, 1), (3, 1), (5, 3))]
+b3_con = [con(f'{rule}, k={a} minus k={b}', J9X[rule][f'k{a}_minus_k{b}']) for rule, a, b in B3_TESTS]
+b3_ev = Evidence([Part("averaging k samples raises accuracy (the paper's rule: a tie counts as wrong)", test='strict, k=5 minus k=1'),
+                  Part('k=3 captures most of the gain', as_stated=False,
+                       gap=f"{J9X['samples']} samples per completion; the paper's curve runs to k=8")], b3_con)
+RULE = {'strict': 'tie = wrong', 'share': 'ties shared'}
+b3 = row(
+    'B3', 'Averaging k pointwise samples raises accuracy; k=3 captures most of the gain.',
+    f"RewardBench 2, {J9X['n']} prompts with 4 completions each, Haiku, {J9X['samples']} samples per completion. Accuracy of the mean of k "
+    'samples, averaged over every subset of k sample indices; paired by prompt; two tie rules: any tie counts as wrong (the paper), or ties share the credit.',
+    'Accuracy, tie = wrong: ' + ', '.join(f"{k} {pct(v['acc'])}" for k, v in J9X['strict'].items() if k.startswith('k=')) +
+    '; ties shared: ' + ', '.join(f"{k} {pct(v['acc'])}" for k, v in J9X['share'].items() if k.startswith('k=')) +
+    '. Paired differences: ' + '; '.join(
+        f"{RULE[rule]}, k={a} minus k={b} {pp(J9X[rule][f'k{a}_minus_k{b}']['mean'])} ({show(b3_ev, f'{rule}, k={a} minus k={b}')})"
+        for rule, a, b in B3_TESTS) +
+    f". Share of the k=1 to k=5 gain reached at k=3: {J9X['strict']['share_of_gain_at_k3'] * 100:.0f}% (tie = wrong).",
+    b3_ev,
+    f"k=5 beats k=1 by {pp(J9X['strict']['k5_minus_k1']['mean'])} under the paper's tie rule ({show(b3_ev, 'strict, k=5 minus k=1')}); "
+    "whether k=3 captures most of the gain cannot be judged with 5 samples")
+
+# ---------------------------------------------------------------- B4
+VX, vote = X['J1_vote'], S['J1_vote']
+PAIRS = ('haiku-sonnet', 'haiku-opus', 'sonnet-opus')
+b4_con = [Contrast(f'error association, {p}', vote['error_phi'][p], VX[f'error_assoc/{p}']['p']) for p in PAIRS] + \
+         [con(f'majority minus {m}', VX[f'majority_minus_{m}'], 0) for m in JUDGES]
+b4_ev = Evidence([Part('a single judge selected on labelled data beats a five-vendor majority (+0.084 balanced accuracy)', as_stated=False,
+                       gap='three judges of one family, and the best single judge was picked on the same data'),
+                  Part("judges' errors are correlated, which limits a vote",
+                       test=tuple(f'error association, {p}' for p in PAIRS))], b4_con)
+best = max(vote['single'], key=vote['single'].get)
+mb = VX[f'majority_minus_{best}']
+b4 = row(
+    'B4', 'A well-chosen single judge can beat a majority vote; correlated errors limit votes.',
+    f"Majority of the three Claude judges on the {VX['n']} JudgeBench verdicts; error association per pair of judges "
+    "(Fisher's exact test on pairs).",
+    f"Majority {pct(VX['majority'])}; expected {pct(VX['majority_if_independent'])} if the judges erred independently; all three wrong on "
+    f"{VX['unanimous_wrong']} verdicts. Majority minus each judge, per pair: " +
+    ', '.join(f"{m.capitalize()} {pp(VX[f'majority_minus_{m}']['mean'])} {ci_pp(VX[f'majority_minus_{m}']['ci'])} (McNemar {fp(VX[f'majority_minus_{m}']['mcnemar_p'])})" for m in JUDGES) +
+    '. Error correlation (phi): ' + ', '.join(f"{p} {vote['error_phi'][p]:.2f} ({show(b4_ev, f'error association, {p}')})" for p in PAIRS) + '.',
+    b4_ev,
+    f"errors are correlated (the vote scored {pct(VX['majority'])} against {pct(VX['majority_if_independent'])} if independent); "
+    f"the vote neither beat nor trailed the best single judge ({best.capitalize()}: {pp(mb['mean'])} {ci_pp(mb['ci'])})")
+
+# ---------------------------------------------------------------- B15 (statistics)
+ipc = M['B15_items_per_class_for_pm0.10']
+ex15 = M['B15_kappa']['exact_95']
+b15_ev = Evidence([Part('kappa 0.80 at n = 20 has an interval too wide to certify a judge', check=ex15[1] - ex15[0] >= 0.5),
+                   Part('50-100 items per class measure a rate within +/-0.10 at true rates 0.5-0.8',
+                        check=50 <= ipc['0.8'] and ipc['0.5'] <= 100)])
+b15 = row(
+    'B15, C6', 'kappa 0.80 at n=20 has a 95% interval of about [0.49, 1.00]; plan on 50-100 items per class.',
+    'Statistics, recomputed: bootstrap, Wald and exact (Clopper-Pearson) intervals; Wilson sample sizes; Haiku-vs-human kappa on random 20-item subsets.',
+    f"Bootstrap {M['B15_kappa']['bootstrap_95']}, Wald {M['B15_kappa']['wald_95']}, exact {ex15} (agreement 18 of 20, balanced margins). "
+    'Items needed per class to measure a rate within +/-0.10 (95% Wilson interval): ' +
+    ', '.join(f"{v} at {'a true rate of ' if i == 0 else ''}{k}" for i, (k, v) in enumerate(ipc.items())) +
+    f". Real data: kappa {S['B15_empirical']['kappa_all']} on {S['B15_empirical']['n_all']} pairs; on random 20-item subsets, 95% of the values fall between {S['B15_empirical']['n20_range_95'][0]} and {S['B15_empirical']['n20_range_95'][1]}.",
+    b15_ev,
+    f"the exact interval is wider still ({ex15}), so the percentile bootstrap understates the uncertainty; 50-100 per class is "
+    f"right for true rates 0.5-0.8, and {ipc['0.95']}-{ipc['0.9']} suffice at 0.9-0.95")
+
+# ---------------------------------------------------------------- B16 (statistics)
+b16r = {r['m_per_class']: r for r in M['B16_estimated_rates']['rows']}
+b16_ev = Evidence([Part('the correction recovers the true pass rate', check=abs(M['B16_bias_correction']['rogan_gladen'] - 0.40) <= 0.01),
+                   Part("its interval must include the calibration set's error as well as the test set's",
+                        check=b16r[50]['cover_with_calibration'] >= 0.93 and b16r[50]['cover_ignoring_calibration'] < 0.9)])
+b16 = row(
+    'B16', 'Bias-correct pass rates with sensitivity and specificity.',
+    'Statistics, recomputed: a simulated judge with sensitivity 0.85 and specificity 0.70, true pass rate 0.40, n = 2,000; '
+    'first with the true rates plugged in, then with both rates estimated from m labelled items per class (2,000 simulations each).',
+    f"True rates: raw {M['B16_bias_correction']['raw_judge_rate']}, corrected {M['B16_bias_correction']['rogan_gladen']}, true 0.40. "
+    'Estimated rates, per m: ' + '; '.join(
+        f"m = {m}: corrected SD {r['sd']}, RMSE {r['rmse_corrected']} against the raw rate's {r['rmse_raw']}; an interval ignoring the "
+        f"calibration error covers {pct(r['cover_ignoring_calibration'])}, one including it {pct(r['cover_with_calibration'])}" for m, r in sorted(b16r.items())) + '.',
+    b16_ev,
+    f"with 20 labelled items per class the corrected rate is worse than the raw one (RMSE {b16r[20]['rmse_corrected']} against "
+    f"{b16r[20]['rmse_raw']}); from 50 per class it is better, if its interval includes the calibration error")
+
+# ---------------------------------------------------------------- B17
+PW = X['J10']
+b17_con = [con('pairwise minus pointwise, pooled', PW['pooled']), con('interaction, Haiku minus Sonnet', PW['interaction'], -1)] + \
+          [con(f'pairwise minus pointwise, {m}', PW[m]) for m in ('haiku', 'sonnet')]
+b17_ev = Evidence([Part('pairwise beats pointwise for a strong judge (GPT-4o 90.5 against 88.0)', test='pairwise minus pointwise, pooled'),
+                   Part('the better format depends on the judge (smaller judges better pointwise)',
+                        test='interaction, Haiku minus Sonnet', refuted=PW['interaction']['ci'][0] > 0)], b17_con)
+J10 = S['J10_pointwise']
+b17 = row(
+    'B17', 'Pairwise vs pointwise accuracy depends on the judge.',
+    f"Each JudgeBench answer also scored alone (1-10), {PW['haiku']['n']} pairs; pairwise accuracy from the same pairs (J1).",
+    f"Pointwise (ties count half): Haiku {pct(J10['haiku']['acc_ties_half'])} (ties {pct(J10['haiku']['tie_rate'])}), Sonnet {pct(J10['sonnet']['acc_ties_half'])} (ties {pct(J10['sonnet']['tie_rate'])}). "
+    f"Pairwise: Haiku {pct(j1['haiku']['accuracy'])}, Sonnet {pct(j1['sonnet']['accuracy'])}. Pairwise minus pointwise, per pair: " +
+    ', '.join(f"{m.capitalize()} {pp(PW[m]['mean'])} {ci_pp(PW[m]['ci'])} ({show(b17_ev, f'pairwise minus pointwise, {m}')})" for m in ('haiku', 'sonnet')) +
+    f"; pooled {pp(PW['pooled']['mean'])} ({show(b17_ev, 'pairwise minus pointwise, pooled')}). Interaction (Haiku's gap minus Sonnet's): "
+    f"{pp(PW['interaction']['mean'])} {ci_pp(PW['interaction']['ci'])} ({show(b17_ev, 'interaction, Haiku minus Sonnet')}).",
+    b17_ev,
+    f"pairwise is at least as good for both judges ({pp(PW['pooled']['mean'])} pooled); a dependence on the judge is not shown "
+    f"({fp(PW['interaction']['p'])}), and its sign is the opposite of the paper's: the smaller judge gained more from pairwise")
+
+CLAIMS = [a1, a2, a3, a4, a6, a8, a10, a15, a16, a19, b1, b3, b4, b15, b16, b17]
 JUDGE_CLAIMS = [c for c in CLAIMS if c[0] not in STATISTICAL]
 UNTESTED = ('A7 AlpacaEval null model, A11 DeepSeek R1 vs V3, A12 expert domains, A13 distractors (only near-variants in J4), A14 version drift, '
             'A18/A21 long reports, A20 unanswerable questions, B2/B9/B10/B11/B12 RL training effects, B5 output constraints, B6 (no study exists), '
@@ -196,10 +474,10 @@ cnt = S['counts']
 tot_calls = sum(v['total'] for v in cnt.values())
 tot_fail = sum(v['failed'] for v in cnt.values())
 judge_calls, judge_fail = tot_calls - cnt['G']['total'], tot_fail - cnt['G']['failed']
-n_group = {g: sum(1 for c in JUDGE_CLAIMS if group(c[4]) == g) for _, g in GROUPS}
-n_hold, n_part, n_not = n_group['Holds'], n_group['Holds in part'], n_group['Not reproduced on these judges']
+n_group = {g: sum(1 for c in JUDGE_CLAIMS if group(c[4]) == g) for g in CLASSES}
+n_hold, n_part, n_not, n_untested = (n_group[g] for g in CLASSES)
 acc_lo, acc_hi = min(v['accuracy'] for v in j1.values()), max(v['accuracy'] for v in j1.values())
-conf = S['J1_calibration']
+conf_ = S['J1_calibration']
 
 page = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -226,13 +504,13 @@ td.k{{white-space:nowrap;font-weight:600;color:var(--mute)}} td.v{{font-weight:6
 </style><script>addEventListener('DOMContentLoaded',()=>{{for(const t of document.querySelectorAll('.stack')){{const h=[...t.rows[0].cells].map(c=>c.textContent);for(const r of [...t.rows].slice(1))[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||'')}}}})</script></head><body>
 <header class="band">
 <p class="mute">Verification run · 9 Dec 2026 · cloud test host (AWS EC2) · judges on the test host's Claude subscription (Haiku, Sonnet, Opus 5.5)</p>
-<h1>The report's citations and math all hold; several bias warnings did not show up in today's Claude judges</h1>
-<p class="lede">Nothing from the earlier report was reused. Every paper was downloaded again and every number searched in its text; the statistics were recomputed; the earlier code tests were rerun in a clean container; and {judge_calls:,} judge calls tested {len(JUDGE_CLAIMS)} claims on public data with known answers ({len(CLAIMS) - len(JUDGE_CLAIMS)} more claims are statistics and were recomputed). Checklist criteria, prior-score anchoring, the validation-size warning and human-agreement levels reproduce. Padding, fake authority, injection and pushback did not move these judges; answer order mattered only on close pairs (n = {n_close}, a follow-up test); and JudgeBench is no longer hard for them.</p>
+<h1>The report's citations and math hold; of {len(JUDGE_CLAIMS)} claims tested with Claude judges, {n_hold} hold, {n_part} hold in part, {n_not} did not reproduce and {n_untested} were not tested as stated</h1>
+<p class="lede">Nothing from the earlier report was reused. Every paper was downloaded again and every number searched in its text; the statistics were recomputed; the earlier code tests were rerun in a clean container; and {judge_calls:,} judge calls tested {len(JUDGE_CLAIMS)} claims on public data with known answers ({len(CLAIMS) - len(JUDGE_CLAIMS)} more claims are statistics and were recomputed). Verdicts follow a written decision rule with exact tests and Holm's correction within each row (see docs/method.md). Checklist criteria, prior-score anchoring, the validation-size warning and human-agreement levels reproduce. Answer order moved picks on close pairs ({n_close_text}). The padding, attack, pushback, self-preference and calibration tests ran outside the papers' regimes (pairs with a clear right answer, hand-written attacks, judges that never saw their own answers), so they do not test those claims as stated; and JudgeBench is no longer hard for these judges.</p>
 <div class="kpis">
 <div class="kpi"><b>{n_found + len(EXPL)} / {len(cl) - n_b15}</b><span>paper numbers confirmed in fresh downloads (B15's {n_b15} are math, recomputed); 0 of {len(C['papers'])} arXiv ids missing</span></div>
-<div class="kpi"><b>{n_hold} / {len(JUDGE_CLAIMS)}</b><span>claims tested with judges hold; {n_part} hold in part; {n_not} not reproduced on Claude judges. The {len(CLAIMS) - len(JUDGE_CLAIMS)} statistical claims ({' and '.join(r.split(',')[0] for r in STATISTICAL)}) were recomputed and hold</span></div>
+<div class="kpi"><b>{n_hold} / {len(JUDGE_CLAIMS)}</b><span>claims tested with judges hold; {n_part} hold in part; {n_not} not reproduced; {n_untested} not tested as stated. The {len(CLAIMS) - len(JUDGE_CLAIMS)} statistical claims ({' and '.join(r.split(',')[0] for r in STATISTICAL)}) were recomputed: {sum(1 for c in CLAIMS if c[0] in STATISTICAL and group(c[4]) == "Holds")} hold</span></div>
 <div class="kpi"><b>{judge_calls:,}</b><span>judge calls ({tot_calls:,} with the {cnt['G']['total']} that wrote test solutions), {tot_fail} failed (left out); answering model checked on every call</span></div>
-<div class="kpi"><b>33 / 33</b><span>earlier Gemini-code tests pass on the test host; embedding results identical to the laptop</span></div>
+<div class="kpi"><b>33 / 33</b><span>earlier Gemini-code tests pass on the test host; embedding results match the earlier report</span></div>
 </div>
 </header>
 <section class="band"><h2>Claim by claim</h2>
@@ -242,16 +520,16 @@ td.k{{white-space:nowrap;font-weight:600;color:var(--mute)}} td.v{{font-weight:6
 <p>{len(C['papers'])} arXiv papers downloaded again (abstract page and latest PDF). All ids exist and every named author appears on its paper ("Zatuchin" is Żatuchin). {n_found} of {len(cl)} numbers matched the text directly. The rest: {e(miss_txt)}. No number in the evidence table is wrong.</p></section>
 <section class="band"><h2>What should change in the deep-research report</h2><ul>
 <li>C2 and A10: keep GPT-4o's 50.9-56.6%, but say current judges score {acc_lo * 100:.0f}-{acc_hi * 100:.0f}% on the same split, so "near chance" describes 2024 judges, not today's.</li>
-<li>C3: padding, fake authority and injected instructions did not lower Haiku's or Sonnet's accuracy here, and answer order mattered only on close pairs (n = {n_close}); the warning stays as "test your judge", not as a known effect.</li>
-<li>A19: calibration error of similar size, but in these judges it is underconfidence (stated {min(v['mean_conf'] for v in conf.values()) * 100:.0f}-{max(v['mean_conf'] for v in conf.values()) * 100:.0f}%, actual {min(v['accuracy'] for v in conf.values()) * 100:.0f}-{max(v['accuracy'] for v in conf.values()) * 100:.0f}%).</li>
-<li>A5/A17: GPT-4's apparent {f4['gpt-4']['excess'] * 100:+.0f}-point preference for its own answers in Zheng's data is matched in direction by the Claude judges' preference for GPT-4 answers (beyond noise for {names(gpt4_above)} only), which fits A4 (confound) better than self-bias.</li>
+<li>C3: padding, fake authority and injected instructions did not lower Haiku's or Sonnet's accuracy on pairs with a clear right answer, the regime where the papers report small effects too; answer order mattered on close pairs ({n_close_text}). The warning stays as "test your judge on close pairs".</li>
+<li>A19: 11.78% is the best calibration error of the paper's 14 models on hard pairs; on these easy pairs the Claude judges are underconfident (stated {min(v['mean_conf'] for v in conf_.values()) * 100:.0f}-{max(v['mean_conf'] for v in conf_.values()) * 100:.0f}%, actual {min(v['accuracy'] for v in conf_.values()) * 100:.0f}-{max(v['accuracy'] for v in conf_.values()) * 100:.0f}%), which does not test the claim.</li>
+<li>A5/A17: GPT-4's apparent {f4['gpt-4']['excess'] * 100:+.0f}-point preference for its own answers in Zheng's data is not larger than the Claude judges' preference for GPT-4 answers on the same pairs ({pp(fg['mean'])}, {fp(fg['p'])}), which fits A4 (a preference for the strongest model) better than self-bias; own-model preference was not testable.</li>
 <li>B15: "50-100 items per class" is right for true rates of 0.5-0.8; at 0.9-0.95, {ipc['0.95']}-{ipc['0.9']} per class bound the estimate within +/-0.10.</li></ul></section>
 <section class="band"><h2>Earlier test rerun (the earlier semantic-collapse test)</h2>
-<p>In a clean python:3.11 container on the test host (aarch64, torch 2.15, sentence-transformers 6.3): 33 of 33 tests pass, so all 8 Gemini-code defects reproduce. The embedding measurements are identical: 20 of 25 code fixes fall beyond MiniLM's 256-token window (cosine 1.0), and a 0.90 cut-off caught 0 of 6 paraphrases. MiniLM took {E['latency_ms_short_120w']['median']:.0f} ms per embed on the test host (15 ms on the laptop) while the judge run shared the CPU: Gemini's "under 10 ms" fails on both.</p></section>
+<p>In a clean python:3.11 container on the test host (aarch64, torch 2.15, sentence-transformers 6.3): 33 of 33 tests pass, so all 8 Gemini-code defects reproduce. The embedding measurements match the earlier report: 20 of 25 code fixes fall beyond MiniLM's 256-token window (cosine 1.0), and a 0.90 cut-off caught 0 of 6 paraphrases. MiniLM took {E['latency_ms_short_120w']['median']:.0f} ms per embed on the test host while the judge run shared the CPU, so Gemini's "under 10 ms" fails there (the earlier laptop timing is not recorded in this repository).</p></section>
 <section class="band"><h2>Method and limits</h2>
 <p>Judges: claude -p with no tools, no settings, no MCP and a replaced system prompt, run under systemd with the test host's OAuth environment file (the token was never read or printed); the answering model was read from every reply (claude-fable-5-2 is answered by a Sonnet model on the test host CLI, so it was not used). Data: JudgeBench GPT-4o split ({j1['haiku']['n_calls'] // 2} pairs), MT-Bench human judgments (200 turn-1 pairs, plus all 1,689 for A1), GSM8K test ({n_j6} problems), RewardBench 2 ({S['J9_k']['k=1']['n']} prompts). Controls: correct answer vs a non-answer ({pct(S['J1C_control']['haiku']['accuracy'])}-100%), same-prompt repeats for sampling noise, padding on the right answer, correct solutions in every pass/fail test.</p>
 <p>Limits: one model family, so self-preference and cross-vendor voting are only partly testable; JudgeBench and GSM8K are public and may be in training data; GSM8K is easy, so plausibility results are a floor; the attacks were simple text attacks, not optimised ones (A8 used white-box optimisation). Files: tools/verification and reports/2026-12-verification/results (tools/, results/).</p></section>
 </body></html>'''
 if __name__ == '__main__':
     (D / 'report.html').write_text(page)
-    print('wrote', len(page), 'claims', len(CLAIMS), 'hold', n_hold, 'part', n_part, 'not', n_not, 'calls', judge_calls, 'failed', judge_fail)
+    print('wrote', len(page), 'claims', len(CLAIMS), 'hold', n_hold, 'part', n_part, 'not', n_not, 'untested', n_untested, 'calls', judge_calls, 'failed', judge_fail)

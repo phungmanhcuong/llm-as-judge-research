@@ -18,7 +18,9 @@ MODELS = {'haiku': 'claude-haiku-5-5', 'sonnet': 'claude-sonnet-5-5', 'opus': 'c
 CACHE = Path('results/cache')
 CACHE.mkdir(parents=True, exist_ok=True)
 HOME = str(Path('home').resolve())
-LIMIT_RE = re.compile(r'rate[ _-]?limit|session limit|usage limit|overloaded|429', re.I)
+# the CLI's limit lines start "You've hit your <session, weekly or model> limit" or "You've reached your"
+LIMIT_RE = re.compile(r"rate[ _-]?limit|session limit|usage limit|overloaded|429|you.ve (hit|reached) your"
+                      r"|out of usage", re.I)
 _lock = threading.Lock()
 STATS = {'calls': 0, 'cached': 0, 'errors': 0, 'mismatch': 0}
 

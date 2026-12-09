@@ -109,7 +109,7 @@ def test_bootstrap_diff_is_paired():
     assert ideas.bootstrap_diff([(1.0, 1.0), (1.0, 0.0)]) == [0.0, 1.0]
     pairs = [(1.0, 0.0)] * 30 + [(0.0, 0.0)] * 70
     lo, hi = ideas.bootstrap_diff(pairs)
-    assert 0.2 <= lo <= 0.23 and 0.38 <= hi <= 0.41  # about 0.3 +- 1.96 * 0.046
+    assert (lo, hi) == (0.21, 0.39)  # seeded; about 0.3 +- 1.96 * 0.046
     assert ideas.bootstrap_diff(pairs) == [lo, hi]
 
 
@@ -280,3 +280,15 @@ def test_main_stops_on_a_usage_limit(work, monkeypatch, capsys):
     assert ran == ["E2"]  # the later experiment is not started
     out = capsys.readouterr().out
     assert "STOPPED: usage limit: session limit" in out and "END" not in out
+
+
+def test_e1_tests_split_pairs_by_rank_and_correct_across_judges(work):
+    # ids carry the index in the whole pool, not the rank among close pairs: hs3close-900 is the second close pair
+    rows = []
+    for k, pid in enumerate(["hs3close-5", "hs3close-900", "hs3close-1200"]):
+        rows += e1(pid, 0, "A", "A") + e1(pid, 1, "A", "A")  # follows the position: order flips 1, retest 0
+    t = ideas.e1_tests([c for c in rows if ideas.usable(c)], judges=("haiku",), n_first=2)
+    assert t["exploratory"]["haiku"]["n"] == 2 and t["confirmatory"]["haiku"]["n"] == 1
+    assert t["all"]["haiku"]["mean"] == 1.0 and t["all"]["haiku"]["p"] == 0.25  # 3 of 3 up: 2 of 8 sign patterns
+    assert t["all"]["haiku"]["holm"] == 0.25 and t["all"]["pooled"]["n"] == 3
+    assert t["slot_first_minus_half"]["haiku"]["mean"] == 0.5  # always picked the first-shown response
