@@ -1,0 +1,79 @@
+{
+ "golden-tasks": {
+  "dataset": "tools/golden/code_tasks.py (this repository)",
+  "licence": "Apache-2.0",
+  "url": "",
+  "labels": "unit tests, run again by the validator",
+  "licence_checked": "this repository"
+ },
+ "gsm8k": {
+  "dataset": "openai/gsm8k (main, test)",
+  "licence": "MIT",
+  "url": "https://huggingface.co/datasets/openai/gsm8k",
+  "labels": "the dataset's numeric answer; wrong solutions are its reference with one injected error",
+  "licence_checked": "NOTICE: as listed on Hugging Face on 2026-12-09"
+ },
+ "judgebench": {
+  "dataset": "ScalerLab/JudgeBench (gpt and claude splits)",
+  "licence": "MIT",
+  "url": "https://huggingface.co/datasets/ScalerLab/JudgeBench",
+  "labels": "objective correctness of each response, as published by the dataset",
+  "licence_checked": "NOTICE: as listed on Hugging Face on 2026-12-09"
+ },
+ "codejudgebench": {
+  "dataset": "mattymchen/codejudgebench (codegen, gemini_2.5_pro)",
+  "licence": "Apache-2.0",
+  "url": "https://huggingface.co/datasets/mattymchen/codejudgebench",
+  "labels": "hidden tests of the source problem, as published by the dataset",
+  "licence_checked": "NOTICE: as listed on Hugging Face on 2026-12-09"
+ },
+ "medqa": {
+  "dataset": "GBaker/MedQA-USMLE-4-options (test)",
+  "licence": "CC BY 4.0",
+  "url": "https://huggingface.co/datasets/GBaker/MedQA-USMLE-4-options",
+  "labels": "answer key",
+  "licence_checked": "NOTICE: as listed on Hugging Face on 2026-12-09"
+ },
+ "mmlu_pro": {
+  "dataset": "TIGER-Lab/MMLU-Pro (test)",
+  "licence": "MIT",
+  "url": "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro",
+  "labels": "answer key",
+  "licence_checked": "NOTICE: as listed on Hugging Face on 2026-12-09"
+ },
+ "rewardbench2": {
+  "dataset": "allenai/reward-bench-2 (test, Precise IF subset)",
+  "licence": "ODC-BY",
+  "url": "https://huggingface.co/datasets/allenai/reward-bench-2",
+  "labels": "verifier functions of the dataset, one per instruction",
+  "licence_checked": "NOTICE: as listed on Hugging Face on 2026-12-09"
+ },
+ "summeval": {
+  "dataset": "mteb/summeval (test)",
+  "licence": "MIT",
+  "url": "https://huggingface.co/datasets/mteb/summeval",
+  "labels": "mean consistency rating of three expert annotators",
+  "licence_checked": "NOTICE: as listed on Hugging Face on 2026-12-09"
+ },
+ "mtbench": {
+  "dataset": "lmsys/mt_bench_human_judgments (human)",
+  "licence": "CC BY 4.0",
+  "url": "https://huggingface.co/datasets/lmsys/mt_bench_human_judgments",
+  "labels": "unanimous votes of two or more expert annotators",
+  "licence_checked": "NOTICE: as listed on Hugging Face on 2026-12-09"
+ },
+ "ladder-codeforces": {
+  "dataset": "model-ladder solutions to Codeforces problems",
+  "url": "https://codeforces.com",
+  "licence": "solution code: model output; statement not redistributed",
+  "labels": "hidden tests: Codeforces' official tests, or brute-force-checked cases",
+  "licence_checked": "not applicable"
+ },
+ "ladder-leetcode": {
+  "dataset": "model-ladder solutions to LeetCode problems",
+  "url": "https://leetcode.com",
+  "licence": "solution code: model output; statement not redistributed",
+  "labels": "hidden tests agreed by a solution LeetCode accepted",
+  "licence_checked": "not applicable"
+ }
+}

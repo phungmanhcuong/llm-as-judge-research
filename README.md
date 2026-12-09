@@ -107,6 +107,7 @@ GSM8K and RewardBench 2. Two more claims (B15, B16) are statistics and were reco
 | [Method](docs/method.md) | How the review rounds ran, the planted-error control, how leads became findings |
 | [Reproduce](docs/reproduce.md) | Commands to rerun the analysis, the citation check and the judge experiments |
 | [Results format](docs/results-format.md) | The fields of every result file |
+| [Golden dataset](docs/golden-dataset.md) | Judge test items whose labels come from tests, answer keys, expert votes or construction; runner and scorer |
 | [Sources](sources.md) | The 51 papers, with the findings that cite each one |
 | [Related work](docs/related-work.md) | Benchmarks, judge models and statistics tools close to this repository, and what is used from each |
 | [September reports](reports/2026-09/) | Judge standards for [code](reports/2026-09/code-judge-standard.md) and [legal documents](reports/2026-09/legal-judge-standard.md), [judge model strength](reports/2026-09/judge-model-strength.md), [rubric induction](reports/2026-09/rubric-induction.md), [industry practice](reports/2026-09/judge-industry-practice.md) |
