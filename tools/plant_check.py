@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # (name, test selector, file, old text, new text)
 PLANTS = [
-    ("broken link", "test_links_and_images_resolve", "README.md", "\n[method](docs/method.md).\n", "\n[method](docs/methods.md).\n"),
+    ("broken link", "test_links_and_images_resolve", "README.md", "Details: [method](docs/method.md).", "Details: [method](docs/methods.md)."),
     ("wrong number in the README", "test_readme_numbers_equal_the_result_files", "README.md",
      "2.3-5.1% of verdicts flip", "2.3-5.8% of verdicts flip"),
     ("result changed, page not rebuilt", "test_generated_docs_are_up_to_date",

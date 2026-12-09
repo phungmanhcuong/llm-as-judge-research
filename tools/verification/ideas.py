@@ -182,13 +182,12 @@ def analyze() -> dict:
         vc = [c for c in e2 if c["model"] == m and c.get("verdict") in ("A", "B")]
         per = domains.per_item([dict(c, variant="x") for c in vc], "x")  # pair -> share right over both orders
         cf = flips_clear(vc)
-        j1m = [c for c in j1_all if c["model"] == m and c.get("verdict") in ("A", "B")]
+        j1f = flips_clear([c for c in j1_all if c["model"] == m and c.get("verdict") in ("A", "B")])
         res["E2_judgebench_claude"][m] = {"n_calls": len(vc), "n_pairs": len(per),
                                           "acc": round(sum(per.values()) / len(per), 3) if per else None,
                                           "ci_pairs": domains.boot(list(per.values())),
                                           "order_flip": round(sum(cf) / len(cf), 3) if cf else None,
-                                          "j1_gpt_split_order_flip": (round(sum(flips_clear(j1m)) / len(flips_clear(j1m)), 3)
-                                                                      if j1m else None)}
+                                          "j1_gpt_split_order_flip": round(sum(j1f) / len(j1f), 3) if j1f else None}
     e3 = [c for c in rows("E3") if usable(c)]
     j1 = j1_all
     base = {(c["id"], c["order"]): c["verdict"] for c in j1 if c["model"] == "opus" and c.get("verdict") in ("A", "B")}

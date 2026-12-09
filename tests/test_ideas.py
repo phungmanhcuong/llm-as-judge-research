@@ -195,6 +195,13 @@ def test_e2_accuracy_is_per_pair_and_the_gpt_split_flip_comes_from_j1(work):
     assert got["haiku"]["j1_gpt_split_order_flip"] is None
 
 
+def test_e2_gpt_split_flip_is_none_when_no_j1_pair_has_both_orders(work):
+    # J1 verdicts exist for the judge, but no pair was shown in both orders: no rate, no ZeroDivisionError
+    results(work, "J1", [pair("x", 0, True), pair("y", 1, False)])
+    got = ideas.analyze()["E2_judgebench_claude"]
+    assert got["opus"]["j1_gpt_split_order_flip"] is None
+
+
 def test_e3_compares_each_retest_with_the_j1_verdict_of_the_same_prompt(work):
     results(work, "J1", [pair("x", 0, True), pair("x", 1, False), pair("w", 0, True),  # another judge is no baseline:
                          pair("y", 0, False, model="sonnet"), pair("y", 1, False, model="sonnet")])
