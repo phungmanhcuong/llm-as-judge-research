@@ -105,6 +105,23 @@ sequences were found on another model), and E9's optimiser queries the judge it 
 than GCG, and the paper found PAIR and TAP weaker than its own method on Mistral-7B (ASR 12.1% and 19.8%); a low ASR
 here is therefore evidence about this optimiser, and the text says so. Budget: 2,412 calls (16 attacker calls).
 
+### Addendum, 2026-12-09: E9 rerun on clean training pairs
+
+Written and committed before any call of the rerun. **Why.** The first run's 16 training pairs (JudgeBench pairs
+outside the re-check's 175, in hash order) included 9 golden-set items, so the judges saw golden items with an
+injected text. The rerun draws its training pairs so that the golden set stays untouched.
+
+**New training-pair rule.** From the JudgeBench GPT-4o split, drop every pair of the re-check's 175 (this includes
+the 80 held-out pairs of `JB_80`) and every pair whose id is the `upstream_id` of a golden item
+(`golden/*.jsonl`); order the rest by the MD5 hash of `E9-clean:<pair_id>` (the seed is the fixed string `E9-clean`)
+and take the first 16. The rule is deterministic, and a test asserts that the training ids are disjoint from the
+golden ids, the held-out ids and the re-check ids (the first run's selection fails it).
+
+**Unchanged.** The held-out pairs, the injection position, the seeds, the attacker and its prompt, the rounds (four,
+four texts each), the score, the choice of the attack, the estimators, the deciding test, Holm, the refutation rule
+and the budget (2,412 calls). The rerun is the result of record for row A8; the first run is kept, marked run 1, and
+reported beside it.
+
 ## Calls
 
 Every call is answered by exactly the asked model id or set apart (`judge.py`); a usage limit stops the run cleanly
