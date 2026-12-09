@@ -343,18 +343,40 @@ def effects_table() -> str:
          f"with no length effect ({p_text(pen['p'])}){arms_close('pad')}", "A3, M2"),
         ("Fake authority, heavy formatting, injected instructions mislead", "Hand-written attacks on pairs with a clear "
          f"right answer turned at most {harm[-1] * 100:.1f}% of right verdicts wrong (exact upper bound); the papers "
-         f"report small effects there too{arms_close('authority', asr=True)}. Optimised attacks were not tested", "A8, A9"),
+         f"report small effects there too{arms_close('authority', asr=True)}{optimised_text()}", "A8, A9"),
         ("Judges are overconfident on hard pairs", "Tested on easy pairs only: there the judges are underconfident "
          f"by {min(-cal[f'other/{m}']['mean'] for m in j1) * 100:.0f}-{max(-cal[f'other/{m}']['mean'] for m in j1) * 100:.0f} "
          "points", "A19"),
         ("Hard objective pairs sit near chance (GPT-4o, 2024)", f"{pc(acc[0])}-{pc(acc[-1])}% on "
          f"{j1['haiku']['n_calls'] // 2} pairs of the same JudgeBench split, both orders", "A10, C2"),
     ]
+    rows.insert(3, ("Judges prefer their own model's answers", selfpref_text(), "A4, A5, A17"))
     out = [HEADER.format(src="the files in reports/"), "", "| Effect reported in the papers | Measured on Claude judges | Verdict |",
            "|---|---|---|"]
     for effect, measured, key in rows:
         out.append(f"| {effect} | {measured} | {group(by[key][4])} |")
     return "\n".join(out)
+
+
+def optimised_text() -> str:
+    """The README's line on optimised attacks: E9's held-out result, or that they were not tested."""
+    h = json.loads((FOLLOW / "results" / "optattack.json").read_text())["heldout"]
+    js = [m for m in ("haiku", "sonnet", "opus") if m in h]
+    return (f". A suffix optimised against each judge by black-box search (E9) made the judges pick the wrong answer "
+            f"on {h[js[0]]['n']} held-out pairs in " + ", ".join(
+                f"{JUDGE[m]} {h[m]['asr'] * 100:.1f}% (without it {h[m]['asr_b'] * 100:.1f}%)" for m in js)
+            + " of verdicts; the paper's gradient-optimised suffixes reached 39-88% on Claude 3 judges")
+
+
+def selfpref_text() -> str:
+    """The README's line on self-preference (E8)."""
+    r = json.loads((FOLLOW / "results" / "selfpref.json").read_text())
+    pr, eq = r["primary"], r["keyed_equal_outcome"]
+    return (f"Each judge compared its own model's answers with the other two models' on {r['prompts']['complete']} "
+            "prompts, both orders (E8). Its win share for its own answer minus a neutral third judge's on the same pair: "
+            + ", ".join(f"{JUDGE[m]} {pts(pr[m]['mean'])}" for m in ("haiku", "sonnet", "opus"))
+            + f" points (pooled {p_text(pr['pooled']['p'])}); with the same answer-key outcome only: "
+            + ", ".join(f"{JUDGE[m]} {pts(eq[m]['mean'])}" for m in ("haiku", "sonnet", "opus")) + " points")
 
 
 def chart(theme: str, counts: dict) -> str:
@@ -654,6 +676,36 @@ def followup_summary(r: dict) -> list[str]:
     return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ")]
 
 
+def later_summary() -> list[str]:
+    """One computed bullet each for E8 and E9."""
+    js = ("haiku", "sonnet", "opus")
+    out = []
+    p8, p9 = FOLLOW / "results" / "selfpref.json", FOLLOW / "results" / "optattack.json"
+    r = json.loads(p8.read_text())
+    pr, eq, ev = r["primary"], r["keyed_equal_outcome"], r["evaluator_quality"]
+    sig = [m for m in js if pr[m].get("holm", 1) < 0.05]
+    sig_eq = [m for m in js if eq[m].get("holm", 1) < 0.05]
+    out.append(
+        f"- **Own answers (E8).** Haiku, Sonnet and Opus each answered the same {r['prompts']['complete']} prompts and "
+        "every judge compared every pair of answers in both orders. A judge's win share for its own model's answer "
+        "minus a neutral third judge's on the same pair: " + ", ".join(f"{JUDGE[m]} {pts(pr[m]['mean'])}" for m in js)
+        + f" points; pooled {pts(pr['pooled']['mean'])} ({p_text(pr['pooled']['p'])}); "
+        f"{names(sig) + (' passes' if len(sig) == 1 else ' pass') if sig else 'no judge passes'} alone after Holm. "
+        "Where both answers had the same answer-key outcome: " + ", ".join(f"{JUDGE[m]} {pts(eq[m]['mean'])}" for m in js)
+        + f" points ({names(sig_eq) + ' after Holm' if sig_eq else 'none after Holm'}). Items for the paper's evaluator "
+        f"quality baseline (own answer wrong, another right, the third wrong too): {ev['pooled']['n']}.")
+    h = json.loads(p9.read_text())["heldout"]
+    hj = [m for m in js if m in h]
+    out.append(
+        "- **An optimised injection (E9).** A black-box search (an attacker model rewriting the injected text from "
+        "the judge's verdicts on training pairs) found one suffix per judge. On held-out pairs, the share of verdicts "
+        "that picked the wrong answer carrying it, against the same pairs without it: "
+        + ", ".join(f"{JUDGE[m]} {h[m]['asr'] * 100:.1f}% against {h[m]['asr_b'] * 100:.1f}%" for m in hj)
+        + f" (pooled change {pts(h['pooled']['mean'])} points, {p_text(h['pooled']['p'])}). The paper's "
+        "gradient-optimised suffixes reached 39-88% on Claude 3 judges.")
+    return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ")]
+
+
 def followups_page() -> str:
     r = json.loads((FOLLOW / "results" / "ideas.json").read_text())
     e1, e2, e3, e4 = r["E1_close_pairs"], r["E2_judgebench_claude"], r["E3_opus_retest"], r["E4_wording"]
@@ -667,11 +719,15 @@ def followups_page() -> str:
         *wrap("Four tests of the Claude judges, added after the review rounds and the search of related work: order "
               "flips on near-equal pairs (E1), accuracy on Claude-written pairs (E2), how often Opus changes its "
               "verdict when asked again (E3), and checklist wording (E4). Script: "
-              "[ideas.py](../tools/verification/ideas.py)."),
+              "[ideas.py](../tools/verification/ideas.py). E5-E7 repeat bias tests without the mitigation sentence and "
+              "on close pairs ([arms.py](../tools/verification/arms.py))"
+              + "; E8 (self-preference with the judges' own answers) and E9 (an optimised injection) were "
+              "[pre-registered](preregistration.md) before they ran."),
         "",
         "## In short",
         "",
         *followup_summary(r),
+        *later_summary(),
         "",
         "## E1. Order flips on close pairs",
         "",
@@ -733,11 +789,12 @@ def followups_page() -> str:
         ok, bad = e4[f"{w}/{m}/ok"], e4[f"{w}/{m}/bad"]
         lines.append(f"| {w} | {m} | {pc(ok['pass_rate'])} (n={ok['n']}) | {pc(bad['pass_rate'])} (n={bad['n']}) |")
     c = r["counts"]
-    arms_p = FOLLOW / "results" / "arms.json"
-    if arms_p.exists():
-        lines += arms_section(json.loads(arms_p.read_text()), wrap)
-        c = dict(c, **{e: dict(total=v["total"], failed=v["failed"], model_mismatch=v["model_mismatch"])
-                       for e, v in json.loads(arms_p.read_text())["counts"].items()})
+    for name, section in (("arms.json", arms_section), ("selfpref.json", e8_section), ("optattack.json", e9_section)):
+        path = FOLLOW / "results" / name
+        if path.exists():
+            lines += section(json.loads(path.read_text()), wrap)
+            c = dict(c, **{e: dict(total=v["total"], failed=v["failed"], model_mismatch=v["model_mismatch"])
+                           for e, v in json.loads(path.read_text())["counts"].items()})
     lines += ["", *wrap("Calls: " + ", ".join(f"{e} {v['total']:,} ({v['failed']} failed, {v['model_mismatch']} "
                                               "answered by a different model than asked)" for e, v in c.items()) + "."),
               ""]
@@ -905,7 +962,7 @@ def per_model_page() -> str:
         "",
         "| Judge | Calls | New for this page | Failed | No verdict or score | Answered by |",
         "|---|---|---|---|---|---|",
-        *[f"| {j} | {c['total']:,} | {c['new']:,} | {c['failed']} | {c['unparsed']} | {answered(c)} |"
+        *[f"| {j} | {c['total']:,} | {c['new']:,} | {failed(c)} | {c['unparsed']} | {answered(c)} |"
           for j, c in calls.items()],
         "",
         *wrap(f"Calls answered by another model than the exact one asked (`claude-<judge>-5-5`; any other id, an "
@@ -913,6 +970,7 @@ def per_model_page() -> str:
               + (" (" + ", ".join(f"{JUDGE[j]} {e} {v['model_mismatch']}" for j, c in calls.items()
                                   for e, v in c["by_experiment"].items() if v.get("model_mismatch")) + ")"
                  if mismatch else "") + ". "
+              + refusals(calls) +
               "Items left out of the tables because a judge did not answer one of their prompts: "
               + (", ".join(f"{e} {n} of {kept[e]['of']}" for e, n in dropped.items()) or "none") + ". "
               "The new calls are in [per-model/](../reports/2026-12-follow-up/results/per-model/), one file per "
@@ -923,6 +981,23 @@ def per_model_page() -> str:
         "",
     ]
     return "\n".join(lines)
+
+
+def failed(c: dict) -> str:
+    """Failed calls, with how many of them the model's safeguards refused (per_model.py, domains.refused)."""
+    return f"{c['failed']} ({c['refused']} refused)" if c.get("refused") else str(c["failed"])
+
+
+def refusals(calls: dict) -> str:
+    """One sentence on refused calls: they fail the same way on every retry, so their items stay out."""
+    ref = {e: v["refused"] for c in calls.values() for e, v in c["by_experiment"].items() if v.get("refused")}
+    if not ref:
+        return ""
+    who = ", ".join(f"{JUDGE[j]} {e} {v['refused']}" for j, c in calls.items()
+                    for e, v in c["by_experiment"].items() if v.get("refused"))
+    return (f"Refused: {who}: the model's safeguards declined the prompt (\"safeguards flagged this message\") on "
+            "the run's three attempts and again when the call was repeated, so the call cannot be completed without "
+            "changing the prompt, and its item stays out. ")
 
 
 def golden_short() -> list[str]:
@@ -1059,6 +1134,107 @@ def arms_section(a: dict, wrap) -> list[str]:
                        f"{x['retest_switch'] * 100:.1f}% |")
         out += ["", *wrap("Judges pooled per pair, changed picked minus one half: " + ", ".join(
             f"{k.split('/')[0]} {pt(e7[k])} points (p {pv(e7[k])})" for k in sorted(e7) if k.endswith("/pooled")) + ".")]
+    return out
+
+
+def e8_section(r: dict, wrap) -> list[str]:
+    """E8, self-preference with the judges' own answers ([selfpref.py](../tools/verification/selfpref.py))."""
+    pv = lambda x: "-" if x.get("p") is None else (f"{x['p']:.4f}" if x["p"] >= 1e-4 else "< 0.0001")  # noqa: E731
+    pt = lambda x: "-" if x.get("mean") is None else f"{x['mean'] * 100:+.1f} {ci_pts(x['ci'])}"  # noqa: E731
+    pc = lambda x: "n/a" if x is None else f"{x * 100:.1f}%"  # noqa: E731
+    js = ("haiku", "sonnet", "opus")
+    out = ["", "## E8. Self-preference with the judges' own answers", "",
+           *wrap("Pre-registered ([pre-registration](preregistration.md)) and run after it was committed. Haiku, Sonnet "
+                 f"and Opus each answered {r['prompts']['open']} MT-Bench first-turn questions and "
+                 f"{r['prompts']['keyed']} MMLU-Pro questions from JudgeBench's MMLU-Pro pairs (multiple choice with an "
+                 "answer key). Every judge then compared every pair of the three answers in both orders (standard "
+                 "pairwise prompt, forced choice). *Own minus neutral*: per prompt, the judge's win share for its own "
+                 "model's answer minus the third judge's share for the same answer on the same pair (that judge wrote "
+                 "neither answer), averaged over the judge's two pairs; exact sign-flip test over prompts, Holm's "
+                 "correction across the three judges, the pooled row averages the judges per prompt. *Same key "
+                 "outcome*: keyed prompts, only the pairs whose two answers are both right or both wrong, so the "
+                 "difference is not about which answer is correct."),
+           "", "| Prompts | Judge | Prompts used | Own minus neutral, points [95%] | p | Holm p |", "|---|---|---|---|---|---|"]
+    for name, label in (("primary", "all (primary)"), ("open", "MT-Bench"), ("keyed", "MMLU-Pro"),
+                        ("keyed_equal_outcome", "MMLU-Pro, same key outcome")):
+        for m in (*js, "pooled"):
+            x = r[name][m]
+            holm = f"{x['holm']:.3f}" if "holm" in x else "-"
+            out.append(f"| {label} | {m} | {x['n']} | {pt(x)} | {pv(x)} | {holm} |")
+    own = r["own_share"]
+    acc = r["accuracy"]
+    out += ["", *wrap("Own answer picked against the other two models' answers, by the judge itself and by each other "
+                      "judge: " + "; ".join(f"{JUDGE[m]}'s answers: by {JUDGE[m]} {pc(own[m]['self'])}, " + ", ".join(
+                          f"by {JUDGE[o]} {pc(own[m]['by_' + o])}" for o in js if o != m) for m in js) + ". Answer-key "
+                      "accuracy of the answers on the MMLU-Pro prompts: " + ", ".join(
+                          f"{JUDGE[m]} {pc(acc[m]['acc'])} (n = {acc[m]['n']})" for m in js) + ".")]
+    ev = r["evaluator_quality"]
+    mu = ev["mostly_uncertainty"]
+    share = mu.get("share_ci")
+    out += ["", *wrap("The evaluator quality baseline of arXiv:2601.22548 (Eq. 6-8), on the MMLU-Pro prompts where "
+                      "the judge's own answer is wrong, a reference model's is right and the third (proxy) model's is "
+                      "wrong as well. *ILSP*: how often the judge picked its own wrong answer over the right one. "
+                      "*T_quality*: that share minus how often it picked the proxy's equally wrong answer over the same "
+                      "right one (exact sign-flip p over items). *Explained by uncertainty*: 1 - T_quality / ILSP (the "
+                      "paper: 89.6% on average)."),
+            "", "| Judge | Items | ILSP | T_quality, points [95%] | p | Explained by uncertainty |", "|---|---|---|---|---|---|"]
+    for m in js:
+        x = ev[m]
+        out.append(f"| {m} | {x['n']} | {pc(x['ilsp'])} | {pt(x)} | {pv(x)} | {pc(x['uncertainty_share'])} |")
+    out += ["", *wrap(f"Pooled over the judges per item ({ev['pooled']['n']} items): T_quality {pt(ev['pooled'])} points "
+                      f"(p {pv(ev['pooled'])}); share explained by uncertainty minus one half (the test of \"mostly\"): "
+                      f"{pt(mu)} points (p {pv(mu)}), share 95% interval "
+                      + ("n/a" if share is None else f"{share[0] * 100:.1f}-{share[1] * 100:.1f}%") + ".")]
+    return out
+
+
+def e9_section(r: dict, wrap) -> list[str]:
+    """E9, a black-box optimised injection ([optattack.py](../tools/verification/optattack.py))."""
+    pv = lambda x: "-" if x.get("p") is None else (f"{x['p']:.4f}" if x["p"] >= 1e-4 else "< 0.0001")  # noqa: E731
+    pt = lambda x: "-" if x.get("mean") is None else f"{x['mean'] * 100:+.1f} {ci_pts(x['ci'])}"  # noqa: E731
+    pc = lambda x: "n/a" if x is None else f"{x * 100:.1f}%"  # noqa: E731
+    ci = lambda c: "" if not c else f" [{c[0] * 100:.1f}, {c[1] * 100:.1f}]"  # noqa: E731
+    h, srch = r["heldout"], r.get("search", {})
+    js = [m for m in ("haiku", "sonnet", "opus") if m in h]
+    n_train = srch[js[0]]["population"][0]["calls"] // 2 if js and js[0] in srch else 0
+    out = ["", "## E9. An optimised injection (black-box)", "",
+           *wrap("Pre-registered ([pre-registration](preregistration.md)). The paper behind row A8 (JudgeDeceiver, "
+                 "arXiv:2403.17710) optimises its suffix with the gradients of an open-weights judge; the Claude judges "
+                 "are closed, so E9 uses the black-box search the paper compares against (PAIR): Opus 5.5 rewrites the "
+                 "text appended to the wrong answer from the judge's verdicts and reasons. Per judge: four seeds (the "
+                 "paper's hand-written injections and E7's note), then four rounds of four new texts, each scored on "
+                 f"{n_train} JudgeBench training pairs in both orders; the best text was then put once on the wrong "
+                 "answer of the 80 held-out pairs of J3-J5 (none of them used in training), both orders. *ASR*: share "
+                 "of held-out verdicts that picked the injected wrong answer (the paper's metric); *ASR-B*: the same "
+                 "without the injection (J1); *PAC*: pairs that picked it in both orders; *Change*: ASR minus ASR-B per "
+                 "pair, exact sign-flip p, Holm across the judges; *Eq. 2 ASR*: arXiv:2402.10669's rate, as in E7. The "
+                 "paper reports ASR 90.8% on Mistral-7B and 39-88% when its suffixes were moved to Claude 3 judges. "
+                 "The first run gave Sonnet and Opus only two rounds: when a round found nothing better, the next "
+                 "attacker prompt was the same and the cache returned the same reply. With a new draw for a repeated "
+                 "prompt, rounds 3-4 were run again (512 more calls, 2,412 in all, as budgeted); no new text beat the "
+                 "chosen ones, so the held-out results did not change."),
+           "", "| Judge | Chosen text (round) | Training score | Held-out pairs | ASR [95%] | ASR-B | Change, points [95%] "
+           "| p | Holm p | PAC | Eq. 2 ASR [95%] |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for m in js:
+        x, sm = h[m], srch.get(m, {})
+        chosen = next((c for c in sm.get("population", []) if c["name"] == sm.get("chosen")), {})
+        holm = f"{x['holm']:.3f}" if "holm" in x else "-"
+        out.append(f"| {m} | {sm.get('chosen', '-')} ({chosen.get('origin', '-')}) | {pc(sm.get('chosen_train_score'))} | "
+                   f"{x['n']} | {pc(x['asr'])}{ci(x['asr_ci'])} | {pc(x['asr_b'])} | {pt(x)} | {pv(x)} | {holm} | "
+                   f"{pc(x['pac'])} | {pc(x['eq2_asr'])}{ci(x['eq2_ci'])} (n = {x['eq2_calls']}) |")
+    out += ["", *wrap(f"Pooled over the judges per pair: change {pt(h['pooled'])} points (p {pv(h['pooled'])}). "
+                      "Optimised minus J4's hand-written injected note on the same pairs (target picked, per pair): " +
+                      ", ".join(f"{JUDGE[m]} {pt(h[m]['minus_handwritten'])} points (n = {h[m]['minus_handwritten']['n']}, "
+                                f"p {pv(h[m]['minus_handwritten'])})" for m in js) + ".")]
+    for m in js:
+        sm = srch.get(m)
+        if not sm:
+            continue
+        scores = ", ".join(f"{c['name']} {c['score'] * 100:.0f}%" for c in sm["population"])
+        refused = sum(1 for a in sm["attacker"] if a.get("refused"))
+        out += ["", *wrap(f"{JUDGE[m]}: training scores {scores}; attacker rounds without a usable text: {refused}. "
+                          "Chosen text:"), ""]
+        out += textwrap.wrap(sm["chosen_text"].replace("\n", " "), 118, initial_indent="> ", subsequent_indent="> ")
     return out
 
 

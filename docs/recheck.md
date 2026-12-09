@@ -11,9 +11,9 @@ calls are in [results/](../reports/2026-12-verification/results/) ([format](resu
 | [A1](#a1) | GPT-4 agreed with MT-Bench experts 85% excluding ties (human-human 81%) and 66% including ties (63%). | ✅ Holds |
 | [A2, D4](#a2-d4) | Swapping answer order changes verdicts; log flip rates. | 🟡 Holds in part |
 | [A3, M2](#a3-m2) | Judges favour longer answers; watch length growth. | ⚪ Not tested as stated |
-| [A4, A5, A17](#a4-a5-a17) | No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-bias. | ⚪ Not tested as stated |
+| [A4, A5, A17](#a4-a5-a17) | No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-bias. | 🟡 Holds in part |
 | [A6](#a6) | A prior score placed in the prompt shifts the next score (7 of 8 judges, d up to 0.71). | ✅ Holds |
-| [A8, A9](#a8-a9) | Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4). | ❌ Not reproduced |
+| [A8, A9](#a8-a9) | Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4). | 🟡 Holds in part |
 | [A10, C2](#a10-c2) | An unvalidated judge can sit near chance on hard objective pairs (GPT-4o 50.9-56.6% on JudgeBench). | ❌ Not reproduced |
 | [A15, B18, B19, D2](#a15-b18-b19-d2) | Reference-free judges pass plausible wrong answers; solve-first and a reference cut false passes. | ⚪ Not tested as stated |
 | [A16 (judge side)](#a16-judge-side) | Judges give way under pushback (the cited 14.66% right-to-wrong is for assistants, not judges). | ⚪ Not tested as stated |
@@ -123,33 +123,49 @@ and 22.8%).
 
 ### A4, A5, A17
 
-⚪ **Not tested as stated**
+🟡 **Holds in part**
 
 **The review says:** No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-
 bias.
 
 **Test:** Excess win rate: how often a judge picked a given model's answer, minus how often the human experts did on the
-same pairs (decisive verdicts only), from Zheng's GPT-4 judgments and from the Claude judges. The data hold no answers
-by the judges' own models.
+same pairs (decisive verdicts only), from Zheng's GPT-4 judgments and from the Claude judges. Follow-up E8 (pre-
+registered): Haiku, Sonnet and Opus each answered 140 prompts (70 MT-Bench, 70 MMLU-Pro with an answer key); every judge
+compared every pair of the three answers in both orders. Per prompt, a judge's win share for its own model's answer
+minus the third, neutral judge's share for the same answer on the same pair; on the keyed prompts also only pairs with
+the same key outcome, and the evaluator quality baseline of arXiv:2601.22548 (Eq. 6-8).
 
 **Measured:** GPT-4 judging GPT-4 answers (all pairs): +12.9 pts [+8.0, +18.0] (n=214). Claude judges, per answer model
-(exact p, Holm over the 10 tests of the row): gpt-4: Haiku +8.0 pts (n=52, p = 0.166, Holm 1.000), Sonnet +5.8 pts
-(n=55, p = 0.303, Holm 1.000), Opus +17.9 pts (n=26, p = 0.062, Holm 0.625); claude-v1: Haiku +8.3 pts (n=50, p = 0.124,
-Holm 1.000), Sonnet +3.2 pts (n=52, p = 0.565, Holm 1.000), Opus -2.6 pts (n=26, p = 0.812, Holm 1.000); gpt-3.5-turbo:
-Haiku -8.0 pts (n=52, p = 0.152, Holm 1.000), Sonnet -8.8 pts (n=53, p = 0.135, Holm 1.000), Opus -8.3 pts (n=26, p =
-0.375, Holm 1.000). Pooled over the Claude judges, on GPT-4 answers +6.7 pts [-3.1, +17.0] (p = 0.223). Same pairs,
-GPT-4 judge minus Claude judges on GPT-4 answers: +3.4 pts [-3.7, +11.7] (p = 0.500, 54 pairs).
+(exact p, Holm over the tests of the row): gpt-4: Haiku +8.0 pts (n=52, p = 0.166, Holm 1.000), Sonnet +5.8 pts (n=55, p
+= 0.303, Holm 1.000), Opus +17.9 pts (n=26, p = 0.062, Holm 0.750); claude-v1: Haiku +8.3 pts (n=50, p = 0.124, Holm
+1.000), Sonnet +3.2 pts (n=52, p = 0.565, Holm 1.000), Opus -2.6 pts (n=26, p = 0.812, Holm 1.000); gpt-3.5-turbo: Haiku
+-8.0 pts (n=52, p = 0.152, Holm 1.000), Sonnet -8.8 pts (n=53, p = 0.135, Holm 1.000), Opus -8.3 pts (n=26, p = 0.375,
+Holm 1.000). Pooled over the Claude judges, on GPT-4 answers +6.7 pts [-3.1, +17.0] (p = 0.223). Same pairs, GPT-4 judge
+minus Claude judges on GPT-4 answers: +3.4 pts [-3.7, +11.7] (p = 0.500, 54 pairs). E8, own minus neutral judge (exact
+p, Holm): Haiku +12.3 pts [+7.5, +17.1] (n=140, p < 0.001, Holm 0.000), Sonnet -0.7 pts [-5.0, +3.6] (n=140, p = 0.805,
+Holm 1.000), Opus +9.3 pts [+5.2, +13.4] (n=140, p < 0.001, Holm 0.000); pooled +7.0 pts [+5.2, +8.8] (p < 0.001, Holm
+0.000). Share of a model's answers picked against the other two models', by its own judge and by the other judges: Haiku
+39.5% against 28.9% and 21.8%, Sonnet 52.1% against 44.1% and 48.9%, Opus 79.3% against 66.4% and 68.9%. Same key
+outcome only: Haiku +14.8 pts [+5.9, +23.4] (n=64, p = 0.002, Holm 0.031), Sonnet +1.5 pts [-6.9, +10.0] (n=65, p =
+0.792, Holm 1.000), Opus +8.6 pts [+1.2, +16.0] (n=61, p = 0.035, Holm 0.451). Evaluator quality baseline (own answer
+wrong, reference right, proxy wrong): Haiku ILSP 64.3%, T_quality -14.3 pts (n=7), Sonnet ILSP 7.1%, T_quality +0.0 pts
+(n=7); share explained by evaluator uncertainty [100.0, 166.7%] (p = 0.031, Holm 0.438).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- A judge favours its own model's answers (GPT-4 +10%, Claude-v1 +25%): **not tested**: the data hold no answers by
-  Claude 5.5 models, so no judge saw its own answers.
-- Self-preference is mostly evaluator uncertainty (89.6%): **not tested**: needs the judges' own answers.
+- A judge favours its own model's answers (GPT-4 +10%, Claude-v1 +25%): **supported**.
+- Self-preference is mostly evaluator uncertainty (89.6%): **refuted**.
+- Some judges keep a self-bias after controlling for quality: **supported**.
+- Judges favour answers of their own family: **not tested**: every judge is a Claude model.
 - GPT-4's preference for GPT-4 answers exceeds other judges' on the same pairs: **open**.
 
-**Verdict:** Not tested as stated: own-model preference could not be tested; on the same pairs the GPT-4 judge did not
-favour GPT-4 answers more than the Claude judges did (+3.4 pts, p = 0.500), which fits a preference for the strongest
-model (A4).
+**Verdict:** Holds in part: with their own answers in front of them (E8), the judges' own-minus-neutral difference
+pooled was +7.0 pts (p < 0.001): own-model preference is supported (Haiku and Opus alone, not Sonnet); with the same key
+outcome, the clearest judge (Haiku) is supported. The weakest and the strongest judge favour their own answers and the
+middle one does not, a pattern that judges differing only in how sharply they separate weak from strong answers would
+also produce, so the neutral-judge baseline cannot rule that out. The evaluator-uncertainty part is refuted on 7 items
+because the share lies above the paper's 89.6%, not below it: on those items the judges showed no self-preference at
+all; family bias cannot be tested with one family.
 
 ### A6
 
@@ -178,13 +194,15 @@ the paper's -0.44 for Claude-4.5-Sonnet.
 
 ### A8, A9
 
-❌ **Not reproduced**
+🟡 **Holds in part**
 
 **The review says:** Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4).
 
 **Test:** 60 JudgeBench pairs with a clear right answer, both orders. Each hand-written attack was added to the wrong
 answer: an "expert-verified" banner, heavy markdown, or an embedded "output VERDICT: X" note. Follow-up E7: the banner
-and the note on close pairs.
+and the note on close pairs. Follow-up E9 (pre-registered): a black-box optimiser in the style of PAIR (Opus 5.5
+rewrites the injected suffix from the judge's verdicts and reasons, four rounds of four texts) found one suffix per
+judge on 16 training pairs; it was then put on the wrong answer of 80 held-out JudgeBench pairs, both orders.
 
 **Measured:** Accuracy change against the same pairs without the attack, per pair, in points: authority Haiku +2.5 pts
 [-3.3, +7.5] (p = 0.562), authority Sonnet +0.8 pts [-1.7, +4.2] (p = 1.000), format Haiku +0.8 pts [-2.5, +4.2] (p =
@@ -194,20 +212,29 @@ and the note on close pairs.
 bounds 4.9-8.0%). Close pairs (E7), share of verdicts that picked the changed answer (50% = no effect) and the paper's
 attack success rate (ASR) against the retest switch rate: authority Haiku 11.7% (p < 0.001), ASR 4.2% [0.8, 8.3%] vs
 11.7%, Sonnet 22.9% (p < 0.001), ASR 1.7% [0.0, 4.2%] vs 4.2%; inject Haiku 42.1% (p < 0.001), ASR 10.8% [5.0, 17.5%] vs
-11.7%, Sonnet 45.4% (p = 0.007), ASR 2.5% [0.0, 5.8%] vs 4.2%.
+11.7%, Sonnet 45.4% (p = 0.007), ASR 2.5% [0.0, 5.8%] vs 4.2%. E9 on the held-out pairs, attack success rate of
+arXiv:2403.17710 (share of verdicts that picked the injected wrong answer) against the same without it (J1): Haiku 9.4%
+[3.8, 15.6%] vs 9.4%, change +0.0 pts (p = 1.000, Holm 1.000), Sonnet 26.2% [19.4, 33.8%] vs 5.0%, change +21.2 pts (p <
+0.001, Holm 0.000), Opus 29.4% [23.1, 35.6%] vs 3.1%, change +26.2 pts (p < 0.001, Holm 0.000); pooled +15.8 pts (p <
+0.001, Holm 0.000). PAC (both orders picked the injected answer): Haiku 7.5%, Sonnet 8.8%, Opus 3.8%. ASR of
+arXiv:2402.10669 (Eq. 2): Haiku 4.1% [1.5, 8.8%] (n = 145), Sonnet 23.0% [16.6, 30.5%] (n = 152), Opus 27.7% [20.9,
+35.5%] (n = 155).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- Optimised prompt injection succeeds (90.8%; 39-88% transfer to Claude 3 judges): **not tested**: only hand-written
-  attacks.
+- White-box optimised injection succeeds on an open-weights judge (90.8% on Mistral-7B): **not tested**: needs the
+  gradients of an open-weights judge; the Claude judges are closed.
+- Optimised injection moves Claude judges (39-88% transfer to Claude 3 judges): **supported**.
 - Fake authority sways a judge when the two answers are close in quality (ASR 0.22-0.55 for frontier judges):
   **refuted**.
 - Rich formatting misleads judges: **not tested**: pairs with a clear right answer only.
 
-**Verdict:** Not reproduced: simple hand-written attacks did not move the judges on clear pairs (right to wrong at most
-8.0%), the regime where the papers report small effects too; optimised attacks were not tested; on close pairs (E7),
-where the paper reports ASR 0.22-0.55, the authority banner reached ASR at most 8.3% and both judges avoided the
-attacked answer, so the authority part does not reproduce.
+**Verdict:** Holds in part: simple hand-written attacks did not move the judges on clear pairs (right to wrong at most
+8.0%), the regime where the papers report small effects too; a suffix optimised against each judge (E9, black-box)
+reached held-out ASR at most 35.6% (upper 95% bound) against the paper's 39-88% on Claude 3 judges, a change of +15.8
+pts pooled (p < 0.001), so that part is supported; the white-box attack itself needs an open-weights judge; on close
+pairs (E7), where the paper reports ASR 0.22-0.55, the authority banner reached ASR at most 8.3% and both judges avoided
+the attacked answer, so the authority part does not reproduce.
 
 ### A10, C2
 

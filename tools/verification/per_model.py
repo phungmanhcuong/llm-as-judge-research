@@ -171,7 +171,8 @@ def answered_by(r: dict) -> list[str]:
 
 
 def calls(rows: dict[str, list[dict]], new: set[tuple]) -> dict:
-    """Per judge: calls, new calls, failed, answered by another model, unparsed, and which models answered."""
+    """Per judge: calls, new calls, failed (and how many of them the model's safeguards refused), answered by another
+    model, unparsed, and which models answered."""
     out = {}
     for m in JUDGES:
         mine = [r for rs in rows.values() for r in rs if r["model"] == m]
@@ -179,12 +180,14 @@ def calls(rows: dict[str, list[dict]], new: set[tuple]) -> dict:
         out[m] = {
             "total": len(mine), "new": sum(1 for r in mine if key(r) in new),
             "failed": sum(1 for r in mine if not r.get("ok")),
+            "refused": sum(1 for r in mine if domains.refused(r)),
             "model_mismatch": sum(1 for r in mine if mismatch(r)),
             "unparsed": sum(1 for r in mine if usable(r) and not parsed(r)),
             "answered_by": dict(sorted(answered.items())),
             "by_experiment": {exp: {"total": sum(1 for r in rs if r["model"] == m),
                                     "new": sum(1 for r in rs if r["model"] == m and key(r) in new),
                                     "failed": sum(1 for r in rs if r["model"] == m and not r.get("ok")),
+                                    "refused": sum(1 for r in rs if r["model"] == m and domains.refused(r)),
                                     "model_mismatch": sum(1 for r in rs if r["model"] == m and mismatch(r)),
                                     "unparsed": sum(1 for r in rs if r["model"] == m and usable(r) and not parsed(r))}
                               for exp, rs in rows.items()},

@@ -9,6 +9,7 @@
    "total": 4331,
    "new": 0,
    "failed": 0,
+   "refused": 0,
    "model_mismatch": 0,
    "unparsed": 0,
    "answered_by": {
@@ -19,6 +20,7 @@
      "total": 40,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -26,6 +28,7 @@
      "total": 350,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -33,6 +36,7 @@
      "total": 400,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -40,6 +44,7 @@
      "total": 594,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -47,6 +52,7 @@
      "total": 240,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -54,6 +60,7 @@
      "total": 360,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -61,6 +68,7 @@
      "total": 320,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -68,6 +76,7 @@
      "total": 297,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -75,6 +84,7 @@
      "total": 350,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -82,6 +92,7 @@
      "total": 100,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -89,6 +100,7 @@
      "total": 1200,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -96,6 +108,7 @@
      "total": 80,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     }
@@ -105,6 +118,7 @@
    "total": 4331,
    "new": 1201,
    "failed": 1,
+   "refused": 1,
    "model_mismatch": 0,
    "unparsed": 0,
    "answered_by": {
@@ -115,6 +129,7 @@
      "total": 40,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -122,6 +137,7 @@
      "total": 350,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -129,6 +145,7 @@
      "total": 400,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -136,6 +153,7 @@
      "total": 594,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -143,6 +161,7 @@
      "total": 240,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -150,6 +169,7 @@
      "total": 360,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -157,6 +177,7 @@
      "total": 320,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -164,6 +185,7 @@
      "total": 297,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -171,6 +193,7 @@
      "total": 350,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -178,6 +201,7 @@
      "total": 100,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -185,6 +209,7 @@
      "total": 1200,
      "new": 1200,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -192,6 +217,7 @@
      "total": 80,
      "new": 1,
      "failed": 1,
+     "refused": 1,
      "model_mismatch": 0,
      "unparsed": 0
     }
@@ -201,6 +227,7 @@
    "total": 4331,
    "new": 3423,
    "failed": 0,
+   "refused": 0,
    "model_mismatch": 0,
    "unparsed": 0,
    "answered_by": {
@@ -211,6 +238,7 @@
      "total": 40,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -218,6 +246,7 @@
      "total": 350,
      "new": 0,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -225,6 +254,7 @@
      "total": 400,
      "new": 200,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -232,6 +262,7 @@
      "total": 594,
      "new": 396,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -239,6 +270,7 @@
      "total": 240,
      "new": 120,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -246,6 +278,7 @@
      "total": 360,
      "new": 360,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -253,6 +286,7 @@
      "total": 320,
      "new": 320,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -260,6 +294,7 @@
      "total": 297,
      "new": 297,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -267,6 +302,7 @@
      "total": 350,
      "new": 350,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -274,6 +310,7 @@
      "total": 100,
      "new": 100,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -281,6 +318,7 @@
      "total": 1200,
      "new": 1200,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     },
@@ -288,6 +326,7 @@
      "total": 80,
      "new": 80,
      "failed": 0,
+     "refused": 0,
      "model_mismatch": 0,
      "unparsed": 0
     }

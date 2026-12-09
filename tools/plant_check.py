@@ -36,6 +36,12 @@ PLANTS = [
      "| [2306.05685](https://arxiv.org/abs/2306.05685)", "| [2306.05685](https://example.org/2306.05685)"),
     ("private path", "test_no_private_terms", "docs/method.md", "# Method\n", "# Method\n\nSee /" + "Users/someone/x.\n"),
     ("bad mermaid block", "test_mermaid_blocks_name_a_diagram_type", "README.md", "flowchart LR", "flowchrt LR"),
+    ("E9 training pairs drawn from the held-out ones", "test_training_pairs_are_disjoint_from_every_heldout_and_recheck_pair",
+     "tools/verification/optattack.py", 'used = {r["pair_id"] for r in ex.JB_SUB}', "used = set()"),
+    ("script drifts from its pre-registration", "test_preregistration_page_states_the_constants_the_scripts_use",
+     "tools/verification/optattack.py", "MAX_WORDS = 16, 4, 4, 80", "MAX_WORDS = 20, 4, 4, 80"),
+    ("safeguard refusal read as a transient failure", "test_refused_reads_only_failed_calls_with_a_safeguard_message",
+     "tools/verification/domains.py", 'r"safeguards flagged|can.t help with this"', 'r"safeguards flagged"'),
 ]
 
 

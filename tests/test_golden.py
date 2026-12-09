@@ -34,6 +34,20 @@ def test_committed_set_is_valid():
     assert 600 <= len(ITEMS) <= 1100
 
 
+def test_later_use_lists_exactly_the_golden_items_e9_trained_on():
+    """The exemption cannot grow silently: it equals the overlap of the golden set with E9's training pairs, and those
+    pairs appear in no other result row."""
+    import json as _json
+
+    root = validate.ROOT
+    rows = [_json.loads(x) for x in open(root / "reports/2026-12-follow-up/results/E9.jsonl")]
+    train = {str(r["id"]) for r in rows if r.get("phase") == "train"}
+    golden = {str(i.get("upstream_id")) for i in ITEMS}
+    assert validate.later_use() == golden & train and len(validate.later_use()) == 9
+    assert not validate.later_use() & {str(r["id"]) for r in rows if r.get("phase") == "heldout"}
+    assert not validate.later_use() & USED  # no other result file holds them
+
+
 def test_no_committed_item_holds_a_contest_statement():
     hidden = [i for i in ITEMS if validate.hidden_statement(i)]
     assert hidden and all(i["prompt"] is None and i["prompt_ref"]["sha256"] for i in hidden)

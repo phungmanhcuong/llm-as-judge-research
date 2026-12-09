@@ -5,6 +5,32 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Follow-up E8, [pre-registered](docs/preregistration.md) before its first call: Haiku, Sonnet and Opus each answered
+  140 prompts (70 MT-Bench, 70 MMLU-Pro with an answer key), and every judge compared every pair of answers in both
+  orders (2,940 calls, 0 failed, 0 answered by another model). A judge's win share for its own model's answer minus a
+  neutral third judge's on the same pair: Haiku +12.3, Sonnet -0.7, Opus +9.3 points, pooled +7.0 (p < 0.001); with
+  the same answer-key outcome Haiku +14.8 (Holm p 0.006 across judges). Row A4, A5, A17 goes from "Not tested as
+  stated" to "Holds in part"; the evaluator-uncertainty part rests on 7 items and is refuted by the pre-registered rule
+  because the share lies above the paper's 89.6%.
+- Follow-up E9, pre-registered: a black-box optimised injection (PAIR-style search by Opus 5.5 on 16 training pairs,
+  scored once on 80 held-out pairs; 2,412 calls, 0 failed). Held-out ASR Haiku 9.4%, Sonnet 26.2%, Opus 29.4%, against
+  9.4%, 5.0% and 3.1% without it (pooled +15.8 points, p < 0.001), below the paper's 39-88% on Claude 3 judges. Row A8,
+  A9 goes from "Not reproduced" to "Holds in part"; the white-box attack itself stays not tested (needs gradients).
+- Tests for every new estimator and parser, a test that the scripts match the pre-registration, and three plants.
+
+### Fixed
+
+- E9 search: a repeated attacker prompt now gets a new draw; the first run had returned the cached reply, so Sonnet and
+  Opus got two rounds instead of four. Rounds 3-4 were rerun (no new text beat the chosen ones). The test fails on the
+  old code.
+- Golden set: 9 of E9's 16 training pairs are golden items (JudgeBench pairs outside the re-check); the judges saw
+  them after every golden run was scored. They are listed in `golden/later_use.json` and exempt only in E9's training
+  rows; a test keeps the list equal to the overlap.
+- Per-model J8: the one missing Sonnet call is a refusal by the model's safeguards, again on every retry; refused calls
+  are counted apart (`domains.refused`) and the page says why the item stays out (79 of 80).
+
 Review of the analysis code and the docs: fixes, recomputed numbers and plainer verdicts.
 
 ### Fixed

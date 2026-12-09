@@ -231,7 +231,29 @@ def test_analyze_counts_failed_unparsed_and_wrongly_answered_calls(run):
     assert (opus["failed"], opus["unparsed"], opus["model_mismatch"]) == (2, 1, 2)
     assert opus["answered_by"]["claude-sonnet-5-5"] == 1 and opus["answered_by"]["none"] == 1
     assert opus["answered_by"]["claude-opus-4-8"] == 1
-    assert opus["by_experiment"]["J1"] == {"total": 6, "new": 6, "failed": 2, "model_mismatch": 2, "unparsed": 1}
+    assert opus["by_experiment"]["J1"] == {"total": 6, "new": 6, "failed": 2, "refused": 0, "model_mismatch": 2,
+                                           "unparsed": 1}
+
+
+def test_analyze_counts_calls_the_safeguards_refused_apart(run):
+    """A refusal fails the same way on every retry (Sonnet J8, 2026-12-09): it is counted, not retried for ever."""
+    rows = read_jsonl(pm.OUT / "J1.jsonl")
+    rows[0].update(ok=False, model_used=["claude-opus-5-5"], verdict=None,
+                   error="API Error: Opus 5.5's safeguards flagged this message (https://www.anthropic.com/legal/aup).")
+    rows[1].update(ok=False, model_used=[], error="timeout")
+    write_jsonl(pm.OUT / "J1.jsonl", rows)
+    opus = pm.analyze()["calls"]["opus"]
+    assert (opus["failed"], opus["refused"]) == (2, 1)
+    assert opus["by_experiment"]["J1"]["refused"] == 1
+
+
+def test_refused_reads_only_failed_calls_with_a_safeguard_message():
+    import domains
+
+    assert domains.refused(dict(ok=False, error="API Error: claude-haiku-5-5 can't help with this. Start a new session"))
+    assert domains.refused(dict(ok=False, error=None, text="Sonnet 5.5's safeguards flagged this message"))
+    assert not domains.refused(dict(ok=False, error="timeout", text=""))
+    assert not domains.refused(dict(ok=True, text="I can't help with this part, but VERDICT: A"))  # a reply, not a refusal
 
 
 def test_mismatch_needs_the_exact_id_from_every_model_named():
