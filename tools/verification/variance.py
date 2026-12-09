@@ -188,7 +188,8 @@ def analyze(j1: list[dict], j4: list[dict], e9: dict, e9_run1: dict) -> dict:
             h = oa.heldout(as_miss(mine), j1, j4).get(m) if s else None
             if h:
                 drop = oa.heldout(mine, j1, j4).get(m) or {}
-                out.append(dict(_entry(f"E10 s{k}", h, s), train_ids=s["train_ids"], refusals=refusals(mine),
+                out.append(dict(_entry(f"E10 s{k}", h, s), train_ids=s["train_ids"], chosen_text=s["chosen_text"],
+                                refusals=refusals(mine),
                                 sensitivity_refusals_dropped=dict(asr=drop.get("asr"), change=drop.get("mean"),
                                                                   n=drop.get("n"))))
         per_judge[m] = dict(searches=out, change=distribution([x["change"] for x in out]),
