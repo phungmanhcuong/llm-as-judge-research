@@ -108,6 +108,10 @@ Close-pair test E1 grew from 80 to 300 pairs after the first 80 had been looked 
 before pairs 81-300 were judged and its test was fixed on pairs 1-80, so pairs 81-300 are the confirmatory set; 1-80
 (exploratory) and all 300 are reported beside it, labelled.
 
+Follow-ups E8 (self-preference with the judges' own answers) and E9 (an optimised injection) were pre-registered: their
+estimators, tests, the part of a row each test decides, and when a part counts as refuted were committed in
+[preregistration.md](preregistration.md) before their first call.
+
 ## Which judges ran which test
 
 The judges are `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5`, called through the `claude` CLI with no
@@ -142,7 +146,8 @@ Follow-up tests that address the second and third points (close pairs, Claude-wr
 
 ## Limits
 
-- One model family judged, so self-preference and cross-vendor voting are only partly testable.
+- One model family judged: preference for the judge's own model's answers is tested (E8), family bias and
+  cross-vendor voting are not.
 - JudgeBench, MT-Bench and GSM8K are public and may be in the judges' training data.
 - GSM8K is easy, so the plausibility results are a lower bound.
 - 20 rows of the review could not be tested without other model families or training runs; their numbers were still

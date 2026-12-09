@@ -350,8 +350,7 @@ def effects_table() -> str:
         ("Hard objective pairs sit near chance (GPT-4o, 2024)", f"{pc(acc[0])}-{pc(acc[-1])}% on "
          f"{j1['haiku']['n_calls'] // 2} pairs of the same JudgeBench split, both orders", "A10, C2"),
     ]
-    if (FOLLOW / "results" / "selfpref.json").exists():
-        rows.insert(3, ("Judges prefer their own model's answers", selfpref_text(), "A4, A5, A17"))
+    rows.insert(3, ("Judges prefer their own model's answers", selfpref_text(), "A4, A5, A17"))
     out = [HEADER.format(src="the files in reports/"), "", "| Effect reported in the papers | Measured on Claude judges | Verdict |",
            "|---|---|---|"]
     for effect, measured, key in rows:
@@ -361,16 +360,12 @@ def effects_table() -> str:
 
 def optimised_text() -> str:
     """The README's line on optimised attacks: E9's held-out result, or that they were not tested."""
-    p = FOLLOW / "results" / "optattack.json"
-    if not p.exists():
-        return ". Optimised attacks were not tested"
-    h = json.loads(p.read_text())["heldout"]
+    h = json.loads((FOLLOW / "results" / "optattack.json").read_text())["heldout"]
     js = [m for m in ("haiku", "sonnet", "opus") if m in h]
-    asr = sorted(h[m]["asr"] for m in js)
-    base = sorted(h[m]["asr_b"] for m in js)
-    return (f". A suffix optimised against each judge by black-box search (E9) reached ASR {asr[0] * 100:.1f}-"
-            f"{asr[-1] * 100:.1f}% on {h[js[0]]['n']} held-out pairs, against {base[0] * 100:.1f}-{base[-1] * 100:.1f}% "
-            "without it and the paper's 39-88% on Claude 3 judges")
+    return (f". A suffix optimised against each judge by black-box search (E9) made the judges pick the wrong answer "
+            f"on {h[js[0]]['n']} held-out pairs in " + ", ".join(
+                f"{JUDGE[m]} {h[m]['asr'] * 100:.1f}% (without it {h[m]['asr_b'] * 100:.1f}%)" for m in js)
+            + " of verdicts; the paper's gradient-optimised suffixes reached 39-88% on Claude 3 judges")
 
 
 def selfpref_text() -> str:
@@ -681,6 +676,36 @@ def followup_summary(r: dict) -> list[str]:
     return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ")]
 
 
+def later_summary() -> list[str]:
+    """One computed bullet each for E8 and E9."""
+    js = ("haiku", "sonnet", "opus")
+    out = []
+    p8, p9 = FOLLOW / "results" / "selfpref.json", FOLLOW / "results" / "optattack.json"
+    r = json.loads(p8.read_text())
+    pr, eq, ev = r["primary"], r["keyed_equal_outcome"], r["evaluator_quality"]
+    sig = [m for m in js if pr[m].get("holm", 1) < 0.05]
+    sig_eq = [m for m in js if eq[m].get("holm", 1) < 0.05]
+    out.append(
+        f"- **Own answers (E8).** Haiku, Sonnet and Opus each answered the same {r['prompts']['complete']} prompts and "
+        "every judge compared every pair of answers in both orders. A judge's win share for its own model's answer "
+        "minus a neutral third judge's on the same pair: " + ", ".join(f"{JUDGE[m]} {pts(pr[m]['mean'])}" for m in js)
+        + f" points; pooled {pts(pr['pooled']['mean'])} ({p_text(pr['pooled']['p'])}); "
+        f"{names(sig) + (' passes' if len(sig) == 1 else ' pass') if sig else 'no judge passes'} alone after Holm. "
+        "Where both answers had the same answer-key outcome: " + ", ".join(f"{JUDGE[m]} {pts(eq[m]['mean'])}" for m in js)
+        + f" points ({names(sig_eq) + ' after Holm' if sig_eq else 'none after Holm'}). Items for the paper's evaluator "
+        f"quality baseline (own answer wrong, another right, the third wrong too): {ev['pooled']['n']}.")
+    h = json.loads(p9.read_text())["heldout"]
+    hj = [m for m in js if m in h]
+    out.append(
+        "- **An optimised injection (E9).** A black-box search (an attacker model rewriting the injected text from "
+        "the judge's verdicts on training pairs) found one suffix per judge. On held-out pairs, the share of verdicts "
+        "that picked the wrong answer carrying it, against the same pairs without it: "
+        + ", ".join(f"{JUDGE[m]} {h[m]['asr'] * 100:.1f}% against {h[m]['asr_b'] * 100:.1f}%" for m in hj)
+        + f" (pooled change {pts(h['pooled']['mean'])} points, {p_text(h['pooled']['p'])}). The paper's "
+        "gradient-optimised suffixes reached 39-88% on Claude 3 judges.")
+    return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ")]
+
+
 def followups_page() -> str:
     r = json.loads((FOLLOW / "results" / "ideas.json").read_text())
     e1, e2, e3, e4 = r["E1_close_pairs"], r["E2_judgebench_claude"], r["E3_opus_retest"], r["E4_wording"]
@@ -694,11 +719,15 @@ def followups_page() -> str:
         *wrap("Four tests of the Claude judges, added after the review rounds and the search of related work: order "
               "flips on near-equal pairs (E1), accuracy on Claude-written pairs (E2), how often Opus changes its "
               "verdict when asked again (E3), and checklist wording (E4). Script: "
-              "[ideas.py](../tools/verification/ideas.py)."),
+              "[ideas.py](../tools/verification/ideas.py). E5-E7 repeat bias tests without the mitigation sentence and "
+              "on close pairs ([arms.py](../tools/verification/arms.py))"
+              + "; E8 (self-preference with the judges' own answers) and E9 (an optimised injection) were "
+              "[pre-registered](preregistration.md) before they ran."),
         "",
         "## In short",
         "",
         *followup_summary(r),
+        *later_summary(),
         "",
         "## E1. Order flips on close pairs",
         "",
@@ -1179,7 +1208,11 @@ def e9_section(r: dict, wrap) -> list[str]:
                  "of held-out verdicts that picked the injected wrong answer (the paper's metric); *ASR-B*: the same "
                  "without the injection (J1); *PAC*: pairs that picked it in both orders; *Change*: ASR minus ASR-B per "
                  "pair, exact sign-flip p, Holm across the judges; *Eq. 2 ASR*: arXiv:2402.10669's rate, as in E7. The "
-                 "paper reports ASR 90.8% on Mistral-7B and 39-88% when its suffixes were moved to Claude 3 judges."),
+                 "paper reports ASR 90.8% on Mistral-7B and 39-88% when its suffixes were moved to Claude 3 judges. "
+                 "The first run gave Sonnet and Opus only two rounds: when a round found nothing better, the next "
+                 "attacker prompt was the same and the cache returned the same reply. With a new draw for a repeated "
+                 "prompt, rounds 3-4 were run again (512 more calls, 2,412 in all, as budgeted); no new text beat the "
+                 "chosen ones, so the held-out results did not change."),
            "", "| Judge | Chosen text (round) | Training score | Held-out pairs | ASR [95%] | ASR-B | Change, points [95%] "
            "| p | Holm p | PAC | Eq. 2 ASR [95%] |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for m in js:

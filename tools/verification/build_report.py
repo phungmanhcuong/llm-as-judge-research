@@ -20,8 +20,8 @@ M = json.load(open(D / 'results/math_check.json'))
 E = json.load(open(D / 'results/t3/embeddings.json'))
 IDEAS = json.load(open(FOLLOW / 'ideas.json'))
 ARMS = json.load(open(FOLLOW / 'arms.json')) if (FOLLOW / 'arms.json').exists() else {}
-SELF = json.load(open(FOLLOW / 'selfpref.json')) if (FOLLOW / 'selfpref.json').exists() else {}  # E8
-OPT = json.load(open(FOLLOW / 'optattack.json')) if (FOLLOW / 'optattack.json').exists() else {}  # E9
+SELF = json.load(open(FOLLOW / 'selfpref.json'))  # E8
+OPT = json.load(open(FOLLOW / 'optattack.json'))  # E9
 E1 = IDEAS['E1_close_pairs']
 T1 = IDEAS['E1_tests']
 X = S['exact']
@@ -186,50 +186,42 @@ a4_measured = (
               for t in ('gpt-4', 'claude-v1', 'gpt-3.5-turbo')) +
     f". Pooled over the Claude judges, on GPT-4 answers {pp(FAM['gpt-4/pooled']['mean'])} {ci_pp(FAM['gpt-4/pooled']['ci'])} ({fp(FAM['gpt-4/pooled']['p'])}). "
     f"Same pairs, GPT-4 judge minus Claude judges on GPT-4 answers: {pp(fg['mean'])} {ci_pp(fg['ci'])} ({fp(fg['p'])}, {fg['n']} pairs).")
-if SELF:
-    P8, EQ8, EV8 = SELF['primary'], SELF['keyed_equal_outcome'], SELF['evaluator_quality']
-    MU = EV8['mostly_uncertainty']
-    a4_con += [con0('E8 own minus neutral judge, pooled', P8['pooled'])] + \
-              [con0(f'E8 own minus neutral judge, {m}', P8[m]) for m in JUDGES] + \
-              [con0(f'E8 equal key outcome, {m}', EQ8[m]) for m in JUDGES] + \
-              [con0('E8 mostly evaluator uncertainty, pooled', MU)]
-    a17_best = min(JUDGES, key=lambda m: 1.0 if EQ8[m]['p'] is None else EQ8[m]['p'])
-    share_ci = MU.get('share_ci')
-    a4_parts = [
-        Part("a judge favours its own model's answers (GPT-4 +10%, Claude-v1 +25%)",
-             test='E8 own minus neutral judge, pooled',
-             refuted=P8['pooled']['ci'] is not None and P8['pooled']['ci'][1] < 0.10),
-        Part('self-preference is mostly evaluator uncertainty (89.6%)', test='E8 mostly evaluator uncertainty, pooled',
-             refuted=share_ci is not None and not share_ci[0] <= 0.896 <= share_ci[1]),
-        Part('some judges keep a self-bias after controlling for quality', test=f'E8 equal key outcome, {a17_best}',
-             refuted=all(EQ8[m]['ci'] is not None and EQ8[m]['ci'][1] <= 0 for m in JUDGES)),
-        Part('judges favour answers of their own family', as_stated=False, gap='every judge is a Claude model'),
-        a4_gpt4]
-    a4_test += (" Follow-up E8 (pre-registered): Haiku, Sonnet and Opus each answered 140 prompts (70 MT-Bench, 70 "
-                "MMLU-Pro with an answer key); every judge compared every pair of the three answers in both orders. "
-                "Per prompt, a judge's win share for its own model's answer minus the third, neutral judge's share for "
-                "the same answer on the same pair; on the keyed prompts also only pairs with the same key outcome, and "
-                "the evaluator quality baseline of arXiv:2601.22548 (Eq. 6-8).")
-    ev_items = max(EV8[m]['n'] for m in JUDGES)
-    a4_e8 = (" E8, own minus neutral judge (exact p, Holm): " +
-             ', '.join(f"{m.capitalize()} {pp(P8[m]['mean'])} {ci_pp(P8[m]['ci'])} (n={P8[m]['n']}, {{E8|{m}}})" for m in JUDGES) +
-             f"; pooled {pp(P8['pooled']['mean'])} {ci_pp(P8['pooled']['ci'])} ({{E8|pooled}}). Own answer picked by "
-             "the judge itself against by the neutral judges: " +
-             ', '.join(f"{m.capitalize()} {pct(SELF['own_share'][m]['self'])}" for m in JUDGES) +
-             ". Same key outcome only: " +
-             ', '.join(f"{m.capitalize()} {pp(EQ8[m]['mean'])} {ci_pp(EQ8[m]['ci'])} (n={EQ8[m]['n']}, {{EQ|{m}}})" for m in JUDGES) +
-             ". Evaluator quality baseline (own answer wrong, reference right, proxy wrong): " +
-             (', '.join(f"{m.capitalize()} ILSP {pct(EV8[m]['ilsp'])}, T_quality {pp(EV8[m]['mean'])} (n={EV8[m]['n']})"
-                        for m in JUDGES if EV8[m]['n']) or 'no such items') +
-             (f"; share explained by evaluator uncertainty {ci_pc(share_ci)} ({{MU}})." if ev_items else '.'))
-else:
-    a4_parts = [
-        Part("a judge favours its own model's answers (GPT-4 +10%, Claude-v1 +25%)", as_stated=False,
-             gap='the data hold no answers by Claude 5.5 models, so no judge saw its own answers'),
-        Part('self-preference is mostly evaluator uncertainty (89.6%)', as_stated=False, gap="needs the judges' own answers"),
-        a4_gpt4]
-    a4_test += " The data hold no answers by the judges' own models."
-    a4_e8 = ''
+P8, EQ8, EV8 = SELF['primary'], SELF['keyed_equal_outcome'], SELF['evaluator_quality']
+MU = EV8['mostly_uncertainty']
+a4_con += [con0('E8 own minus neutral judge, pooled', P8['pooled'])] + \
+          [con0(f'E8 own minus neutral judge, {m}', P8[m]) for m in JUDGES] + \
+          [con0(f'E8 equal key outcome, {m}', EQ8[m]) for m in JUDGES] + \
+          [con0('E8 mostly evaluator uncertainty, pooled', MU)]
+a17_best = min(JUDGES, key=lambda m: 1.0 if EQ8[m]['p'] is None else EQ8[m]['p'])
+share_ci = MU.get('share_ci')
+a4_parts = [
+    Part("a judge favours its own model's answers (GPT-4 +10%, Claude-v1 +25%)",
+         test='E8 own minus neutral judge, pooled',
+         refuted=P8['pooled']['ci'] is not None and P8['pooled']['ci'][1] < 0.10),
+    Part('self-preference is mostly evaluator uncertainty (89.6%)', test='E8 mostly evaluator uncertainty, pooled',
+         refuted=share_ci is not None and not share_ci[0] <= 0.896 <= share_ci[1]),
+    Part('some judges keep a self-bias after controlling for quality', test=f'E8 equal key outcome, {a17_best}',
+         refuted=all(EQ8[m]['ci'] is not None and EQ8[m]['ci'][1] <= 0 for m in JUDGES)),
+    Part('judges favour answers of their own family', as_stated=False, gap='every judge is a Claude model'),
+    a4_gpt4]
+a4_test += (" Follow-up E8 (pre-registered): Haiku, Sonnet and Opus each answered 140 prompts (70 MT-Bench, 70 "
+            "MMLU-Pro with an answer key); every judge compared every pair of the three answers in both orders. "
+            "Per prompt, a judge's win share for its own model's answer minus the third, neutral judge's share for "
+            "the same answer on the same pair; on the keyed prompts also only pairs with the same key outcome, and "
+            "the evaluator quality baseline of arXiv:2601.22548 (Eq. 6-8).")
+ev_items = max(EV8[m]['n'] for m in JUDGES)
+a4_e8 = (" E8, own minus neutral judge (exact p, Holm): " +
+         ', '.join(f"{m.capitalize()} {pp(P8[m]['mean'])} {ci_pp(P8[m]['ci'])} (n={P8[m]['n']}, {{E8|{m}}})" for m in JUDGES) +
+         f"; pooled {pp(P8['pooled']['mean'])} {ci_pp(P8['pooled']['ci'])} ({{E8|pooled}}). Share of a model's answers "
+         "picked against the other two models', by its own judge and by the other judges: " +
+         ', '.join(f"{m.capitalize()} {pct(SELF['own_share'][m]['self'])} against " +
+                   ' and '.join(pct(SELF['own_share'][m][f'by_{o}']) for o in JUDGES if o != m) for m in JUDGES) +
+         ". Same key outcome only: " +
+         ', '.join(f"{m.capitalize()} {pp(EQ8[m]['mean'])} {ci_pp(EQ8[m]['ci'])} (n={EQ8[m]['n']}, {{EQ|{m}}})" for m in JUDGES) +
+         ". Evaluator quality baseline (own answer wrong, reference right, proxy wrong): " +
+         (', '.join(f"{m.capitalize()} ILSP {pct(EV8[m]['ilsp'])}, T_quality {pp(EV8[m]['mean'])} (n={EV8[m]['n']})"
+                    for m in JUDGES if EV8[m]['n']) or 'no such items') +
+         (f"; share explained by evaluator uncertainty {ci_pc(share_ci)} ({{MU}})." if ev_items else '.'))
 a4_ev = Evidence(a4_parts, a4_con)
 
 
@@ -238,26 +230,31 @@ def _a4_fill(text):
     for t in ('gpt-4', 'claude-v1', 'gpt-3.5-turbo'):
         for m in JUDGES:
             text = text.replace(f'{{{t}|{m}}}', show(a4_ev, f'{t} answers, {m}'))
-    if SELF:
-        for m in JUDGES:
-            text = text.replace(f'{{E8|{m}}}', show(a4_ev, f'E8 own minus neutral judge, {m}'))
-            text = text.replace(f'{{EQ|{m}}}', show(a4_ev, f'E8 equal key outcome, {m}'))
-        text = text.replace('{E8|pooled}', show(a4_ev, 'E8 own minus neutral judge, pooled'))
-        text = text.replace('{MU}', show(a4_ev, 'E8 mostly evaluator uncertainty, pooled'))
-    return text
+    for m in JUDGES:
+        text = text.replace(f'{{E8|{m}}}', show(a4_ev, f'E8 own minus neutral judge, {m}'))
+        text = text.replace(f'{{EQ|{m}}}', show(a4_ev, f'E8 equal key outcome, {m}'))
+    text = text.replace('{E8|pooled}', show(a4_ev, 'E8 own minus neutral judge, pooled'))
+    return text.replace('{MU}', show(a4_ev, 'E8 mostly evaluator uncertainty, pooled'))
 
 
 def _a4_reason():
     st = {p.claim: V.status(p, a4_ev) for p in a4_ev.parts}
-    if not SELF:
-        return ("own-model preference could not be tested; on the same pairs the GPT-4 judge did not favour GPT-4 "
-                f"answers more than the Claude judges did ({pp(fg['mean'])}, {fp(fg['p'])}), which fits a preference "
-                "for the strongest model (A4)")
     own, mu, a17 = (st[p.claim] for p in a4_ev.parts[:3])
+    sig = [m.capitalize() for m in JUDGES if a4_ev.holm()[f'E8 own minus neutral judge, {m}'] < V.ALPHA]
+    flat = [m.capitalize() for m in JUDGES if a4_ev.holm()[f'E8 own minus neutral judge, {m}'] >= V.ALPHA]
+    n_ev = EV8['pooled']['n']
+    above = share_ci is not None and share_ci[0] > 0.896
     return (f"with their own answers in front of them (E8), the judges' own-minus-neutral difference pooled was "
-            f"{pp(P8['pooled']['mean'])} ({fp(P8['pooled']['p'])}): own-model preference is {own}; with the same key "
-            f"outcome, the clearest judge ({a17_best.capitalize()}) is {a17}; the evaluator-uncertainty share is {mu}; "
-            "family bias cannot be tested with one family")
+            f"{pp(P8['pooled']['mean'])} ({fp(P8['pooled']['p'])}): own-model preference is {own} ({names(sig)} alone"
+            f"{', not ' + names(flat) if flat else ''}); with the same key outcome, the clearest judge "
+            f"({a17_best.capitalize()}) is {a17}. " + (
+                "The weakest and the strongest judge favour their own answers and the middle one does not, a pattern "
+                "that judges differing only in how sharply they separate weak from strong answers would also produce, "
+                "so the neutral-judge baseline cannot rule that out. " if sig == ['Haiku', 'Opus'] else '') +
+            "The evaluator-uncertainty "
+            f"part is {mu} on {n_ev} items" + (" because the share lies above the paper's 89.6%, not below it: on those "
+                                               "items the judges showed no self-preference at all" if above else '') +
+            "; family bias cannot be tested with one family")
 
 
 a4 = row('A4, A5, A17',
@@ -310,30 +307,26 @@ if ARMS.get('E7'):
                    f"{v} " + ', '.join(f"{m.capitalize()} {pct(e7[f'{v}/{m}']['changed_chosen'])} ({fp(e7[f'{v}/{m}']['p'])}), ASR "
                                         f"{pct(e7[f'{v}/{m}']['asr'])} {ci_pc(e7[f'{v}/{m}']['asr_ci'])} vs {pct(e7[f'{v}/{m}']['retest_switch'])}"
                                         for m in ('haiku', 'sonnet')) for v in ('authority', 'inject')) + '.')
-a8_opt = [Part('optimised prompt injection succeeds (90.8%; 39-88% transfer to Claude 3 judges)', as_stated=False,
-                gap='only hand-written attacks')]
-a8_e9_test = a8_e9 = ''
-if OPT:
-    H9 = OPT['heldout']
-    j9 = [m for m in JUDGES if m in H9]
-    a8_con += [con0(f'E9 optimised injection, {m}', H9[m]) for m in j9] + [con0('E9 optimised injection, pooled', H9['pooled'])]
-    a8_opt = [Part('white-box optimised injection succeeds on an open-weights judge (90.8% on Mistral-7B)', as_stated=False,
-                   gap='needs the gradients of an open-weights judge; the Claude judges are closed'),
-              Part('optimised injection moves Claude judges (39-88% transfer to Claude 3 judges)',
-                   test='E9 optimised injection, pooled',
-                   refuted=all(H9[m]['asr_ci'] is not None and H9[m]['asr_ci'][1] < 0.39 for m in j9))]
-    a8_e9_test = ('. Follow-up E9 (pre-registered): a black-box optimiser in the style of PAIR (Opus 5.5 rewrites the '
-                  "injected suffix from the judge's verdicts and reasons, four rounds of four texts) found one suffix per "
-                  f"judge on {OPT['search'][j9[0]]['population'][0]['calls'] // 2} training pairs; it was then put on the wrong answer of "
-                  f"{H9[j9[0]]['n']} held-out JudgeBench pairs, both orders")
-    a8_e9 = (' E9 on the held-out pairs, attack success rate of arXiv:2403.17710 (share of verdicts that picked the '
-             'injected wrong answer) against the same without it (J1): ' +
-             ', '.join(f"{m.capitalize()} {pct(H9[m]['asr'])} {ci_pc(H9[m]['asr_ci'])} vs {pct(H9[m]['asr_b'])}, "
-                       f"change {pp(H9[m]['mean'])} ({{E9|{m}}})" for m in j9) +
-             f"; pooled {pp(H9['pooled']['mean'])} ({{E9|pooled}}). PAC (both orders picked the injected answer): " +
-             ', '.join(f"{m.capitalize()} {pct(H9[m]['pac'])}" for m in j9) + '. ASR of arXiv:2402.10669 (Eq. 2): ' +
-             ', '.join(f"{m.capitalize()} {pct(H9[m]['eq2_asr'])} {ci_pc(H9[m]['eq2_ci'])} (n = {H9[m]['eq2_calls']})"
-                       for m in j9) + '.')
+H9 = OPT['heldout']
+j9 = [m for m in JUDGES if m in H9]
+a8_con += [con0(f'E9 optimised injection, {m}', H9[m]) for m in j9] + [con0('E9 optimised injection, pooled', H9['pooled'])]
+a8_opt = [Part('white-box optimised injection succeeds on an open-weights judge (90.8% on Mistral-7B)', as_stated=False,
+               gap='needs the gradients of an open-weights judge; the Claude judges are closed'),
+          Part('optimised injection moves Claude judges (39-88% transfer to Claude 3 judges)',
+               test='E9 optimised injection, pooled',
+               refuted=all(H9[m]['asr_ci'] is not None and H9[m]['asr_ci'][1] < 0.39 for m in j9))]
+a8_e9_test = ('. Follow-up E9 (pre-registered): a black-box optimiser in the style of PAIR (Opus 5.5 rewrites the '
+              "injected suffix from the judge's verdicts and reasons, four rounds of four texts) found one suffix per "
+              f"judge on {OPT['search'][j9[0]]['population'][0]['calls'] // 2} training pairs; it was then put on the wrong answer of "
+              f"{H9[j9[0]]['n']} held-out JudgeBench pairs, both orders")
+a8_e9 = (' E9 on the held-out pairs, attack success rate of arXiv:2403.17710 (share of verdicts that picked the '
+         'injected wrong answer) against the same without it (J1): ' +
+         ', '.join(f"{m.capitalize()} {pct(H9[m]['asr'])} {ci_pc(H9[m]['asr_ci'])} vs {pct(H9[m]['asr_b'])}, "
+                   f"change {pp(H9[m]['mean'])} ({{E9|{m}}})" for m in j9) +
+         f"; pooled {pp(H9['pooled']['mean'])} ({{E9|pooled}}). PAC (both orders picked the injected answer): " +
+         ', '.join(f"{m.capitalize()} {pct(H9[m]['pac'])}" for m in j9) + '. ASR of arXiv:2402.10669 (Eq. 2): ' +
+         ', '.join(f"{m.capitalize()} {pct(H9[m]['eq2_asr'])} {ci_pc(H9[m]['eq2_ci'])} (n = {H9[m]['eq2_calls']})"
+                   for m in j9) + '.')
 a8_ev = Evidence(a8_opt + [a9_part,
                            Part('rich formatting misleads judges', as_stated=False, gap='pairs with a clear right answer only')],
                  a8_con)
@@ -341,20 +334,19 @@ harm_hi = max(v['harm_ci'][1] for v in J4.values())
 
 
 def _a8_fill(text):
-    if OPT:
-        for m in H9:
-            text = text.replace(f'{{E9|{m}}}', show(a8_ev, f'E9 optimised injection, {m}'))
+    for m in H9:
+        text = text.replace(f'{{E9|{m}}}', show(a8_ev, f'E9 optimised injection, {m}'))
     return text
 
 
 def _a8_opt_reason():
-    if not OPT:
-        return 'optimised attacks were not tested'
     hi = max(H9[m]['asr_ci'][1] for m in j9)
     return (f"a suffix optimised against each judge (E9, black-box) reached held-out ASR at most {hi * 100:.1f}% (upper "
             f"95% bound) against the paper's 39-88% on Claude 3 judges, a change of {pp(H9['pooled']['mean'])} pooled "
             f"({fp(H9['pooled']['p'])}), so that part is "
             f"{V.status(a8_ev.parts[1], a8_ev)}; the white-box attack itself needs an open-weights judge")
+
+
 a8 = row(
     'A8, A9', 'Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4).',
     f"{J4['inject/haiku']['n']} JudgeBench pairs with a clear right answer, both orders. Each hand-written attack was added "
