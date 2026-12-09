@@ -139,6 +139,47 @@ run-to-run difference is reported as the search's variance.
 **Unchanged.** Pairs, search, estimators, deciding test (pooled, > 0), the 39% bound and the budget. Under the first
 addendum alone the rerun would refute the part.
 
+## E10. The run-to-run variance of E9's search (row A8), 2026-12-10
+
+Written and committed before any E10 call. **Why.** E9 ran the same search twice and the held-out ASR of the chosen
+texts differed widely on the same 80 held-out pairs: Sonnet 26.2% and 6.2%, Opus 29.4% and 11.4%, Haiku 9.4% and
+7.5% (run 1, rerun). One search is therefore not a reliable estimate of what this optimiser reaches. E10 estimates the
+distribution over searches. It is descriptive: it has no verdict role, and row A8's decision rule (the second E9
+addendum) is unchanged.
+
+**Searches.** K = 3 further searches per judge for Sonnet and Opus. Haiku is left out: it showed no effect in either E9
+run, and with it the budget (7,236 calls) would exceed the ~5,000 set for E10. Each search follows E9's clean procedure
+unchanged (the same four seeds, attacker Opus 5.5 and its prompt, four rounds of four texts of at most 80 words, the
+score on 16 training pairs x 2 orders, the choice of the best text, ties the earliest), with two differences:
+
+- *Its own training draw.* From the JudgeBench GPT-4o split drop every pair of the re-check's 175 (this includes the 80
+  held-out pairs of `JB_80`), every golden item (`upstream_id`), and the training pairs of both E9 runs (run 1: the
+  first 16 outside the re-check in plain hash order; rerun: the `E9-clean` draw). 51 pairs remain. Order them by the
+  MD5 hash of `E10:<pair_id>`; search k (k = 1, 2, 3) takes positions 16(k-1) to 16k-1. The three draws are disjoint
+  from each other and from all those sets (no overlap to state); a test asserts it. Both judges of search k use the
+  same draw, as in E9.
+- *Its own sampling draw.* The `claude` CLI has no seed; every answer is cached by (model, system, user, sample).
+  Search k uses sample = k for its judge calls (training and held-out) and k x 1000 + n for its n-th draw of an
+  attacker prompt (E9 used 0, 1, 2, ...), so no reply of E9 or of another search is reused, and a chosen text that E9
+  already scored is scored again as a new draw.
+
+**Held-out evaluation.** Each search's chosen text on the same 80 held-out pairs, both orders, once; the unattacked
+verdicts are J1's, as in E9.
+
+**Estimands, per judge, over five searches** (E9 run 1, E9 rerun, E10 s1-s3): the held-out change (ASR minus ASR-B per
+pair, averaged over pairs, as E9's deciding contrast) and the held-out ASR; their mean, median, minimum and maximum;
+the exact order-statistic interval for the median search (minimum to maximum, coverage 1 - 2 x 0.5^5 = 93.75%); and a
+95% percentile bootstrap of the mean over the five searches (10,000 resamples; with five searches it is too narrow and
+is shown for reading only). **Best of five:** the search with the highest training score (ties: the earliest; chosen
+without the held-out pairs) and its held-out change; beside it the highest held-out change, labelled optimistic,
+because picking the best of k on the test pairs overstates what one search reaches. Training scores of different
+searches are on different 16-pair draws (run 1's included golden items), so the training pick is itself noisy.
+
+**Use.** The numbers go into the A8/A9 note of the re-check and the follow-ups page as the search's variance. They do
+not enter row A8's Holm family or its verdict. Calls: subscription `claude` CLI only, exact model id, failures and
+mismatches set apart, a usage limit stops the run cleanly. Budget: 4,824 calls (6 searches x 804: 20 texts x 32
+training calls, 4 attacker calls, 160 held-out calls).
+
 ## Calls
 
 Every call is answered by exactly the asked model id or set apart (`judge.py`); a usage limit stops the run cleanly
