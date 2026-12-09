@@ -280,7 +280,7 @@ lawyer must look at, never whether.
 
 **Primary, opened and read:**
 [Stanford *Hallucination-Free?* arXiv 2405.20362](https://arxiv.org/abs/2405.20362) ·
-[Dahl, *Large Legal Fictions*, JLA 16(1)](https://academic.oup.com/jla/article/16/1/64/7699227) ·
+[Dahl, *Large Legal Fictions*, JLA 16(1)](https://doi.org/10.1093/jla/laae003) ·
 [LegalBench 2308.11462](https://arxiv.org/abs/2308.11462) ·
 [CUAD 2103.06268](https://arxiv.org/abs/2103.06268) ·
 [LEXam 2505.12864](https://arxiv.org/abs/2505.12864) ·

@@ -24,7 +24,7 @@ Likert ratings, not correctness, so "more reliable verifiers" is a scope swap.**
 4. **transformers v4.49.0 source** (`modeling_llama.py` lines 574–615) for what `output_hidden_states` actually returns.
 5. **API references opened today:** [Anthropic Messages API](https://platform.claude.com/docs/en/api/messages) (19
    top-level parameters, **no `logprobs`**), [OpenAI OpenAPI spec](https://github.com/openai/openai-openapi)
-   (`top_logprobs` 0–20), [OpenRouter parameters](https://openrouter.ai/docs/api-reference/parameters) (`logprobs`,
+   (`top_logprobs` 0–20), [OpenRouter parameters](https://openrouter.ai/docs/api_reference/parameters) (`logprobs`,
    `top_logprobs` 0–20).
 6. **Our own judge run**, measured 2026-09-02: [`llm-judge` skill], ladder doc, `LEDGER.md`.
 7. **Opened for the addendum (2026-09-03, later the same day):** MT-Bench judge prompts from the FastChat repo
@@ -511,7 +511,7 @@ flowchart LR
   2406.05761](https://arxiv.org/html/2406.05761)
 - APIs: [Anthropic Messages API](https://platform.claude.com/docs/en/api/messages) · [OpenAI OpenAPI
   spec](https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml) · [OpenRouter
-  parameters](https://openrouter.ai/docs/api-reference/parameters)
+  parameters](https://openrouter.ai/docs/api_reference/parameters)
 - Local, measured: [`llm-judge` skill] · `06-superhard-ladder-opus5-solo-20260902.md` · `solo-opus5/LEDGER.md` · my
   scripts and logs in raw run data (not published)
 

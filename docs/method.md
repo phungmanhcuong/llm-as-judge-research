@@ -22,8 +22,8 @@ results are in `method/gemini-rounds/verified_r<N>.json`.
 | 3 | Attack my rulings and sheet v2; find opposite results; two design syntheses | 4 | 2 of 4 | 16 | 2 sends missed their plant (one flagged the row for re-audit only) |
 | 4 | Attack the draft guidance; consistency audit against the sheet | 4 | 4 of 4 | 9 | 13 draft sentences rewritten |
 
-Total: 16 replies, 14 of 16 planted errors caught, 85 leads checked at arXiv covering 72 papers
-(51 of them are cited by the final findings), 0 invented ids, 6 reviewer claims rejected after reading the paper, and 13 corrections to the
+Total: 16 replies, 14 of 16 planted errors caught, 85 leads checked at arXiv covering 72 papers (51 of them are cited by
+the final findings), 0 invented ids, 6 reviewer claims rejected after reading the paper, and 13 corrections to the
 review's own fact sheet.
 <!-- rounds:end -->
 

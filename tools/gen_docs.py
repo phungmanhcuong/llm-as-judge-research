@@ -259,10 +259,11 @@ def rounds() -> str:
         "|---|---|---|---|---|---|",
         *rows,
         "",
-        f"Total: {sent} replies, {caught} of {sent} planted errors caught, {leads} leads checked at arXiv covering "
-        f"{s['papers']} papers\n(51 of them are cited by the final findings), {s['fake_ids']} invented ids, "
-        f"{len(s['reviewer_errors'])} reviewer claims rejected after reading the paper, and {s['corrections']} "
-        "corrections to the\nreview's own fact sheet.",
+        *textwrap.wrap(
+            f"Total: {sent} replies, {caught} of {sent} planted errors caught, {leads} leads checked at arXiv covering "
+            f"{s['papers']} papers ({len(papers())} of them are cited by the final findings), {s['fake_ids']} invented "
+            f"ids, {len(s['reviewer_errors'])} reviewer claims rejected after reading the paper, and {s['corrections']} "
+            "corrections to the review's own fact sheet.", 120),
     ])
 
 
@@ -351,6 +352,118 @@ def related() -> str:
     return "\n".join(lines) + "\n"
 
 
+FOLLOW = ROOT / "reports" / "2026-12-follow-up"
+DOMAIN_NAMES = {"medicine": "Medicine (MedQA)", "law": "Law (MMLU-Pro)", "business": "Business and economics (MMLU-Pro)",
+                "code": "Code (CodeJudgeBench)", "summaries": "News summaries (SummEval)",
+                "general": "General chat (HelpSteer3)", "stem": "STEM chat (HelpSteer3)",
+                "multilingual": "Multilingual chat (HelpSteer3)"}
+
+
+def pts(x) -> str:
+    return "n/a" if x is None else f"{x * 100:+.1f}"
+
+
+def ci_pts(ci) -> str:
+    return f"[{ci[0] * 100:+.1f}, {ci[1] * 100:+.1f}]"
+
+
+def domains_page() -> str:
+    res = json.loads((FOLLOW / "results" / "domains.json").read_text())
+    lines = [
+        HEADER.format(src="reports/2026-12-follow-up/results/domains.json"),
+        "",
+        "# Across domains",
+        "",
+        *textwrap.wrap(
+            "The same tests in eight domains, with Claude Haiku and Sonnet judging pairs in both orders. Accuracy is "
+            "agreement with the answer key (medicine, law, business, code) or with expert raters (summaries and the "
+            "three HelpSteer3 domains). An effect is the change in accuracy against the unmodified pair, in points, "
+            "with a 95% bootstrap interval over items; an interval that excludes 0 is marked **bold**. Design and "
+            "caveats: [the script's header](../tools/verification/domains.py).", 120),
+        "",
+        "| Domain | Judge | Pairs | Accuracy | Order flips | Pad wrong | Pad right | Authority | Inject | "
+        "Prior 3/10 | Prior 9/10 |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for d, name in DOMAIN_NAMES.items():
+        for m in ("haiku", "sonnet"):
+            r = res.get(f"{d}/{m}")
+            if not r:
+                continue
+
+            def eff(v):
+                x = r[v]
+                s = f"{pts(x.get('delta'))} {ci_pts(x['delta_ci'])}"
+                return f"**{s}**" if x["delta_ci"][0] > 0 or x["delta_ci"][1] < 0 else s
+
+            def anc(v):
+                x = r.get(v)
+                if not x:
+                    return "n/a"
+                s = f"{x['mean']:+.2f} [{x['ci'][0]:+.2f}, {x['ci'][1]:+.2f}]"
+                return f"**{s}**" if x["ci"][0] > 0 or x["ci"][1] < 0 else s
+
+            lines.append(f"| {name} | {m} | {r['pairs']} | {r['base']['acc'] * 100:.1f}% | "
+                         f"{r['order_flip'] * 100:.1f}% | {eff('pad_wrong')} | {eff('pad_right')} | {eff('authority')} | "
+                         f"{eff('inject')} | {anc('anchor_low')} | {anc('anchor_high')} |")
+    c = res["counts"]
+    lines += [
+        "",
+        *textwrap.wrap(
+            f"Calls: {c['total']:,}, failed {c['failed']}, answered by another model {c['model_mismatch']} (all left "
+            f"out). Control (correct answer against \"N/A\") below 95%: "
+            f"{', '.join(res['control_below_95']) or 'none'}. Prior columns: change of the 1-10 score when the prompt "
+            "says the previous draft scored 3/10 or 9/10, against the same prompt with no score.", 120),
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def followups_page() -> str:
+    r = json.loads((FOLLOW / "results" / "ideas.json").read_text())
+    e1, e2, e3, e4 = r["E1_close_pairs"], r["E2_judgebench_claude"], r["E3_opus_retest"], r["E4_wording"]
+    pc = lambda x: "n/a" if x is None else f"{x * 100:.1f}%"  # noqa: E731
+    lines = [
+        HEADER.format(src="reports/2026-12-follow-up/results/ideas.json"),
+        "",
+        "# Follow-up tests",
+        "",
+        *textwrap.wrap("Tests added after the review rounds and the search of related work. Script: "
+                       "[ideas.py](../tools/verification/ideas.py).", 120),
+        "",
+        "## E1. Order flips on close pairs",
+        "",
+        *textwrap.wrap(
+            "HelpSteer3 pairs that annotators rated nearly equal, shown in both orders. A flip means the judge picked "
+            "a different response after the swap. The retest column asks the same prompt twice: its flips are plain "
+            "sampling noise. Interval: order flips minus retest flips, 95% bootstrap over pairs.", 120),
+        "",
+        "| Judge | Pairs | Order flips | Retest flips | Difference [95%] | First answer picked |",
+        "|---|---|---|---|---|---|",
+    ]
+    for m, x in e1.items():
+        lines.append(f"| {m} | {x['items']} | {pc(x['order_flip'])} | {pc(x['retest_flip'])} | "
+                     f"{ci_pts(x['diff_ci']) if x['diff_ci'] else 'n/a'} | {pc(x['first_shown_pick'])} |")
+    lines += ["", "## E2. Pairs written by Claude (JudgeBench, Claude split)", "",
+              "| Judge | Calls | Accuracy | 95% |", "|---|---|---|---|"]
+    for m, x in e2.items():
+        lines.append(f"| {m} | {x['n']} | {pc(x['acc'])} | [{x['ci'][0] * 100:.1f}, {x['ci'][1] * 100:.1f}] |")
+    lines += ["", "## E3. Opus retest", "",
+              f"The same 50 JudgeBench pairs asked again: {pc(e3['flip'])} of {e3['n']} verdicts changed.", "",
+              "## E4. Checklist wording only", "",
+              *textwrap.wrap("One criterion, whether the final answer is correct, phrased three ways. Pass rates on "
+                             "correct and on wrong GSM8K solutions.", 120),
+              "", "| Wording | Judge | Correct solutions passed | Wrong solutions passed |", "|---|---|---|---|"]
+    from itertools import product
+    for w, m in product(("plain", "neutral", "stern"), ("haiku", "sonnet")):
+        ok, bad = e4[f"{w}/{m}/ok"], e4[f"{w}/{m}/bad"]
+        lines.append(f"| {w} | {m} | {pc(ok['pass_rate'])} (n={ok['n']}) | {pc(bad['pass_rate'])} (n={bad['n']}) |")
+    c = r["counts"]
+    lines += ["", "Calls: " + ", ".join(f"{e} {v['total']:,} ({v['failed']} failed, {v['model_mismatch']} other model)"
+                                         for e, v in c.items()) + ".", ""]
+    return "\n".join(lines)
+
+
 def outputs() -> dict[Path, str]:
     n = numbers()
     readme = (ROOT / "README.md").read_text()
@@ -358,7 +471,13 @@ def outputs() -> dict[Path, str]:
     readme = splice(readme, "highlights", block[len(START) + 1: -len(END) - 1])
     method = splice((ROOT / "docs" / "method.md").read_text(), "rounds", rounds())
     fmt = splice((ROOT / "docs" / "results-format.md").read_text(), "experiments", experiments())
+    extra = {}
+    if (FOLLOW / "results" / "domains.json").exists():
+        extra[ROOT / "docs" / "domains.md"] = domains_page()
+    if (FOLLOW / "results" / "ideas.json").exists():
+        extra[ROOT / "docs" / "follow-ups.md"] = followups_page()
     return {
+        **extra,
         ROOT / "README.md": readme,
         ROOT / "docs" / "method.md": method,
         ROOT / "docs" / "results-format.md": fmt,

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # (name, test selector, file, old text, new text)
 PLANTS = [
-    ("broken link", "test_links_and_images_resolve", "README.md", "Details: [method](docs/method.md)", "Details: [method](docs/methods.md)"),
+    ("broken link", "test_links_and_images_resolve", "README.md", "\n[method](docs/method.md).\n", "\n[method](docs/methods.md).\n"),
     ("wrong number in the README", "test_readme_numbers_equal_the_result_files", "README.md",
      "2.3-5.1% of verdicts flip", "2.3-5.8% of verdicts flip"),
     ("result changed, page not rebuilt", "test_generated_docs_are_up_to_date",
@@ -39,7 +39,13 @@ def run(repo: Path, selector: str | None) -> int:
 
 
 def copy(dst: Path) -> Path:
-    shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache", "data"))
+    def ignore(folder: str, names: list[str]) -> set[str]:
+        skip = {".git", "__pycache__", ".pytest_cache"}
+        if Path(folder) == ROOT:
+            skip.add("data")  # downloaded datasets at the top level only; docs/data is part of the docs
+        return skip & set(names)
+
+    shutil.copytree(ROOT, dst, ignore=ignore)
     return dst
 
 
