@@ -21,8 +21,12 @@ HOME = str(Path('home').resolve())
 # the CLI's limit lines start "You've hit your <session, weekly or model> limit" or "You've reached your"
 LIMIT_RE = re.compile(r"rate[ _-]?limit|session limit|usage limit|overloaded|429|you.ve (hit|reached) your"
                       r"|out of usage", re.I)
+# a safeguard refusal (the CLI's "... safeguards flagged this message"); the same pattern as domains.REFUSAL_RE
+REFUSAL_RE = re.compile(r"safeguards flagged|can.t help with this", re.I)
+# E10: a refusal is final, cached as refused and never asked again (off by default: earlier runs are unchanged)
+KEEP_REFUSALS = False
 _lock = threading.Lock()
-STATS = {'calls': 0, 'cached': 0, 'errors': 0, 'mismatch': 0}
+STATS = {'calls': 0, 'cached': 0, 'errors': 0, 'mismatch': 0, 'refused': 0}
 
 
 class LimitHit(Exception):
@@ -39,7 +43,7 @@ def call(model, system, user, sample=0, timeout=600):
     p = CACHE / f'{k}.json'
     if p.exists():
         d = json.loads(p.read_text())
-        if d.get('ok'):
+        if d.get('ok') or (KEEP_REFUSALS and d.get('refused')):
             with _lock:
                 STATS['cached'] += 1
             return d
@@ -70,6 +74,12 @@ def call(model, system, user, sample=0, timeout=600):
             return d
         if j.get('is_error') and LIMIT_RE.search(str(text)):
             raise LimitHit(str(text)[:200])
+        if KEEP_REFUSALS and j.get('is_error') and REFUSAL_RE.search(str(text)):
+            d.update(ok=False, refused=True, error=str(text)[:200])
+            p.write_text(json.dumps(d))
+            with _lock:
+                STATS['refused'] += 1
+            return d
         if used and used != [want]:
             with _lock:
                 STATS['mismatch'] += 1
