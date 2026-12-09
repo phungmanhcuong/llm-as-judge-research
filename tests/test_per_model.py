@@ -14,7 +14,7 @@ USED = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5", "opus": "cla
 
 
 def call(exp, model, id, parse="pair", ok=True, **kw):
-    return dict(exp=exp, id=id, model=model, parse=parse, ok=ok, model_used=[USED[model]], **kw)
+    return dict(exp=exp, id=id, model=model, parse=parse, ok=ok, **{"model_used": [USED[model]], **kw})
 
 
 def pair(exp, model, id, order, is_right, variant="orig", sample=0, **kw):
@@ -225,11 +225,22 @@ def test_analyze_counts_failed_unparsed_and_wrongly_answered_calls(run):
     rows[0].update(ok=False, error="timeout", model_used=[])
     rows[1].update(verdict=None)
     rows[2].update(ok=False, error="model mismatch", model_used=["claude-sonnet-5-5"])
+    rows[3].update(model_used=["claude-opus-4-8"])  # ok, but an older Opus answered: the family name is not enough
     write_jsonl(pm.OUT / "J1.jsonl", rows)
     opus = pm.analyze()["calls"]["opus"]
-    assert (opus["failed"], opus["unparsed"], opus["model_mismatch"]) == (2, 1, 1)
+    assert (opus["failed"], opus["unparsed"], opus["model_mismatch"]) == (2, 1, 2)
     assert opus["answered_by"]["claude-sonnet-5-5"] == 1 and opus["answered_by"]["none"] == 1
-    assert opus["by_experiment"]["J1"] == {"total": 6, "new": 6, "failed": 2, "unparsed": 1}
+    assert opus["answered_by"]["claude-opus-4-8"] == 1
+    assert opus["by_experiment"]["J1"] == {"total": 6, "new": 6, "failed": 2, "model_mismatch": 2, "unparsed": 1}
+
+
+def test_mismatch_needs_the_exact_id_from_every_model_named():
+    assert not pm.mismatch(call("J1", "opus", "x"))
+    assert pm.mismatch(call("J1", "opus", "x", model_used=["claude-opus-4-8"]))
+    assert pm.mismatch(call("J1", "opus", "x", model_used=["claude-opus-5-5", "claude-haiku-5-5"]))
+    assert pm.mismatch(call("J1", "opus", "x", model_used="claude-opus-5-5-preview"))
+    assert not pm.mismatch(call("J1", "opus", "x", ok=False, error="timeout", model_used=[]))
+    assert not pm.usable(call("J1", "opus", "x", model_used=["claude-opus-4-8"]))
 
 
 def test_analyze_stops_when_a_measure_differs_from_the_repository_analysis(run, monkeypatch):

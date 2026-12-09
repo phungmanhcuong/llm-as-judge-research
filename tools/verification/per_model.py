@@ -34,7 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-import domains  # noqa: E402  (mismatch())
+from judge import MODELS  # noqa: E402  (the exact model id asked for per judge)
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = ROOT / "reports" / "2026-12-verification" / "results"
@@ -132,9 +132,18 @@ def parsed(r: dict) -> bool:
     return r.get("verdict") in (("A", "B", "TIE") if r["exp"] == "J2" else ("A", "B"))
 
 
+def mismatch(r: dict) -> bool:
+    """The call was answered by another model than the one asked for: every model the CLI names must be exactly the
+    id asked for (claude-opus-4-8 is not claude-opus-5-5). judge.call marks some such calls ok=False with error
+    'model mismatch'; a failed call that names no model is not a mismatch."""
+    used = r.get("model_used") or []
+    used = [used] if isinstance(used, str) else used
+    return r.get("error") == "model mismatch" or any(u != MODELS[r["model"]] for u in used)
+
+
 def usable(r: dict) -> bool:
-    """The call returned a reply, from the model that was asked."""
-    return bool(r.get("ok")) and not domains.mismatch(r)
+    """The call returned a reply, from exactly the model that was asked."""
+    return bool(r.get("ok")) and not mismatch(r)
 
 
 def collect(folders: list[Path]) -> dict[str, int]:
@@ -169,12 +178,13 @@ def calls(rows: dict[str, list[dict]], new: set[tuple]) -> dict:
         out[m] = {
             "total": len(mine), "new": sum(1 for r in mine if key(r) in new),
             "failed": sum(1 for r in mine if not r.get("ok")),
-            "model_mismatch": sum(1 for r in mine if domains.mismatch(r)),
+            "model_mismatch": sum(1 for r in mine if mismatch(r)),
             "unparsed": sum(1 for r in mine if usable(r) and not parsed(r)),
             "answered_by": dict(sorted(answered.items())),
             "by_experiment": {exp: {"total": sum(1 for r in rs if r["model"] == m),
                                     "new": sum(1 for r in rs if r["model"] == m and key(r) in new),
                                     "failed": sum(1 for r in rs if r["model"] == m and not r.get("ok")),
+                                    "model_mismatch": sum(1 for r in rs if r["model"] == m and mismatch(r)),
                                     "unparsed": sum(1 for r in rs if r["model"] == m and usable(r) and not parsed(r))}
                               for exp, rs in rows.items()},
         }

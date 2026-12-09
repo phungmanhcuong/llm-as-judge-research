@@ -757,7 +757,11 @@ def per_model_page() -> str:
         *[f"| {j} | {c['total']:,} | {c['new']:,} | {c['failed']} | {c['unparsed']} | {answered(c)} |"
           for j, c in calls.items()],
         "",
-        *wrap(f"Calls answered by another model than the one asked: {mismatch}. "
+        *wrap(f"Calls answered by another model than the exact one asked (`claude-<judge>-5-5`; any other id, an "
+              f"older Opus too, counts and is left out): {mismatch}"
+              + (" (" + ", ".join(f"{JUDGE[j]} {e} {v['model_mismatch']}" for j, c in calls.items()
+                                  for e, v in c["by_experiment"].items() if v.get("model_mismatch")) + ")"
+                 if mismatch else "") + ". "
               "Items left out of the tables because a judge did not answer one of their prompts: "
               + (", ".join(f"{e} {n} of {kept[e]['of']}" for e, n in dropped.items()) or "none") + ". "
               "The new calls are in [per-model/](../reports/2026-12-follow-up/results/per-model/), one file per "
