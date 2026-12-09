@@ -9,6 +9,12 @@ The docs are rebuilt from the result files, and a test fails when they drift.
 
 ### Added
 
+- Method: which judge ran which test, the meaning of the C/D/L/M/H/U ids, and a threats-to-validity section.
+- README: a note that the tested pairs had a clear right answer, exact model ids, and a citation block.
+- `docs/related-work.md` built from `docs/data/related.json` (GitHub and Hugging Face metadata, arXiv ids checked).
+- Follow-up experiments `tools/verification/ideas.py` (close pairs, Claude-written pairs, Opus retest, checklist
+  wording only) and `tools/verification/domains.py` (eight domains).
+
 - Guides in `docs/`: re-check claim by claim, findings and decision guide, method, reproduce, results format.
 - `tools/gen_docs.py` builds the README highlights, the re-check table, the round table, the experiments table,
   `sources.md`, the verdict chart and both HTML reports from `facts.json`, `stats.json` and `results/`.
@@ -17,6 +23,13 @@ The docs are rebuilt from the result files, and a test fails when they drift.
 - A tests workflow on Python 3.10 and 3.13.
 
 ### Fixed
+
+- Review round 1 (4 replies, 4 of 4 planted errors caught) found wording the data did not support. The README no
+  longer says the second run "reused nothing" (it took the claims from `facts.json`); the subtitle is scoped to
+  Claude judges; kappa's interval is named as a bootstrap; the method page no longer calls 13 corrections to its own
+  fact sheet "corrections to the reviewers' claims"; row A1 says 200 of the 1,689 pairs were judged by Claude.
+- Verdicts are grouped in three classes (holds, holds in part, not reproduced on these judges) everywhere, instead of
+  five in the chart and two in the highlights.
 
 - `sources.md` listed the wrong columns of `facts.json`; it now lists the 51 cited arXiv papers (the README said 45).
 - The report builders read their inputs from the repository layout instead of the folder they were first run in.

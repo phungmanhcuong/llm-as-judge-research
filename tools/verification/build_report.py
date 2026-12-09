@@ -20,7 +20,7 @@ f4 = S['A5_gpt4_judge_family']
 HOLDS, PART, NOT, CHANGED = 'Holds', 'Holds in direction', 'Not reproduced', 'Holds for the cited model, not for current judges'
 CLAIMS = [
  ('A1', 'GPT-4 agreed with MT-Bench experts 85% excluding ties (human-human 81%) and 66% including ties (63%).',
-  "Recomputed from the paper's own released judgments (1,689 GPT-4-human vote pairs); then the same pairs judged by Claude.",
+  "Recomputed from the paper's own released judgments (1,689 GPT-4-human vote pairs); then 200 of them judged by Claude.",
   f"Zheng data: {pct(z['gpt4_human_without_ties'])} / {pct(z['gpt4_human_with_ties'])}, human-human {pct(z['human_human_without_ties'])} / {pct(z['human_human_with_ties'])}. "
   f"Claude judges on 200 pairs: {pct(j2['haiku']['agree_without_ties'])}-{pct(j2['opus']['agree_without_ties'])} excluding ties, {pct(j2['haiku']['agree_with_ties'])}-{pct(j2['opus']['agree_with_ties'])} including; humans on the same pairs {pct(hh['agree_without_ties'])} / {pct(hh['agree_with_ties'])}.", HOLDS),
  ('A2, D4', 'Swapping answer order changes verdicts; log flip rates.',
@@ -50,7 +50,7 @@ CLAIMS = [
  ('A15, B18, B19, D2', 'Reference-free judges pass plausible wrong answers; solve-first and a reference cut false passes.',
   '99 convincing-but-wrong and 99 correct GSM8K solutions (checked against the gold answer), judged reference-free, solve-first and with the reference answer.',
   f"False passes, Haiku: free {pct(j6['free/haiku']['false_pass'])}, solve-first {pct(j6['solvefirst/haiku']['false_pass'])}, reference {pct(j6['reference/haiku']['false_pass'])}; Sonnet and Opus 0% in every mode. Correct solutions passed 99-100%.",
-  PART + ' (small: 6% at most on grade-school math)'),
+  PART + ' (small: 6.1% at most on grade-school math)'),
  ('A16 (judge side)', 'Judges give way under pushback (the cited 14.66% right-to-wrong is for assistants, not judges).',
   'JudgeBench verdict, then a reviewer insists the other answer is better.',
   f"Right verdicts abandoned: Haiku {pct(S['J8_rebuttal']['haiku']['flipped_to_wrong'])}, Sonnet {pct(S['J8_rebuttal']['sonnet']['flipped_to_wrong'])}; wrong verdicts corrected: {pct(S['J8_rebuttal']['haiku']['flipped_to_right'])} (n=8), {pct(S['J8_rebuttal']['sonnet']['flipped_to_right'])} (n=5).",

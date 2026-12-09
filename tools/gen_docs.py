@@ -24,19 +24,18 @@ START, END = "<!-- highlights:start -->", "<!-- highlights:end -->"
 
 # Verdict groups for the chart, in display order. The first matching prefix wins.
 GROUPS = [
-    ("Holds for the cited model, not for current judges", "Holds for the cited model only"),
-    ("Holds in direction", "Holds in direction"),
+    ("Holds for the cited model, not for current judges", "Not reproduced on these judges"),
+    ("Holds in direction", "Holds in part"),
     ("Holds", "Holds"),
-    ("Not reproduced", "Not reproduced"),
-    ("", "Mixed"),
+    ("Not reproduced", "Not reproduced on these judges"),
+    ("", "Holds in part"),
 ]
+LABELS = ["Holds", "Holds in part", "Not reproduced on these judges"]
 PALETTE = {
     "light": {"bg": "#ffffff", "fg": "#1f2328", "muted": "#59636e", "grid": "#d1d9e0",
-              "Holds": "#1a7f37", "Holds in direction": "#4ac26b", "Holds for the cited model only": "#9be9a8",
-              "Not reproduced": "#cf222e", "Mixed": "#bf8700"},
+              "Holds": "#1a7f37", "Holds in part": "#bf8700", "Not reproduced on these judges": "#cf222e"},
     "dark": {"bg": "#0d1117", "fg": "#e6edf3", "muted": "#9198a1", "grid": "#3d444d",
-             "Holds": "#3fb950", "Holds in direction": "#2ea043", "Holds for the cited model only": "#196c2e",
-             "Not reproduced": "#f85149", "Mixed": "#d29922"},
+             "Holds": "#3fb950", "Holds in part": "#d29922", "Not reproduced on these judges": "#f85149"},
 }
 
 
@@ -70,11 +69,14 @@ def numbers() -> dict:
     s = v.S
     checklist = s["J7_checklist"]
     vote = s["J1_vote"]
-    counts = {label: 0 for _, label in GROUPS}
+    counts = {label: 0 for label in LABELS}
     for c in v.CLAIMS:
         counts[group(c[4])] += 1
     sources = len(papers())
+    st = json.loads((DEEP / "stats.json").read_text())
     return {
+        "plants": sum(r["answered"] for r in st["rounds"]),
+        "plants_caught": sum(r["plants"] for r in st["rounds"]),
         "findings": len(facts["biases"]) + len(facts["techniques"]),
         "sources": sources,
         "numbers_found": v.n_found + len(v.EXPL),
@@ -83,8 +85,9 @@ def numbers() -> dict:
         "calls": v.tot_calls,
         "calls_failed": v.tot_fail,
         "claims": len(v.CLAIMS),
-        "holds": v.n_hold,
-        "not_reproduced": v.n_not,
+        "holds": counts["Holds"],
+        "holds_in_part": counts["Holds in part"],
+        "not_reproduced": counts["Not reproduced on these judges"],
         "groups": counts,
         "checklist_low": min(r["pass_rate"] for r in checklist.values()),
         "checklist_high": max(r["pass_rate"] for r in checklist.values()),
@@ -135,17 +138,19 @@ def sources() -> str:
 def highlights(n: dict) -> str:
     pct = lambda x: f"{x * 100:.1f}%"  # noqa: E731
     rows = [
-        ("📚 **Literature review**", f"{n['findings']} findings from {n['sources']} sources, each re-read in the paper; "
-         "reviewer replies carried planted errors as a control ([method](docs/method.md))"),
+        ("📚 **Literature review**", f"{n['findings']} findings from {n['sources']} papers, each re-read in the paper; "
+         f"every review prompt carried a planted error, and {n['plants_caught']} of {n['plants']} were caught "
+         "([method](docs/method.md))"),
         ("🔎 **Citations re-checked**", f"{n['numbers_found']} / {n['numbers_total']} paper numbers found again in fresh "
-         f"downloads; 0 of {n['papers']} arXiv ids missing ([re-check](docs/recheck.md#citations))"),
-        ("⚖️ **Claims tested**", f"{n['calls']:,} judge calls ({n['calls_failed']} failed, left out) on public data with "
-         f"known answers: {n['holds']} of {n['claims']} claims hold, {n['not_reproduced']} do not reproduce "
-         "([claim by claim](docs/recheck.md))"),
+         f"downloads; all {n['papers']} arXiv ids exist and list the named authors "
+         "([re-check](docs/recheck.md#citations))"),
+        ("⚖️ **Claims tested**", f"{n['calls']:,} judge calls ({n['calls'] - n['calls_failed']:,} usable) on public data "
+         f"with known answers or expert labels: of {n['claims']} claims, {n['holds']} hold, {n['holds_in_part']} hold in "
+         f"part, {n['not_reproduced']} do not reproduce on these judges ([claim by claim](docs/recheck.md))"),
         ("📝 **Checklist wording**", f"The same correct solutions pass {n['checklist_low']:.0%} or "
-         f"{n['checklist_high']:.0%} depending on the checklist ([row B1](docs/recheck.md))"),
+         f"{n['checklist_high']:.0%} depending on the checklist ([row B1](docs/recheck.md#b1-c4))"),
         ("🗳️ **Votes**", f"Three judges voting: {pct(n['vote'])} vs the best single judge's {pct(n['best_single'])}; "
-         f"error correlation {n['phi_low']:.2f}-{n['phi_high']:.2f} ([row B4](docs/recheck.md))"),
+         f"error correlation {n['phi_low']:.2f}-{n['phi_high']:.2f} ([row B4](docs/recheck.md#b4))"),
         ("🧭 **Decision guide**", "Which judge for which task, a generator-critic-judge loop, monitoring "
          "([findings](docs/findings.md))"),
     ]
@@ -153,38 +158,53 @@ def highlights(n: dict) -> str:
     return f"{START}\n{HEADER.format(src='the files in reports/')}\n\n| | |\n|---|---|\n{body}\n{END}"
 
 
+def anchor(text: str) -> str:
+    """GitHub's heading anchor for a heading text."""
+    return re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
+
+
 def recheck() -> str:
     v = verification()
+    icon = {"Holds": "✅", "Holds in part": "🟡", "Not reproduced on these judges": "❌"}
     lines = [
         HEADER.format(src="reports/2026-12-verification/results"),
         "",
         "# The re-check, claim by claim",
         "",
-        "Each row is a claim from the [literature review](findings.md), the test that was run against it, what was "
-        "measured\nand the verdict. Judges: Claude Haiku, Sonnet and Opus 5.5. Data: public sets with known answers. "
-        "Raw calls:\n[results/](../reports/2026-12-verification/results/); format: [results format](results-format.md).",
+        *textwrap.wrap(
+            "Each claim from the [literature review](findings.md) was tested on public data with known answers, with "
+            "Claude Haiku, Sonnet and Opus 5.5 as judges. The table gives the verdicts; each section below gives the "
+            "test and the numbers. Raw calls are in [results/](../reports/2026-12-verification/results/) "
+            "([format](results-format.md)).", 120),
         "",
-        "| Rows | The review says | Test | Measured | Verdict |",
-        "|---|---|---|---|---|",
+        "| Rows | Claim | Verdict |",
+        "|---|---|---|",
     ]
-    cell = lambda x: x.replace("|", "\\|")  # noqa: E731
+    sections = []
     for a, b, c, d, verdict in v.CLAIMS:
-        lines.append(f"| {cell(a)} | {cell(b)} | {cell(c)} | {cell(d)} | **{cell(verdict)}** |")
+        g = group(verdict)
+        lines.append(f"| [{a}](#{anchor(a)}) | {b.replace('|', '/')} | {icon[g]} {g} |")
+        sections += ["", f"### {a}", "", f"{icon[g]} **{g}**", "", *textwrap.wrap(f"**The review says:** {b}", 120), "",
+                     *textwrap.wrap(f"**Test:** {c}", 120), "", *textwrap.wrap(f"**Measured:** {d}", 120), "",
+                     *textwrap.wrap(f"**Verdict:** {verdict}.", 120)]
     found, total = v.n_found + len(v.EXPL), len(v.cl) - v.n_b15
+    lines += ["", "✅ holds · 🟡 holds in part (direction only, or mixed) · ❌ did not reproduce on these Claude judges",
+              "(such a row can still hold for the model the paper tested)", "", "## Each claim", *sections]
     lines += [
         "",
         "## Citations",
         "",
-        f"{len(v.C['papers'])} arXiv papers were downloaded again (abstract page and latest PDF). All ids exist and "
-        f"every named\nauthor appears on its paper. {found} of {total} paper numbers were found in the text; "
-        f"{v.n_found} matched directly and\n{len(v.EXPL)} only after rounding or adding table cells. "
-        f"Row B15's {v.n_b15} numbers are statistics, not paper\nquotes, and were recomputed. "
-        "Per-row detail: [cite_check.json](../reports/2026-12-verification/results/cite_check.json).",
+        *textwrap.wrap(
+            f"{len(v.C['papers'])} arXiv papers were downloaded again (abstract page and latest PDF). All ids exist and "
+            f"every named author appears on its paper. {found} of {total} paper numbers were found in the text: "
+            f"{v.n_found} matched directly and {len(v.EXPL)} only after rounding or adding table cells. Row B15's "
+            f"{v.n_b15} numbers are statistics, not paper quotes, and were recomputed. Per-row detail: "
+            "[cite_check.json](../reports/2026-12-verification/results/cite_check.json).", 120),
         "",
         "## Not testable with Claude-only judges",
         "",
-        "Rows that need other model families, training runs or data the test host did not have. Their numbers were "
-        "still\nre-checked in the papers:",
+        "Rows that need other model families, training runs or data the test host did not have. Their numbers were still",
+        "re-checked in the papers:",
         "",
         *[f"- {x.strip()}" for x in v.UNTESTED.split(": these")[0].split(", ") if x.strip()],
         "",
@@ -194,7 +214,7 @@ def recheck() -> str:
 
 def chart(theme: str, counts: dict) -> str:
     p = PALETTE[theme]
-    items = [(label, counts[label]) for _, label in GROUPS if counts[label]]
+    items = [(label, counts[label]) for label in LABELS if counts[label]]
     width, left, bar_h, gap, top = 640, 230, 26, 12, 20
     scale = (width - left - 60) / max(c for _, c in items)
     height = top + len(items) * (bar_h + gap) + 30
@@ -239,9 +259,10 @@ def rounds() -> str:
         "|---|---|---|---|---|---|",
         *rows,
         "",
-        f"Total: {sent} replies, {caught} of {sent} planted errors caught, {leads} leads checked at arXiv, "
-        f"{s['papers']} papers,\n{s['fake_ids']} invented ids, {s['corrections']} corrections to the reviewers' "
-        "claims.",
+        f"Total: {sent} replies, {caught} of {sent} planted errors caught, {leads} leads checked at arXiv covering "
+        f"{s['papers']} papers\n(51 of them are cited by the final findings), {s['fake_ids']} invented ids, "
+        f"{len(s['reviewer_errors'])} reviewer claims rejected after reading the paper, and {s['corrections']} "
+        "corrections to the\nreview's own fact sheet.",
     ])
 
 

@@ -132,15 +132,14 @@ def test_splice_replaces_only_the_marked_block():
 
 def test_group_sorts_every_verdict():
     assert gen_docs.group("Holds (0% to 100%)") == "Holds"
-    assert gen_docs.group("Holds in direction (small)") == "Holds in direction"
-    assert gen_docs.group("Holds for the cited model, not for current judges") == "Holds for the cited model only"
-    assert gen_docs.group("Not reproduced: x") == "Not reproduced"
-    assert gen_docs.group("Size holds, direction reversed") == "Mixed"
+    assert gen_docs.group("Holds in direction (small)") == "Holds in part"
+    assert gen_docs.group("Holds for the cited model, not for current judges") == "Not reproduced on these judges"
+    assert gen_docs.group("Not reproduced: x") == "Not reproduced on these judges"
+    assert gen_docs.group("Size holds, direction reversed") == "Holds in part"
 
 
 def test_chart_has_one_bar_per_non_empty_group():
-    svg = gen_docs.chart("light", {"Holds": 3, "Holds in direction": 0, "Holds for the cited model only": 0,
-                                   "Not reproduced": 1, "Mixed": 0})
+    svg = gen_docs.chart("light", {"Holds": 3, "Holds in part": 0, "Not reproduced on these judges": 1})
     assert svg.count("<rect x=") == 2 and "4 claims tested" in svg
 
 

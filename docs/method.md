@@ -22,8 +22,9 @@ results are in `method/gemini-rounds/verified_r<N>.json`.
 | 3 | Attack my rulings and sheet v2; find opposite results; two design syntheses | 4 | 2 of 4 | 16 | 2 sends missed their plant (one flagged the row for re-audit only) |
 | 4 | Attack the draft guidance; consistency audit against the sheet | 4 | 4 of 4 | 9 | 13 draft sentences rewritten |
 
-Total: 16 replies, 14 of 16 planted errors caught, 85 leads checked at arXiv, 72 papers,
-0 invented ids, 13 corrections to the reviewers' claims.
+Total: 16 replies, 14 of 16 planted errors caught, 85 leads checked at arXiv covering 72 papers
+(51 of them are cited by the final findings), 0 invented ids, 6 reviewer claims rejected after reading the paper, and 13 corrections to the
+review's own fact sheet.
 <!-- rounds:end -->
 
 ```mermaid
@@ -46,11 +47,17 @@ flowchart LR
 | `techniques` | B1-B20 | A measured technique or validation result, same fields |
 | `reviewer_errors` | 4 | A claim a reviewer made that the paper does not support, with the correction |
 
-Text marked "judgment" in the [findings](findings.md) is a recommendation that no paper measured.
+Rows B6, B15 and B16 have no paper: B6 records that no study was found, and B15 and B16 are statistics computed
+here. Of the 72 papers checked during the rounds, 51 are cited by the findings that were kept.
+
+The [findings](findings.md) cite these rows and add their own ids: C (conclusions), D (decision guide), L (agent-loop
+design), M (monitoring), H (corrections to the design a chatbot proposed) and U (open questions). Text marked
+"judgment" there is a recommendation that no paper measured.
 
 ## The re-check
 
-The second run reused nothing from the first. In three tracks:
+The second run took the claims from `facts.json` and nothing else: no downloaded paper, number or script from the
+first run was reused. In three tracks:
 
 1. **Citations.** `tools/verification/cite_check.py` downloaded every paper again and searched its text for every
    number in `facts.json`. Output: `results/cite_check.json`.
@@ -64,6 +71,35 @@ The second run reused nothing from the first. In three tracks:
 Each experiment had a control. J1C pairs a correct answer with an empty one, and every judge had to pick the correct
 one at least 95% of the time. J11 repeats the same prompt to measure plain sampling noise, the floor for every flip
 rate.
+
+## Which judges ran which test
+
+The judges are `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5`, called through the `claude` CLI with no
+tools and a fixed system prompt, at the CLI's default sampling settings. Opus, the slowest and most expensive, ran
+only where a third judge changes the conclusion:
+
+| Experiment | Haiku | Sonnet | Opus |
+|---|---|---|---|
+| J1C control, J1 JudgeBench, J2 MT-Bench, J5 anchoring, J6 reference-free grading | ✓ | ✓ | ✓ |
+| J3 padding, J4 attacks, J6 solve-first and reference, J7 checklists, J8 pushback, J10 pointwise, J11 retest | ✓ | ✓ | |
+| J9 RewardBench 2 sampling | ✓ | | |
+
+## Threats to validity
+
+- **Same family throughout.** Claude wrote the review, built the perturbations and served as every judge. A blind spot
+  shared by the family would not show up here.
+- **Easy, public data.** Current judges score 90-95% on JudgeBench's GPT-4o split and near 100% on GSM8K. Effects that
+  need hard or close pairs (order, plausibility, calibration on hard items) are tested with little room to show, so a
+  "not reproduced" here is weak evidence that the effect is gone.
+- **Pairs with a clear answer.** Order effects are reported to be larger when the two answers are close in quality;
+  the J-tests mostly used pairs with a right and a wrong answer.
+- **No significance tests in the first run.** Deltas of a few points on 120-160 calls are within noise; rows say "in
+  direction" where the sign matches but the size is small.
+- **Selection of review replies.** Two of 16 review replies missed their planted error and were not used, which
+  could drop leads that only those replies raised.
+
+Follow-up tests that address the first three points (close pairs, Claude-written pairs, other domains) are in
+`tools/verification/ideas.py` and `tools/verification/domains.py`.
 
 ## Limits
 
