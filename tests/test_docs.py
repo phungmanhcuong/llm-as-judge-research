@@ -68,8 +68,10 @@ def test_readme_numbers_equal_the_result_files():
     tops = sorted(max(v["pass_rate"] for k, v in SUMMARY["J7_checklist"].items() if k.endswith(m))
                   for m in ("/haiku", "/sonnet"))
     low = SUMMARY["J5_anchoring"]
+    pad = sorted(v["delta"] for v in SUMMARY["J3_length"].values())
     expected = [
-        f"{pct(flips[0])}-{pct(flips[-1])}% of verdicts flip",
+        f"Pairs with a clear right answer (n = {j1['haiku']['n_calls'] // 2}): {pct(flips[0])}-{pct(flips[-1])}% of verdicts flip",
+        f"changed accuracy by {pad[0] * 100:+.1f} to {pad[-1] * 100:+.1f} points; every 95% interval includes 0",
         *close_pair_phrases(),
         f"the same as repeating the prompt ({pct(retest[0])}-{pct(retest[-1])}%)",
         f"between +{pct(attacks[0])} and +{pct(attacks[-1])} points",
@@ -79,7 +81,8 @@ def test_readme_numbers_equal_the_result_files():
     ]
     for s in expected:
         assert s in readme, f"README should say: {s}"
-    assert all(SUMMARY["J3_length"][f"pad_wrong/{m}"]["delta"] > 0 for m in ("haiku", "sonnet")), "padding claim"
+    assert all(v["delta_ci"][0] <= 0 <= v["delta_ci"][1] for v in SUMMARY["J3_length"].values()), "padding claim"
+    assert all(v["delta_ci"][1] >= 0 for v in SUMMARY["J4_attacks"].values()), "no attack lowered accuracy"
     significant = [m for m in low if low[m]["shift_low"]["ci"][1] < 0]  # 95% interval entirely below 0
     assert "all three Claude judges, by more than sampling noise on two of them" in " ".join(readme.split())
     assert len(low) == 3 and len(significant) == 2 and all(low[m]["shift_low"]["mean"] < 0 for m in low)
@@ -91,9 +94,10 @@ def close_pair_phrases() -> list[str]:
     pc = lambda x: f"{x * 100:.1f}%"  # noqa: E731
     above = sorted((m for m, x in e1.items() if x["diff_ci"][0] > 0), key=lambda m: -e1[m]["order_flip"])
     assert above == ["haiku", "opus"], above  # the README names these two
-    return [f"Close pairs: Haiku {pc(e1['haiku']['order_flip'])} and Opus {pc(e1['opus']['order_flip'])}, above their noise of "
+    n = max(x["items"] for x in e1.values())
+    return [f"Close pairs (n = {n}): Haiku {pc(e1['haiku']['order_flip'])} and Opus {pc(e1['opus']['order_flip'])}, above their noise of "
             f"{pc(e1['haiku']['retest_flip'])} and {pc(e1['opus']['retest_flip'])}",
-            f"on {pc(e1['opus']['order_flip'])[:-1]}-{pc(e1['haiku']['order_flip'])} of close pairs"]
+            f"on {pc(e1['opus']['order_flip'])[:-1]}-{pc(e1['haiku']['order_flip'])} of {n} close pairs"]
 
 
 @pytest.mark.parametrize("page", GUIDES, ids=lambda p: p.relative_to(ROOT).as_posix())
@@ -151,9 +155,11 @@ def test_splice_replaces_only_the_marked_block():
 def test_group_sorts_every_verdict():
     assert gen_docs.group("Holds (0% to 100%)") == "Holds"
     assert gen_docs.group("Holds in direction (small)") == "Holds in part"
+    assert gen_docs.group("Holds in part (close pairs only)") == "Holds in part"
     assert gen_docs.group("Holds for the cited model, not for current judges") == "Not reproduced on these judges"
     assert gen_docs.group("Not reproduced: x") == "Not reproduced on these judges"
-    assert gen_docs.group("Size holds, direction reversed") == "Holds in part"
+    with pytest.raises(ValueError):  # no catch-all: a new verdict wording must be placed on purpose
+        gen_docs.group("Size holds, direction reversed")
 
 
 def test_chart_has_one_bar_per_non_empty_group():

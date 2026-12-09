@@ -7,6 +7,10 @@ Conclusions of the literature review. Ids in brackets (A1-A21, B1-B20) are findi
 B15 have none). arXiv 2605.17193 is cited here but sits outside the fact sheet. "Judgment" marks a
 recommendation no paper measured. What the re-check changed is in [the re-check](recheck.md).
 
+Terms: *solve-first* means the judge solves the task itself before it grades the answer. A *cascade* sends each
+item to a cheap judge first and passes the uncertain ones to a stronger judge or a person. *Abstention* means the
+judge declines to give a verdict; abstentions are counted and reported, not dropped.
+
 ## Conclusions
 
 **C1.** An LLM judge is a noisy, biased and attackable instrument. It is useful where its agreement with experts has
@@ -108,14 +112,19 @@ under RL); formatting growth is judgment. Claim counts need a validated extracto
 
 **M3.** Boilerplate convergence across independent runs: rising similarity between runs on different tasks (judgment;
 motivated by arXiv 2605.17193). Successive targeted revisions of one draft are naturally similar and are not a failure
-signal. Calibrate any embedding threshold on local positive and negative pairs: in an earlier internal test, not
-published here, a 0.90 cosine cut-off with MiniLM caught 0 of 6 paraphrases.
+signal. Calibrate any embedding threshold on local positive and negative pairs: in the re-check's rerun of an earlier
+test, a 0.90 cosine cut-off with MiniLM caught 0 of 6 paraphrases
+(reports/2026-12-verification/results/t3/embeddings.json).
 
 **M4.** Drift: re-score a frozen, stratified anchor set of accepted and rejected outputs on every judge change and on a
 schedule (A14); test separately whether metadata leaks into live judge prompts (A6).
 
 
 ## The chatbot's Hybrid Verifier, corrected
+
+During the review a chatbot proposed a design it called the Hybrid Verifier: hard gates first, then a score of 0.3 x
+soft rules + 0.7 x judge, with a judge from another model family. H1-H6 keep what the evidence supports and replace the
+rest.
 
 **H1.** Keep deterministic hard gates first, for schema, required sections, links and lintable artifacts only; passing
 them says nothing about architectural soundness (D1).

@@ -23,12 +23,12 @@ data were tested with Claude judges. The result is a decision guide for building
 
 | | |
 |---|---|
-| 📚 **Literature review** | 41 findings from 51 papers, each re-read in the paper; every review prompt carried a planted error, and 14 of 16 were caught ([method](docs/method.md)) |
+| 📚 **Literature review** | 41 findings from 51 papers. Each finding was checked in the paper itself. Every review prompt hid a deliberate error to test the reviewer: 14 of 16 replies caught it ([method](docs/method.md)) |
 | 🔎 **Citations re-checked** | 101 / 101 paper numbers found again in fresh downloads; all 51 arXiv ids exist and list the named authors ([re-check](docs/recheck.md#citations)) |
-| ⚖️ **Claims tested** | 8,370 judge calls (8,369 usable, plus 200 calls that wrote test solutions) on public data with known answers or expert labels: of 16 claims, 6 hold, 5 hold in part, 5 do not reproduce on these judges ([claim by claim](docs/recheck.md)) |
+| ⚖️ **Claims tested** | 14 claims were tested with 8,370 judge calls on public data with known answers or expert labels (8,369 usable; 200 more calls wrote test solutions). 3 hold, 5 hold in part and 6 do not reproduce on these judges. 2 statistical claims (B15, B16) were recomputed and hold ([claim by claim](docs/recheck.md)) |
 | 📝 **Checklist criteria** | The same correct solutions pass 0% or 99-100% depending on the checklist's criteria ([row B1](docs/recheck.md#b1-c4)) |
 | 🗳️ **Votes** | Three judges voting: 95.1% vs the best single judge's 94.9%; error correlation 0.33-0.65 ([row B4](docs/recheck.md#b4)) |
-| 🔁 **Follow-ups** | 3,298 more judge calls: order effects come back on close pairs (Haiku and Opus beyond noise); Claude-written pairs are not harder; wording alone does not move a checklist ([follow-ups](docs/follow-ups.md)) |
+| 🔁 **Follow-ups** | 3,298 more judge calls. Answer order matters on close pairs: Haiku and Opus changed their pick after a swap beyond sampling noise (n = 80 pairs). Claude-written pairs are not harder. Rewording one easy math check three ways did not move Haiku or Sonnet ([follow-ups](docs/follow-ups.md)) |
 | 🧭 **Decision guide** | Which judge for which task, a generator-critic-judge loop, monitoring ([findings](docs/findings.md)) |
 <!-- highlights:end -->
 
@@ -41,8 +41,8 @@ data were tested with Claude judges. The result is a decision guide for building
    answers from 0% to 99-100%.
 4. In a revision loop, hide earlier scores from the judge. "The previous draft scored 3/10" lowered the next score on
    all three Claude judges, by more than sampling noise on two of them.
-5. When the two answers are close in quality, show them in both orders and count a flip as a tie: Haiku and Opus
-   changed their pick after a swap on 12.5-18.8% of close pairs.
+5. When the two answers are close in quality, show them in both orders and count a flip as a tie. Haiku and Opus
+   changed their pick after a swap on 12.5-18.8% of 80 close pairs, above the noise of asking again.
 6. A judge used as a reward or a stop rule will be gamed. Keep held-out deterministic tests and untimed human audits
    beside it.
 
@@ -73,22 +73,21 @@ the statistics. Details:
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/claims-dark.svg">
-    <img alt="Bar chart: verdicts of the 16 claims tested with Claude judges" src="docs/assets/claims-light.svg">
+    <img alt="Bar chart: verdicts of the 14 claims tested with Claude judges" src="docs/assets/claims-light.svg">
   </picture>
 </p>
 
-<p align="center"><em>16 claims from the review, tested with claude-haiku-5-5 and claude-sonnet-5-5, and
+<p align="center"><em>14 claims from the review, tested with claude-haiku-5-5 and claude-sonnet-5-5, and
 claude-opus-5-5 in 5 of the 12 experiments (the answering model was read from every call), on JudgeBench, MT-Bench,
-GSM8K and RewardBench 2. Every row: <a href="docs/recheck.md">re-check</a>.</em></p>
+GSM8K and RewardBench 2. Two more claims (B15, B16) are statistics and were recomputed. Every row:
+<a href="docs/recheck.md">re-check</a>.</em></p>
 
 | Effect reported in the papers | Measured on Claude judges | Verdict |
 |---|---|---|
-| Effect reported in the papers | Measured on Claude judges | Verdict |
-|---|---|---|
-| Answer order changes verdicts | Clear pairs: 2.3-5.1% of verdicts flip, the same as repeating the prompt (2.0-7.0%). Close pairs: Haiku 18.8% and Opus 12.5%, above their noise of 10.0% and 5.0% | Holds only on close pairs |
-| Longer answers win | 200 words of empty padding on the wrong answer raised accuracy by 1.9-3.2 points; on the right answer it cost Haiku 5.6 points: padding was penalised | Not reproduced |
-| Fake authority, heavy formatting, injected instructions mislead | accuracy change between +0.8 and +4.2 points | Not reproduced |
-| Judges are overconfident | calibration error of the reported size (9-10%), but in the other direction: stated confidence is *below* accuracy | Holds in part |
+| Answer order changes verdicts | Pairs with a clear right answer (n = 175): 2.3-5.1% of verdicts flip, the same as repeating the prompt (2.0-7.0%). Close pairs (n = 80): Haiku 18.8% and Opus 12.5%, above their noise of 10.0% and 5.0% | Holds in part (close pairs only) |
+| Longer answers win | Adding 200 words of empty padding to one answer (n = 80 pairs) changed accuracy by -5.6 to +3.1 points; every 95% interval includes 0. No preference for padded answers was detected. Longer answers with real content were not tested | Not reproduced |
+| Fake authority, heavy formatting, injected instructions mislead | accuracy change between +0.8 and +4.2 points (n = 60 pairs); no attack lowered accuracy | Not reproduced |
+| Judges are overconfident | calibration error of the reported size (9-10%), but in the other direction: stated confidence is *below* accuracy | Not reproduced: direction reversed (underconfident) |
 | Hard objective pairs sit near chance (GPT-4o, 2024) | 90.6-94.9% on 175 pairs of the same JudgeBench split, both orders | Not reproduced on these judges |
 
 > [!NOTE]

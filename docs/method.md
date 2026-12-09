@@ -47,8 +47,9 @@ flowchart LR
 | `techniques` | B1-B20 | A measured technique or validation result, same fields |
 | `reviewer_errors` | 4 | A claim a reviewer made that the paper does not support, with the correction |
 
-Rows B6, B15 and B16 have no paper: B6 records that no study was found, and B15 and B16 are statistics computed
-here. Of the 72 papers checked during the rounds, 51 are cited by the findings that were kept.
+Rows B6 and B15 have no paper: B6 records that no study was found, and B15 is a statistic computed here. B16 cites
+a paper; its bias correction was also recomputed here. Of the 72 papers checked during the rounds, 51 are cited by
+the findings that were kept.
 
 The [findings](findings.md) cite these rows and add their own ids: C (conclusions), D (decision guide), L (agent-loop
 design), M (monitoring), H (corrections to the design a chatbot proposed) and U (open questions). Text marked

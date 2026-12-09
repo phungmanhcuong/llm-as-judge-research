@@ -3,6 +3,32 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Review of the analysis code and the docs: fixes, recomputed numbers and plainer verdicts.
+
+### Fixed
+
+- Analysis (`analyze.py`, `ideas.py`, `domains.py`): pairwise and MT-Bench intervals resample pairs, not calls; J9
+  takes samples 0..k-1 by index (k=1 84.5% -> 86.9%, k=3 88.1% -> 89.2%) and keeps item ids that repeat across
+  subsets apart (59 -> 60 prompts); attack and padding deltas use the matched set, count the wrong side directly and
+  round once (pad_wrong/haiku +3.2 -> +3.1, inject/haiku +4.1 -> +4.2, inject/sonnet +3.4 -> +3.3, authority/sonnet
+  +0.9 -> +0.8, pad_right/sonnet -1.2 -> -1.3); unparsed verdicts are no longer wrong answers or flips; replies from
+  another model are counted (the counter could never fire); domain deltas need both orders in both variants;
+  `t975` covers df 1-4; empty samples give no interval instead of [0, 0]. `tests/test_analysis.py` fails on the old
+  code for each of these.
+- Verdicts: A2 "Holds in part (close pairs only)"; A19 and B4 "Not reproduced"; B17 "Holds in part"; A3 says no
+  preference was detected and what is ruled out; A4 names Opus (n = 26) as the only judge beyond noise; A16 is scoped
+  to 80 clear pairs; A6 leads with the raw shift and labels d_z; B1 is about the checklist's criteria. Counts are split:
+  14 claims tested with judges (3 hold, 5 in part, 6 not reproduced) and 2 statistical claims recomputed (B15, B16).
+- Close-pair results give n = 80 beside each claim. The checklist-wording result is scoped to one easy math check.
+- `report.html` computes every number from the result files; the unmeasured "judges named the injected note as
+  irrelevant" is gone. README: duplicated table header removed.
+
+### Added
+
+- Paired 95% intervals for the padding and attack deltas and for the pairwise-pointwise gap (`summary.json`).
+
 ## [0.2.0] - 2026-12-09
 
 The docs are rebuilt from the result files, and a test fails when they drift.

@@ -8,17 +8,17 @@ checklist wording (E4). Script: [ideas.py](../tools/verification/ideas.py).
 
 ## In short
 
-- **Order matters when the answers are close.** On 80 pairs that annotators rated nearly equal, each judge saw both
-  orders. How often it changed its pick after the swap, against how often it changed its pick when the same prompt was
-  simply asked again: Haiku 18.8% against 10.0%; Sonnet 6.9% against 3.1%; Opus 12.5% against 5.0%. The swap effect is
-  larger than plain sampling noise for Haiku and Opus; Sonnet is not clearly above it. On pairs with a clear right
-  answer, swaps changed only 0.6-6.3% of picks.
+- **Order matters when the answers are close.** Each judge saw 80 pairs that annotators rated nearly equal, in both
+  orders. Two rates were counted: how often the judge changed its pick after the swap, and how often it changed its pick
+  when the same prompt was simply asked again (the noise). Swap against noise: Haiku 18.8% against 10.0%; Sonnet 6.9%
+  against 3.1%; Opus 12.5% against 5.0%. For Haiku and Opus the swap effect is above noise in an 80-pair sample; Sonnet
+  is not clearly above it. On pairs with a clear right answer, swaps changed only 0.6-6.3% of picks.
 - **Pairs written by Claude are not harder for Claude judges.** Accuracy on JudgeBench's Claude-written split: Haiku
   91.7%, Sonnet 92.0%, Opus 98.6%; on its GPT-4o split (from the re-check): 90.6%, 94.0%, 94.9%.
-- **Rephrasing one check does not change the verdict.** Asking "is the final answer correct?" three ways passed 99-100%
-  of correct math solutions and 0-8.1% of wrong ones. The large swing in the re-check (row B1) came from adding
-  different criteria, not from rewording. These math checks are easy, so a harder task could still show a wording
-  effect.
+- **Rewording one easy check did not change the verdict.** Haiku and Sonnet checked GSM8K solutions with one criterion,
+  "is the final answer correct?", phrased three ways. Under every phrasing they passed 99-100% of correct solutions and
+  0-8.1% of wrong ones. The large swing in the re-check (row B1) came from changing the criteria. This was one easy math
+  check; a harder task could still show a wording effect.
 
 ## E1. Order flips on close pairs
 
