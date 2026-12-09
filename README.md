@@ -109,6 +109,7 @@ GSM8K and RewardBench 2. Two more claims (B15, B16) are statistics and were reco
 | [Re-check](docs/recheck.md) | Every tested claim: what the paper says, the test, the measurement, the verdict |
 | [Follow-up tests](docs/follow-ups.md) | Close pairs, Claude-written pairs, Opus retest, checklist wording only |
 | [Across domains](docs/domains.md) | Order, padding, attack and prior-score tests in eight domains (medicine and business have under 30 pairs) |
+| [Every experiment with each judge](docs/per-model.md) | Haiku, Sonnet and Opus on the same items of all 12 experiments, with paired differences |
 | [Method](docs/method.md) | How the review rounds ran, the planted-error control, how leads became findings |
 | [Reproduce](docs/reproduce.md) | Commands to rerun the analysis, the citation check and the judge experiments |
 | [Results format](docs/results-format.md) | The fields of every result file |

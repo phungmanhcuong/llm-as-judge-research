@@ -78,3 +78,29 @@ python3 ../../tools/verification/arms.py E5 E6 E7
 Copy `results/E*.jsonl`, `D*.jsonl`, `ideas.json`, `arms.json` and `domains.json` to
 `reports/2026-12-follow-up/results/`, then run `python3 tools/gen_docs.py` from the repository root.
 
+## Run every experiment with one judge (hours, model access)
+
+`--model` builds every judging experiment for one judge, with the items, variants, orders and samples of the
+experiment's largest design. `--skip-done` keeps `results/` and calls only the jobs that have no usable row there, so
+a judge gets only its missing calls and a stopped run resumes. Give each judge its own copy of the repository, so that
+two runs never write the same file.
+
+```bash
+cd reports/2026-12-verification
+python3 ../../tools/verification/experiments.py --model opus --skip-done --dry-run   # calls still to make; none made
+LLJ_WORKERS=3 python3 ../../tools/verification/experiments.py --model opus --skip-done \
+    J1C J1 J2 J6 J5 J4 J3 J7 J10 J11 J9 J8
+python3 ../../tools/verification/per_model.py collect results   # new calls into the follow-up results
+python3 ../../tools/verification/per_model.py analyze           # summary.json behind docs/per-model.md
+```
+
+`collect` takes one or more `results/` folders, one per judge. A call counts only when every model the CLI names is
+exactly the id asked for (`claude-<judge>-5-5`). For the golden set, run `tools/golden/run.py --model <judge>` and
+`tools/golden/score.py` once per judge (each into its own run folder), then, from the same folder as above:
+
+```bash
+python3 ../../tools/verification/per_model.py golden HAIKU_RUN SONNET_RUN OPUS_RUN   # per-model/golden/
+```
+
+Then run `python3 tools/gen_docs.py` from the repository root.
+

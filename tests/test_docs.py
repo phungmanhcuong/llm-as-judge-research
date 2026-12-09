@@ -222,7 +222,9 @@ def test_per_model_summary_names_only_gaps_and_changes_beyond_noise():
     # 5 manipulations x 3 judges; Haiku's +3.1 [+1.1, +5.1] excludes 0 in each of the five
     assert "15 cells of judge and manipulation. Accuracy moved beyond noise in 5 of them" in text
     assert "Haiku with padding on the wrong answer +3.1 [+1.1, +5.1] p = 0.010" in text and "Sonnet with" not in text
-    assert "changed their 1-10 score by Haiku -0.90, Sonnet -0.80, Opus +0.00." in text
+    # a change of the score is named when it is real for a judge on its own (here Haiku's and Sonnet's)
+    assert ("changed their 1-10 score by Haiku -0.90, Sonnet -0.80, Opus +0.00 (beyond noise: Haiku -0.90 [-0.92, "
+            "-0.88] p = 0.010; Sonnet -0.80 [-0.82, -0.78] p = 0.010).") in text
     for m in measures:
         if m["unit"] == "points":
             m["judges"]["haiku"]["ci"] = [-0.01, 0.07]

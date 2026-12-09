@@ -50,6 +50,15 @@ one JSON object per line, one line per model call.
 format, plus `pref` and `domain` (HelpSteer3 preference and domain) in E1, and `ideas.json`, written by
 `tools/verification/ideas.py analyze`. Prompts are cut to their first 300 characters.
 
+[per-model/](../reports/2026-12-follow-up/results/per-model/) holds the calls that give each judge every experiment:
+one `<EXP>.jsonl` per experiment in the format above, with only the calls the re-check results do not hold. Its
+`summary.json`, written by `tools/verification/per_model.py analyze`, has the calls per judge (`calls`), the items all
+three judges answered in full (`same_items`), each measure with its intervals and the paired differences between judges
+(`measures`, each difference with an exact sign test, `test`, and its Holm-adjusted p, `p_holm`), and the output of
+`analyze.py` per judge (`analysis`, `analysis_same_items`). `golden/` holds each judge's golden-set calls
+(`<judge>.jsonl`, reply cut to 300 characters), its `tools/golden/score.py` output (`<judge>-summary.json`) and the
+comparison of the judges on the same items (`compare.json`). See [every experiment with each judge](per-model.md).
+
 ## Summary files
 
 | File | Written by | What is in it |

@@ -783,6 +783,9 @@ def per_model_summary(r: dict) -> list[str]:
         unit = "score" if m["unit"] == "score" else "points"
         apart = [f"{JUDGE[k.split('-')[0]]} minus {JUDGE[k.split('-')[1]]} {plain(d, unit)}"
                  for k, d in m["differences"].items() if real(d)]
+        if m["unit"] != "rate":  # a change: is it real for a judge on its own?
+            apart = [f"{JUDGE[j]} {plain(m['judges'][j], m['unit'])}" for j in r["judges"]
+                     if real(m["judges"][j])] + apart
         return values + (f" (beyond noise: {'; '.join(apart)})" if apart else "")
 
     cells = [(name, j, by[name]["judges"][j]) for name in MANIPULATIONS for j in r["judges"]]
@@ -865,7 +868,9 @@ def per_model_page() -> str:
               "rows). The interval is paired: each bootstrap draw resamples the items once and uses them for both "
               "judges. A difference is **bold**, with its p, when an exact two-sided sign test on the per-item "
               "differences (the exact McNemar test when an item holds one verdict) gives p < 0.05 after Holm's "
-              "correction over all differences in this table, and its interval excludes 0."),
+              "correction over all differences in this table, and its interval excludes 0. A difference whose "
+              "interval excludes 0 but that is not bold did not pass the corrected test; every p, raw (`p`) and "
+              "corrected (`p_holm`), is in `summary.json`."),
         "",
         "| Experiment | Measure | Sonnet - Haiku | Opus - Haiku | Opus - Sonnet |",
         "|---|---|---|---|---|",
