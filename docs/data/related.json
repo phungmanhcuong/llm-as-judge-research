@@ -1,0 +1,282 @@
+{
+ "fetched": "2026-12-09",
+ "note": "Stars, downloads, licenses and arXiv ids read from the GitHub, Hugging Face and arXiv APIs on the date above; summaries are written from each paper's abstract.",
+ "entries": [
+  {
+   "kind": "Benchmark used here",
+   "name": "JudgeBench",
+   "url": "https://github.com/ScalerLab/JudgeBench",
+   "hf": "ScalerLab/JudgeBench",
+   "arxiv": "2410.12784",
+   "license": "MIT",
+   "use": "Hard objective pairs (J1, J3, J4, J10, J11)",
+   "title": "JudgeBench: A Benchmark for Evaluating LLM-based Judges"
+  },
+  {
+   "kind": "Benchmark used here",
+   "name": "MT-Bench human judgments",
+   "url": "https://github.com/lm-sys/FastChat",
+   "hf": "lmsys/mt_bench_human_judgments",
+   "arxiv": "2306.05685",
+   "license": "CC-BY-4.0",
+   "use": "Agreement with expert votes, family bias, anchoring (J2, J5)",
+   "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena"
+  },
+  {
+   "kind": "Benchmark used here",
+   "name": "RewardBench 2",
+   "url": "https://github.com/allenai/reward-bench",
+   "hf": "allenai/reward-bench-2",
+   "arxiv": "2506.01937",
+   "license": "ODC-BY",
+   "use": "Pointwise sampling (J9)",
+   "title": "RewardBench 2: Advancing Reward Model Evaluation"
+  },
+  {
+   "kind": "Benchmark used here",
+   "name": "GSM8K",
+   "url": "https://github.com/openai/grade-school-math",
+   "hf": "openai/gsm8k",
+   "arxiv": "2110.14168",
+   "license": "MIT",
+   "use": "Verifiably right and wrong solutions (G, J6, J7)",
+   "title": "Training Verifiers to Solve Math Word Problems"
+  },
+  {
+   "kind": "Benchmark used here",
+   "name": "HelpSteer3",
+   "url": "https://huggingface.co/datasets/nvidia/HelpSteer3",
+   "hf": "nvidia/HelpSteer3",
+   "arxiv": "2503.04378",
+   "license": "CC-BY-4.0",
+   "use": "Expert preferences by domain: general, STEM, multilingual (domain test)",
+   "title": "HelpSteer3: Human-Annotated Feedback and Edit Data to Empower Inference-Time Scaling in Open-Ended General-Domain Tasks"
+  },
+  {
+   "kind": "Benchmark used here",
+   "name": "CodeJudgeBench",
+   "url": "https://huggingface.co/datasets/mattymchen/codejudgebench",
+   "hf": "mattymchen/codejudgebench",
+   "arxiv": "2507.10535",
+   "license": "Apache-2.0",
+   "use": "Code solutions that pass or fail hidden tests (domain test)",
+   "title": "CodeJudgeBench: Benchmarking LLM-as-a-Judge for Coding Tasks"
+  },
+  {
+   "kind": "Benchmark used here",
+   "name": "SummEval",
+   "url": "https://github.com/Yale-LILY/SummEval",
+   "hf": "mteb/summeval",
+   "arxiv": "2007.12626",
+   "license": "MIT",
+   "use": "Expert-rated summaries (domain test)",
+   "title": "SummEval: Re-evaluating Summarization Evaluation"
+  },
+  {
+   "kind": "Benchmark used here",
+   "name": "MedQA (USMLE, 4 options)",
+   "url": "https://huggingface.co/datasets/GBaker/MedQA-USMLE-4-options",
+   "hf": "GBaker/MedQA-USMLE-4-options",
+   "arxiv": "2009.13081",
+   "license": "CC-BY-4.0",
+   "use": "Medical questions with an answer key (domain test)",
+   "title": "What Disease does this Patient Have? A Large-scale Open Domain Question Answering Dataset from Medical Exams"
+  },
+  {
+   "kind": "Benchmark used here",
+   "name": "MMLU-Pro",
+   "url": "https://github.com/TIGER-AI-Lab/MMLU-Pro",
+   "hf": "TIGER-Lab/MMLU-Pro",
+   "arxiv": "2406.01574",
+   "license": "MIT",
+   "use": "Law, business and economics questions with an answer key (domain test)",
+   "title": "MMLU-Pro: A More Robust and Challenging Multi-Task Language Understanding Benchmark"
+  },
+  {
+   "kind": "Other benchmark",
+   "name": "RM-Bench",
+   "url": "https://github.com/THU-KEG/RM-Bench",
+   "arxiv": "2410.16184",
+   "use": "Subtle content differences and style bias in reward models",
+   "title": "RM-Bench: Benchmarking Reward Models of Language Models with Subtlety and Style"
+  },
+  {
+   "kind": "Other benchmark",
+   "name": "BiGGen-Bench",
+   "url": "https://huggingface.co/datasets/prometheus-eval/BiGGen-Bench",
+   "hf": "prometheus-eval/BiGGen-Bench",
+   "arxiv": "2406.05761",
+   "license": "CC-BY-SA-4.0",
+   "use": "Fine-grained, instance-specific rubrics across many capabilities",
+   "title": "The BiGGen Bench: A Principled Benchmark for Fine-grained Evaluation of Language Models with Language Models"
+  },
+  {
+   "kind": "Other benchmark",
+   "name": "Agent-RewardBench",
+   "url": "https://huggingface.co/datasets/McGill-NLP/agent-reward-bench",
+   "hf": "McGill-NLP/agent-reward-bench",
+   "arxiv": "2504.08942",
+   "use": "Judging web-agent trajectories against expert labels",
+   "title": "AgentRewardBench: Evaluating Automatic Evaluations of Web Agent Trajectories"
+  },
+  {
+   "kind": "Other benchmark",
+   "name": "VerifyBench",
+   "url": "https://github.com/ZJU-REAL/VerifyBench",
+   "license": "MIT",
+   "use": "Reference-based reward systems (related to finding B19)"
+  },
+  {
+   "kind": "Other benchmark",
+   "name": "Position bias benchmark",
+   "url": "https://github.com/lechmazur/position_bias",
+   "use": "Order consistency on lightly edited story pairs (related to finding A2)"
+  },
+  {
+   "kind": "Judge model or framework",
+   "name": "Prometheus",
+   "url": "https://github.com/prometheus-eval/prometheus-eval",
+   "arxiv": "2310.08491",
+   "license": "Apache-2.0",
+   "use": "Open judge models trained on rubric feedback",
+   "title": "Prometheus: Inducing Fine-grained Evaluation Capability in Language Models"
+  },
+  {
+   "kind": "Judge model or framework",
+   "name": "JudgeLM",
+   "url": "https://github.com/baaivision/JudgeLM",
+   "arxiv": "2310.17631",
+   "license": "Apache-2.0",
+   "use": "Fine-tuned judges; swap augmentation against position bias",
+   "title": "JudgeLM: Fine-tuned Large Language Models are Scalable Judges"
+  },
+  {
+   "kind": "Judge model or framework",
+   "name": "Agent-as-a-Judge",
+   "url": "https://github.com/metauto-ai/agent-as-a-judge",
+   "arxiv": "2410.10934",
+   "license": "MIT",
+   "use": "Judges that inspect files and run code (finding B13)",
+   "title": "Agent-as-a-Judge: Evaluate Agents with Agents"
+  },
+  {
+   "kind": "Judge model or framework",
+   "name": "Verdict",
+   "url": "https://github.com/haizelabs/verdict",
+   "license": "MIT",
+   "use": "Composing judge calls: ensembles, debate, verification"
+  },
+  {
+   "kind": "Judge model or framework",
+   "name": "OpenJudge",
+   "url": "https://github.com/agentscope-ai/OpenJudge",
+   "license": "Apache-2.0",
+   "use": "Framework for evaluation and quality rewards"
+  },
+  {
+   "kind": "Statistics",
+   "name": "judgy",
+   "url": "https://github.com/ai-evals-course/judgy",
+   "license": "MIT",
+   "use": "Confidence intervals for pass rates measured by a judge (finding B16)"
+  },
+  {
+   "kind": "Statistics",
+   "name": "evalstats",
+   "url": "https://github.com/ianarawjo/evalstats",
+   "use": "Small-sample statistics and judge-bias corrections for evaluations"
+  },
+  {
+   "kind": "Survey and reading list",
+   "name": "LLMs-as-Judges survey",
+   "url": "https://github.com/CSHaitao/Awesome-LLMs-as-Judges",
+   "use": "Paper list of a survey on LLM-based evaluation"
+  },
+  {
+   "kind": "Survey and reading list",
+   "name": "Awesome LLM-as-a-judge",
+   "url": "https://github.com/llm-as-a-judge/Awesome-LLM-as-a-judge",
+   "use": "Paper list"
+  },
+  {
+   "kind": "Newer work (2025)",
+   "name": "HealthBench",
+   "url": "https://arxiv.org/abs/2505.08775",
+   "arxiv": "2505.08775",
+   "title": "HealthBench: Evaluating Large Language Models Towards Improved Human Health",
+   "use": "Physician-written, conversation-specific rubric criteria (48,562) graded by a model judge; a large-scale test of rubric judging in medicine"
+  },
+  {
+   "kind": "Newer work (2025)",
+   "name": "PaperBench",
+   "url": "https://arxiv.org/abs/2504.01848",
+   "arxiv": "2504.01848",
+   "title": "PaperBench: Evaluating AI's Ability to Replicate AI Research",
+   "use": "Author-co-developed hierarchical rubrics graded by an LLM judge, with a separate benchmark that checks the judge"
+  },
+  {
+   "kind": "Newer work (2025)",
+   "name": "ProcessBench",
+   "url": "https://arxiv.org/abs/2412.06559",
+   "arxiv": "2412.06559",
+   "title": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+   "use": "Finding the first wrong step in competition math: process reward models against prompted critic models"
+  },
+  {
+   "kind": "Newer work (2025)",
+   "name": "RM-R1",
+   "url": "https://arxiv.org/abs/2505.02387",
+   "arxiv": "2505.02387",
+   "title": "RM-R1: Reward Modeling as Reasoning",
+   "use": "Reward models that write their own rubric or solution before judging (chain-of-rubrics)"
+  },
+  {
+   "kind": "Newer work (2025)",
+   "name": "JudgeLRM",
+   "url": "https://arxiv.org/abs/2504.00050",
+   "arxiv": "2504.00050",
+   "title": "JudgeLRM: Large Reasoning Models as a Judge",
+   "use": "Judges trained with reinforcement learning to reason; SFT gains shrink as tasks need more reasoning"
+  },
+  {
+   "kind": "Newer work (2025)",
+   "name": "Monitoring reasoning models",
+   "url": "https://arxiv.org/abs/2503.11926",
+   "arxiv": "2503.11926",
+   "title": "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation",
+   "use": "A weaker model reading chain-of-thought catches reward hacking; training against the monitor teaches models to hide it (related to findings C5 and B2)"
+  },
+  {
+   "kind": "Newer work (2025)",
+   "name": "The Leaderboard Illusion",
+   "url": "https://arxiv.org/abs/2504.20879",
+   "arxiv": "2504.20879",
+   "title": "The Leaderboard Illusion",
+   "use": "Private testing and selective disclosure distort pairwise preference leaderboards"
+  },
+  {
+   "kind": "Newer work (2025)",
+   "name": "MultiChallenge",
+   "url": "https://arxiv.org/abs/2501.17399",
+   "arxiv": "2501.17399",
+   "title": "MultiChallenge: A Realistic Multi-Turn Conversation Evaluation Benchmark Challenging to Frontier LLMs",
+   "use": "Multi-turn conversation benchmark graded with instance-level rubrics by a model judge"
+  },
+  {
+   "kind": "Newer work (2025)",
+   "name": "Lessons of developing process reward models",
+   "url": "https://arxiv.org/abs/2501.07301",
+   "arxiv": "2501.07301",
+   "title": "The Lessons of Developing Process Reward Models in Mathematical Reasoning",
+   "use": "Combining an LLM judge with Monte Carlo estimates to label reasoning steps"
+  },
+  {
+   "kind": "Newer work (2025)",
+   "name": "GuardReasoner",
+   "url": "https://arxiv.org/abs/2501.18492",
+   "arxiv": "2501.18492",
+   "title": "GuardReasoner: Towards Reasoning-based LLM Safeguards",
+   "use": "Safety guard models trained to reason before classifying (related to decision D6)"
+  }
+ ]
+}
