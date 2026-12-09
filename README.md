@@ -65,8 +65,7 @@ flowchart LR
 Model replies were treated as leads. A finding entered `facts.json` only after it was read in the paper itself, and
 each review round was scored on whether it caught the error planted in its prompt. The second run took the claims
 from `facts.json` and nothing else: it downloaded every paper again, searched it for every number, and recomputed
-the statistics. Details:
-[method](docs/method.md).
+the statistics. Details: [method](docs/method.md).
 
 ## What held and what did not
 

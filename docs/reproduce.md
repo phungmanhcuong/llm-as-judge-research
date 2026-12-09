@@ -63,7 +63,7 @@ cd reports/2026-12-verification
 python3 ../../tools/verification/ideas.py fetch E1 E2 E3 E4 analyze   # 3,298 calls
 python3 ../../tools/verification/domains.py fetch
 python3 ../../tools/verification/domains.py gen                       # about 2,200 calls
-python3 ../../tools/verification/domains.py judge                     # about 12,000 calls
+python3 ../../tools/verification/domains.py judge                     # 10,258 calls in the 2026-12 run
 python3 ../../tools/verification/domains.py analyze
 ```
 
