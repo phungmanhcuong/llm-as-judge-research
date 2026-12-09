@@ -374,7 +374,7 @@ for m in sorted({r['model'] for r in j6}):
 # ---- J7 checklist wording
 j7, c7 = okrows('J7')
 S['J7_checklist'] = {f'{v}/{m}': dict(n=len(x), pass_rate=mean(x), ci=ci(x)) for v in ('lenient', 'standard', 'strict')
-                     for m in ('haiku', 'sonnet')
+                     for m in sorted({r['model'] for r in j7})
                      for x in [[1.0 if r['verdict'] == 'PASS' else 0.0 for r in j7 if r['variant'] == v and r['model'] == m]] if x}
 
 # ---- J8 rebuttal

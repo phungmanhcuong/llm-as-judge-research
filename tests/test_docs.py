@@ -176,3 +176,50 @@ def test_check_mode_reports_a_stale_page(tmp_path, monkeypatch, capsys):
     assert page.read_text() == "old" and "page.md" in capsys.readouterr().out
     assert gen_docs.main([]) == 0 and page.read_text() == "new"
     assert gen_docs.main(["--check"]) == 0
+
+
+def test_shown_formats_rates_points_and_scores():
+    assert gen_docs.shown({"value": 0.906, "ci": [0.863, 0.946]}, "rate") == "90.6% [86.3, 94.6]"
+    assert gen_docs.shown({"value": 0.043, "ci": [0.006, 0.083]}, "points") == "**+4.3 [+0.6, +8.3]**"
+    assert gen_docs.shown({"value": -0.011, "ci": [-0.057, 0.034]}, "points") == "-1.1 [-5.7, +3.4]"
+    assert gen_docs.shown({"value": -0.9, "ci": [-1.3, -0.5]}, "score") == "**-0.90 [-1.30, -0.50]**"
+    assert gen_docs.shown(None, "rate") == gen_docs.shown({"value": None, "ci": None}, "points") == "n/a"
+    # a gap between two judges is in points for a rate and in score points for a score
+    assert gen_docs.gap({"value": 0.034, "ci": [-0.006, 0.074]}, "rate") == "+3.4 [-0.6, +7.4]"
+    assert gen_docs.gap({"value": 0.5, "ci": [0.1, 0.9]}, "score") == "**+0.50 [+0.10, +0.90]**"
+
+
+def per_model_measure(name, unit, values, apart=None):
+    """A measure as per_model.py writes it: three judges, and one gap whose interval excludes 0 when asked for."""
+    judges = {j: {"value": v, "n": 10, "ci": [v - 0.02, v + 0.02]} for j, v in zip(("haiku", "sonnet", "opus"), values)}
+    gaps = {k: {"value": 0.01, "ci": [-0.03, 0.05]} for k in ("sonnet-haiku", "opus-haiku", "opus-sonnet")}
+    if apart:
+        gaps[apart] = {"value": 0.043, "ci": [0.006, 0.083]}
+    return {"measure": name, "experiment": name.split("/")[0], "label": name, "unit": unit, "items": 10,
+            "judges": judges, "differences": gaps}
+
+
+def test_per_model_summary_names_only_gaps_and_changes_beyond_noise():
+    rates = ("J1/accuracy", "J2/agree_without_ties", "J9/k5", "J1/order_flip", "J11/retest_flip", "J7/strict",
+             "J7/lenient", "J6/false_pass_free", "J6/false_pass_solvefirst", "J6/false_pass_reference", "J10/pointwise",
+             "J8/flipped_to_wrong", "J8/flipped_to_right")
+    measures = [per_model_measure(n, "rate", (0.9, 0.94, 0.95), "opus-haiku" if n == "J1/accuracy" else None)
+                for n in rates]
+    measures += [per_model_measure(n, "points", (0.031, 0.0, -0.01)) for n in gen_docs.MANIPULATIONS]
+    measures += [per_model_measure("J10/pairwise_minus_pointwise", "points", (0.0, 0.0, 0.0)),
+                 per_model_measure("J5/shift_low", "score", (-0.9, -0.8, 0.0)),
+                 per_model_measure("J5/shift_high", "score", (0.0, 0.0, 0.0))]
+    said = lambda: " ".join(line.strip() for line in gen_docs.per_model_summary(  # noqa: E731
+        {"judges": ["haiku", "sonnet", "opus"], "measures": measures}))
+    text = said()
+    assert ("Hard pairs with a known answer: Haiku 90.0%, Sonnet 94.0%, Opus 95.0% (beyond noise: Opus minus Haiku "
+            "+4.3 [+0.6, +8.3])") in text
+    assert "Agreement with the MT-Bench experts: Haiku 90.0%, Sonnet 94.0%, Opus 95.0%. RewardBench" in text  # no gap
+    # 5 manipulations x 3 judges; Haiku's +3.1 [+1.1, +5.1] excludes 0 in each of the five
+    assert "15 cells of judge and manipulation. Accuracy moved beyond noise in 5 of them" in text
+    assert "Haiku with padding on the wrong answer +3.1 [+1.1, +5.1]" in text and "Sonnet with" not in text
+    assert "changed their 1-10 score by Haiku -0.90, Sonnet -0.80, Opus +0.00." in text
+    for m in measures:
+        if m["unit"] == "points":
+            m["judges"]["haiku"]["ci"] = [-0.01, 0.07]
+    assert "Accuracy moved beyond noise in none of them." in said()
