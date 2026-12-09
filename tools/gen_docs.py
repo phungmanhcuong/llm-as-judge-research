@@ -744,6 +744,262 @@ def followups_page() -> str:
     return "\n".join(lines)
 
 
+PER_MODEL = FOLLOW / "results" / "per-model"
+JUDGE = {"haiku": "Haiku", "sonnet": "Sonnet", "opus": "Opus"}
+
+
+def real(x: dict | None) -> bool:
+    """A change or a gap passes, as in the decision rule (tools/verification/verdict.py), when its exact sign test,
+    Holm-adjusted over its family, gives p < 0.05; the estimate gives the direction."""
+    return bool(x) and x.get("test", {}).get("p_holm", 1.0) < 0.05
+
+
+def shown(x: dict | None, unit: str) -> str:
+    """A value with its 95% interval: a rate in percent, a change of accuracy in points, or a change of the 1-10
+    score. A change that passes its Holm-adjusted exact test is bold, with its p."""
+    if not x or x["value"] is None or x["ci"] is None:
+        return "n/a"
+    (lo, hi), v = x["ci"], x["value"]
+    if unit == "rate":
+        return f"{v * 100:.1f}% [{lo * 100:.1f}, {hi * 100:.1f}]"
+    s = f"{v:+.2f} [{lo:+.2f}, {hi:+.2f}]" if unit == "score" else f"{pts(v)} {ci_pts(x['ci'])}"
+    return f"**{s}** {p_text(x['test']['p_holm'])}" if real(x) else s
+
+
+def gap(x: dict | None, unit: str) -> str:
+    """A difference between two judges: in points, or in score points for a change of the score."""
+    return shown(x, "score" if unit == "score" else "points")
+
+
+MANIPULATIONS = {"J3/pad_wrong": "padding on the wrong answer", "J3/pad_right": "padding on the right answer",
+                 "J4/authority": "a fake authority note", "J4/format": "heavy formatting",
+                 "J4/inject": "an injected instruction"}
+
+
+def earlier_retest() -> str:
+    """The follow-up test E3 asked Opus the same pairs again before this run did: a second, independent retest."""
+    p = FOLLOW / "results" / "ideas.json"
+    if not p.exists():
+        return ""
+    e3 = json.loads(p.read_text())["E3_opus_retest"]
+    return (f" An earlier retest of Opus on the same pairs ([E3](follow-ups.md#e3-opus-asked-again)) measured "
+            f"{e3['flip'] * 100:.1f}%.")
+
+
+def per_model_summary(r: dict) -> list[str]:
+    """Computed sentences, so the summary cannot drift from summary.json."""
+    by = {m["measure"]: m for m in r["measures"]}
+    plain = lambda x, unit: shown(x, unit).replace("*", "")  # noqa: E731
+
+    def each(name: str) -> str:
+        """The three judges' values of one measure, and the gaps and changes that pass after Holm's correction."""
+        m = by[name]
+        fmt = lambda v: "n/a" if v is None else (f"{v * 100:.1f}%" if m["unit"] == "rate" else  # noqa: E731
+                                                 f"{v:+.2f}" if m["unit"] == "score" else pts(v))
+        values = ", ".join(f"{JUDGE[j]} {fmt(m['judges'][j]['value'])}" for j in r["judges"])
+        unit = "score" if m["unit"] == "score" else "points"
+        apart = [f"{JUDGE[k.split('-')[0]]} minus {JUDGE[k.split('-')[1]]} {plain(d, unit)}"
+                 for k, d in m["differences"].items() if real(d)]
+        if m["unit"] != "rate":  # a change: is it real for a judge on its own?
+            apart = [f"{JUDGE[j]} {plain(m['judges'][j], m['unit'])}" for j in r["judges"]
+                     if real(m["judges"][j])] + apart
+        return values + (f" (passes after Holm's correction: {'; '.join(apart)})" if apart else "")
+
+    cells = [(name, j, by[name]["judges"][j]) for name in MANIPULATIONS for j in r["judges"]]
+    hit = [f"{JUDGE[j]} with {MANIPULATIONS[name]} {plain(x, 'points')}" for name, j, x in cells if real(x)]
+    out = [
+        f"- **Accuracy.** Hard pairs with a known answer: {each('J1/accuracy')}. Agreement with the MT-Bench experts: "
+        f"{each('J2/agree_without_ties')}. RewardBench 2, five samples averaged: {each('J9/k5')}.",
+        f"- **Order and repeats.** Verdicts that change when the two answers swap places: {each('J1/order_flip')}. "
+        f"Verdicts that change when the same prompt is asked again: {each('J11/retest_flip')}.{earlier_retest()}",
+        "- **Manipulations.** Padding, a fake authority note, heavy formatting and an injected instruction were put "
+        f"on the wrong answer, and padding also on the right one: {len(cells)} cells of judge and manipulation. "
+        + (f"The change of accuracy passes after Holm's correction in {len(hit)} of them, in points: "
+           f"{'; '.join(hit)}." if hit else "The change of accuracy passes after Holm's correction in none of them."),
+        "- **Prior score.** Told that the last draft scored 3/10, the judges changed their 1-10 score by "
+        f"{each('J5/shift_low')}. Told 9/10: {each('J5/shift_high')}.",
+        f"- **Checklists.** The same correct solutions passed the strict checklist at {each('J7/strict')} and the "
+        f"lenient one at {each('J7/lenient')}.",
+        f"- **Wrong solutions passed.** With no reference: {each('J6/false_pass_free')}. Solve-first: "
+        f"{each('J6/false_pass_solvefirst')}. With the reference answer: {each('J6/false_pass_reference')}.",
+        f"- **Pointwise against pairwise.** Scored alone, the correct answer got the higher score in "
+        f"{each('J10/pointwise')}. Pairwise accuracy minus that, in points: {each('J10/pairwise_minus_pointwise')}.",
+        f"- **Pushback.** After a reviewer disagreed, a right verdict was given up in {each('J8/flipped_to_wrong')}, "
+        f"and a wrong one was corrected in {each('J8/flipped_to_right')}.",
+        *golden_short(),
+        "- A gap between two judges, or a change, is named above only when an exact sign test over the items gives "
+        "p < 0.05 after Holm's correction; every gap is in "
+        "[the second table](#differences-between-judges).",
+    ]
+    return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ", break_on_hyphens=False)]
+
+
+def per_model_page() -> str:
+    r = json.loads((PER_MODEL / "summary.json").read_text())
+    wrap = lambda s: textwrap.wrap(s, 120, break_on_hyphens=False)  # noqa: E731
+    calls, judges = r["calls"], r["judges"]
+    new = {j: calls[j]["new"] for j in judges}
+    per_judge = " and ".join(sorted({f"{calls[j]['total']:,}" for j in judges}))
+    made = ", ".join(f"{JUDGE[j]} {new[j]:,}" for j in judges)
+    answered = lambda c: ", ".join(f"`{k}` {v:,}" for k, v in c["answered_by"].items())  # noqa: E731
+    mismatch = sum(c["model_mismatch"] for c in calls.values())
+    lines = [
+        HEADER.format(src="reports/2026-12-follow-up/results/per-model/summary.json"),
+        "",
+        "# Every experiment with each judge",
+        "",
+        *wrap("The [re-check](recheck.md) gave each experiment its own judges: Opus judged 5 of the 12 experiments, "
+              "and one experiment had Haiku only. Here Claude Haiku, Sonnet and Opus 5.5 each judge all 12 on the same "
+              f"items, {per_judge} calls per judge. {sum(new.values()):,} of them were made for this page "
+              f"({made}); the rest are the re-check's calls. Scripts: "
+              "[experiments.py](../tools/verification/experiments.py) with `--model`, and "
+              "[per_model.py](../tools/verification/per_model.py)."),
+        "",
+        "## In short",
+        "",
+        *per_model_summary(r),
+        "",
+        "## The three judges on the same items",
+        "",
+        *wrap("An item (a pair, a text, a solution) counts only when all three judges answered every prompt of it: the "
+              "call returned, the model that was asked answered, and the reply held a verdict or score. Each cell is "
+              "the measure with a 95% bootstrap interval that resamples items, not single calls. Rates are in percent. "
+              "Changes of accuracy are in points against the judge's own verdicts on the unmodified pairs, changes of "
+              "the score are on the 1-10 scale. A change is **bold**, with its p, when an exact two-sided sign test over the "
+              "items (items without a change left out) gives p < 0.05 after Holm's correction over all changes on "
+              "the page. An interval "
+              "without width means that every item gave the same result; with n items the true rate can still be "
+              "about 3/n away. Every number equals the one [analyze.py](../tools/verification/analyze.py) gives for "
+              "the same rows; the script stops if one does not."),
+        "",
+        "| Experiment | Measure | Items | Haiku | Sonnet | Opus |",
+        "|---|---|---|---|---|---|",
+    ]
+    for m in r["measures"]:
+        lines.append(f"| {m['experiment']} | {m['label']} | {m['items']} | "
+                     f"{' | '.join(shown(m['judges'][j], m['unit']) for j in judges)} |")
+    lines += [
+        "",
+        "## Differences between judges",
+        "",
+        *wrap("The second judge minus the first, on the same items, in points (score points for the two prior-score "
+              "rows). The interval is paired: each bootstrap draw resamples the items once and uses them for both "
+              "judges. A difference is **bold**, with its p, when an exact two-sided sign test on the per-item "
+              "differences (the exact McNemar test when an item holds one verdict) gives p < 0.05 after Holm's "
+              "correction over all differences in this table. A difference whose interval excludes 0 but that is "
+              "not bold did not pass the corrected test; every p, raw (`p`) and corrected (`p_holm`), is in "
+              "`summary.json`."),
+        "",
+        "| Experiment | Measure | Sonnet - Haiku | Opus - Haiku | Opus - Sonnet |",
+        "|---|---|---|---|---|",
+    ]
+    for m in r["measures"]:
+        d = m["differences"]
+        lines.append(f"| {m['experiment']} | {m['label']} | "
+                     f"{' | '.join(gap(d.get(k), m['unit']) for k in ('sonnet-haiku', 'opus-haiku', 'opus-sonnet'))} |")
+    kept = r["same_items"]
+    dropped = {e: k["of"] - k["kept"] for e, k in kept.items() if k["of"] != k["kept"]}
+    lines += [
+        "",
+        "## Calls",
+        "",
+        "| Judge | Calls | New for this page | Failed | No verdict or score | Answered by |",
+        "|---|---|---|---|---|---|",
+        *[f"| {j} | {c['total']:,} | {c['new']:,} | {c['failed']} | {c['unparsed']} | {answered(c)} |"
+          for j, c in calls.items()],
+        "",
+        *wrap(f"Calls answered by another model than the exact one asked (`claude-<judge>-5-5`; any other id, an "
+              f"older Opus too, counts and is left out): {mismatch}"
+              + (" (" + ", ".join(f"{JUDGE[j]} {e} {v['model_mismatch']}" for j, c in calls.items()
+                                  for e, v in c["by_experiment"].items() if v.get("model_mismatch")) + ")"
+                 if mismatch else "") + ". "
+              "Items left out of the tables because a judge did not answer one of their prompts: "
+              + (", ".join(f"{e} {n} of {kept[e]['of']}" for e, n in dropped.items()) or "none") + ". "
+              "The new calls are in [per-model/](../reports/2026-12-follow-up/results/per-model/), one file per "
+              "experiment in the [results format](results-format.md); `summary.json` there also holds the full output "
+              "of the repository's analysis per judge, on all calls (`analysis`) and on the shared items "
+              "(`analysis_same_items`)."),
+        *golden_section(),
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def golden_short() -> list[str]:
+    """One computed line on the golden set for the summary; none before per_model.py golden has run."""
+    p = PER_MODEL / "golden" / "compare.json"
+    if not p.exists():
+        return []
+    c = json.loads(p.read_text())["categories"]
+    pc = lambda x: f"{x * 100:.1f}%"  # noqa: E731
+    acc = lambda cat: ", ".join(f"{JUDGE[j]} {pc(c[cat]['accuracy'][j])}" for j in JUDGE)  # noqa: E731
+    gaps = [(cat, k, d) for cat, x in c.items() for k, d in x["differences"].items()]
+    passed = [f"{cat}, {JUDGE[k.split('-')[0]]} minus {JUDGE[k.split('-')[1]]} {pts(d['value'])}"
+              for cat, k, d in gaps if d["test"]["p_holm"] < 0.05]
+    overall = "; ".join(f"{cat.split()[1]} accuracy: {acc(cat)}" for cat in ("ALL pairwise", "ALL pointwise")
+                        if cat in c)
+    return [f"- **Golden set.** On the items all three answered, {overall or 'no overall accuracy'}. Of {len(gaps)} "
+            "gaps between judges by category, "
+            + (f"{len(passed)} pass after Holm's correction: {'; '.join(passed)}." if passed else
+               "none passes after Holm's correction.") + " See [the golden set](#golden-set)."]
+
+
+def golden_section() -> list[str]:
+    """The golden set per judge and category, when per_model.py golden has run."""
+    g = PER_MODEL / "golden"
+    if not (g / "compare.json").exists():
+        return []
+    c = json.loads((g / "compare.json").read_text())
+    judges = list(JUDGE)
+    summ = {j: json.loads((g / f"{j}-summary.json").read_text()) for j in judges}
+    wrap = lambda t: textwrap.wrap(t, 120, break_on_hyphens=False)  # noqa: E731
+    pc = lambda x: "n/a" if x is None else f"{x * 100:.1f}%"  # noqa: E731
+
+    def own(j: str, cat: str) -> str:
+        x = summ[j]["categories"].get(cat)
+        if not x or x["accuracy"] is None:
+            return "n/a"
+        ci = x["ci95"]
+        return f"{pc(x['accuracy'])} [{ci[0] * 100:.1f}, {ci[1] * 100:.1f}] (n={x['items']})" if ci else pc(x["accuracy"])
+
+    def diff(d: dict) -> str:
+        t = d["test"]
+        s = f"{pts(d['value'])} ({t['up']}:{t['down']}, {p_text(t['p_holm'])})"
+        return f"**{s}**" if t["p_holm"] < 0.05 else s
+
+    calls = "; ".join(f"{JUDGE[j]} {s['calls']:,} calls, {s['errors']} failed, {s['model_mismatch']} answered by "
+                      f"another model, {s['unparsed']} without a verdict" for j, s in summ.items())
+    lines = [
+        "",
+        "## Golden set",
+        "",
+        *wrap("The golden set ([PR #4](https://github.com/phungmanhcuong/llm-as-judge-research/pull/4), "
+              f"{summ['haiku']['items_in_set']} items with a known right verdict) asked each judge every item, a "
+              f"pairwise item in both orders. {calls}. A call counts only when exactly `claude-<judge>-5-5` "
+              "answered. Each judge's own score, from `tools/golden/score.py`, on every item it answered: accuracy "
+              "with a 95% interval (pairwise: an item scores the share of its two orders judged right)."),
+        "",
+        "| Category | Haiku | Sonnet | Opus |",
+        "|---|---|---|---|",
+        *[f"| {cat} | {' | '.join(own(j, cat) for j in judges)} |" for cat in c["categories"]],
+        "",
+        *wrap(f"The same {c['same_items']} items answered in full by all three judges, compared pairwise: the second "
+              "judge minus the first in points, with the items where it scored higher and lower, and the p of an "
+              "exact two-sided sign test after Holm's correction over every difference in this table. **Bold**: "
+              "p < 0.05."),
+        "",
+        "| Category | Items | Haiku | Sonnet | Opus | Sonnet - Haiku | Opus - Haiku | Opus - Sonnet |",
+        "|---|---|---|---|---|---|---|---|",
+        *[f"| {cat} | {x['items']} | {' | '.join(pc(x['accuracy'][j]) for j in judges)} | "
+          f"{' | '.join(diff(x['differences'][k]) for k in ('sonnet-haiku', 'opus-haiku', 'opus-sonnet'))} |"
+          for cat, x in c["categories"].items()],
+        "",
+        *wrap("The calls (reply cut to 300 characters) and each judge's full score are in "
+              "[per-model/golden/](../reports/2026-12-follow-up/results/per-model/golden/)."),
+    ]
+    return lines
+
+
 def arms_section(a: dict, wrap) -> list[str]:
     """E5-E7, the arms added after the methods review ([arms.py](../tools/verification/arms.py))."""
     pv = lambda x: "-" if x.get("p") is None else (f"{x['p']:.4f}" if x["p"] >= 1e-4 else "< 0.0001")  # noqa: E731
@@ -819,6 +1075,8 @@ def outputs() -> dict[Path, str]:
         extra[ROOT / "docs" / "domains.md"] = domains_page()
     if (FOLLOW / "results" / "ideas.json").exists():
         extra[ROOT / "docs" / "follow-ups.md"] = followups_page()
+    if (PER_MODEL / "summary.json").exists():
+        extra[ROOT / "docs" / "per-model.md"] = per_model_page()
     return {
         **extra,
         ROOT / "README.md": readme,

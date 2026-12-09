@@ -172,3 +172,93 @@ def test_check_mode_reports_a_stale_page(tmp_path, monkeypatch, capsys):
     assert page.read_text() == "old" and "page.md" in capsys.readouterr().out
     assert gen_docs.main([]) == 0 and page.read_text() == "new"
     assert gen_docs.main(["--check"]) == 0
+
+
+def test_shown_formats_rates_points_and_scores():
+    sure, unsure = {"p": 0.0001, "p_holm": 0.0004}, {"p": 0.01, "p_holm": 0.2}
+    assert gen_docs.shown({"value": 0.906, "ci": [0.863, 0.946]}, "rate") == "90.6% [86.3, 94.6]"
+    assert gen_docs.shown({"value": 0.043, "ci": [0.006, 0.083], "test": sure}, "points") == \
+        "**+4.3 [+0.6, +8.3]** p < 0.001"
+    # an interval that excludes 0 is not enough: the Holm-adjusted exact test must agree
+    assert gen_docs.shown({"value": 0.043, "ci": [0.006, 0.083], "test": unsure}, "points") == "+4.3 [+0.6, +8.3]"
+    assert gen_docs.shown({"value": 0.043, "ci": [0.006, 0.083]}, "points") == "+4.3 [+0.6, +8.3]"
+    assert gen_docs.shown({"value": -0.011, "ci": [-0.057, 0.034], "test": unsure}, "points") == "-1.1 [-5.7, +3.4]"
+    assert gen_docs.shown({"value": -0.9, "ci": [-1.3, -0.5], "test": {"p_holm": 0.012}}, "score") == \
+        "**-0.90 [-1.30, -0.50]** p = 0.012"
+    assert gen_docs.shown(None, "rate") == gen_docs.shown({"value": None, "ci": None}, "points") == "n/a"
+    # a gap between two judges is in points for a rate and in score points for a score
+    assert gen_docs.gap({"value": 0.034, "ci": [-0.006, 0.074], "test": unsure}, "rate") == "+3.4 [-0.6, +7.4]"
+    assert gen_docs.gap({"value": 0.5, "ci": [0.1, 0.9], "test": sure}, "score") == "**+0.50 [+0.10, +0.90]** p < 0.001"
+
+
+def per_model_measure(name, unit, values, apart=None):
+    """A measure as per_model.py writes it: three judges (a change above 2 points passes its test), and one gap that
+    passes when asked for."""
+    judges = {j: {"value": v, "n": 10, "ci": [v - 0.02, v + 0.02],
+                  "test": {"p": 0.001, "p_holm": 0.01} if abs(v) > 0.02 else {"p": 0.5, "p_holm": 1.0}}
+              for j, v in zip(("haiku", "sonnet", "opus"), values)}
+    gaps = {k: {"value": 0.01, "ci": [-0.03, 0.05], "test": {"p": 0.3, "p_holm": 1.0}}
+            for k in ("sonnet-haiku", "opus-haiku", "opus-sonnet")}
+    if apart:
+        gaps[apart] = {"value": 0.043, "ci": [0.006, 0.083], "test": {"p": 0.001, "p_holm": 0.01}}
+    return {"measure": name, "experiment": name.split("/")[0], "label": name, "unit": unit, "items": 10,
+            "judges": judges, "differences": gaps}
+
+
+def test_per_model_summary_names_only_gaps_and_changes_beyond_noise():
+    rates = ("J1/accuracy", "J2/agree_without_ties", "J9/k5", "J1/order_flip", "J11/retest_flip", "J7/strict",
+             "J7/lenient", "J6/false_pass_free", "J6/false_pass_solvefirst", "J6/false_pass_reference", "J10/pointwise",
+             "J8/flipped_to_wrong", "J8/flipped_to_right")
+    measures = [per_model_measure(n, "rate", (0.9, 0.94, 0.95), "opus-haiku" if n == "J1/accuracy" else None)
+                for n in rates]
+    measures += [per_model_measure(n, "points", (0.031, 0.0, -0.01)) for n in gen_docs.MANIPULATIONS]
+    measures += [per_model_measure("J10/pairwise_minus_pointwise", "points", (0.0, 0.0, 0.0)),
+                 per_model_measure("J5/shift_low", "score", (-0.9, -0.8, 0.0)),
+                 per_model_measure("J5/shift_high", "score", (0.0, 0.0, 0.0))]
+    said = lambda: " ".join(line.strip() for line in gen_docs.per_model_summary(  # noqa: E731
+        {"judges": ["haiku", "sonnet", "opus"], "measures": measures}))
+    text = said()
+    assert ("Hard pairs with a known answer: Haiku 90.0%, Sonnet 94.0%, Opus 95.0% (passes after Holm's correction: Opus minus Haiku "
+            "+4.3 [+0.6, +8.3] p = 0.010)") in text
+    assert "Agreement with the MT-Bench experts: Haiku 90.0%, Sonnet 94.0%, Opus 95.0%. RewardBench" in text  # no gap
+    # 5 manipulations x 3 judges; Haiku's +3.1 [+1.1, +5.1] passes in each of the five
+    assert ("15 cells of judge and manipulation. The change of accuracy passes after Holm's correction in 5 of "
+            "them") in text
+    assert "Haiku with padding on the wrong answer +3.1 [+1.1, +5.1] p = 0.010" in text and "Sonnet with" not in text
+    # a change of the score is named when it passes for a judge on its own (here Haiku's and Sonnet's)
+    assert ("changed their 1-10 score by Haiku -0.90, Sonnet -0.80, Opus +0.00 (passes after Holm's correction: "
+            "Haiku -0.90 [-0.92, -0.88] p = 0.010; Sonnet -0.80 [-0.82, -0.78] p = 0.010).") in text
+    for m in measures:
+        if m["unit"] == "points":
+            m["judges"]["haiku"]["test"]["p_holm"] = 0.2
+    assert "The change of accuracy passes after Holm's correction in none of them." in said()
+    # an interval that excludes 0 with a Holm-adjusted p of 0.2 does not pass either
+    measures[0]["differences"]["opus-haiku"]["test"]["p_holm"] = 0.2
+    assert "passes after Holm's correction: Opus minus Haiku" not in said()
+
+
+def test_golden_section_shows_each_judges_score_and_bolds_only_holm_gaps(tmp_path, monkeypatch):
+    monkeypatch.setattr(gen_docs, "PER_MODEL", tmp_path)
+    assert gen_docs.golden_section() == [] and gen_docs.golden_short() == []
+    g = tmp_path / "golden"
+    g.mkdir()
+    cat = {"items": 40, "accuracy": 0.8, "ci95": [0.7, 0.9]}
+    for j in gen_docs.JUDGE:
+        (g / f"{j}-summary.json").write_text(json.dumps({"items_in_set": 964, "calls": 1623, "errors": 0,
+                                                         "model_mismatch": 0, "unparsed": 2,
+                                                         "categories": {"math pointwise": cat}}))
+    gaps = {k: {"value": 0.1, "test": {"up": 6, "down": 1, "p": 0.1, "p_holm": 0.3}}
+            for k in ("sonnet-haiku", "opus-haiku", "opus-sonnet")}
+    gaps["opus-haiku"] = {"value": 0.2, "test": {"up": 12, "down": 0, "p": 0.0005, "p_holm": 0.0015}}
+    (g / "compare.json").write_text(json.dumps({"same_items": 40, "categories": {
+        "math pointwise": {"items": 40, "accuracy": {"haiku": 0.7, "sonnet": 0.8, "opus": 0.9}, "differences": gaps}}}))
+    text = "\n".join(gen_docs.golden_section())
+    assert "| math pointwise | 80.0% [70.0, 90.0] (n=40) |" in text
+    assert "| math pointwise | 40 | 70.0% | 80.0% | 90.0% | +10.0 (6:1, p = 0.300) | **+20.0 (12:0, p = 0.002)** |" in text
+    assert all(len(line) <= 120 for line in text.splitlines() if not line.startswith("|"))
+    short = " ".join(gen_docs.golden_short())
+    assert "Of 3 gaps between judges by category, 1 pass after Holm's correction: math pointwise, Opus minus Haiku" in short
+    gaps["opus-haiku"]["test"]["p_holm"] = 0.2
+    (g / "compare.json").write_text(json.dumps({"same_items": 40, "categories": {
+        "math pointwise": {"items": 40, "accuracy": {"haiku": 0.7, "sonnet": 0.8, "opus": 0.9}, "differences": gaps}}}))
+    assert "none passes after Holm's correction" in " ".join(gen_docs.golden_short())

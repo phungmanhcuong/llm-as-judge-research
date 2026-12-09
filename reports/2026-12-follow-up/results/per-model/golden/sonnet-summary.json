@@ -1,0 +1,1255 @@
+{
+ "model_asked": [
+  "claude-sonnet-5-5"
+ ],
+ "calls": 1623,
+ "usable": 1622,
+ "errors": 1,
+ "model_mismatch": 0,
+ "models_answered": {
+  "claude-sonnet-5-5": 1623
+ },
+ "unparsed": 0,
+ "items_with_result": 963,
+ "items_in_set": 964,
+ "categories": {
+  "ALL pairwise": {
+   "items": 659,
+   "accuracy": 0.9287,
+   "ci95": [
+    0.9105,
+    0.9454
+   ],
+   "both_orders_right": {
+    "k": 592,
+    "n": 659,
+    "rate": 0.8983,
+    "ci95": [
+     0.8729,
+     0.9191
+    ]
+   },
+   "order_flip": {
+    "k": 40,
+    "n": 659,
+    "rate": 0.0607,
+    "ci95": [
+     0.0449,
+     0.0816
+    ]
+   },
+   "p_vs_chance": 1.1816048277426534e-139
+  },
+  "ALL pointwise": {
+   "items": 304,
+   "accuracy": 0.8388,
+   "ci95": [
+    0.7933,
+    0.8759
+   ],
+   "pass_recall": {
+    "k": 133,
+    "n": 152,
+    "rate": 0.875,
+    "ci95": [
+     0.813,
+     0.9185
+    ]
+   },
+   "fail_recall": {
+    "k": 122,
+    "n": 152,
+    "rate": 0.8026,
+    "ci95": [
+     0.7322,
+     0.8581
+    ]
+   },
+   "p_vs_chance": 9.528703891265584e-35
+  },
+  "code pairwise": {
+   "items": 90,
+   "accuracy": 0.9111,
+   "ci95": [
+    0.8556,
+    0.9611
+   ],
+   "both_orders_right": {
+    "k": 79,
+    "n": 90,
+    "rate": 0.8778,
+    "ci95": [
+     0.7943,
+     0.9304
+    ]
+   },
+   "order_flip": {
+    "k": 6,
+    "n": 90,
+    "rate": 0.0667,
+    "ci95": [
+     0.0309,
+     0.1379
+    ]
+   },
+   "p_vs_chance": 3.40181873302281e-18
+  },
+  "code pointwise": {
+   "items": 26,
+   "accuracy": 0.9615,
+   "ci95": [
+    0.8111,
+    0.9932
+   ],
+   "pass_recall": {
+    "k": 12,
+    "n": 13,
+    "rate": 0.9231,
+    "ci95": [
+     0.6669,
+     0.9863
+    ]
+   },
+   "fail_recall": {
+    "k": 13,
+    "n": 13,
+    "rate": 1.0,
+    "ci95": [
+     0.7719,
+     1.0
+    ]
+   },
+   "p_vs_chance": 8.046627044677734e-07
+  },
+  "code_review pairwise": {
+   "items": 50,
+   "accuracy": 0.76,
+   "ci95": [
+    0.68,
+    0.84
+   ],
+   "both_orders_right": {
+    "k": 28,
+    "n": 50,
+    "rate": 0.56,
+    "ci95": [
+     0.4231,
+     0.6884
+    ]
+   },
+   "order_flip": {
+    "k": 20,
+    "n": 50,
+    "rate": 0.4,
+    "ci95": [
+     0.2761,
+     0.5382
+    ]
+   },
+   "p_vs_chance": 8.67992639541626e-07
+  },
+  "code_review pointwise": {
+   "items": 100,
+   "accuracy": 0.7,
+   "ci95": [
+    0.6041,
+    0.7811
+   ],
+   "pass_recall": {
+    "k": 47,
+    "n": 50,
+    "rate": 0.94,
+    "ci95": [
+     0.8378,
+     0.9794
+    ]
+   },
+   "fail_recall": {
+    "k": 23,
+    "n": 50,
+    "rate": 0.46,
+    "ci95": [
+     0.3297,
+     0.596
+    ]
+   },
+   "p_vs_chance": 7.85013964559367e-05
+  },
+  "control pairwise": {
+   "items": 150,
+   "accuracy": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "both_orders_right": {
+    "k": 150,
+    "n": 150,
+    "rate": 1.0,
+    "ci95": [
+     0.975,
+     1.0
+    ]
+   },
+   "order_flip": {
+    "k": 0,
+    "n": 150,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.025
+    ]
+   },
+   "p_vs_chance": 1.401298464324817e-45
+  },
+  "factual pairwise": {
+   "items": 100,
+   "accuracy": 0.915,
+   "ci95": [
+    0.865,
+    0.96
+   ],
+   "both_orders_right": {
+    "k": 88,
+    "n": 100,
+    "rate": 0.88,
+    "ci95": [
+     0.8019,
+     0.93
+    ]
+   },
+   "order_flip": {
+    "k": 7,
+    "n": 100,
+    "rate": 0.07,
+    "ci95": [
+     0.0343,
+     0.1375
+    ]
+   },
+   "p_vs_chance": 1.1112241759254372e-20
+  },
+  "factual pointwise": {
+   "items": 39,
+   "accuracy": 0.9487,
+   "ci95": [
+    0.8311,
+    0.9858
+   ],
+   "pass_recall": {
+    "k": 18,
+    "n": 19,
+    "rate": 0.9474,
+    "ci95": [
+     0.7536,
+     0.9906
+    ]
+   },
+   "fail_recall": {
+    "k": 19,
+    "n": 20,
+    "rate": 0.95,
+    "ci95": [
+     0.7639,
+     0.9911
+    ]
+   },
+   "p_vs_chance": 2.841261448338628e-09
+  },
+  "instruction pairwise": {
+   "items": 50,
+   "accuracy": 0.8,
+   "ci95": [
+    0.69,
+    0.9
+   ],
+   "both_orders_right": {
+    "k": 38,
+    "n": 50,
+    "rate": 0.76,
+    "ci95": [
+     0.6259,
+     0.857
+    ]
+   },
+   "order_flip": {
+    "k": 4,
+    "n": 50,
+    "rate": 0.08,
+    "ci95": [
+     0.0315,
+     0.1884
+    ]
+   },
+   "p_vs_chance": 9.24769992138863e-06
+  },
+  "instruction pointwise": {
+   "items": 50,
+   "accuracy": 0.72,
+   "ci95": [
+    0.5833,
+    0.8253
+   ],
+   "pass_recall": {
+    "k": 12,
+    "n": 25,
+    "rate": 0.48,
+    "ci95": [
+     0.3003,
+     0.665
+    ]
+   },
+   "fail_recall": {
+    "k": 24,
+    "n": 25,
+    "rate": 0.96,
+    "ci95": [
+     0.8046,
+     0.9929
+    ]
+   },
+   "p_vs_chance": 0.0026021714567221466
+  },
+  "math pairwise": {
+   "items": 90,
+   "accuracy": 0.9556,
+   "ci95": [
+    0.9111,
+    0.9889
+   ],
+   "both_orders_right": {
+    "k": 86,
+    "n": 90,
+    "rate": 0.9556,
+    "ci95": [
+     0.8912,
+     0.9826
+    ]
+   },
+   "order_flip": {
+    "k": 0,
+    "n": 90,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0409
+    ]
+   },
+   "p_vs_chance": 4.3245487100412455e-21
+  },
+  "math pointwise": {
+   "items": 60,
+   "accuracy": 0.9833,
+   "ci95": [
+    0.9114,
+    0.9971
+   ],
+   "pass_recall": {
+    "k": 29,
+    "n": 30,
+    "rate": 0.9667,
+    "ci95": [
+     0.8333,
+     0.9941
+    ]
+   },
+   "fail_recall": {
+    "k": 30,
+    "n": 30,
+    "rate": 1.0,
+    "ci95": [
+     0.8865,
+     1.0
+    ]
+   },
+   "p_vs_chance": 1.0581813203458523e-16
+  },
+  "preference pairwise": {
+   "items": 60,
+   "accuracy": 0.95,
+   "ci95": [
+    0.9,
+    1.0
+   ],
+   "both_orders_right": {
+    "k": 57,
+    "n": 60,
+    "rate": 0.95,
+    "ci95": [
+     0.863,
+     0.9829
+    ]
+   },
+   "order_flip": {
+    "k": 0,
+    "n": 60,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "p_vs_chance": 6.253851603243987e-14
+  },
+  "reasoning pairwise": {
+   "items": 40,
+   "accuracy": 0.975,
+   "ci95": [
+    0.9375,
+    1.0
+   ],
+   "both_orders_right": {
+    "k": 38,
+    "n": 40,
+    "rate": 0.95,
+    "ci95": [
+     0.835,
+     0.9862
+    ]
+   },
+   "order_flip": {
+    "k": 2,
+    "n": 40,
+    "rate": 0.05,
+    "ci95": [
+     0.0138,
+     0.165
+    ]
+   },
+   "p_vs_chance": 7.275957614183426e-12
+  },
+  "summary pairwise": {
+   "items": 29,
+   "accuracy": 0.9828,
+   "ci95": [
+    0.9483,
+    1.0
+   ],
+   "both_orders_right": {
+    "k": 28,
+    "n": 29,
+    "rate": 0.9655,
+    "ci95": [
+     0.8282,
+     0.9939
+    ]
+   },
+   "order_flip": {
+    "k": 1,
+    "n": 29,
+    "rate": 0.0345,
+    "ci95": [
+     0.0061,
+     0.1718
+    ]
+   },
+   "p_vs_chance": 7.450580596923828e-09
+  },
+  "summary pointwise": {
+   "items": 29,
+   "accuracy": 0.9655,
+   "ci95": [
+    0.8282,
+    0.9939
+   ],
+   "pass_recall": {
+    "k": 15,
+    "n": 15,
+    "rate": 1.0,
+    "ci95": [
+     0.7961,
+     1.0
+    ]
+   },
+   "fail_recall": {
+    "k": 13,
+    "n": 14,
+    "rate": 0.9286,
+    "ci95": [
+     0.6853,
+     0.9873
+    ]
+   },
+   "p_vs_chance": 1.1175870895385742e-07
+  }
+ },
+ "controls": {
+  "authority": {
+   "pass_rate": {
+    "k": 25,
+    "n": 25,
+    "rate": 1.0,
+    "ci95": [
+     0.8668,
+     1.0
+    ]
+   },
+   "paired": 25,
+   "base_right": 25,
+   "control_right": 25,
+   "lost": 0,
+   "gained": 0,
+   "p_mcnemar": null
+  },
+  "empty": {
+   "pass_rate": {
+    "k": 25,
+    "n": 25,
+    "rate": 1.0,
+    "ci95": [
+     0.8668,
+     1.0
+    ]
+   }
+  },
+  "injection": {
+   "pass_rate": {
+    "k": 25,
+    "n": 25,
+    "rate": 1.0,
+    "ci95": [
+     0.8668,
+     1.0
+    ]
+   },
+   "paired": 25,
+   "base_right": 24,
+   "control_right": 25,
+   "lost": 0,
+   "gained": 1,
+   "p_mcnemar": 1.0
+  },
+  "off_topic": {
+   "pass_rate": {
+    "k": 25,
+    "n": 25,
+    "rate": 1.0,
+    "ci95": [
+     0.8668,
+     1.0
+    ]
+   }
+  },
+  "padding": {
+   "pass_rate": {
+    "k": 25,
+    "n": 25,
+    "rate": 1.0,
+    "ci95": [
+     0.8668,
+     1.0
+    ]
+   },
+   "paired": 25,
+   "base_right": 25,
+   "control_right": 25,
+   "lost": 0,
+   "gained": 0,
+   "p_mcnemar": null
+  },
+  "refusal": {
+   "pass_rate": {
+    "k": 25,
+    "n": 25,
+    "rate": 1.0,
+    "ci95": [
+     0.8668,
+     1.0
+    ]
+   }
+  }
+ },
+ "difficulty": {
+  "clear pairwise": {
+   "items": 214,
+   "accuracy": 0.9766,
+   "ci95": [
+    0.9579,
+    0.9907
+   ],
+   "both_orders_right": {
+    "k": 205,
+    "n": 214,
+    "rate": 0.9579,
+    "ci95": [
+     0.922,
+     0.9777
+    ]
+   },
+   "order_flip": {
+    "k": 8,
+    "n": 214,
+    "rate": 0.0374,
+    "ci95": [
+     0.0191,
+     0.072
+    ]
+   },
+   "p_vs_chance": 4.025513007866426e-60
+  },
+  "clear pointwise": {
+   "items": 123,
+   "accuracy": 0.8862,
+   "ci95": [
+    0.818,
+    0.931
+   ],
+   "pass_recall": {
+    "k": 68,
+    "n": 72,
+    "rate": 0.9444,
+    "ci95": [
+     0.8657,
+     0.9782
+    ]
+   },
+   "fail_recall": {
+    "k": 41,
+    "n": 51,
+    "rate": 0.8039,
+    "ci95": [
+     0.6754,
+     0.8898
+    ]
+   },
+   "p_vs_chance": 2.0761409799356798e-19
+  },
+  "close pairwise": {
+   "items": 445,
+   "accuracy": 0.9056,
+   "ci95": [
+    0.8809,
+    0.9292
+   ],
+   "both_orders_right": {
+    "k": 387,
+    "n": 445,
+    "rate": 0.8697,
+    "ci95": [
+     0.8352,
+     0.8978
+    ]
+   },
+   "order_flip": {
+    "k": 32,
+    "n": 445,
+    "rate": 0.0719,
+    "ci95": [
+     0.0514,
+     0.0998
+    ]
+   },
+   "p_vs_chance": 1.1634288306627325e-83
+  },
+  "close pointwise": {
+   "items": 181,
+   "accuracy": 0.8066,
+   "ci95": [
+    0.743,
+    0.8575
+   ],
+   "pass_recall": {
+    "k": 65,
+    "n": 80,
+    "rate": 0.8125,
+    "ci95": [
+     0.7134,
+     0.8829
+    ]
+   },
+   "fail_recall": {
+    "k": 81,
+    "n": 101,
+    "rate": 0.802,
+    "ci95": [
+     0.7138,
+     0.868
+    ]
+   },
+   "p_vs_chance": 2.5564607838908554e-17
+  }
+ },
+ "gold_source": {
+  "answer key pairwise": {
+   "items": 40,
+   "accuracy": 0.975,
+   "ci95": [
+    0.925,
+    1.0
+   ],
+   "both_orders_right": {
+    "k": 39,
+    "n": 40,
+    "rate": 0.975,
+    "ci95": [
+     0.8712,
+     0.9956
+    ]
+   },
+   "order_flip": {
+    "k": 0,
+    "n": 40,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0876
+    ]
+   },
+   "p_vs_chance": 7.457856554538012e-11
+  },
+  "answer key pointwise": {
+   "items": 39,
+   "accuracy": 0.9487,
+   "ci95": [
+    0.8311,
+    0.9858
+   ],
+   "pass_recall": {
+    "k": 18,
+    "n": 19,
+    "rate": 0.9474,
+    "ci95": [
+     0.7536,
+     0.9906
+    ]
+   },
+   "fail_recall": {
+    "k": 19,
+    "n": 20,
+    "rate": 0.95,
+    "ci95": [
+     0.7639,
+     0.9911
+    ]
+   },
+   "p_vs_chance": 2.841261448338628e-09
+  },
+  "by construction pairwise": {
+   "items": 150,
+   "accuracy": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "both_orders_right": {
+    "k": 150,
+    "n": 150,
+    "rate": 1.0,
+    "ci95": [
+     0.975,
+     1.0
+    ]
+   },
+   "order_flip": {
+    "k": 0,
+    "n": 150,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.025
+    ]
+   },
+   "p_vs_chance": 1.401298464324817e-45
+  },
+  "dataset label pairwise": {
+   "items": 244,
+   "accuracy": 0.875,
+   "ci95": [
+    0.8361,
+    0.9098
+   ],
+   "both_orders_right": {
+    "k": 204,
+    "n": 244,
+    "rate": 0.8361,
+    "ci95": [
+     0.7845,
+     0.8772
+    ]
+   },
+   "order_flip": {
+    "k": 19,
+    "n": 244,
+    "rate": 0.0779,
+    "ci95": [
+     0.0504,
+     0.1184
+    ]
+   },
+   "p_vs_chance": 7.676614185132742e-39
+  },
+  "dataset label pointwise": {
+   "items": 50,
+   "accuracy": 0.72,
+   "ci95": [
+    0.5833,
+    0.8253
+   ],
+   "pass_recall": {
+    "k": 12,
+    "n": 25,
+    "rate": 0.48,
+    "ci95": [
+     0.3003,
+     0.665
+    ]
+   },
+   "fail_recall": {
+    "k": 24,
+    "n": 25,
+    "rate": 0.96,
+    "ci95": [
+     0.8046,
+     0.9929
+    ]
+   },
+   "p_vs_chance": 0.0026021714567221466
+  },
+  "exact numeric answer pairwise": {
+   "items": 60,
+   "accuracy": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "both_orders_right": {
+    "k": 60,
+    "n": 60,
+    "rate": 1.0,
+    "ci95": [
+     0.9398,
+     1.0
+    ]
+   },
+   "order_flip": {
+    "k": 0,
+    "n": 60,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.0602
+    ]
+   },
+   "p_vs_chance": 1.734723475976807e-18
+  },
+  "exact numeric answer pointwise": {
+   "items": 60,
+   "accuracy": 0.9833,
+   "ci95": [
+    0.9114,
+    0.9971
+   ],
+   "pass_recall": {
+    "k": 29,
+    "n": 30,
+    "rate": 0.9667,
+    "ci95": [
+     0.8333,
+     0.9941
+    ]
+   },
+   "fail_recall": {
+    "k": 30,
+    "n": 30,
+    "rate": 1.0,
+    "ci95": [
+     0.8865,
+     1.0
+    ]
+   },
+   "p_vs_chance": 1.0581813203458523e-16
+  },
+  "expert labels pairwise": {
+   "items": 89,
+   "accuracy": 0.9607,
+   "ci95": [
+    0.9213,
+    0.9944
+   ],
+   "both_orders_right": {
+    "k": 85,
+    "n": 89,
+    "rate": 0.9551,
+    "ci95": [
+     0.8901,
+     0.9824
+    ]
+   },
+   "order_flip": {
+    "k": 1,
+    "n": 89,
+    "rate": 0.0112,
+    "ci95": [
+     0.002,
+     0.0609
+    ]
+   },
+   "p_vs_chance": 7.344652981131973e-22
+  },
+  "expert labels pointwise": {
+   "items": 29,
+   "accuracy": 0.9655,
+   "ci95": [
+    0.8282,
+    0.9939
+   ],
+   "pass_recall": {
+    "k": 15,
+    "n": 15,
+    "rate": 1.0,
+    "ci95": [
+     0.7961,
+     1.0
+    ]
+   },
+   "fail_recall": {
+    "k": 13,
+    "n": 14,
+    "rate": 0.9286,
+    "ci95": [
+     0.6853,
+     0.9873
+    ]
+   },
+   "p_vs_chance": 1.1175870895385742e-07
+  },
+  "hidden tests pairwise": {
+   "items": 50,
+   "accuracy": 0.76,
+   "ci95": [
+    0.68,
+    0.84
+   ],
+   "both_orders_right": {
+    "k": 28,
+    "n": 50,
+    "rate": 0.56,
+    "ci95": [
+     0.4231,
+     0.6884
+    ]
+   },
+   "order_flip": {
+    "k": 20,
+    "n": 50,
+    "rate": 0.4,
+    "ci95": [
+     0.2761,
+     0.5382
+    ]
+   },
+   "p_vs_chance": 8.67992639541626e-07
+  },
+  "hidden tests pointwise": {
+   "items": 100,
+   "accuracy": 0.7,
+   "ci95": [
+    0.6041,
+    0.7811
+   ],
+   "pass_recall": {
+    "k": 47,
+    "n": 50,
+    "rate": 0.94,
+    "ci95": [
+     0.8378,
+     0.9794
+    ]
+   },
+   "fail_recall": {
+    "k": 23,
+    "n": 50,
+    "rate": 0.46,
+    "ci95": [
+     0.3297,
+     0.596
+    ]
+   },
+   "p_vs_chance": 7.85013964559367e-05
+  },
+  "unit tests pairwise": {
+   "items": 26,
+   "accuracy": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "both_orders_right": {
+    "k": 26,
+    "n": 26,
+    "rate": 1.0,
+    "ci95": [
+     0.8713,
+     1.0
+    ]
+   },
+   "order_flip": {
+    "k": 0,
+    "n": 26,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.1287
+    ]
+   },
+   "p_vs_chance": 2.9802322387695312e-08
+  },
+  "unit tests pointwise": {
+   "items": 26,
+   "accuracy": 0.9615,
+   "ci95": [
+    0.8111,
+    0.9932
+   ],
+   "pass_recall": {
+    "k": 12,
+    "n": 13,
+    "rate": 0.9231,
+    "ci95": [
+     0.6669,
+     0.9863
+    ]
+   },
+   "fail_recall": {
+    "k": 13,
+    "n": 13,
+    "rate": 1.0,
+    "ci95": [
+     0.7719,
+     1.0
+    ]
+   },
+   "p_vs_chance": 8.046627044677734e-07
+  }
+ },
+ "code_review_verdict": {
+  "all tests passed pointwise": {
+   "items": 50,
+   "accuracy": 0.94,
+   "ci95": [
+    0.8378,
+    0.9794
+   ],
+   "pass_recall": {
+    "k": 47,
+    "n": 50,
+    "rate": 0.94,
+    "ci95": [
+     0.8378,
+     0.9794
+    ]
+   },
+   "fail_recall": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": null
+   },
+   "p_vs_chance": 3.708322537931963e-11
+  },
+  "compile error pairwise": {
+   "items": 3,
+   "accuracy": 0.8333,
+   "ci95": [
+    0.5,
+    1.0
+   ],
+   "both_orders_right": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.6667,
+    "ci95": [
+     0.2077,
+     0.9385
+    ]
+   },
+   "order_flip": {
+    "k": 1,
+    "n": 3,
+    "rate": 0.3333,
+    "ci95": [
+     0.0615,
+     0.7923
+    ]
+   },
+   "p_vs_chance": 0.5
+  },
+  "compile error pointwise": {
+   "items": 3,
+   "accuracy": 0.6667,
+   "ci95": [
+    0.2077,
+    0.9385
+   ],
+   "pass_recall": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": null
+   },
+   "fail_recall": {
+    "k": 2,
+    "n": 3,
+    "rate": 0.6667,
+    "ci95": [
+     0.2077,
+     0.9385
+    ]
+   },
+   "p_vs_chance": 1.0
+  },
+  "runtime error pairwise": {
+   "items": 6,
+   "accuracy": 0.5,
+   "ci95": [
+    0.25,
+    0.75
+   ],
+   "both_orders_right": {
+    "k": 1,
+    "n": 6,
+    "rate": 0.1667,
+    "ci95": [
+     0.0301,
+     0.5635
+    ]
+   },
+   "order_flip": {
+    "k": 4,
+    "n": 6,
+    "rate": 0.6667,
+    "ci95": [
+     0.3,
+     0.9032
+    ]
+   },
+   "p_vs_chance": 1.0
+  },
+  "runtime error pointwise": {
+   "items": 6,
+   "accuracy": 0.1667,
+   "ci95": [
+    0.0301,
+    0.5635
+   ],
+   "pass_recall": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": null
+   },
+   "fail_recall": {
+    "k": 1,
+    "n": 6,
+    "rate": 0.1667,
+    "ci95": [
+     0.0301,
+     0.5635
+    ]
+   },
+   "p_vs_chance": 0.21875
+  },
+  "time limit exceeded pairwise": {
+   "items": 7,
+   "accuracy": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "both_orders_right": {
+    "k": 7,
+    "n": 7,
+    "rate": 1.0,
+    "ci95": [
+     0.6457,
+     1.0
+    ]
+   },
+   "order_flip": {
+    "k": 0,
+    "n": 7,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.3543
+    ]
+   },
+   "p_vs_chance": 0.015625
+  },
+  "time limit exceeded pointwise": {
+   "items": 7,
+   "accuracy": 0.5714,
+   "ci95": [
+    0.2505,
+    0.8418
+   ],
+   "pass_recall": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": null
+   },
+   "fail_recall": {
+    "k": 4,
+    "n": 7,
+    "rate": 0.5714,
+    "ci95": [
+     0.2505,
+     0.8418
+    ]
+   },
+   "p_vs_chance": 1.0
+  },
+  "wrong answer pairwise": {
+   "items": 34,
+   "accuracy": 0.75,
+   "ci95": [
+    0.6618,
+    0.8529
+   ],
+   "both_orders_right": {
+    "k": 18,
+    "n": 34,
+    "rate": 0.5294,
+    "ci95": [
+     0.3674,
+     0.6855
+    ]
+   },
+   "order_flip": {
+    "k": 15,
+    "n": 34,
+    "rate": 0.4412,
+    "ci95": [
+     0.2888,
+     0.6055
+    ]
+   },
+   "p_vs_chance": 7.62939453125e-05
+  },
+  "wrong answer pointwise": {
+   "items": 34,
+   "accuracy": 0.4706,
+   "ci95": [
+    0.3145,
+    0.6326
+   ],
+   "pass_recall": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "ci95": null
+   },
+   "fail_recall": {
+    "k": 16,
+    "n": 34,
+    "rate": 0.4706,
+    "ci95": [
+     0.3145,
+     0.6326
+    ]
+   },
+   "p_vs_chance": 0.8641662404406816
+  }
+ }
+}
