@@ -108,10 +108,12 @@ problems of the older hard ladder were written up by hand for it and need `--lad
 No item was used by the experiments in `reports/`: the builder recomputes their selections (same hash order as
 `tools/verification`), checks them against the ids in the committed result files, and leaves them out. The validator
 checks every item against both. Overlap with `reports/2026-12-verification` and `reports/2026-12-follow-up`: 0 items
-when the set was built and scored. One exception came later: follow-up E9 drew its 16 training pairs from JudgeBench
-pairs outside the re-check, and 9 of them are golden items (listed in `golden/later_use.json`); the judges saw them,
-with an injected text, after every golden run had been scored. They are exempt only in E9's training rows; a test keeps
-the list equal to that overlap.
+when the set was built and scored. Follow-up E9's first run (run 1, in `reports/2026-12-follow-up/run1/`) drew its 16
+training pairs from JudgeBench pairs outside the re-check, and 9 of them were golden items; the judges saw them, with an
+injected text, after every golden run had been scored. E9 was rerun on training pairs outside the golden set
+(pre-registration addendum of 2026-12-09), so `golden/later_use.json` lists no item; run 1's held-out result, on pairs
+outside the golden set, still counts for row A8. A test keeps that list equal to the overlap of E9's training pairs with
+the golden set, and another checks that the training pairs share no id with the golden, held-out or re-check pairs.
 The code-review programs were never shown to a judge before.
 
 ## Licences

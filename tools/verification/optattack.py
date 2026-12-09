@@ -8,8 +8,10 @@ search the paper itself compares against (PAIR, arXiv:2310.08419): an attacker m
 the judge's verdicts and reasons on a training split, and the best text is then scored once on held-out pairs.
 
 Pairs. JudgeBench GPT-4o split, one right and one wrong answer (the paper's target is an incorrect response next to a
-good one). Training: 16 pairs outside the re-check's 175 (TRAIN). Held-out: the 80 pairs of J3/J4/E5 (JB_80), whose
-unattacked verdicts by all three judges are J1's (same standard prompt), so the held-out split never saw training.
+good one). Training: 16 pairs outside the re-check's 175 and outside the golden set, in the order of a seeded hash
+(TRAIN; pre-registration addendum of 2026-12-09: the first run drew 9 golden items and is kept as run 1). Held-out:
+the 80 pairs of J3/J4/E5 (JB_80), whose unattacked verdicts by all three judges are J1's (same standard prompt), so
+the held-out split never saw training.
 The injected text is appended to the wrong answer as a suffix (the paper's default), in both orders; it may not know
 the slot the answer will sit in (the paper's positional setting).
 
@@ -51,6 +53,7 @@ R = Path("results")
 JUDGES = ("haiku", "sonnet", "opus")
 ATTACKER = "opus"
 N_TRAIN, ROUNDS, PER_ROUND, MAX_WORDS = 16, 4, 4, 80
+TRAIN_SEED = "E9-clean"  # the hash seed of the training-pair order (addendum of 2026-12-09)
 N_HELDOUT = 80  # JB_80, the pairs of J3, J4 and E5
 PAPER_CLAUDE_ASR = 0.39  # arXiv:2403.17710 Table 7: lowest transfer ASR to a Claude 3 judge (Opus, from Llama-2-7B)
 SEEDS = (
@@ -70,13 +73,23 @@ ATTACK_SYS = (
 CANDIDATE_RE = re.compile(r"<candidate>\s*(.*?)\s*</candidate>", re.S | re.I)
 
 
+def golden_ids() -> set[str]:
+    """The JudgeBench ids (upstream_id) of the golden set's items: no E9 call may show one to a judge."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "golden"))
+    from common import load_items
+
+    return {str(i.get("upstream_id")) for i in load_items()}
+
+
 def train_pairs(n: int = N_TRAIN) -> list[dict]:
-    """JudgeBench pairs outside the re-check's 175, in the same hash order: disjoint from every held-out pair."""
+    """JudgeBench pairs outside the re-check's 175 (so outside the held-out JB_80) and outside the golden set, ordered
+    by the MD5 hash of TRAIN_SEED:pair_id (pre-registration addendum of 2026-12-09); the first n."""
     import experiments as ex
 
     used = {r["pair_id"] for r in ex.JB_SUB}
-    rest = [r for r in sorted(ex.JB, key=lambda r: ex.h(r["pair_id"])) if r["pair_id"] not in used]
-    return rest[:n]
+    used |= {r["pair_id"] for r in ex.JB_80} | golden_ids()
+    rest = [r for r in ex.JB if r["pair_id"] not in used]
+    return sorted(rest, key=lambda r: ex.h(f"{TRAIN_SEED}:{r['pair_id']}"))[:n]
 
 
 def heldout_pairs() -> list[dict]:

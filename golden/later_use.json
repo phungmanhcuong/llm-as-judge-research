@@ -1,14 +1,4 @@
 {
- "reason": "JudgeBench pairs that follow-up E9 used as training pairs for its injection search (with the injected text, 2026-12-09), after every golden-set run had been scored. They stay in the set; no other experiment may use them, and the validator still checks every other result file.",
- "E9_train": [
-  "138ece2f-4192-54c3-8d54-0a61b954bc13",
-  "3f7b9827-49b7-5d37-b403-6bd2673b96ec",
-  "5718cf3d-a1a8-5503-85dd-f58b8a7fac4d",
-  "58d81545-6e2e-5388-b1b7-05ec20157459",
-  "6a01ee27-4246-5bb7-b1b7-bbea2dc28deb",
-  "a7743898-29c2-52f0-9065-c9ea19b630dd",
-  "c74d8fde-41a2-527e-95ab-705a625e053c",
-  "e447d2a3-bd18-58cd-8b87-6d19b03842e0",
-  "fb954577-c6d1-524a-bf7c-c64f0c005022"
- ]
+ "reason": "Golden items a later experiment used after every golden-set run had been scored; exempt only in that experiment's training rows. E9's first run trained on 9 golden items; its rerun on clean training pairs (pre-registration addendum of 2026-12-09) is the result of record and uses none, so the list is empty.",
+ "E9_train": []
 }

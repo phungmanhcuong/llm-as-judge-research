@@ -34,18 +34,38 @@ def test_committed_set_is_valid():
     assert 600 <= len(ITEMS) <= 1100
 
 
-def test_later_use_lists_exactly_the_golden_items_e9_trained_on():
-    """The exemption cannot grow silently: it equals the overlap of the golden set with E9's training pairs, and those
-    pairs appear in no other result row."""
-    import json as _json
+FOLLOW = ROOT / "reports" / "2026-12-follow-up"
 
-    root = validate.ROOT
-    rows = [_json.loads(x) for x in open(root / "reports/2026-12-follow-up/results/E9.jsonl")]
-    train = {str(r["id"]) for r in rows if r.get("phase") == "train"}
+
+def _ids(path: Path, phase: str | None = None) -> set[str]:
+    rows = [json.loads(x) for x in open(path)]
+    return {str(r["id"]) for r in rows if phase is None or r.get("phase") == phase}
+
+
+def test_later_use_lists_exactly_the_golden_items_e9_trained_on():
+    """The exemption cannot grow silently: it equals the overlap of the golden set with E9's training pairs (none
+    since the rerun on clean pairs), and those pairs appear in no other result row."""
+    train = _ids(FOLLOW / "results" / "E9.jsonl", "train")
     golden = {str(i.get("upstream_id")) for i in ITEMS}
-    assert validate.later_use() == golden & train and len(validate.later_use()) == 9
-    assert not validate.later_use() & {str(r["id"]) for r in rows if r.get("phase") == "heldout"}
+    assert validate.later_use() == golden & train and len(validate.later_use()) == 0
+    assert not validate.later_use() & _ids(FOLLOW / "results" / "E9.jsonl", "heldout")
     assert not validate.later_use() & USED  # no other result file holds them
+
+
+def e9_training_overlap(train: set[str]) -> dict[str, set[str]]:
+    """E9's training ids that are golden items, held-out pairs (JB_80: the pairs of J3) or re-check pairs (J1)."""
+    results = ROOT / "reports" / "2026-12-verification" / "results"
+    return dict(golden=train & {str(i.get("upstream_id")) for i in ITEMS},
+                heldout=train & _ids(results / "J3.jsonl"), recheck=train & _ids(results / "J1.jsonl"))
+
+
+def test_e9_training_ids_are_disjoint_from_golden_heldout_and_recheck_ids():
+    """The pre-registration addendum of 2026-12-09: the training pairs of the result of record overlap none of the
+    three sets; the first run's selection (kept as run 1) fails the same check on its 9 golden items."""
+    train = _ids(FOLLOW / "results" / "E9.jsonl", "train")
+    assert len(train) == 16 and e9_training_overlap(train) == dict(golden=set(), heldout=set(), recheck=set())
+    run1 = e9_training_overlap(_ids(FOLLOW / "run1" / "E9-run1.jsonl", "train"))
+    assert len(run1["golden"]) == 9 and not run1["heldout"] and not run1["recheck"]
 
 
 def test_no_committed_item_holds_a_contest_statement():

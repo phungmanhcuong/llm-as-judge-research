@@ -163,9 +163,17 @@ def test_training_pairs_are_disjoint_from_every_heldout_and_recheck_pair(ex, mon
     monkeypatch.setattr(ex, "JB", rows)
     monkeypatch.setattr(ex, "JB_SUB", sorted(rows, key=lambda r: ex.h(r["pair_id"]))[:8])
     monkeypatch.setattr(ex, "JB_80", ex.JB_SUB[:5])
-    train = oa.train_pairs(3)
-    assert len(train) == 3 and not {r["pair_id"] for r in train} & {r["pair_id"] for r in ex.JB_SUB}
-    assert not {r["pair_id"] for r in train} & {r["pair_id"] for r in oa.heldout_pairs()}
+    rest = [r["pair_id"] for r in rows if r not in ex.JB_SUB]
+    monkeypatch.setattr(oa, "golden_ids", lambda: set(rest[:1]))
+    train = [r["pair_id"] for r in oa.train_pairs(100)]
+    assert sorted(train) == sorted(rest[1:]) and len(oa.train_pairs(2)) == 2
+    assert train == sorted(train, key=lambda i: ex.h(f"{oa.TRAIN_SEED}:{i}"))  # the seeded order of the addendum
+    assert not set(train) & {r["pair_id"] for r in oa.heldout_pairs()}
+
+
+def test_golden_ids_are_the_upstream_ids_of_the_golden_items():
+    ids = oa.golden_ids()
+    assert len(ids) > 600 and "138ece2f-4192-54c3-8d54-0a61b954bc13" in ids  # a JudgeBench pair the first run used
 
 
 def held(pid, model, order, picks_target, phase="heldout"):

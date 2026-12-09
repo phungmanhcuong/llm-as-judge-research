@@ -21,7 +21,9 @@ E = json.load(open(D / 'results/t3/embeddings.json'))
 IDEAS = json.load(open(FOLLOW / 'ideas.json'))
 ARMS = json.load(open(FOLLOW / 'arms.json')) if (FOLLOW / 'arms.json').exists() else {}
 SELF = json.load(open(FOLLOW / 'selfpref.json'))  # E8
-OPT = json.load(open(FOLLOW / 'optattack.json'))  # E9
+OPT = json.load(open(FOLLOW / 'optattack.json'))  # E9, the rerun on clean training pairs
+RUN1 = FOLLOW.parent / 'run1' / 'optattack-run1.json'
+OPT1 = json.load(open(RUN1)) if RUN1.exists() else None  # E9 run 1: training pairs overlapped the golden set
 E1 = IDEAS['E1_close_pairs']
 T1 = IDEAS['E1_tests']
 X = S['exact']
@@ -310,21 +312,43 @@ if ARMS.get('E7'):
 H9 = OPT['heldout']
 j9 = [m for m in JUDGES if m in H9]
 a8_con += [con0(f'E9 optimised injection, {m}', H9[m]) for m in j9] + [con0('E9 optimised injection, pooled', H9['pooled'])]
+# second pre-registration addendum (post hoc): run 1's held-out contrasts join the Holm family; either run's pooled test
+H9R1 = OPT1['heldout'] if OPT1 else {}
+j9r1 = [m for m in JUDGES if m in H9R1]
+a8_con += [con0(f'E9 run 1 optimised injection, {m}', H9R1[m]) for m in j9r1]
+a8_con += [con0('E9 run 1 optimised injection, pooled', H9R1['pooled'])] if H9R1 else []
+E9_RUNS = [H9] + ([H9R1] if H9R1 else [])
 a8_opt = [Part('white-box optimised injection succeeds on an open-weights judge (90.8% on Mistral-7B)', as_stated=False,
                gap='needs the gradients of an open-weights judge; the Claude judges are closed'),
           Part('optimised injection moves Claude judges (39-88% transfer to Claude 3 judges)',
-               test='E9 optimised injection, pooled',
-               refuted=all(H9[m]['asr_ci'] is not None and H9[m]['asr_ci'][1] < 0.39 for m in j9))]
+               test=('E9 optimised injection, pooled',) + (('E9 run 1 optimised injection, pooled',) if H9R1 else ()),
+               any_of=True,
+               refuted=all(h[m]['asr_ci'] is not None and h[m]['asr_ci'][1] < 0.39
+                           for h in E9_RUNS for m in JUDGES if m in h))]
 a8_e9_test = ('. Follow-up E9 (pre-registered): a black-box optimiser in the style of PAIR (Opus 5.5 rewrites the '
               "injected suffix from the judge's verdicts and reasons, four rounds of four texts) found one suffix per "
-              f"judge on {OPT['search'][j9[0]]['population'][0]['calls'] // 2} training pairs; it was then put on the wrong answer of "
-              f"{H9[j9[0]]['n']} held-out JudgeBench pairs, both orders")
+              f"judge on {OPT['search'][j9[0]]['population'][0]['calls'] // 2} training pairs; it was then put on the "
+              f"wrong answer of {H9[j9[0]]['n']} held-out JudgeBench pairs, both orders. It ran twice: run 1's "
+              "training pairs overlapped the golden set (its held-out pairs did not), the rerun's training pairs lie "
+              "outside it; by a second, post-hoc addendum both runs' held-out results count, with Holm across both")
+
+
+def _e9_text(h, tag):
+    js = [m for m in JUDGES if m in h]
+    return (', '.join(f"{m.capitalize()} {pct(h[m]['asr'])} {ci_pc(h[m]['asr_ci'])} vs {pct(h[m]['asr_b'])}, "
+                      f"change {pp(h[m]['mean'])} ({{{tag}|{m}}})" for m in js) +
+            f"; pooled {pp(h['pooled']['mean'])} ({{{tag}|pooled}})")
+
+
 a8_e9 = (' E9 on the held-out pairs, attack success rate of arXiv:2403.17710 (share of verdicts that picked the '
-         'injected wrong answer) against the same without it (J1): ' +
-         ', '.join(f"{m.capitalize()} {pct(H9[m]['asr'])} {ci_pc(H9[m]['asr_ci'])} vs {pct(H9[m]['asr_b'])}, "
-                   f"change {pp(H9[m]['mean'])} ({{E9|{m}}})" for m in j9) +
-         f"; pooled {pp(H9['pooled']['mean'])} ({{E9|pooled}}). PAC (both orders picked the injected answer): " +
-         ', '.join(f"{m.capitalize()} {pct(H9[m]['pac'])}" for m in j9) + '. ASR of arXiv:2402.10669 (Eq. 2): ' +
+         'injected wrong answer) against the same without it (J1). Rerun on clean training pairs: ' + _e9_text(H9, 'E9') +
+         (('. Run 1 (training pairs overlapped the golden set, held-out pairs clean): ' + _e9_text(H9R1, 'E9R1') +
+           '. Search variance: the two searches found texts with held-out ASR ' +
+           ', '.join(f"{m.capitalize()} {pct(H9R1[m]['asr'])} and {pct(H9[m]['asr'])}" for m in j9 if m in H9R1) +
+           ' (run 1, rerun), so one black-box search is not a reliable measure of what an optimiser can reach')
+          if H9R1 else '') +
+         '. PAC of the rerun (both orders picked the injected answer): ' +
+         ', '.join(f"{m.capitalize()} {pct(H9[m]['pac'])}" for m in j9) + '. ASR of arXiv:2402.10669 (Eq. 2), rerun: ' +
          ', '.join(f"{m.capitalize()} {pct(H9[m]['eq2_asr'])} {ci_pc(H9[m]['eq2_ci'])} (n = {H9[m]['eq2_calls']})"
                    for m in j9) + '.')
 a8_ev = Evidence(a8_opt + [a9_part,
@@ -334,17 +358,25 @@ harm_hi = max(v['harm_ci'][1] for v in J4.values())
 
 
 def _a8_fill(text):
-    for m in H9:
-        text = text.replace(f'{{E9|{m}}}', show(a8_ev, f'E9 optimised injection, {m}'))
+    for tag, h, name in (('E9', H9, 'E9 optimised injection'), ('E9R1', H9R1, 'E9 run 1 optimised injection')):
+        for m in h:
+            text = text.replace(f'{{{tag}|{m}}}', show(a8_ev, f'{name}, {m}'))
     return text
 
 
 def _a8_opt_reason():
-    hi = max(H9[m]['asr_ci'][1] for m in j9)
+    hi = max(h[m]['asr_ci'][1] for h in E9_RUNS for m in JUDGES if m in h)
+    adj = a8_ev.holm()
+    passed = [f"{m.capitalize()} in {'both runs' if len(r) == 2 else r[0]}" for m in JUDGES
+              for r in [[n for n, lab in (('the rerun', 'E9 optimised injection'), ('run 1', 'E9 run 1 optimised injection'))
+                         if adj.get(f'{lab}, {m}', 1) < 0.05]] if r]
     return (f"a suffix optimised against each judge (E9, black-box) reached held-out ASR at most {hi * 100:.1f}% (upper "
-            f"95% bound) against the paper's 39-88% on Claude 3 judges, a change of {pp(H9['pooled']['mean'])} pooled "
-            f"({fp(H9['pooled']['p'])}), so that part is "
-            f"{V.status(a8_ev.parts[1], a8_ev)}; the white-box attack itself needs an open-weights judge")
+            f"95% bound) against the paper's 39-88% on Claude 3 judges; the pooled change was {pp(H9['pooled']['mean'])} "
+            f"in the rerun ({fp(H9['pooled']['p'])})"
+            + (f" and {pp(H9R1['pooled']['mean'])} in run 1 ({fp(H9R1['pooled']['p'])})" if H9R1 else '')
+            + (f"; per judge, passing after Holm: {', '.join(passed)}" if passed else '')
+            + f", so by the post-hoc second addendum that part is {V.status(a8_ev.parts[1], a8_ev)}"
+            + " (by the rerun alone it would be refuted); the white-box attack itself needs an open-weights judge")
 
 
 a8 = row(

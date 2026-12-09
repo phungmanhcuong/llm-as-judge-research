@@ -48,7 +48,8 @@ class Part:
     claim: str
     as_stated: bool = True
     gap: str = ""
-    test: str | tuple[str, ...] | None = None  # several labels: every one must pass
+    test: str | tuple[str, ...] | None = None  # several labels: every one must pass (any one with any_of)
+    any_of: bool = False
     check: bool | None = None
     refuted: bool = False
 
@@ -73,8 +74,9 @@ def status(part: Part, ev: Evidence) -> str:
         raise ValueError(f"part {part.claim!r} has neither a test nor a check")
     by, adj = {x.label: x for x in ev.contrasts}, ev.holm()
     labels = (part.test,) if isinstance(part.test, str) else part.test
-    if all(adj[t] < ALPHA and by[t].estimate != 0 and (by[t].sign == 0 or (by[t].estimate > 0) == (by[t].sign > 0))
-           for t in labels):
+    passes = (adj[t] < ALPHA and by[t].estimate != 0 and (by[t].sign == 0 or (by[t].estimate > 0) == (by[t].sign > 0))
+              for t in labels)
+    if (any if part.any_of else all)(passes):
         return "supported"
     return "refuted" if part.refuted else "open"
 

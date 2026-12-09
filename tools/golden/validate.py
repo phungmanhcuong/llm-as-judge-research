@@ -129,7 +129,7 @@ def check_licences(items: list[dict], sources: dict) -> list[str]:
 
 def later_use(root: Path = ROOT) -> set[str]:
     """Golden items a later experiment used after the golden runs were scored, listed by hand in golden/later_use.json
-    (only E9's training pairs): exempt in E9.jsonl's training rows and nowhere else."""
+    (E9's training pairs; empty since E9's rerun on clean pairs): exempt in E9.jsonl's training rows and nowhere else."""
     p = root / "golden" / "later_use.json"
     return set(json.loads(p.read_text())["E9_train"]) if p.exists() else set()
 
