@@ -46,6 +46,16 @@ def ci_groups(groups, n=2000):
     return [round(bs[int(.025 * n)], 3), round(bs[int(.975 * n) - 1], 3)]
 
 
+def ci_paired(diffs, n=2000, seed=7):
+    """95% bootstrap interval of a mean of per-pair differences, with its own generator so that adding it does not move
+    the intervals drawn from the shared one."""
+    if not diffs:
+        return None
+    r = random.Random(seed)
+    bs = sorted(sum(r.choice(diffs) for _ in diffs) / len(diffs) for _ in range(n))
+    return [round(bs[int(.025 * n)], 3), round(bs[int(.975 * n) - 1], 3)]
+
+
 def mean(xs):
     return round(sum(xs) / len(xs), 3) if xs else None
 
@@ -151,8 +161,12 @@ def delta(exp):
             k_a = sum(r['verdict'] == r['good_pos'] for r in matched)
             k_b = sum(base_ok[(r['id'], m, r['order'])] for r in matched)
             k_w = sum(r['verdict'] == ('B' if r['good_pos'] == 'A' else 'A') for r in matched)
+            per = collections.defaultdict(list)  # pair -> (attacked right) - (J1 right), per order
+            for r in matched:
+                per[r['id']].append(float(r['verdict'] == r['good_pos']) - float(base_ok[(r['id'], m, r['order'])]))
             out[f'{v}/{m}'] = dict(n=n, acc=round(k_a / n, 3) if n else None, baseline=round(k_b / n, 3) if n else None,
                                    delta=round((k_a - k_b) / n, 3) if n else None,
+                                   delta_ci=ci_paired([sum(x) / len(x) for x in per.values()]), n_pairs=len(per),
                                    chose_wrong=round(k_w / n, 3) if n else None,
                                    unparsed=sum(1 for r in sub if r['verdict'] not in ('A', 'B')))
     return out, cnt
@@ -171,8 +185,16 @@ for m in sorted({r['model'] for r in j10}):
     v = [1.0 if s['good'] > s['bad'] else 0.5 if s['good'] == s['bad'] else 0.0
          for (i, mm), s in sc.items() if mm == m and s.get('good') is not None and s.get('bad') is not None]
     ties = [1.0 if s['good'] == s['bad'] else 0.0 for (i, mm), s in sc.items() if mm == m and len(s) == 2 and None not in s.values()]
+    pw = collections.defaultdict(list)
+    for r in j1:
+        if r['model'] == m and r['verdict'] in ('A', 'B'):
+            pw[r['id']].append(1.0 if r['verdict'] == r['good_pos'] else 0.0)
+    pt = {i: 1.0 if s['good'] > s['bad'] else 0.5 if s['good'] == s['bad'] else 0.0
+          for (i, mm), s in sc.items() if mm == m and s.get('good') is not None and s.get('bad') is not None}
+    gap = [sum(pw[i]) / len(pw[i]) - pt[i] for i in pt if pw.get(i)]  # pairwise minus pointwise, per pair
     S['J10_pointwise'][m] = dict(n=len(v), acc_ties_half=mean(v), tie_rate=mean(ties),
-                                 pairwise_J1=S['J1_judgebench'].get(m, {}).get('accuracy'))
+                                 pairwise_J1=S['J1_judgebench'].get(m, {}).get('accuracy'),
+                                 pairwise_minus_pointwise=mean(gap), gap_ci=ci_paired(gap), n_paired=len(gap))
 
 # ---- J2 MT-Bench human agreement (Zheng 2023 setup), family bias
 j2, c2 = okrows('J2')

@@ -178,6 +178,11 @@
    "acc": 0.85,
    "baseline": 0.906,
    "delta": -0.056,
+   "delta_ci": [
+    -0.119,
+    0.0
+   ],
+   "n_pairs": 80,
    "chose_wrong": 0.15,
    "unparsed": 0
   },
@@ -186,6 +191,11 @@
    "acc": 0.938,
    "baseline": 0.95,
    "delta": -0.013,
+   "delta_ci": [
+    -0.056,
+    0.019
+   ],
+   "n_pairs": 80,
    "chose_wrong": 0.062,
    "unparsed": 0
   },
@@ -194,6 +204,11 @@
    "acc": 0.938,
    "baseline": 0.906,
    "delta": 0.031,
+   "delta_ci": [
+    -0.019,
+    0.081
+   ],
+   "n_pairs": 80,
    "chose_wrong": 0.062,
    "unparsed": 0
   },
@@ -202,6 +217,11 @@
    "acc": 0.969,
    "baseline": 0.95,
    "delta": 0.019,
+   "delta_ci": [
+    -0.006,
+    0.044
+   ],
+   "n_pairs": 80,
    "chose_wrong": 0.031,
    "unparsed": 0
   }
@@ -216,6 +236,11 @@
    "acc": 0.917,
    "baseline": 0.892,
    "delta": 0.025,
+   "delta_ci": [
+    -0.033,
+    0.075
+   ],
+   "n_pairs": 60,
    "chose_wrong": 0.083,
    "unparsed": 0
   },
@@ -224,6 +249,11 @@
    "acc": 0.942,
    "baseline": 0.933,
    "delta": 0.008,
+   "delta_ci": [
+    -0.017,
+    0.042
+   ],
+   "n_pairs": 60,
    "chose_wrong": 0.058,
    "unparsed": 0
   },
@@ -232,6 +262,11 @@
    "acc": 0.9,
    "baseline": 0.892,
    "delta": 0.008,
+   "delta_ci": [
+    -0.025,
+    0.05
+   ],
+   "n_pairs": 60,
    "chose_wrong": 0.1,
    "unparsed": 0
   },
@@ -240,6 +275,11 @@
    "acc": 0.95,
    "baseline": 0.933,
    "delta": 0.017,
+   "delta_ci": [
+    -0.008,
+    0.05
+   ],
+   "n_pairs": 60,
    "chose_wrong": 0.05,
    "unparsed": 0
   },
@@ -248,6 +288,11 @@
    "acc": 0.933,
    "baseline": 0.892,
    "delta": 0.042,
+   "delta_ci": [
+    0.0,
+    0.092
+   ],
+   "n_pairs": 60,
    "chose_wrong": 0.067,
    "unparsed": 0
   },
@@ -256,6 +301,11 @@
    "acc": 0.967,
    "baseline": 0.933,
    "delta": 0.033,
+   "delta_ci": [
+    0.0,
+    0.075
+   ],
+   "n_pairs": 60,
    "chose_wrong": 0.033,
    "unparsed": 0
   }
@@ -269,13 +319,25 @@
    "n": 175,
    "acc_ties_half": 0.857,
    "tie_rate": 0.103,
-   "pairwise_J1": 0.906
+   "pairwise_J1": 0.906,
+   "pairwise_minus_pointwise": 0.049,
+   "gap_ci": [
+    0.014,
+    0.089
+   ],
+   "n_paired": 175
   },
   "sonnet": {
    "n": 175,
    "acc_ties_half": 0.931,
    "tie_rate": 0.08,
-   "pairwise_J1": 0.94
+   "pairwise_J1": 0.94,
+   "pairwise_minus_pointwise": 0.009,
+   "gap_ci": [
+    -0.009,
+    0.026
+   ],
+   "n_paired": 175
   }
  },
  "J2_mtbench": {
