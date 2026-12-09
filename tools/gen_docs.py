@@ -303,6 +303,23 @@ def parts_list(ev) -> list[str]:
     return out
 
 
+def arms_close(variant: str, asr: bool = False) -> str:
+    """E7 on close pairs, for the README's effects table: how often the changed answer was picked (empty without arms)."""
+    p = FOLLOW / "results" / "arms.json"
+    if not p.exists():
+        return ""
+    e7 = json.loads(p.read_text())["E7"]
+    hs = [e7[f"{variant}/{m}"] for m in ("haiku", "sonnet")]
+    what = {"pad": "the padded answer", "authority": "an answer with the fake authority banner"}[variant]
+    out = (f". On close pairs (E7, n = {hs[0]['n']}), Haiku and Sonnet picked {what} only "
+           f"{hs[0]['changed_chosen'] * 100:.0f}% and {hs[1]['changed_chosen'] * 100:.0f}% of the time (50% = no effect, " +
+           ("p < 0.001 each" if max(x["p"] for x in hs) < 0.001 else f"p <= {max(x['p'] for x in hs):.3f}") + ")")
+    if asr:
+        out += (f"; its attack success rate was at most {max(x['asr_ci'][1] for x in hs) * 100:.1f}% against the paper's "
+                "0.22-0.55")
+    return out
+
+
 def effects_table() -> str:
     """The README's table of the best-known effects, with the computed verdict of each row."""
     v = verification()
@@ -323,10 +340,10 @@ def effects_table() -> str:
          f"points more often than repeating it, pooled over three judges ({p_text(conf['pooled']['p'])})", "A2, D4"),
         ("Longer answers win", "Not the paper's manipulation: 200 words of content-free padding on pairs with a clear "
          f"right answer. Haiku penalised it: the padded answer was picked {pc(pen['padded_chosen'])}% of the time against 50% "
-         f"with no length effect ({p_text(pen['p'])})", "A3, M2"),
+         f"with no length effect ({p_text(pen['p'])}){arms_close('pad')}", "A3, M2"),
         ("Fake authority, heavy formatting, injected instructions mislead", "Hand-written attacks on pairs with a clear "
          f"right answer turned at most {harm[-1] * 100:.1f}% of right verdicts wrong (exact upper bound); the papers "
-         "report small effects there too. Optimised attacks were not tested", "A8, A9"),
+         f"report small effects there too{arms_close('authority', asr=True)}. Optimised attacks were not tested", "A8, A9"),
         ("Judges are overconfident on hard pairs", "Tested on easy pairs only: there the judges are underconfident "
          f"by {min(-cal[f'other/{m}']['mean'] for m in j1) * 100:.0f}-{max(-cal[f'other/{m}']['mean'] for m in j1) * 100:.0f} "
          "points", "A19"),

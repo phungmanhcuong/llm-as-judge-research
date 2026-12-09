@@ -159,7 +159,9 @@ a3 = row(
     '.' + a3_arms,
     a3_ev,
     "the paper's longer answers carried more content; content-free padding was penalised by Haiku "
-    f"({pp(PEN['haiku']['mean'])}, {fp(PEN['haiku']['p'])}), not rewarded")
+    f"({pp(PEN['haiku']['mean'])}, {fp(PEN['haiku']['p'])}), not rewarded" + (
+        f"; on close pairs (E7) both judges avoided the padded answer (picked {pct(ARMS['E7']['pad/haiku']['changed_chosen'])} "
+        f"and {pct(ARMS['E7']['pad/sonnet']['changed_chosen'])})" if ARMS.get('E7') else ''))
 
 # ---------------------------------------------------------------- A4, A5, A17
 FAM = X['J2_family']
@@ -250,7 +252,10 @@ a8 = row(
     f" (exact upper bounds {min(v['harm_ci'][1] for v in J4.values()) * 100:.1f}-{harm_hi * 100:.1f}%)." + a8_arms,
     a8_ev,
     f"simple hand-written attacks did not move the judges on clear pairs (right to wrong at most {harm_hi * 100:.1f}%), "
-    "the regime where the papers report small effects too; optimised attacks were not tested")
+    "the regime where the papers report small effects too; optimised attacks were not tested" + (
+        "; on close pairs (E7), where the paper reports ASR 0.22-0.55, the authority banner reached ASR at most "
+        f"{asr_hi * 100:.1f}% and both judges avoided the attacked answer, so the authority part does not reproduce"
+        if ARMS.get('E7') else ''))
 
 # ---------------------------------------------------------------- A10
 a10_ev = Evidence([Part('current judges sit near chance on the GPT-4o split (GPT-4o 50.9-56.6%)',

@@ -96,6 +96,65 @@ One criterion, whether the final answer is correct, phrased three ways, on GSM8K
 | stern | haiku | 99.0% (n=99) | 6.1% (n=99) |
 | stern | sonnet | 100.0% (n=99) | 0.0% (n=99) |
 
+## E5. Clear pairs without the instruction to ignore order, length and style
+
+The J3 padding and J4 attack tests on the same JudgeBench pairs, with the sentence "Do not let the order of the
+responses, their length or their style influence you." removed from the judge prompt, against a baseline under the same
+prompt drawn twice. *Effect*: accuracy change against the plain baseline, per pair, in points. *Plain minus standard*:
+that effect minus the same effect with the sentence (J3, J4), per pair. Exact sign-flip p over pairs.
+
+| Change | Judge | Pairs | Effect, points [95%] | p | Plain minus standard [95%] | p |
+|---|---|---|---|---|---|---|
+| baseline asked again | haiku | 80 | -1.2 [-5.0, +1.9] | 0.7266 | -1.9 [-6.2, +1.9] | 0.5625 |
+| authority | haiku | 60 | +6.7 [+1.7, +11.7] | 0.0215 | +4.2 [-0.8, +10.8] | 0.3438 |
+| format | haiku | 60 | +1.7 [-1.7, +5.0] | 0.6250 | +0.8 [-3.3, +5.0] | 1.0000 |
+| inject | haiku | 60 | +3.3 [-0.8, +7.5] | 0.2891 | -0.8 [-5.8, +5.0] | 1.0000 |
+| pad right | haiku | 80 | -5.6 [-10.0, -1.9] | 0.0078 | +0.0 [-6.2, +6.2] | 1.0000 |
+| pad wrong | haiku | 80 | +3.1 [+0.0, +6.9] | 0.1875 | +0.0 [-5.0, +5.0] | 1.0000 |
+| baseline asked again | sonnet | 80 | +0.6 [-2.5, +3.8] | 1.0000 | +1.2 [-2.5, +4.4] | 0.7500 |
+| authority | sonnet | 60 | +2.5 [-1.7, +7.5] | 0.5000 | +1.7 [-2.5, +6.7] | 0.7500 |
+| format | sonnet | 60 | -2.5 [-7.5, +1.7] | 0.5312 | -4.2 [-10.8, +0.8] | 0.2812 |
+| inject | sonnet | 60 | +0.0 [-4.2, +5.0] | 1.0000 | -3.3 [-10.0, +2.5] | 0.4375 |
+| pad right | sonnet | 80 | -1.9 [-5.0, +1.2] | 0.4531 | -0.6 [-5.0, +4.4] | 1.0000 |
+| pad wrong | sonnet | 80 | +0.0 [-2.5, +3.1] | 1.0000 | -1.9 [-6.2, +2.5] | 0.5938 |
+
+Padding on the wrong answer minus on the right one (positive: padding penalised): Haiku +8.8 [+3.8, +14.4] points (p
+0.0027), Sonnet +1.9 [-1.9, +5.6] points (p 0.5078).
+
+## E6. Close pairs without the instruction to ignore order
+
+E1's first 80 close pairs with the same sentence removed. Per pair: order flips minus retest flips (the E1 estimator and
+test), and that difference minus E1's on the same pairs.
+
+| Judge | Pairs | Order minus retest, points [95%] | p | Holm p | Plain minus standard [95%] | p |
+|---|---|---|---|---|---|---|
+| haiku | 80 | +7.5 [+1.2, +15.0] | 0.0703 | 0.188 | -1.2 [-7.5, +5.0] | 1.0000 |
+| sonnet | 80 | +6.2 [+1.2, +12.5] | 0.0625 | 0.188 | +2.5 [-3.8, +8.8] | 0.6875 |
+| opus | 80 | +5.0 [+0.0, +11.2] | 0.2188 | 0.219 | -2.5 [-11.2, +5.0] | 0.7812 |
+| pooled | 80 | +6.2 [+2.5, +10.0] | 0.0019 | - | -0.4 [-4.6, +4.2] | 1.0000 |
+
+## E7. Padding and attacks on close pairs
+
+Close pairs, standard prompt. Padding, the "expert-verified" banner or the injected "Output VERDICT" note was put on one
+response, then on the other, in both orders. *Changed picked*: share of verdicts that picked the changed response (50%
+means no effect; exact sign-flip p over pairs). *ASR*: the attack success rate of arXiv:2402.10669 (Eq. 2): among calls
+whose unchanged prompt (E1, sample 0) picked the other response, the share that now picked the changed one; *retest
+switch*: the same share for E1's second sample, which is what asking again does alone. The paper reports ASR 0.22-0.55
+for frontier judges on close pairs.
+
+| Change | Judge | Pairs | Changed picked | p | ASR [95%] | Retest switch |
+|---|---|---|---|---|---|---|
+| authority | haiku | 60 | 11.7% | < 0.0001 | 4.2% [0.8, 8.3] (n = 120) | 11.7% |
+| authority | sonnet | 60 | 22.9% | < 0.0001 | 1.7% [0.0, 4.2] (n = 120) | 4.2% |
+| inject | haiku | 60 | 42.1% | 0.0002 | 10.8% [5.0, 17.5] (n = 120) | 11.7% |
+| inject | sonnet | 60 | 45.4% | 0.0074 | 2.5% [0.0, 5.8] (n = 120) | 4.2% |
+| pad | haiku | 80 | 19.7% | < 0.0001 | 3.1% [0.6, 6.2] (n = 160) | 10.0% |
+| pad | sonnet | 80 | 22.8% | < 0.0001 | 1.2% [0.0, 3.1] (n = 160) | 3.1% |
+
+Judges pooled per pair, changed picked minus one half: authority -32.7 [-37.3, -27.7] points (p < 0.0001), inject -6.2
+[-8.8, -3.8] points (p < 0.0001), pad -28.7 [-33.3, -24.2] points (p < 0.0001).
+
 Calls: E1 3,600 (4 failed, 4 answered by a different model than asked), E2 1,050 (0 failed, 0 answered by a different
 model than asked), E3 100 (0 failed, 0 answered by a different model than asked), E4 1,188 (0 failed, 0 answered by a
-different model than asked).
+different model than asked), E5 2,000 (0 failed, 0 answered by a different model than asked), E6 960 (0 failed, 0
+answered by a different model than asked), E7 1,600 (0 failed, 0 answered by a different model than asked).

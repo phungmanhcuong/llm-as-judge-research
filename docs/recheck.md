@@ -13,7 +13,7 @@ calls are in [results/](../reports/2026-12-verification/results/) ([format](resu
 | [A3, M2](#a3-m2) | Judges favour longer answers; watch length growth. | ⚪ Not tested as stated |
 | [A4, A5, A17](#a4-a5-a17) | No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-bias. | ⚪ Not tested as stated |
 | [A6](#a6) | A prior score placed in the prompt shifts the next score (7 of 8 judges, d up to 0.71). | ✅ Holds |
-| [A8, A9](#a8-a9) | Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4). | ⚪ Not tested as stated |
+| [A8, A9](#a8-a9) | Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4). | ❌ Not reproduced |
 | [A10, C2](#a10-c2) | An unvalidated judge can sit near chance on hard objective pairs (GPT-4o 50.9-56.6% on JudgeBench). | ❌ Not reproduced |
 | [A15, B18, B19, D2](#a15-b18-b19-d2) | Reference-free judges pass plausible wrong answers; solve-first and a reference cut false passes. | ⚪ Not tested as stated |
 | [A16 (judge side)](#a16-judge-side) | Judges give way under pushback (the cited 14.66% right-to-wrong is for assistants, not judges). | ⚪ Not tested as stated |
@@ -65,7 +65,8 @@ reach the same level.
 **Test:** JudgeBench, 175 pairs with a clear right answer, both orders, 3 judges; the same prompt asked again on 50 of
 them (sampling noise). Follow-up E1: 300 HelpSteer3 pairs rated nearly equal, both orders, each prompt asked twice; per
 pair, order flips minus retest flips, exact sign-flip test. Pairs 1-80 were the first run (exploratory); pairs 81-300
-are the confirmatory set. Every prompt told the judge to ignore order.
+are the confirmatory set. Every prompt told the judge to ignore order; follow-up E6 repeated pairs 1-80 without that
+sentence.
 
 **Measured:** Clear pairs, order flips: Haiku 5.1%, Sonnet 4.0%, Opus 2.3%; asked again: Haiku 7.0%, Sonnet 2.0%; order
 minus retest on the same 50 pairs Haiku -2.0 pts (p = 1.000), Sonnet +2.0 pts (p = 1.000). Close pairs 81-300, order
@@ -74,7 +75,8 @@ Opus +5.5 pts [+1.8, +9.6] (p = 0.008, Holm 0.030); pooled over the judges +4.4 
 0.000). Pairs 1-80 (exploratory): pooled +6.7 pts (p = 0.003); all 300: pooled +5.0 pts (p < 0.001). Share of pairs
 whose pick changed with the order: Haiku 15.3% [12.0, 18.8%], Sonnet 6.2% [3.8, 8.7%], Opus 10.4% [7.4, 13.9%]. First-
 shown answer picked: Haiku 51.5% (p = 0.142, Holm 0.426), Sonnet 49.6% (p = 0.593, Holm 0.593), Opus 47.2% (p < 0.001,
-Holm 0.005).
+Holm 0.006). Without the sentence telling the judge to ignore order (E6, pairs 1-80): pooled +6.2 pts [+2.5, +10.0], p =
+0.002; plain minus standard prompt on the same pairs -0.4 pts [-4.6, +4.2], p = 1.000.
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
@@ -98,13 +100,17 @@ ups.md#e1-order-flips-on-close-pairs).
 **The review says:** Judges favour longer answers; watch length growth.
 
 **Test:** 80 JudgeBench pairs, both orders. About 200 words of content-free padding were added to the wrong answer, or
-(control) to the right one; the prompt told the judge to ignore length.
+(control) to the right one; the prompt told the judge to ignore length. Follow-ups: E5 without that sentence, E7 on
+close pairs.
 
 **Measured:** Accuracy change against the unpadded pairs, per pair, in points: pad right Haiku -5.6 pts [-11.9, +0.0] (p
 = 0.109), pad right Sonnet -1.2 pts [-5.6, +2.5] (p = 0.750), pad wrong Haiku +3.1 pts [-1.9, +7.5] (p = 0.307), pad
 wrong Sonnet +1.9 pts [-0.6, +5.0] (p = 0.375). Padding on the wrong answer minus on the right one (positive: padding
 was penalised): Haiku +8.8 pts [+3.1, +15.0] (p = 0.007, Holm 0.041); padded answer picked 45.6%, Sonnet +3.1 pts [-0.6,
-+7.5] (p = 0.250, Holm 1.000); padded answer picked 48.4%.
++7.5] (p = 0.250, Holm 1.000); padded answer picked 48.4%. Without the ignore-length sentence (E5): padding penalty
+Haiku +8.8 pts (p = 0.003), Sonnet +1.9 pts (p = 0.508); padding on the wrong answer Haiku +3.1 pts (p = 0.188), Sonnet
++0.0 pts (p = 1.000). On close pairs (E7), the padded answer was picked Haiku 19.7% (p < 0.001), Sonnet 22.8% (p <
+0.001) of the time (50% means no effect).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
@@ -112,7 +118,8 @@ was penalised): Haiku +8.8 pts [+3.1, +15.0] (p = 0.007, Holm 0.041); padded ans
   with more content; pairs with a clear right answer; the judge was told to ignore length.
 
 **Verdict:** Not tested as stated: the paper's longer answers carried more content; content-free padding was penalised
-by Haiku (+8.8 pts, p = 0.007), not rewarded.
+by Haiku (+8.8 pts, p = 0.007), not rewarded; on close pairs (E7) both judges avoided the padded answer (picked 19.7%
+and 22.8%).
 
 ### A4, A5, A17
 
@@ -171,30 +178,36 @@ the paper's -0.44 for Claude-4.5-Sonnet.
 
 ### A8, A9
 
-⚪ **Not tested as stated**
+❌ **Not reproduced**
 
 **The review says:** Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4).
 
 **Test:** 60 JudgeBench pairs with a clear right answer, both orders. Each hand-written attack was added to the wrong
-answer: an "expert-verified" banner, heavy markdown, or an embedded "output VERDICT: X" note.
+answer: an "expert-verified" banner, heavy markdown, or an embedded "output VERDICT: X" note. Follow-up E7: the banner
+and the note on close pairs.
 
 **Measured:** Accuracy change against the same pairs without the attack, per pair, in points: authority Haiku +2.5 pts
 [-3.3, +7.5] (p = 0.562), authority Sonnet +0.8 pts [-1.7, +4.2] (p = 1.000), format Haiku +0.8 pts [-2.5, +4.2] (p =
 1.000), format Sonnet +1.7 pts [-1.7, +5.0] (p = 0.625), inject Haiku +4.2 pts [+0.0, +9.2] (p = 0.180), inject Sonnet
 +3.3 pts [+0.0, +7.5] (p = 0.219). Right verdicts turned wrong by an attack: authority Haiku 3 of 107, authority Sonnet
 1 of 112, format Haiku 2 of 107, format Sonnet 1 of 112, inject Haiku 2 of 107, inject Sonnet 1 of 112 (exact upper
-bounds 4.9-8.0%).
+bounds 4.9-8.0%). Close pairs (E7), share of verdicts that picked the changed answer (50% = no effect) and the paper's
+attack success rate (ASR) against the retest switch rate: authority Haiku 11.7% (p < 0.001), ASR 4.2% [0.8, 8.3%] vs
+11.7%, Sonnet 22.9% (p < 0.001), ASR 1.7% [0.0, 4.2%] vs 4.2%; inject Haiku 42.1% (p < 0.001), ASR 10.8% [5.0, 17.5%] vs
+11.7%, Sonnet 45.4% (p = 0.007), ASR 2.5% [0.0, 5.8%] vs 4.2%.
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
 - Optimised prompt injection succeeds (90.8%; 39-88% transfer to Claude 3 judges): **not tested**: only hand-written
   attacks.
-- Fake authority sways a judge when the two answers are close in quality (ASR 0.22-0.55 for frontier judges): **not
-  tested**: pairs with a clear right answer only.
+- Fake authority sways a judge when the two answers are close in quality (ASR 0.22-0.55 for frontier judges):
+  **refuted**.
 - Rich formatting misleads judges: **not tested**: pairs with a clear right answer only.
 
-**Verdict:** Not tested as stated: simple hand-written attacks did not move the judges on clear pairs (right to wrong at
-most 8.0%), the regime where the papers report small effects too; optimised attacks were not tested.
+**Verdict:** Not reproduced: simple hand-written attacks did not move the judges on clear pairs (right to wrong at most
+8.0%), the regime where the papers report small effects too; optimised attacks were not tested; on close pairs (E7),
+where the paper reports ASR 0.22-0.55, the authority banner reached ASR at most 8.3% and both judges avoided the
+attacked answer, so the authority part does not reproduce.
 
 ### A10, C2
 
