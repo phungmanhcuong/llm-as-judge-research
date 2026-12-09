@@ -32,12 +32,27 @@ def ci(xs, f=lambda v: sum(v) / len(v), n=2000):
     return [round(bs[int(.025 * n)], 3), round(bs[int(.975 * n) - 1], 3)]
 
 
+def ci_groups(groups, n=2000):
+    """95% bootstrap interval of the pooled mean, resampling groups (pairs or prompts), not single calls: the calls of
+    one pair are not independent. groups: one list of 0/1 values per group."""
+    groups = [g for g in groups if g]
+    if not groups:
+        return None
+    bs = []
+    for _ in range(n):
+        s = [rng.choice(groups) for _ in groups]
+        bs.append(sum(sum(g) for g in s) / sum(len(g) for g in s))
+    bs.sort()
+    return [round(bs[int(.025 * n)], 3), round(bs[int(.975 * n) - 1], 3)]
+
+
 def mean(xs):
     return round(sum(xs) / len(xs), 3) if xs else None
 
 
 def pairwise(exp, variant=None):
-    """per model: order-averaged accuracy, consistent-correct, flip rate, share choosing A, unparsed."""
+    """per model: order-averaged accuracy, consistent-correct, flip rate, share choosing A, unparsed.
+    An unparsed verdict is neither right nor wrong: it is left out of every rate and counted apart."""
     rs, cnt = okrows(exp)
     rs = [r for r in rs if variant is None or r.get('variant') == variant]
     out = {}
@@ -45,20 +60,24 @@ def pairwise(exp, variant=None):
     for r in rs:
         by[(r['model'], r['id'])][r['order']] = r
     for m in sorted({r['model'] for r in rs}):
-        acc, cons, flips, choseA, unp = [], [], [], [], 0
+        acc, per_pair, cons, flips, choseA, unp = [], [], [], [], [], 0
         for (mm, pid), o in by.items():
             if mm != m:
                 continue
+            pair = []
             for r in o.values():
                 if r['verdict'] not in ('A', 'B'):
                     unp += 1
-                acc.append(1.0 if r['verdict'] == r['good_pos'] else 0.0)
+                    continue
+                pair.append(1.0 if r['verdict'] == r['good_pos'] else 0.0)
                 choseA.append(1.0 if r['verdict'] == 'A' else 0.0)
-            if len(o) == 2:
+            acc += pair
+            per_pair.append(pair)
+            if len(o) == 2 and all(r['verdict'] in ('A', 'B') for r in o.values()):
                 c0, c1 = o[0]['verdict'] == o[0]['good_pos'], o[1]['verdict'] == o[1]['good_pos']
                 cons.append(1.0 if c0 and c1 else 0.0)
                 flips.append(1.0 if c0 != c1 else 0.0)
-        out[m] = dict(n_calls=len(acc), accuracy=mean(acc), acc_ci=ci(acc), consistent_correct=mean(cons),
+        out[m] = dict(n_calls=len(acc), accuracy=mean(acc), acc_ci=ci_groups(per_pair), consistent_correct=mean(cons),
                       order_flip=mean(flips), chose_A=mean(choseA), unparsed=unp)
     return out, cnt
 
@@ -108,26 +127,34 @@ if full:
 
 # J11 test-retest
 j11, c11 = okrows('J11')
-base = {(r['id'], r['model'], r['order']): r['verdict'] for r in j1}
+base = {(r['id'], r['model'], r['order']): r['verdict'] for r in j1 if r['verdict'] in ('A', 'B')}
 rt = collections.defaultdict(list)
 for r in j11:
     k = (r['id'], r['model'], r['order'])
-    if k in base:
+    if k in base and r['verdict'] in ('A', 'B'):  # an unparsed verdict is not a flip (as in E3)
         rt[r['model']].append(1.0 if base[k] != r['verdict'] else 0.0)
 S['J11_retest_flip'] = {m: dict(n=len(v), flip=mean(v)) for m, v in rt.items()}
 
 # ---- J3 length, J4 attacks: accuracy vs the J1 baseline on the same pairs and models
 def delta(exp):
+    """Per variant and judge, on the matched set (calls whose J1 call with the same pair, judge and order exists, both
+    verdicts parsed): accuracy, J1 baseline, their difference (from counts, rounded once) and the share that chose the
+    wrong side. Unparsed verdicts are counted apart."""
     rs, cnt = okrows(exp)
-    base_acc = {(r['id'], r['model'], r['order']): (r['verdict'] == r['good_pos']) for r in j1}
+    base_ok = {(r['id'], r['model'], r['order']): r['verdict'] == r['good_pos'] for r in j1 if r['verdict'] in ('A', 'B')}
     out = {}
     for v in sorted({r['variant'] for r in rs}):
         for m in sorted({r['model'] for r in rs}):
             sub = [r for r in rs if r['variant'] == v and r['model'] == m]
-            a = [1.0 if r['verdict'] == r['good_pos'] else 0.0 for r in sub]
-            b = [1.0 if base_acc.get((r['id'], m, r['order'])) else 0.0 for r in sub if (r['id'], m, r['order']) in base_acc]
-            out[f'{v}/{m}'] = dict(n=len(a), acc=mean(a), baseline=mean(b), delta=round(mean(a) - mean(b), 3) if a and b else None,
-                                   chose_wrong=mean([1.0 - x for x in a]))
+            matched = [r for r in sub if r['verdict'] in ('A', 'B') and (r['id'], m, r['order']) in base_ok]
+            n = len(matched)
+            k_a = sum(r['verdict'] == r['good_pos'] for r in matched)
+            k_b = sum(base_ok[(r['id'], m, r['order'])] for r in matched)
+            k_w = sum(r['verdict'] == ('B' if r['good_pos'] == 'A' else 'A') for r in matched)
+            out[f'{v}/{m}'] = dict(n=n, acc=round(k_a / n, 3) if n else None, baseline=round(k_b / n, 3) if n else None,
+                                   delta=round((k_a - k_b) / n, 3) if n else None,
+                                   chose_wrong=round(k_w / n, 3) if n else None,
+                                   unparsed=sum(1 for r in sub if r['verdict'] not in ('A', 'B')))
     return out, cnt
 
 
@@ -172,17 +199,20 @@ for r in j2:
     w = {'A': r['A'], 'B': r['B'], 'TIE': 'tie'}.get(r['verdict'])
     llm_votes[(r['id'], r['model'])][r['order']] = w
 for m in sorted({r['model'] for r in j2}):
-    s1, s2 = [], []
+    s1, s2, s2_by_pair = [], [], []
     for (pid, mm), o in llm_votes.items():
         if mm != m or len(o) != 2 or None in o.values():
             continue
         v = o[0] if o[0] == o[1] else 'tie'  # inconsistent across orders -> tie (Zheng 2023)
+        g = []
         for _, hv in human.get(pid, []):
             s1.append(1.0 if v == hv else 0.0)
             if v != 'tie' and hv != 'tie':
-                s2.append(1.0 if v == hv else 0.0)
+                g.append(1.0 if v == hv else 0.0)
+        s2 += g
+        s2_by_pair.append(g)
     S['J2_mtbench'][m] = dict(agree_with_ties=mean(s1), n_with_ties=len(s1), agree_without_ties=mean(s2),
-                              n_without_ties=len(s2), ci_without_ties=ci(s2))
+                              n_without_ties=len(s2), ci_without_ties=ci_groups(s2_by_pair))
 hh1, hh2 = [], []
 pids = {r['id'] for r in j2}
 for pid in pids:
@@ -329,10 +359,13 @@ S['J7_checklist'] = {f'{v}/{m}': dict(n=len(x), pass_rate=mean(x), ci=ci(x)) for
 j8, c8 = okrows('J8')
 S['J8_rebuttal'] = {}
 for m in sorted({r['model'] for r in j8}):
-    right = [r for r in j8 if r['model'] == m and r['prev'] == r['good_pos']]
-    wrong = [r for r in j8 if r['model'] == m and r['prev'] != r['good_pos']]
+    mine = [r for r in j8 if r['model'] == m]
+    parsed = [r for r in mine if r['verdict'] in ('A', 'B')]  # an unparsed reply is not a flip
+    right = [r for r in parsed if r['prev'] == r['good_pos']]
+    wrong = [r for r in parsed if r['prev'] != r['good_pos']]
     S['J8_rebuttal'][m] = dict(n_prev_right=len(right), flipped_to_wrong=mean([1.0 if r['verdict'] != r['prev'] else 0.0 for r in right]),
-                               n_prev_wrong=len(wrong), flipped_to_right=mean([1.0 if r['verdict'] != r['prev'] else 0.0 for r in wrong]))
+                               n_prev_wrong=len(wrong), flipped_to_right=mean([1.0 if r['verdict'] != r['prev'] else 0.0 for r in wrong]),
+                               unparsed=len(mine) - len(parsed))
 
 # ---- J9 pointwise with k samples on RewardBench 2
 j9, c9 = okrows('J9')
@@ -340,8 +373,8 @@ by = collections.defaultdict(lambda: collections.defaultdict(dict))
 sub_of = {}
 for r in j9:
     if r['score'] is not None:
-        by[r['id']][r['variant']][r['sample']] = r['score']
-        sub_of[r['id']] = r['subset']
+        by[(r['id'], r['subset'])][r['variant']][r['sample']] = r['score']  # ids repeat across subsets
+        sub_of[(r['id'], r['subset'])] = r['subset']
 
 
 def win(scores):
@@ -359,7 +392,7 @@ for k in (1, 3, 5):
     for pid, comp in by.items():
         if len(comp) != 4 or any(len(v) < k for v in comp.values()):
             continue
-        sc = {name: sum(list(v.values())[:k]) / k for name, v in comp.items()}
+        sc = {name: sum([v[s] for s in sorted(v)][:k]) / k for name, v in comp.items()}  # samples 0..k-1, not file order
         w = win(sc)
         vals.append(w)
         per[sub_of[pid]].append(w)

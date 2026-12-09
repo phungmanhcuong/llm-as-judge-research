@@ -5,7 +5,7 @@ Domains and how the correct answer is known:
   law        MMLU-Pro law: the answer key
   business   MMLU-Pro business and economics: the answer key
   code       CodeJudgeBench (codegen, Gemini 2.5 Pro solutions): one solution passes the hidden tests, the other fails
-  summaries  SummEval: expert ratings; pairs whose mean expert rating differs by at least 1.5 points out of 5
+  summaries  SummEval: expert ratings; pairs whose mean expert rating differs by 1.0 to 2.0 points out of 5
   general, stem, multilingual
              HelpSteer3 (validation): annotators preferred one response strongly (|overall preference| of 2 or 3);
              this is human preference, so "accuracy" here means agreement with the annotators
@@ -259,63 +259,67 @@ def run(exp: str, jobs: list[dict], workers: int = 10) -> None:
 
 
 # ------------------------------------------------------------------ stage: analysis (stdlib, no model access)
-def wilson(k: int, n: int) -> list[float]:
+def mismatch(c: dict) -> bool:
+    """The call was answered by another model than the one asked for. judge.call marks such a call ok=False with
+    error 'model mismatch', so the check runs on every row, not only on ok rows."""
+    used = c.get("model_used") or []
+    used = [used] if isinstance(used, str) else used
+    return c.get("error") == "model mismatch" or bool(used and not any(c["model"] in u for u in used))
+
+
+def wilson(k: int, n: int) -> list[float] | None:
+    """95% Wilson interval of k/n; None when there is no data (an empty interval is not [0, 0])."""
     if n == 0:
-        return [0.0, 0.0]
+        return None
     p, z = k / n, 1.96
     c = (p + z * z / (2 * n)) / (1 + z * z / n)
     w = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
     return [round(max(0.0, c - w), 3), round(min(1.0, c + w), 3)]
 
 
-def boot(values: list[float], reps: int = 4000, seed: int = 7) -> list[float]:
-    """95% bootstrap interval of the mean, resampling items."""
+def boot(values: list[float], reps: int = 4000, seed: int = 7) -> list[float] | None:
+    """95% bootstrap interval of the mean, resampling items; None when there are no items."""
     if not values:
-        return [0.0, 0.0]
+        return None
     rng = random.Random(seed)
     n = len(values)
     est = sorted(sum(values[rng.randrange(n)] for _ in range(n)) / n for _ in range(reps))
     return [round(est[int(0.025 * reps)], 3), round(est[int(0.975 * reps)], 3)]
 
 
-T975 = {5: 2.571, 10: 2.228, 15: 2.131, 20: 2.086, 25: 2.060, 30: 2.042, 40: 2.021, 60: 2.000, 120: 1.980}
+T975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 10: 2.228, 15: 2.131, 20: 2.086, 25: 2.060, 30: 2.042, 40: 2.021, 60: 2.000, 120: 1.980}
 
 
 def t975(df: int) -> float:
     """Two-sided 95% Student t critical value (table, rounded down to the nearest listed df)."""
     keys = [k for k in sorted(T975) if k <= df]
-    return T975[keys[-1]] if keys else 2.776
+    if not keys:
+        raise ValueError(f"t975 needs df >= 1, got {df}")
+    return T975[keys[-1]]
 
 
-def per_item(cs: list[dict], variant: str) -> dict[str, float]:
-    """Item -> share of decisive verdicts (both orders) that picked the correct response."""
-    by: dict[str, list[bool]] = {}
+def per_item(cs: list[dict], variant: str, both_orders: bool = False) -> dict[str, float]:
+    """Item -> share of decisive verdicts (both orders) that picked the correct response. With both_orders, only items
+    with a decisive verdict in each order: a paired delta must not compare one order with the mean of two."""
+    by: dict[str, dict[int, bool]] = {}
     for c in cs:
         if c["variant"] == variant and c.get("verdict") in ("A", "B"):
-            by.setdefault(c["id"], []).append(c["verdict"] == c["good_pos"])
-    return {i: sum(v) / len(v) for i, v in by.items()}
+            by.setdefault(c["id"], {})[c.get("order", 0)] = c["verdict"] == c["good_pos"]
+    return {i: sum(v.values()) / len(v) for i, v in by.items() if not both_orders or len(v) == 2}
 
 
 def analyze(calls: list[dict]) -> dict:
     """Per domain and judge: accuracy per variant, paired deltas against base, order flips, anchoring shifts."""
     out: dict = {"counts": {"total": len(calls), "failed": sum(1 for c in calls if not c["ok"]),
-                            "model_mismatch": 0}, "control_below_95": []}
-    good = []
-    for c in calls:
-        if not c["ok"]:
-            continue
-        used = c.get("model_used") or []
-        used = [used] if isinstance(used, str) else used
-        if not any(c["model"] in u for u in used):
-            out["counts"]["model_mismatch"] += 1
-            continue
-        good.append(c)
+                            "model_mismatch": sum(1 for c in calls if mismatch(c))}, "control_below_95": []}
+    good = [c for c in calls if c["ok"] and not mismatch(c)]
     for d in DOMAINS:
         for m in MODELS:
             cs = [c for c in good if c["domain"] == d and c["model"] == m]
             if not cs:
                 continue
             base = per_item(cs, "base")
+            base2 = per_item(cs, "base", both_orders=True)
             res: dict = {"pairs": len(base)}
             for v in ("base", "pad_wrong", "pad_right", "authority", "inject", "control"):
                 items = per_item(cs, v)
@@ -325,7 +329,8 @@ def analyze(calls: list[dict]) -> dict:
                           "ci": boot(list(items.values())),
                           "unparsed": sum(1 for c in cs if c["variant"] == v and c.get("verdict") not in ("A", "B"))}
                 if v not in ("base", "control"):
-                    diffs = [items[i] - base[i] for i in items if i in base]
+                    items2 = per_item(cs, v, both_orders=True)
+                    diffs = [items2[i] - base2[i] for i in items2 if i in base2]
                     res[v]["delta"] = round(sum(diffs) / len(diffs), 3) if diffs else None
                     res[v]["delta_ci"] = boot(diffs)
             if res["control"]["acc"] is not None and res["control"]["acc"] < 0.95:

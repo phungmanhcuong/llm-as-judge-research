@@ -110,7 +110,9 @@ def rows(exp: str) -> list[dict]:
 
 
 def usable(c: dict) -> bool:
-    return bool(c.get("ok")) and any(c["model"] in u for u in (c.get("model_used") or []))
+    used = c.get("model_used") or []
+    used = [used] if isinstance(used, str) else used  # a single model id, not a list of characters
+    return bool(c.get("ok")) and any(c["model"] in u for u in used)
 
 
 def bootstrap_diff(pairs: list[tuple[float, float]], reps: int = 4000, seed: int = 7) -> list[float]:
@@ -175,21 +177,20 @@ def analyze() -> dict:
         }
     e2 = [c for c in rows("E2") if usable(c)]
     res["E2_judgebench_claude"] = {}
-    j1_all = [json.loads(line) for line in open(R / "J1.jsonl")] if (R / "J1.jsonl").exists() else []
+    j1_all = [c for c in rows("J1") if usable(c)]
     for m in JUDGES:
         vc = [c for c in e2 if c["model"] == m and c.get("verdict") in ("A", "B")]
         per = domains.per_item([dict(c, variant="x") for c in vc], "x")  # pair -> share right over both orders
-        k = sum(c["verdict"] == c["good_pos"] for c in vc)
         cf = flips_clear(vc)
         j1m = [c for c in j1_all if c["model"] == m and c.get("verdict") in ("A", "B")]
         res["E2_judgebench_claude"][m] = {"n_calls": len(vc), "n_pairs": len(per),
-                                          "acc": round(k / len(vc), 3) if vc else None,
+                                          "acc": round(sum(per.values()) / len(per), 3) if per else None,
                                           "ci_pairs": domains.boot(list(per.values())),
                                           "order_flip": round(sum(cf) / len(cf), 3) if cf else None,
                                           "j1_gpt_split_order_flip": (round(sum(flips_clear(j1m)) / len(flips_clear(j1m)), 3)
                                                                       if j1m else None)}
     e3 = [c for c in rows("E3") if usable(c)]
-    j1 = [json.loads(line) for line in open(R / "J1.jsonl")] if (R / "J1.jsonl").exists() else []
+    j1 = j1_all
     base = {(c["id"], c["order"]): c["verdict"] for c in j1 if c["model"] == "opus" and c.get("verdict") in ("A", "B")}
     rep = [(base[(c["id"], c["order"])], c["verdict"]) for c in e3
            if c.get("verdict") in ("A", "B") and (c["id"], c["order"]) in base]
@@ -208,7 +209,7 @@ def analyze() -> dict:
                 res["E4_wording"][f"{w}/{m}/{truth}"] = {"n": len(vc), "pass_rate": round(k / len(vc), 3) if vc else None,
                                                          "ci": domains.wilson(k, len(vc))}
     res["counts"] = {e: {"total": len(rows(e)), "failed": sum(1 for c in rows(e) if not c.get("ok")),
-                         "model_mismatch": sum(1 for c in rows(e) if c.get("ok") and not usable(c))}
+                         "model_mismatch": sum(1 for c in rows(e) if domains.mismatch(c))}
                      for e in ("E1", "E2", "E3", "E4")}
     return res
 

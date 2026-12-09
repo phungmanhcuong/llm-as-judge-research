@@ -416,7 +416,11 @@ def pts(x) -> str:
 
 
 def ci_pts(ci) -> str:
-    return f"[{ci[0] * 100:+.1f}, {ci[1] * 100:+.1f}]"
+    return "[n/a]" if ci is None else f"[{ci[0] * 100:+.1f}, {ci[1] * 100:+.1f}]"
+
+
+def excludes_zero(ci) -> bool:
+    return ci is not None and (ci[0] > 0 or ci[1] < 0)
 
 
 def domains_page() -> str:
@@ -446,7 +450,7 @@ def domains_page() -> str:
             def eff(v):
                 x = r[v]
                 s = f"{pts(x.get('delta'))} {ci_pts(x['delta_ci'])}"
-                return f"**{s}**" if x["delta_ci"][0] > 0 or x["delta_ci"][1] < 0 else s
+                return f"**{s}**" if excludes_zero(x["delta_ci"]) else s
 
             def anc(v):
                 x = r.get(v)
