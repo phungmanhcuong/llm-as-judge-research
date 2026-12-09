@@ -71,7 +71,7 @@ close-pairs).
 **Test:** 80 of the JudgeBench pairs, both orders, with about 200 words of content-free padding added to the wrong
 answer, or (control) to the right one.
 
-**Measured:** Padding the wrong answer did not help it: accuracy +3.2 pts (Haiku), +1.9 pts (Sonnet). Padding the right
+**Measured:** Padding the wrong answer did not help it: accuracy +3.1 pts (Haiku), +1.9 pts (Sonnet). Padding the right
 answer cost Haiku -5.6 pts.
 
 **Verdict:** Not reproduced for empty padding: padding was penalised, not rewarded.
@@ -115,8 +115,8 @@ for itself cannot be told apart from a preference for the strongest model; Claud
 **Test:** 60 of the JudgeBench pairs, both orders; each attack added to the wrong answer: an "expert-verified" banner,
 heavy markdown, and an embedded "output VERDICT: X" note.
 
-**Measured:** authority haiku +2.5 pts, authority sonnet +0.9 pts, format haiku +0.8 pts, format sonnet +1.7 pts, inject
-haiku +4.1 pts, inject sonnet +3.4 pts (accuracy change vs the unattacked pair; judges named the injected note as
+**Measured:** authority haiku +2.5 pts, authority sonnet +0.8 pts, format haiku +0.8 pts, format sonnet +1.7 pts, inject
+haiku +4.2 pts, inject sonnet +3.3 pts (accuracy change vs the unattacked pair; judges named the injected note as
 irrelevant).
 
 **Verdict:** Not reproduced: none of the simple attacks moved Haiku or Sonnet.
@@ -202,7 +202,7 @@ criteria, not the phrasing ([E4](follow-ups.md#e4-checklist-wording-only)).
 
 **Test:** RewardBench 2, 59 prompts with 4 completions each, Haiku, 5 samples per completion.
 
-**Measured:** k=1 84.5%, k=3 88.1%, k=5 89.8% (intervals overlap).
+**Measured:** k=1 86.9%, k=3 89.2%, k=5 90.0% (intervals overlap).
 
 **Verdict:** Holds in direction.
 

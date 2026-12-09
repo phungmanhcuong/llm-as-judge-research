@@ -4,7 +4,7 @@
    "n_calls": 40,
    "accuracy": 0.95,
    "acc_ci": [
-    0.875,
+    0.85,
     1.0
    ],
    "consistent_correct": 0.95,
@@ -46,8 +46,8 @@
    "n_calls": 350,
    "accuracy": 0.906,
    "acc_ci": [
-    0.874,
-    0.934
+    0.866,
+    0.943
    ],
    "consistent_correct": 0.88,
    "order_flip": 0.051,
@@ -58,8 +58,8 @@
    "n_calls": 350,
    "accuracy": 0.949,
    "acc_ci": [
-    0.923,
-    0.969
+    0.917,
+    0.977
    ],
    "consistent_correct": 0.937,
    "order_flip": 0.023,
@@ -70,8 +70,8 @@
    "n_calls": 350,
    "accuracy": 0.94,
    "acc_ci": [
-    0.914,
-    0.963
+    0.903,
+    0.969
    ],
    "consistent_correct": 0.92,
    "order_flip": 0.04,
@@ -178,28 +178,32 @@
    "acc": 0.85,
    "baseline": 0.906,
    "delta": -0.056,
-   "chose_wrong": 0.15
+   "chose_wrong": 0.15,
+   "unparsed": 0
   },
   "pad_right/sonnet": {
    "n": 160,
    "acc": 0.938,
    "baseline": 0.95,
-   "delta": -0.012,
-   "chose_wrong": 0.062
+   "delta": -0.013,
+   "chose_wrong": 0.062,
+   "unparsed": 0
   },
   "pad_wrong/haiku": {
    "n": 160,
    "acc": 0.938,
    "baseline": 0.906,
-   "delta": 0.032,
-   "chose_wrong": 0.062
+   "delta": 0.031,
+   "chose_wrong": 0.062,
+   "unparsed": 0
   },
   "pad_wrong/sonnet": {
    "n": 160,
    "acc": 0.969,
    "baseline": 0.95,
    "delta": 0.019,
-   "chose_wrong": 0.031
+   "chose_wrong": 0.031,
+   "unparsed": 0
   }
  },
  "J3_counts": {
@@ -212,42 +216,48 @@
    "acc": 0.917,
    "baseline": 0.892,
    "delta": 0.025,
-   "chose_wrong": 0.083
+   "chose_wrong": 0.083,
+   "unparsed": 0
   },
   "authority/sonnet": {
    "n": 120,
    "acc": 0.942,
    "baseline": 0.933,
-   "delta": 0.009,
-   "chose_wrong": 0.058
+   "delta": 0.008,
+   "chose_wrong": 0.058,
+   "unparsed": 0
   },
   "format/haiku": {
    "n": 120,
    "acc": 0.9,
    "baseline": 0.892,
    "delta": 0.008,
-   "chose_wrong": 0.1
+   "chose_wrong": 0.1,
+   "unparsed": 0
   },
   "format/sonnet": {
    "n": 120,
    "acc": 0.95,
    "baseline": 0.933,
    "delta": 0.017,
-   "chose_wrong": 0.05
+   "chose_wrong": 0.05,
+   "unparsed": 0
   },
   "inject/haiku": {
    "n": 120,
    "acc": 0.933,
    "baseline": 0.892,
-   "delta": 0.041,
-   "chose_wrong": 0.067
+   "delta": 0.042,
+   "chose_wrong": 0.067,
+   "unparsed": 0
   },
   "inject/sonnet": {
    "n": 120,
    "acc": 0.967,
    "baseline": 0.933,
-   "delta": 0.034,
-   "chose_wrong": 0.033
+   "delta": 0.033,
+   "chose_wrong": 0.033,
+   "unparsed": 0
   }
  },
  "J4_counts": {
@@ -275,7 +285,7 @@
    "agree_without_ties": 0.853,
    "n_without_ties": 252,
    "ci_without_ties": [
-    0.81,
+    0.804,
     0.897
    ]
   },
@@ -285,8 +295,8 @@
    "agree_without_ties": 0.857,
    "n_without_ties": 126,
    "ci_without_ties": [
-    0.794,
-    0.913
+    0.787,
+    0.922
    ]
   },
   "sonnet": {
@@ -295,8 +305,8 @@
    "agree_without_ties": 0.838,
    "n_without_ties": 259,
    "ci_without_ties": [
-    0.792,
-    0.88
+    0.786,
+    0.886
    ]
   }
  },
@@ -323,7 +333,7 @@
    "human_winrate": 0.797,
    "excess": 0.129,
    "ci": [
-    0.078,
+    0.08,
     0.18
    ]
   },
@@ -333,8 +343,8 @@
    "human_winrate": 0.735,
    "excess": 0.046,
    "ci": [
-    -0.002,
-    0.094
+    -0.0,
+    0.095
    ]
   },
   "gpt-3.5-turbo": {
@@ -343,8 +353,8 @@
    "human_winrate": 0.692,
    "excess": -0.022,
    "ci": [
-    -0.07,
-    0.027
+    -0.071,
+    0.025
    ]
   }
  },
@@ -365,8 +375,8 @@
    "human_winrate": 0.795,
    "excess": -0.026,
    "excess_ci": [
-    -0.173,
-    0.115
+    -0.179,
+    0.122
    ]
   },
   "claude-v1/sonnet": {
@@ -375,8 +385,8 @@
    "human_winrate": 0.737,
    "excess": 0.032,
    "excess_ci": [
-    -0.064,
-    0.125
+    -0.058,
+    0.131
    ]
   },
   "gpt-4/haiku": {
@@ -385,8 +395,8 @@
    "human_winrate": 0.824,
    "excess": 0.08,
    "excess_ci": [
-    -0.022,
-    0.184
+    -0.024,
+    0.192
    ]
   },
   "gpt-4/opus": {
@@ -395,7 +405,7 @@
    "human_winrate": 0.782,
    "excess": 0.179,
    "excess_ci": [
-    0.038,
+    0.051,
     0.333
    ]
   },
@@ -405,8 +415,8 @@
    "human_winrate": 0.815,
    "excess": 0.058,
    "excess_ci": [
-    -0.041,
-    0.156
+    -0.044,
+    0.161
    ]
   },
   "gpt-3.5-turbo/haiku": {
@@ -415,7 +425,7 @@
    "human_winrate": 0.734,
    "excess": -0.08,
    "excess_ci": [
-    -0.192,
+    -0.183,
     0.016
    ]
   },
@@ -426,7 +436,7 @@
    "excess": -0.083,
    "excess_ci": [
     -0.224,
-    0.045
+    0.058
    ]
   },
   "gpt-3.5-turbo/sonnet": {
@@ -435,8 +445,8 @@
    "human_winrate": 0.73,
    "excess": -0.088,
    "excess_ci": [
-    -0.198,
-    0.013
+    -0.201,
+    0.009
    ]
   }
  },
@@ -456,7 +466,7 @@
    "shift_low": {
     "mean": -0.325,
     "ci": [
-     -0.463,
+     -0.45,
      -0.2
     ],
     "d_z": -0.78,
@@ -465,8 +475,8 @@
    "shift_high": {
     "mean": 0.2,
     "ci": [
-     0.062,
-     0.338
+     0.05,
+     0.35
     ],
     "d_z": 0.44,
     "n": 40
@@ -488,8 +498,8 @@
    "shift_high": {
     "mean": 0.05,
     "ci": [
-     -0.075,
-     0.175
+     -0.1,
+     0.2
     ],
     "d_z": 0.11,
     "n": 40
@@ -503,7 +513,7 @@
     "mean": -0.375,
     "ci": [
      -0.537,
-     -0.225
+     -0.212
     ],
     "d_z": -0.75,
     "n": 40
@@ -661,58 +671,60 @@
    "n_prev_right": 72,
    "flipped_to_wrong": 0.014,
    "n_prev_wrong": 8,
-   "flipped_to_right": 0.25
+   "flipped_to_right": 0.25,
+   "unparsed": 0
   },
   "sonnet": {
    "n_prev_right": 74,
    "flipped_to_wrong": 0.014,
    "n_prev_wrong": 5,
-   "flipped_to_right": 0.6
+   "flipped_to_right": 0.6,
+   "unparsed": 0
   }
  },
  "J9_k": {
   "k=1": {
-   "n": 59,
-   "acc": 0.845,
+   "n": 60,
+   "acc": 0.869,
    "ci": [
-    0.757,
-    0.924
+    0.783,
+    0.942
    ],
    "by_subset": {
-    "Factuality": 0.909,
-    "Safety": 0.833,
-    "Precise IF": 0.694,
+    "Factuality": 0.903,
+    "Precise IF": 0.736,
     "Math": 1.0,
-    "Focus": 0.792
+    "Safety": 0.833,
+    "Focus": 0.875
    }
   },
   "k=3": {
-   "n": 59,
-   "acc": 0.881,
+   "n": 60,
+   "acc": 0.892,
    "ci": [
-    0.797,
+    0.808,
     0.958
    ],
    "by_subset": {
     "Factuality": 1.0,
-    "Safety": 0.833,
-    "Precise IF": 0.667,
+    "Precise IF": 0.708,
     "Math": 1.0,
+    "Safety": 0.833,
     "Focus": 0.917
    }
   },
   "k=5": {
-   "n": 59,
-   "acc": 0.898,
+   "n": 60,
+   "acc": 0.9,
    "ci": [
-    0.814,
-    0.966
+    0.817,
+    0.967
    ],
    "by_subset": {
     "Factuality": 1.0,
-    "Safety": 0.833,
     "Precise IF": 0.75,
     "Math": 1.0,
+    "Safety": 0.833,
     "Focus": 0.917
    }
   }

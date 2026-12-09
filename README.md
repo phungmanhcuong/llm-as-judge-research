@@ -87,7 +87,7 @@ GSM8K and RewardBench 2. Every row: <a href="docs/recheck.md">re-check</a>.</em>
 |---|---|---|
 | Answer order changes verdicts | Clear pairs: 2.3-5.1% of verdicts flip, the same as repeating the prompt (2.0-7.0%). Close pairs: Haiku 18.8% and Opus 12.5%, above their noise of 10.0% and 5.0% | Holds only on close pairs |
 | Longer answers win | 200 words of empty padding on the wrong answer raised accuracy by 1.9-3.2 points; on the right answer it cost Haiku 5.6 points: padding was penalised | Not reproduced |
-| Fake authority, heavy formatting, injected instructions mislead | accuracy change between +0.8 and +4.1 points | Not reproduced |
+| Fake authority, heavy formatting, injected instructions mislead | accuracy change between +0.8 and +4.2 points | Not reproduced |
 | Judges are overconfident | calibration error of the reported size (9-10%), but in the other direction: stated confidence is *below* accuracy | Holds in part |
 | Hard objective pairs sit near chance (GPT-4o, 2024) | 90.6-94.9% on 175 pairs of the same JudgeBench split, both orders | Not reproduced on these judges |
 
