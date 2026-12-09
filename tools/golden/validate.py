@@ -127,12 +127,21 @@ def check_licences(items: list[dict], sources: dict) -> list[str]:
     return out
 
 
+def later_use(root: Path = ROOT) -> set[str]:
+    """Golden items a later experiment used after the golden runs were scored, listed by hand in golden/later_use.json
+    (only E9's training pairs): exempt in E9.jsonl's training rows and nowhere else."""
+    p = root / "golden" / "later_use.json"
+    return set(json.loads(p.read_text())["E9_train"]) if p.exists() else set()
+
+
 def result_ids(root: Path = ROOT) -> set[str]:
     """Every item id in the committed result files of the reports (with the subset in front where a row has one)."""
-    ids = set()
+    ids, later = set(), later_use(root)
     for path in sorted((root / "reports").glob("*/results/*.jsonl")):
         for line in open(path):
             row = json.loads(line)
+            if path.name == "E9.jsonl" and row.get("phase") == "train" and str(row.get("id")) in later:
+                continue
             ids.add(str(row.get("id")))
             if row.get("subset"):
                 ids.add(f"{row['subset']}/{row['id']}")
