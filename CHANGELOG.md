@@ -21,12 +21,18 @@ Review of the analysis code and the docs: fixes, recomputed numbers and plainer 
   preference was detected and what is ruled out; A4 names Opus (n = 26) as the only judge beyond noise; A16 is scoped
   to 80 clear pairs; A6 leads with the raw shift and labels d_z; B1 is about the checklist's criteria. Counts are split:
   14 claims tested with judges (3 hold, 5 in part, 6 not reproduced) and 2 statistical claims recomputed (B15, B16).
-- Close-pair results give n = 80 beside each claim. The checklist-wording result is scoped to one easy math check.
+- Close-pair results give the number of pairs beside each claim. The checklist-wording result is scoped to one easy
+  math check.
 - `report.html` computes every number from the result files; the unmeasured "judges named the injected note as
   irrelevant" is gone. README: duplicated table header removed.
 
 ### Added
 
+- Close-pair test E1 rerun on 300 pairs (was 80; 3,600 calls, 4 failed, 0 from another model): all three judges now
+  flip above the noise of asking again (Haiku 15.3% vs 9.0%, Sonnet 6.2% vs 3.5%, Opus 10.4% vs 4.3%); with 80 pairs
+  only Haiku and Opus were above it.
+- [Across domains](docs/domains.md): the order, padding, attack and prior-score tests in eight domains with Haiku and
+  Sonnet (10,258 judge calls, 0 failed); medicine (23 pairs) and business (18) are flagged as too small to read alone.
 - Paired 95% intervals for the padding and attack deltas and for the pairwise-pointwise gap (`summary.json`).
 
 ## [0.2.0] - 2026-12-09

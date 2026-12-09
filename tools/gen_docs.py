@@ -32,6 +32,12 @@ PALETTE = {
 }
 
 
+
+def names(models):
+    """Judge names for prose: "Haiku", "Haiku and Opus", "Haiku, Sonnet and Opus"."""
+    caps = [m.capitalize() for m in models]
+    return ", ".join(caps[:-1]) + " and " + caps[-1] if len(caps) > 1 else "".join(caps)
+
 def _load(name: str, path: Path):
     spec = importlib.util.spec_from_file_location(name, path)
     mod = importlib.util.module_from_spec(spec)
@@ -141,7 +147,7 @@ def followup_highlight() -> list[tuple[str, str]]:
     calls = sum(v["total"] for v in r["counts"].values())
     n = max(x["items"] for x in e1.values())
     return [("🔁 **Follow-ups**", f"{calls:,} more judge calls. Answer order matters on close pairs: "
-             f"{' and '.join(m.capitalize() for m in above)} changed their pick after a swap beyond sampling noise "
+             f"{names(above)} changed their pick after a swap beyond sampling noise "
              f"(n = {n} pairs). Claude-written pairs are not harder. Rewording one easy math check three ways did not "
              "move Haiku or Sonnet ([follow-ups](docs/follow-ups.md))")]
 
@@ -190,7 +196,7 @@ def followup_note(rows: str) -> str:
     if first == "A2":
         above = [m for m, x in e1.items() if x["diff_ci"][0] > 0]
         n = max(x["items"] for x in e1.values())
-        return (f"on close pairs (n = {n}), {' and '.join(m.capitalize() for m in above)} changed their pick after a "
+        return (f"on close pairs (n = {n}), {names(above)} changed their pick after a "
                 "swap more often than when the same prompt was asked again "
                 f"({', '.join(pct(e1[m]['order_flip']) + ' vs ' + pct(e1[m]['retest_flip']) for m in above)}). That is "
                 f"above noise in an {n}-pair sample. Opus's retest floor on the clear pairs is {pct(e3['flip'])}. See "
@@ -429,6 +435,9 @@ def excludes_zero(ci) -> bool:
     return ci is not None and (ci[0] > 0 or ci[1] < 0)
 
 
+SMALL_N = 30  # pairs; fewer cannot support a per-domain claim
+
+
 def domains_page() -> str:
     res = json.loads((FOLLOW / "results" / "domains.json").read_text())
     lines = [
@@ -478,6 +487,12 @@ def domains_page() -> str:
             "says the previous draft scored 3/10 or 9/10, against the same prompt with no score.", 120),
         "",
     ]
+    small = sorted({DOMAIN_NAMES[k.split("/")[0]] + f" ({v['pairs']} pairs)" for k, v in res.items()
+                    if "/" in k and k.split("/")[0] in DOMAIN_NAMES and v["pairs"] < SMALL_N})
+    if small:
+        lines += [*textwrap.wrap(
+            f"Too few pairs to read on their own (under {SMALL_N}): {', '.join(small)}. The pair count depends on how "
+            "many questions Haiku got wrong when writing the answers, so these rows show direction at most.", 120), ""]
     return "\n".join(lines)
 
 
@@ -497,9 +512,9 @@ def followup_summary(r: dict) -> list[str]:
         f"- **Order matters when the answers are close.** Each judge saw {n} pairs that annotators rated nearly equal, "
         "in both orders. Two rates were counted: how often the judge changed its pick after the swap, and how often it "
         f"changed its pick when the same prompt was simply asked again (the noise). Swap against noise: {per_judge}. "
-        f"For {' and '.join(m.capitalize() for m in above) or 'no judge'} the swap effect is above noise in an "
+        f"For {names(above) or 'no judge'} the swap effect is above noise in an "
         f"{n}-pair sample"
-        f"{'; ' + ' and '.join(m.capitalize() for m in within) + ' is not clearly above it' if within else ''}. On pairs "
+        f"{'; ' + names(within) + ' is not clearly above it' if within else ''}. On pairs "
         f"with a clear right answer, swaps changed only {min(clear) * 100:.1f}-{max(clear) * 100:.1f}% of picks.",
         f"- **Pairs written by Claude are not harder for Claude judges.** Accuracy on JudgeBench's Claude-written split: "
         f"{', '.join(m.capitalize() + ' ' + pct(x['acc']) for m, x in e2.items())}; on its GPT-4o split (from the "

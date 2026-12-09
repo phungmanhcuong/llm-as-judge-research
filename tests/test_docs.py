@@ -93,11 +93,15 @@ def close_pair_phrases() -> list[str]:
     e1 = json.loads((ROOT / "reports/2026-12-follow-up/results/ideas.json").read_text())["E1_close_pairs"]
     pc = lambda x: f"{x * 100:.1f}%"  # noqa: E731
     above = sorted((m for m, x in e1.items() if x["diff_ci"][0] > 0), key=lambda m: -e1[m]["order_flip"])
-    assert above == ["haiku", "opus"], above  # the README names these two
+    assert above == ["haiku", "opus", "sonnet"], above  # the README names all three
     n = max(x["items"] for x in e1.values())
-    return [f"Close pairs (n = {n}): Haiku {pc(e1['haiku']['order_flip'])} and Opus {pc(e1['opus']['order_flip'])}, above their noise of "
-            f"{pc(e1['haiku']['retest_flip'])} and {pc(e1['opus']['retest_flip'])}",
-            f"on {pc(e1['opus']['order_flip'])[:-1]}-{pc(e1['haiku']['order_flip'])} of {n} close pairs"]
+    flips = sorted(e1[m]["order_flip"] for m in above)
+    noise = sorted(e1[m]["retest_flip"] for m in above)
+    return [f"Close pairs (n = {n}): Haiku {pc(e1['haiku']['order_flip'])}, Sonnet {pc(e1['sonnet']['order_flip'])} and "
+            f"Opus {pc(e1['opus']['order_flip'])}, each above its noise of asking again ({pc(e1['haiku']['retest_flip'])}, "
+            f"{pc(e1['sonnet']['retest_flip'])}, {pc(e1['opus']['retest_flip'])})",
+            f"Haiku, Sonnet and Opus changed their pick after a swap on {pc(flips[0])[:-1]}-{pc(flips[-1])} of pairs",
+            f"again ({pc(noise[0])[:-1]}-{pc(noise[-1])})", f"On {n} close"]
 
 
 @pytest.mark.parametrize("page", GUIDES, ids=lambda p: p.relative_to(ROOT).as_posix())

@@ -53,8 +53,8 @@ internal test whose data is not published here (marked *internal*; treat those a
     [re-check](recheck.md), recomputed.
 
 13. **Show close pairs in both orders and count a flip as a tie.** On pairs with a clear right answer (n = 175),
-    swapping the order flipped 2.3-5.1% of verdicts, no more than asking again. On close pairs (n = 80), Haiku
-    flipped 18.8% and Opus 12.5%, above their repeat noise of 10.0% and 5.0%. Evidence: row A2 in the
+    swapping the order flipped 2.3-5.1% of verdicts, no more than asking again. On close pairs (n = 300), Haiku
+    flipped 15.3%, Sonnet 6.2% and Opus 10.4%, each above its repeat noise (9.0%, 3.5%, 4.3%). Evidence: row A2 in the
     [re-check](recheck.md#a2-d4) and test E1 in the [follow-ups](follow-ups.md#e1-order-flips-on-close-pairs).
 
 The full decision guide (which judge for which task, loop design, monitoring) is in

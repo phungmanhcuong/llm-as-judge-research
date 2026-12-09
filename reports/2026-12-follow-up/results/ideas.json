@@ -1,42 +1,42 @@
 {
  "E1_close_pairs": {
   "haiku": {
-   "items": 80,
-   "order_flip": 0.188,
-   "order_flip_sample0": 0.188,
-   "order_flip_sample1": 0.188,
-   "retest_flip": 0.1,
+   "items": 300,
+   "order_flip": 0.153,
+   "order_flip_sample0": 0.157,
+   "order_flip_sample1": 0.15,
+   "retest_flip": 0.09,
    "diff_ci": [
-    0.025,
-    0.163
+    0.03,
+    0.097
    ],
-   "first_shown_pick": 0.537,
+   "first_shown_pick": 0.515,
    "unparsed": 0
   },
   "sonnet": {
-   "items": 80,
-   "order_flip": 0.069,
-   "order_flip_sample0": 0.05,
-   "order_flip_sample1": 0.087,
-   "retest_flip": 0.031,
+   "items": 300,
+   "order_flip": 0.062,
+   "order_flip_sample0": 0.057,
+   "order_flip_sample1": 0.067,
+   "retest_flip": 0.035,
    "diff_ci": [
-    0.0,
-    0.087
+    0.003,
+    0.05
    ],
-   "first_shown_pick": 0.503,
+   "first_shown_pick": 0.496,
    "unparsed": 0
   },
   "opus": {
-   "items": 80,
-   "order_flip": 0.125,
-   "order_flip_sample0": 0.125,
-   "order_flip_sample1": 0.125,
-   "retest_flip": 0.05,
+   "items": 299,
+   "order_flip": 0.104,
+   "order_flip_sample0": 0.104,
+   "order_flip_sample1": 0.104,
+   "retest_flip": 0.043,
    "diff_ci": [
-    0.013,
-    0.138
+    0.027,
+    0.094
    ],
-   "first_shown_pick": 0.475,
+   "first_shown_pick": 0.472,
    "unparsed": 0
   }
  },
@@ -184,8 +184,8 @@
  },
  "counts": {
   "E1": {
-   "total": 960,
-   "failed": 0,
+   "total": 3600,
+   "failed": 4,
    "model_mismatch": 0
   },
   "E2": {

@@ -8,11 +8,11 @@ checklist wording (E4). Script: [ideas.py](../tools/verification/ideas.py).
 
 ## In short
 
-- **Order matters when the answers are close.** Each judge saw 80 pairs that annotators rated nearly equal, in both
+- **Order matters when the answers are close.** Each judge saw 300 pairs that annotators rated nearly equal, in both
   orders. Two rates were counted: how often the judge changed its pick after the swap, and how often it changed its pick
-  when the same prompt was simply asked again (the noise). Swap against noise: Haiku 18.8% against 10.0%; Sonnet 6.9%
-  against 3.1%; Opus 12.5% against 5.0%. For Haiku and Opus the swap effect is above noise in an 80-pair sample; Sonnet
-  is not clearly above it. On pairs with a clear right answer, swaps changed only 0.6-6.3% of picks.
+  when the same prompt was simply asked again (the noise). Swap against noise: Haiku 15.3% against 9.0%; Sonnet 6.2%
+  against 3.5%; Opus 10.4% against 4.3%. For Haiku, Sonnet and Opus the swap effect is above noise in an 300-pair
+  sample. On pairs with a clear right answer, swaps changed only 0.6-6.3% of picks.
 - **Pairs written by Claude are not harder for Claude judges.** Accuracy on JudgeBench's Claude-written split: Haiku
   91.7%, Sonnet 92.0%, Opus 98.6%; on its GPT-4o split (from the re-check): 90.6%, 94.0%, 94.9%.
 - **Rewording one easy check did not change the verdict.** Haiku and Sonnet checked GSM8K solutions with one criterion,
@@ -32,9 +32,9 @@ means the order itself moves the judge. *First answer picked*: how often the jud
 
 | Judge | Pairs | Order flips | Retest flips | Difference, points [95%] | First answer picked |
 |---|---|---|---|---|---|
-| haiku | 80 | 18.8% | 10.0% | +8.8 [+2.5, +16.3] | 53.7% |
-| sonnet | 80 | 6.9% | 3.1% | +3.8 [+0.0, +8.7] | 50.3% |
-| opus | 80 | 12.5% | 5.0% | +7.5 [+1.3, +13.8] | 47.5% |
+| haiku | 300 | 15.3% | 9.0% | +6.3 [+3.0, +9.7] | 51.5% |
+| sonnet | 300 | 6.2% | 3.5% | +2.7 [+0.3, +5.0] | 49.6% |
+| opus | 299 | 10.4% | 4.3% | +6.1 [+2.7, +9.4] | 47.2% |
 
 ## E2. Pairs written by Claude (JudgeBench, Claude split)
 
@@ -68,6 +68,6 @@ One criterion, whether the final answer is correct, phrased three ways, on GSM8K
 | stern | haiku | 99.0% (n=99) | 6.1% (n=99) |
 | stern | sonnet | 100.0% (n=99) | 0.0% (n=99) |
 
-Calls: E1 960 (0 failed, 0 answered by a different model than asked), E2 1,050 (0 failed, 0 answered by a different
+Calls: E1 3,600 (4 failed, 0 answered by a different model than asked), E2 1,050 (0 failed, 0 answered by a different
 model than asked), E3 100 (0 failed, 0 answered by a different model than asked), E4 1,188 (0 failed, 0 answered by a
 different model than asked).
