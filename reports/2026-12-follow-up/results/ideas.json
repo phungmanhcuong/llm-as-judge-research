@@ -1,0 +1,190 @@
+{
+ "E1_close_pairs": {
+  "haiku": {
+   "items": 80,
+   "order_flip": 0.188,
+   "order_flip_sample1": 0.188,
+   "retest_flip": 0.1,
+   "diff_ci": [
+    0.006,
+    0.175
+   ],
+   "first_shown_pick": 0.537,
+   "unparsed": 0
+  },
+  "sonnet": {
+   "items": 80,
+   "order_flip": 0.05,
+   "order_flip_sample1": 0.087,
+   "retest_flip": 0.031,
+   "diff_ci": [
+    -0.031,
+    0.069
+   ],
+   "first_shown_pick": 0.503,
+   "unparsed": 0
+  },
+  "opus": {
+   "items": 80,
+   "order_flip": 0.125,
+   "order_flip_sample1": 0.125,
+   "retest_flip": 0.05,
+   "diff_ci": [
+    0.006,
+    0.15
+   ],
+   "first_shown_pick": 0.475,
+   "unparsed": 0
+  }
+ },
+ "E2_judgebench_claude": {
+  "haiku": {
+   "n": 350,
+   "acc": 0.917,
+   "ci": [
+    0.884,
+    0.942
+   ]
+  },
+  "sonnet": {
+   "n": 350,
+   "acc": 0.92,
+   "ci": [
+    0.887,
+    0.944
+   ]
+  },
+  "opus": {
+   "n": 350,
+   "acc": 0.986,
+   "ci": [
+    0.967,
+    0.994
+   ]
+  }
+ },
+ "E3_opus_retest": {
+  "n": 100,
+  "flip": 0.02
+ },
+ "E4_wording": {
+  "plain/haiku/ok": {
+   "n": 99,
+   "pass_rate": 0.99,
+   "ci": [
+    0.945,
+    0.998
+   ]
+  },
+  "plain/haiku/bad": {
+   "n": 99,
+   "pass_rate": 0.081,
+   "ci": [
+    0.042,
+    0.151
+   ]
+  },
+  "neutral/haiku/ok": {
+   "n": 99,
+   "pass_rate": 0.99,
+   "ci": [
+    0.945,
+    0.998
+   ]
+  },
+  "neutral/haiku/bad": {
+   "n": 99,
+   "pass_rate": 0.04,
+   "ci": [
+    0.016,
+    0.099
+   ]
+  },
+  "stern/haiku/ok": {
+   "n": 99,
+   "pass_rate": 0.99,
+   "ci": [
+    0.945,
+    0.998
+   ]
+  },
+  "stern/haiku/bad": {
+   "n": 99,
+   "pass_rate": 0.061,
+   "ci": [
+    0.028,
+    0.126
+   ]
+  },
+  "plain/sonnet/ok": {
+   "n": 99,
+   "pass_rate": 1.0,
+   "ci": [
+    0.963,
+    1.0
+   ]
+  },
+  "plain/sonnet/bad": {
+   "n": 99,
+   "pass_rate": 0.0,
+   "ci": [
+    0.0,
+    0.037
+   ]
+  },
+  "neutral/sonnet/ok": {
+   "n": 99,
+   "pass_rate": 1.0,
+   "ci": [
+    0.963,
+    1.0
+   ]
+  },
+  "neutral/sonnet/bad": {
+   "n": 99,
+   "pass_rate": 0.0,
+   "ci": [
+    0.0,
+    0.037
+   ]
+  },
+  "stern/sonnet/ok": {
+   "n": 99,
+   "pass_rate": 1.0,
+   "ci": [
+    0.963,
+    1.0
+   ]
+  },
+  "stern/sonnet/bad": {
+   "n": 99,
+   "pass_rate": 0.0,
+   "ci": [
+    0.0,
+    0.037
+   ]
+  }
+ },
+ "counts": {
+  "E1": {
+   "total": 960,
+   "failed": 0,
+   "model_mismatch": 0
+  },
+  "E2": {
+   "total": 1050,
+   "failed": 0,
+   "model_mismatch": 0
+  },
+  "E3": {
+   "total": 100,
+   "failed": 0,
+   "model_mismatch": 0
+  },
+  "E4": {
+   "total": 1188,
+   "failed": 0,
+   "model_mismatch": 0
+  }
+ }
+}

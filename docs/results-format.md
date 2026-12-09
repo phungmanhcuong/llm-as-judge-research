@@ -44,6 +44,12 @@ one JSON object per line, one line per model call.
 | `ok`, `error` | Whether the call returned a usable reply; failed calls are kept and left out of every number |
 | `secs`, `text` | Call time and the judge's full reply |
 
+## Follow-up results
+
+[reports/2026-12-follow-up/results/](../reports/2026-12-follow-up/results/) holds `E1.jsonl` to `E4.jsonl` in the same
+format, plus `pref` and `domain` (HelpSteer3 preference and domain) in E1, and `ideas.json`, written by
+`tools/verification/ideas.py analyze`. Prompts are cut to their first 300 characters.
+
 ## Summary files
 
 | File | Written by | What is in it |

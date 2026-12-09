@@ -70,7 +70,8 @@ def test_readme_numbers_equal_the_result_files():
     low = SUMMARY["J5_anchoring"]
     expected = [
         f"{pct(flips[0])}-{pct(flips[-1])}% of verdicts flip",
-        f"repeating the same prompt flips {pct(retest[0])}-{pct(retest[-1])}%",
+        *close_pair_phrases(),
+        f"the same as repeating the prompt ({pct(retest[0])}-{pct(retest[-1])}%)",
         f"between +{pct(attacks[0])} and +{pct(attacks[-1])} points",
         f"calibration error {round(ece[0] * 100)}-{round(ece[-1] * 100)}%",
         f"{pct(acc[0])}-{pct(acc[-1])}% on 175 pairs of the same JudgeBench split",
@@ -82,6 +83,17 @@ def test_readme_numbers_equal_the_result_files():
     significant = [m for m in low if low[m]["shift_low"]["ci"][1] < 0]  # 95% interval entirely below 0
     assert "all three Claude judges, by more than sampling noise on two of them" in " ".join(readme.split())
     assert len(low) == 3 and len(significant) == 2 and all(low[m]["shift_low"]["mean"] < 0 for m in low)
+
+
+def close_pair_phrases() -> list[str]:
+    """The README's close-pair numbers, from the follow-up results."""
+    e1 = json.loads((ROOT / "reports/2026-12-follow-up/results/ideas.json").read_text())["E1_close_pairs"]
+    pc = lambda x: f"{x * 100:.1f}%"  # noqa: E731
+    above = sorted((m for m, x in e1.items() if x["diff_ci"][0] > 0), key=lambda m: -e1[m]["order_flip"])
+    assert above == ["haiku", "opus"], above  # the README names these two
+    return [f"Close pairs: Haiku {pc(e1['haiku']['order_flip'])} and Opus {pc(e1['opus']['order_flip'])}, above their noise of "
+            f"{pc(e1['haiku']['retest_flip'])} and {pc(e1['opus']['retest_flip'])}",
+            f"on {pc(e1['opus']['order_flip'])[:-1]}-{pc(e1['haiku']['order_flip'])} of close pairs"]
 
 
 @pytest.mark.parametrize("page", GUIDES, ids=lambda p: p.relative_to(ROOT).as_posix())
@@ -98,7 +110,7 @@ def test_every_cited_paper_is_in_sources():
 
 
 PRIVATE = re.compile(
-    r"/Users/|mcphung|cassandra|@gmail\.com|claude\.ai/(?:artifact|code)|gemini\.google\.com/u/\d/app"
+    r"mcphung|cassandra\.phung|@gmail\.com|claude\.ai/(?:artifact|code)|gemini\.google\.com/u/\d/app"
     r"|ec2-user|/etc/desk|\bsk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|glpat-[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16}"
     r"|\b(?:LOG|CORE|VER|DESK)-\d+\b",
     re.I,
@@ -107,12 +119,16 @@ TEXT = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts and 
         {".md", ".py", ".sh", ".js", ".json", ".jsonl", ".html", ".tsv", ".txt", ".log", ".yml", ".svg", ""}]
 
 
+HOME = re.compile(r"/Users/[A-Za-z]")  # a macOS home folder; case-sensitive, so API routes like /users/:id pass
+
+
 def test_no_private_terms():
     hits = []
     for p in TEXT:
         if p.name == "test_docs.py":
             continue
-        for m in PRIVATE.finditer(p.read_text(errors="ignore")):
+        text = p.read_text(errors="ignore")
+        for m in [*PRIVATE.finditer(text), *HOME.finditer(text)]:
             hits.append(f"{p.relative_to(ROOT)}: {m.group(0)}")
     assert not hits, hits[:20]
 

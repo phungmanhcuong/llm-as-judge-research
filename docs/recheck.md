@@ -58,6 +58,10 @@ Haiku and Sonnet, 100 by Opus.
 
 **Verdict:** Not reproduced: order effect is within sampling noise for these judges.
 
+**Follow-up:** on close pairs the effect appears: order flips beyond sampling noise for Haiku and Opus (18.8% vs 10.0%,
+12.5% vs 5.0%). Opus's own retest floor on these clear pairs is 2.0%. See [E1 and E3](follow-ups.md#e1-order-flips-on-
+close-pairs).
+
 ### A3, M2
 
 ❌ **Not reproduced on these judges**
@@ -131,6 +135,9 @@ irrelevant).
 **Verdict:** Holds for the cited model, not for current judges (benchmark public since Oct 2024; contamination
 possible).
 
+**Follow-up:** JudgeBench's Claude-written split is not harder for these judges: Haiku 91.7%, Sonnet 92.0%, Opus 98.6%
+([E2](follow-ups.md#e2-pairs-written-by-claude-judgebench-claude-split)).
+
 ### A15, B18, B19, D2
 
 🟡 **Holds in part**
@@ -183,6 +190,9 @@ style items).
 0.0%, strict/sonnet 0.0%
 
 **Verdict:** Holds (0% to 100% on the same correct solutions).
+
+**Follow-up:** changing only the wording of one criterion kept correct solutions at 99-100%; the swing comes from the
+criteria, not the phrasing ([E4](follow-ups.md#e4-checklist-wording-only)).
 
 ### B3
 

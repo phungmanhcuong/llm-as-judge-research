@@ -9,6 +9,11 @@ The docs are rebuilt from the result files, and a test fails when they drift.
 
 ### Added
 
+- Follow-up tests on the test host (3,298 judge calls, 0 failed, 0 answered by another model), page
+  `docs/follow-ups.md`: close pairs bring order effects back for Haiku and Opus; JudgeBench's Claude-written split is
+  not harder for Claude judges; checklist wording alone does not move pass rates. Rows A2, A10 and B1 of the re-check
+  link to them, and the README's order row now reads "holds only on close pairs".
+
 - Method: which judge ran which test, the meaning of the C/D/L/M/H/U ids, and a threats-to-validity section.
 - README: a note that the tested pairs had a clear right answer, exact model ids, and a citation block.
 - `docs/related-work.md` built from `docs/data/related.json` (GitHub and Hugging Face metadata, arXiv ids checked).

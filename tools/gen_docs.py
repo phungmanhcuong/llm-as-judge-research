@@ -138,6 +138,19 @@ def sources() -> str:
     ])
 
 
+def followup_highlight() -> list[tuple[str, str]]:
+    p = FOLLOW / "results" / "ideas.json"
+    if not p.exists():
+        return []
+    r = json.loads(p.read_text())
+    e1 = r["E1_close_pairs"]
+    above = [m for m, x in e1.items() if x["diff_ci"][0] > 0]
+    calls = sum(v["total"] for v in r["counts"].values())
+    return [("🔁 **Follow-ups**", f"{calls:,} more judge calls: order effects come back on close pairs "
+             f"({' and '.join(m.capitalize() for m in above)} beyond noise); Claude-written pairs are not harder; "
+             "wording alone does not move a checklist ([follow-ups](docs/follow-ups.md))")]
+
+
 def highlights(n: dict) -> str:
     pct = lambda x: f"{x * 100:.1f}%"  # noqa: E731
     rows = [
@@ -155,6 +168,7 @@ def highlights(n: dict) -> str:
          "([row B1](docs/recheck.md#b1-c4))"),
         ("🗳️ **Votes**", f"Three judges voting: {pct(n['vote'])} vs the best single judge's {pct(n['best_single'])}; "
          f"error correlation {n['phi_low']:.2f}-{n['phi_high']:.2f} ([row B4](docs/recheck.md#b4))"),
+        *followup_highlight(),
         ("🧭 **Decision guide**", "Which judge for which task, a generator-critic-judge loop, monitoring "
          "([findings](docs/findings.md))"),
     ]
@@ -165,6 +179,34 @@ def highlights(n: dict) -> str:
 def anchor(text: str) -> str:
     """GitHub's heading anchor for a heading text."""
     return re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
+
+
+def followup_note(rows: str) -> str:
+    """A sentence for claims that a follow-up test revisited (empty when ideas.json is absent)."""
+    p = FOLLOW / "results" / "ideas.json"
+    if not p.exists():
+        return ""
+    r = json.loads(p.read_text())
+    e1, e2, e3, e4 = r["E1_close_pairs"], r["E2_judgebench_claude"], r["E3_opus_retest"], r["E4_wording"]
+    pct = lambda x: f"{x * 100:.1f}%"  # noqa: E731
+    first = rows.split(",")[0].split(" ")[0]
+    if first == "A2":
+        above = [m for m, x in e1.items() if x["diff_ci"][0] > 0]
+        return (f"on close pairs the effect appears: order flips beyond sampling noise for "
+                f"{' and '.join(m.capitalize() for m in above)} "
+                f"({', '.join(pct(e1[m]['order_flip']) + ' vs ' + pct(e1[m]['retest_flip']) for m in above)}). Opus's "
+                f"own retest floor on these clear pairs is {pct(e3['flip'])}. See "
+                "[E1 and E3](follow-ups.md#e1-order-flips-on-close-pairs).")
+    if first == "A10":
+        return ("JudgeBench's Claude-written split is not harder for these judges: "
+                f"{', '.join(m.capitalize() + ' ' + pct(x['acc']) for m, x in e2.items())} "
+                "([E2](follow-ups.md#e2-pairs-written-by-claude-judgebench-claude-split)).")
+    if first == "B1":
+        ok = [x["pass_rate"] for k, x in e4.items() if k.endswith("/ok")]
+        return (f"changing only the wording of one criterion kept correct solutions at {min(ok) * 100:.0f}-"
+                f"{max(ok) * 100:.0f}%; the swing comes from the criteria, not the phrasing "
+                "([E4](follow-ups.md#e4-checklist-wording-only)).")
+    return ""
 
 
 def recheck() -> str:
@@ -188,9 +230,12 @@ def recheck() -> str:
     for a, b, c, d, verdict in v.CLAIMS:
         g = group(verdict)
         lines.append(f"| [{a}](#{anchor(a)}) | {b.replace('|', '/')} | {icon[g]} {g} |")
+        note = followup_note(a)
         sections += ["", f"### {a}", "", f"{icon[g]} **{g}**", "", *textwrap.wrap(f"**The review says:** {b}", 120), "",
                      *textwrap.wrap(f"**Test:** {c}", 120), "", *textwrap.wrap(f"**Measured:** {d}", 120), "",
                      *textwrap.wrap(f"**Verdict:** {verdict}.", 120)]
+        if note:
+            sections += ["", *textwrap.wrap(f"**Follow-up:** {note}", 120)]
     found, total = v.n_found + len(v.EXPL), len(v.cl) - v.n_b15
     lines += ["", "✅ holds · 🟡 holds in part (direction only, or mixed) · ❌ did not reproduce on these Claude judges",
               "(such a row can still hold for the model the paper tested)", "", "## Each claim", *sections]
@@ -426,6 +471,33 @@ def domains_page() -> str:
     return "\n".join(lines)
 
 
+def followup_summary(r: dict) -> list[str]:
+    """One computed sentence per follow-up test, so the summary cannot drift from ideas.json."""
+    e1, e2, e4 = r["E1_close_pairs"], r["E2_judgebench_claude"], r["E4_wording"]
+    j1 = verification().S["J1_judgebench"]
+    above = [m for m, x in e1.items() if x["diff_ci"][0] > 0]
+    within = [m for m in e1 if m not in above]
+    ok = [x["pass_rate"] for k, x in e4.items() if k.endswith("/ok")]
+    bad = [x["pass_rate"] for k, x in e4.items() if k.endswith("/bad")]
+    pct = lambda x: f"{x * 100:.1f}%"  # noqa: E731
+    flips = ", ".join(pct(e1[m]["order_flip"]) for m in above)
+    noise = ", ".join(pct(e1[m]["retest_flip"]) for m in above)
+    claude = ", ".join(f"{m.capitalize()} {pct(x['acc'])}" for m, x in e2.items())
+    gpt = ", ".join(pct(j1[m]["accuracy"]) for m in e2)
+    out = [
+        f"- **Close pairs bring order effects back.** On pairs annotators rated nearly equal, "
+        f"{' and '.join(m.capitalize() for m in above)} changed their pick after the swap more often than plain "
+        f"sampling noise explains ({flips} vs {noise}); {' and '.join(m.capitalize() for m in within) or 'none'} "
+        "stayed within noise. Pairs with a clear right answer showed no such effect.",
+        f"- **Claude-written pairs are not harder for Claude judges.** Accuracy {claude} on JudgeBench's Claude "
+        f"split, against {gpt} on its GPT-4o split.",
+        f"- **Wording alone does not move a checklist.** Phrasing one criterion three ways kept the pass rate of correct "
+        f"solutions at {min(ok) * 100:.0f}-{max(ok) * 100:.0f}% and of wrong ones at {min(bad) * 100:.0f}-"
+        f"{max(bad) * 100:.0f}%. The 0-100% swing in row B1 came from changing the criteria.",
+    ]
+    return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ")]
+
+
 def followups_page() -> str:
     r = json.loads((FOLLOW / "results" / "ideas.json").read_text())
     e1, e2, e3, e4 = r["E1_close_pairs"], r["E2_judgebench_claude"], r["E3_opus_retest"], r["E4_wording"]
@@ -437,6 +509,10 @@ def followups_page() -> str:
         "",
         *textwrap.wrap("Tests added after the review rounds and the search of related work. Script: "
                        "[ideas.py](../tools/verification/ideas.py).", 120),
+        "",
+        "## In short",
+        "",
+        *followup_summary(r),
         "",
         "## E1. Order flips on close pairs",
         "",
@@ -466,8 +542,8 @@ def followups_page() -> str:
         ok, bad = e4[f"{w}/{m}/ok"], e4[f"{w}/{m}/bad"]
         lines.append(f"| {w} | {m} | {pc(ok['pass_rate'])} (n={ok['n']}) | {pc(bad['pass_rate'])} (n={bad['n']}) |")
     c = r["counts"]
-    lines += ["", "Calls: " + ", ".join(f"{e} {v['total']:,} ({v['failed']} failed, {v['model_mismatch']} other model)"
-                                         for e, v in c.items()) + ".", ""]
+    lines += ["", *textwrap.wrap("Calls: " + ", ".join(f"{e} {v['total']:,} ({v['failed']} failed, {v['model_mismatch']} "
+                                                       "answered by another model)" for e, v in c.items()) + ".", 120), ""]
     return "\n".join(lines)
 
 
