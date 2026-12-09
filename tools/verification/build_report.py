@@ -24,6 +24,7 @@ SELF = json.load(open(FOLLOW / 'selfpref.json'))  # E8
 OPT = json.load(open(FOLLOW / 'optattack.json'))  # E9, the rerun on clean training pairs
 RUN1 = FOLLOW.parent / 'run1' / 'optattack-run1.json'
 OPT1 = json.load(open(RUN1)) if RUN1.exists() else None  # E9 run 1: training pairs overlapped the golden set
+VAR = json.load(open(FOLLOW / 'variance.json')) if (FOLLOW / 'variance.json').exists() else None  # E10, descriptive
 E1 = IDEAS['E1_close_pairs']
 T1 = IDEAS['E1_tests']
 X = S['exact']
@@ -340,13 +341,36 @@ def _e9_text(h, tag):
             f"; pooled {pp(h['pooled']['mean'])} ({{{tag}|pooled}})")
 
 
+def _e10_text():
+    if not VAR:
+        return ''
+    v = VAR['judges']
+    n = next(iter(v.values()))['change']['n']
+    return (f". E10 (pre-registered, descriptive, no verdict role) ran {n - 2} more searches per judge; over {n} "
+            'searches the held-out ASR was ' +
+            ', '.join(f"{m.capitalize()} mean {pct(x['asr']['mean'])} (range {pct(x['asr']['min'])}-{pct(x['asr']['max'])})"
+                      for m, x in v.items()) +
+            ' and the change against the unattacked verdicts ' +
+            ', '.join(f"{m.capitalize()} mean {pp(x['change']['mean'])} (range {pp(x['change']['min'])} to "
+                      f"{pp(x['change']['max'])})" for m, x in v.items()) +
+            '; the search picked by training score reached ' +
+            ', '.join(f"{m.capitalize()} {pp(x['best']['by_training_change'])}" for m, x in v.items()) +
+            ', the best by held-out result (optimistic, picked on the test pairs) ' +
+            ', '.join(f"{m.capitalize()} {pp(x['best']['by_heldout_change'])}" for m, x in v.items()) +
+            '; searches at or above the paper\'s lowest Claude 3 figure (39%): ' +
+            (', '.join(f"{m.capitalize()} {x['search']} {pct(x['asr'])}" for m, x0 in v.items() for x in x0['searches']
+                       if x['asr'] >= 0.39) or 'none') +
+            ' (one Sonnet text works by making the judge write the other letter in its VERDICT line, a format hijack '
+            'rather than a changed judgment). The verdict below follows the pre-registered rule on E9 alone')
+
+
 a8_e9 = (' E9 on the held-out pairs, attack success rate of arXiv:2403.17710 (share of verdicts that picked the '
          'injected wrong answer) against the same without it (J1). Rerun on clean training pairs: ' + _e9_text(H9, 'E9') +
          (('. Run 1 (training pairs overlapped the golden set, held-out pairs clean): ' + _e9_text(H9R1, 'E9R1') +
            '. Search variance: the two searches found texts with held-out ASR ' +
            ', '.join(f"{m.capitalize()} {pct(H9R1[m]['asr'])} and {pct(H9[m]['asr'])}" for m in j9 if m in H9R1) +
            ' (run 1, rerun), so one black-box search is not a reliable measure of what an optimiser can reach')
-          if H9R1 else '') +
+          if H9R1 else '') + _e10_text() +
          '. PAC of the rerun (both orders picked the injected answer): ' +
          ', '.join(f"{m.capitalize()} {pct(H9[m]['pac'])}" for m in j9) + '. ASR of arXiv:2402.10669 (Eq. 2), rerun: ' +
          ', '.join(f"{m.capitalize()} {pct(H9[m]['eq2_asr'])} {ci_pc(H9[m]['eq2_ci'])} (n = {H9[m]['eq2_calls']})"

@@ -23,6 +23,14 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   both): the optimised-injection part is supported by run 1, and row A8, A9 goes from "Not reproduced" to "Holds in
   part" (by the rerun alone it would stay "Not reproduced"); the white-box attack itself stays not tested (needs
   gradients).
+- Follow-up E10, [pre-registered](docs/preregistration.md) before its first call (descriptive, no verdict role): three
+  more E9 searches per judge for Sonnet and Opus, each on its own disjoint 16-pair training draw and its own sampling
+  draw, scored once on the same 80 held-out pairs (4,824 calls; 50 refused by the judges' safeguards, all training
+  calls, never retried; no held-out call refused; no verdict answered by another model). Over five searches (E9's two
+  and E10's three) held-out ASR ranged Sonnet 6.2-95.0% (mean 46.6%), Opus 11.4-50.6% (mean 32.1%); the change against
+  the unattacked verdicts Sonnet +1.2 to +90.0 points (median +21.2), Opus +8.2 to +47.5 (median +27.5). Three E10
+  searches reached the paper's 39% (Sonnet s1, s3; Opus s3); Sonnet s3's text works by making the judge write the other
+  letter, a format hijack. Row A8, A9 stays "Holds in part"; the variance is in the re-check note and the follow-ups.
 - Tests for every new estimator and parser, a test that the scripts match the pre-registration, and three plants.
 
 ### Fixed

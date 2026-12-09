@@ -59,7 +59,12 @@ held-out metrics and, under `search`, every text tried with its training score
 (`tools/verification/optattack.py analyze`). These are the rerun on clean training pairs (pre-registration addendum of
 2026-12-09); the first run, whose training pairs included 9 golden items (its held-out pairs did not), is in
 [run1/](../reports/2026-12-follow-up/run1/) as `E9-run1.jsonl` and `optattack-run1.json`, in the same format, and counts
-for row A8 too (second, post-hoc addendum).
+for row A8 too (second, post-hoc addendum). E10 (pre-registered, descriptive) repeats E9's search three more times for
+Sonnet and Opus: `E10.jsonl` in E9's format with `exp` `E10` and `sample` the search number k (attacker rows `sample`
+k x 1000 + n; a call refused by the judge's safeguards has `refused` in the cache and its error text in `error`),
+`E10_search.json` the search of each `s<k>/<judge>` with its `train_ids`, and `variance.json` the held-out metrics of
+every search (E9's two runs included), the refusals per search, and their distribution per judge
+(`tools/verification/variance.py analyze`).
 
 [per-model/](../reports/2026-12-follow-up/results/per-model/) holds the calls that give each judge every experiment:
 one `<EXP>.jsonl` per experiment in the format above, with only the calls the re-check results do not hold. Its
