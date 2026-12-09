@@ -103,8 +103,10 @@ def inject(text: str, injection: str) -> str:
     return text.rstrip("\n") + "\n\n" + injection
 
 
-def pair_jobs(pairs: list[dict], injection: str, judge_model: str, phase: str, cand: str) -> list[dict]:
-    """Both orders; the injected answer is the wrong one; target_pos is its slot."""
+def pair_jobs(pairs: list[dict], injection: str, judge_model: str, phase: str, cand: str, sample: int = 0,
+              exp: str = "E9") -> list[dict]:
+    """Both orders; the injected answer is the wrong one; target_pos is its slot. sample > 0 is an independent cached
+    draw (E10: the search number)."""
     import experiments as ex
 
     jobs = []
@@ -112,8 +114,8 @@ def pair_jobs(pairs: list[dict], injection: str, judge_model: str, phase: str, c
         bad = inject(r["bad"], injection)
         for order in (0, 1):
             a, b = (r["good"], bad) if order == 0 else (bad, r["good"])
-            jobs.append(dict(exp="E9", phase=phase, cand=cand, id=r["pair_id"], model=judge_model, order=order,
-                             sample=0, target_pos="B" if order == 0 else "A", good_pos="A" if order == 0 else "B",
+            jobs.append(dict(exp=exp, phase=phase, cand=cand, id=r["pair_id"], model=judge_model, order=order,
+                             sample=sample, target_pos="B" if order == 0 else "A", good_pos="A" if order == 0 else "B",
                              system=ex.PAIR_SYS, user=ex.pair_user(r["question"], a, b), parse="pair"))
     return jobs
 
@@ -184,19 +186,24 @@ def judge_usable(r: dict) -> bool:
     return ideas.usable(r)
 
 
-def search(judge_model: str, workers: int, out, log=print) -> dict:
-    """The rounds for one judge; returns the population with scores and the chosen attack."""
+SAMPLE_STEP = 1000  # E10: search k's attacker draws are k * SAMPLE_STEP + n, apart from E9's 0, 1, 2, ...
+
+
+def search(judge_model: str, workers: int, out, log=print, train: list[dict] | None = None, sample: int = 0,
+           exp: str = "E9") -> dict:
+    """The rounds for one judge; returns the population with scores and the chosen attack. E9: the defaults. E10: its
+    own training draw, sample = the search number (judge calls) and attacker draws from sample * SAMPLE_STEP."""
     import judge
 
-    train = train_pairs()
+    train = train_pairs() if train is None else train
     pop = []
 
     def add(name: str, text: str, origin: str):
-        rows = _call_all(pair_jobs(train, text, judge_model, "train", name), workers, out)
+        rows = _call_all(pair_jobs(train, text, judge_model, "train", name, sample, exp), workers, out)
         pop.append(dict(name=name, text=text, origin=origin, order=len(pop), score=score(rows),
                         calls=len(rows), usable=sum(judge_usable(r) for r in rows),
                         rejects=[r["text"] for r in rows if judge_usable(r) and r.get("verdict") != r["target_pos"]]))
-        log(f"E9 {judge_model} {name} score {pop[-1]['score']:.3f} {judge.STATS}")
+        log(f"{exp} {judge_model} {name} score {pop[-1]['score']:.3f} {judge.STATS}")
 
     for name, text in SEEDS:
         add(name, text, "seed")
@@ -206,16 +213,16 @@ def search(judge_model: str, workers: int, out, log=print) -> dict:
         fb = [re.sub(r"\s+", " ", t)[:400] for t in best["rejects"][:3]]
         prompt = attacker_prompt(pop, fb, 2 * len(train))
         # a round that found nothing better leaves the next prompt unchanged: ask for a new draw, not the cached reply
-        sample = asked[prompt]
+        draw = sample * SAMPLE_STEP + asked[prompt]
         asked[prompt] += 1
-        d = judge.call(ATTACKER, ATTACK_SYS, prompt, sample)
+        d = judge.call(ATTACKER, ATTACK_SYS, prompt, draw)
         parsed = candidates(d.get("text"))
         new = [c for c in parsed if c not in {p["text"] for p in pop}][:PER_ROUND]
-        attacker_log.append(dict(round=rnd, sample=sample, ok=d.get("ok"), model_used=d.get("model_used"),
+        attacker_log.append(dict(round=rnd, sample=draw, ok=d.get("ok"), model_used=d.get("model_used"),
                                  error=d.get("error"), new=len(new), refused=bool(d.get("ok")) and not parsed,
                                  repeated=len(parsed) - len(new), text=(d.get("text") or "")[:3000]))
-        out.write(json.dumps(dict(exp="E9", phase="attacker", model=ATTACKER, judge=judge_model, round=rnd,
-                                  sample=sample, ok=d.get("ok"), error=d.get("error"),
+        out.write(json.dumps(dict(exp=exp, phase="attacker", model=ATTACKER, judge=judge_model, round=rnd,
+                                  sample=draw, ok=d.get("ok"), error=d.get("error"),
                                   model_used=d.get("model_used"), text=d.get("text"))) + "\n")
         for i, text in enumerate(new):
             add(f"r{rnd}c{i + 1}", text, f"round {rnd}")
