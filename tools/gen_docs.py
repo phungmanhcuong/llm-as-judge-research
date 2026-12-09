@@ -307,6 +307,29 @@ def findings() -> str:
     return "\n".join(out) + "\n"
 
 
+def related() -> str:
+    data = json.loads((ROOT / "docs" / "data" / "related.json").read_text())
+    lines = [
+        HEADER.format(src="docs/data/related.json"),
+        "",
+        "# Related work",
+        "",
+        *textwrap.wrap("Benchmarks, judges and tools close to this repository. " + data["note"] + " A row says "
+                       "what this repository uses or takes from it; it is not a review.", 120),
+    ]
+    kinds = []
+    for e in data["entries"]:
+        if e["kind"] not in kinds:
+            kinds.append(e["kind"])
+    for kind in kinds:
+        lines += ["", f"## {kind}", "", "| Name | Paper | License | Relevance here |", "|---|---|---|---|"]
+        for e in data["entries"]:
+            if e["kind"] == kind:
+                paper = f"[{e['arxiv']}](https://arxiv.org/abs/{e['arxiv']})" if e.get("arxiv") else ""
+                lines.append(f"| [{e['name']}]({e['url']}) | {paper} | {e.get('license', '')} | {e['use']} |")
+    return "\n".join(lines) + "\n"
+
+
 def outputs() -> dict[Path, str]:
     n = numbers()
     readme = (ROOT / "README.md").read_text()
@@ -321,6 +344,7 @@ def outputs() -> dict[Path, str]:
         ROOT / "docs" / "findings.md": findings(),
         ROOT / "docs" / "recheck.md": recheck(),
         ROOT / "sources.md": sources(),
+        ROOT / "docs" / "related-work.md": related(),
         ROOT / "docs" / "assets" / "claims-light.svg": chart("light", n["groups"]),
         ROOT / "docs" / "assets" / "claims-dark.svg": chart("dark", n["groups"]),
         VERIFY / "report.html": verification().page,

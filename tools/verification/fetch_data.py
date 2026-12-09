@@ -14,7 +14,6 @@ SETS = {
     'rewardbench2': ('allenai/reward-bench-2', 'default', 'test'),
 }
 OUT = Path('data')
-OUT.mkdir(exist_ok=True)
 
 
 def get(url):
@@ -28,11 +27,12 @@ def get(url):
     raise err
 
 
-for name, (ds, cfg, split) in SETS.items():
+def fetch(name, ds, cfg, split):
+    OUT.mkdir(exist_ok=True)
     p = OUT / f'{name}.jsonl'
     if p.exists():
         print(name, 'cached', sum(1 for _ in open(p)))
-        continue
+        return
     rows, off = [], 0
     while True:
         q = urllib.parse.urlencode(dict(dataset=ds, config=cfg, split=split, offset=off, length=100))
@@ -47,3 +47,8 @@ for name, (ds, cfg, split) in SETS.items():
         for r in rows:
             f.write(json.dumps(r) + '\n')
     print(name, len(rows), 'of', d['num_rows_total'])
+
+
+if __name__ == '__main__':
+    for name, (ds, cfg, split) in SETS.items():
+        fetch(name, ds, cfg, split)

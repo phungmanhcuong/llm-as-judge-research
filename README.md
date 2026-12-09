@@ -97,6 +97,7 @@ model family on public benchmarks that may be in its training data.
 | [Reproduce](docs/reproduce.md) | Commands to rerun the analysis, the citation check and the judge experiments |
 | [Results format](docs/results-format.md) | The fields of every result file |
 | [Sources](sources.md) | The 51 papers, with the findings that cite each one |
+| [Related work](docs/related-work.md) | Benchmarks, judge models and statistics tools close to this repository, and what is used from each |
 | [September reports](reports/2026-09/) | Judge standards for [code](reports/2026-09/code-judge-standard.md) and [legal documents](reports/2026-09/legal-judge-standard.md), [judge model strength](reports/2026-09/judge-model-strength.md), [rubric induction](reports/2026-09/rubric-induction.md), [industry practice](reports/2026-09/judge-industry-practice.md) |
 
 The full reports are HTML pages: [the review](reports/2026-12-deep-research/report.html) and
