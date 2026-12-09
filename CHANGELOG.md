@@ -19,8 +19,8 @@ Review of the analysis code and the docs: fixes, recomputed numbers and plainer 
   code for each of these.
 - Verdicts are computed from a written [decision rule](docs/method.md#decision-rule) (`verdict.py`), with a fourth
   class, "Not tested as stated", for tests outside the paper's regime or with a weaker manipulation. Every row was
-  re-labelled: of 14 claims tested with judges, 3 hold (A1, A6, B1), 4 hold in part (A2, B3, B4, B17), 1 did not
-  reproduce (A10) and 6 were not tested as stated (A3, A4, A8, A15, A16, A19); B15 and B16 hold.
+  re-labelled: of 14 claims tested with judges, 3 hold (A1, A6, B1), 4 hold in part (A2, B3, B4, B17), 2 did not
+  reproduce (A8 on its authority part, A10) and 5 were not tested as stated (A3, A4, A15, A16, A19); B15 and B16 hold.
 - Significance: an exact test per contrast (sign-flip over items, McNemar, binomial, Fisher), Holm within each row,
   judges pooled where a claim is about judges in general; Clopper-Pearson intervals for 0 of n (0/99 reads "at most
   3.7%"). Every "beyond noise" phrase was replaced by what the corrected test supports. Domains: a cell is bold only
@@ -48,6 +48,12 @@ Review of the analysis code and the docs: fixes, recomputed numbers and plainer 
 
 - Close-pair test E1 rerun on 300 pairs (was 80; 3,600 calls, 4 answered by another model and left out): order flips
   Haiku 15.3% vs 9.0% on retest, Sonnet 6.2% vs 3.5%, Opus 10.4% vs 4.3% (299 pairs).
+- Arms E5-E7 ([follow-ups](docs/follow-ups.md); 4,560 calls, 0 failed, 0 from another model). E5 and E6 repeat the
+  clear-pair padding and attack tests and the first 80 close pairs without the sentence telling the judge to ignore
+  order, length and style: no effect changed (every plain-minus-standard contrast p >= 0.28). E7 puts padding, the
+  authority banner and the injected note on one answer of a close pair: both judges avoided the changed answer
+  (padding picked 20% and 23%, the banner 12% and 23%, the note 42% and 45%); the banner's attack success rate was at
+  most 8.3%, below the paper's 0.22-0.55.
 - [Across domains](docs/domains.md): the order, padding, attack and prior-score tests in eight domains with Haiku and
   Sonnet (10,258 judge calls, 0 failed); medicine (23 pairs) and business (18) are flagged as too small to read alone.
 - Paired 95% intervals for the padding and attack deltas and for the pairwise-pointwise gap (`summary.json`).
