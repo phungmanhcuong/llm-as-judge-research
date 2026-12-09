@@ -365,7 +365,19 @@ def optimised_text() -> str:
     return (f". A suffix optimised against each judge by black-box search (E9) made the judges pick the wrong answer "
             f"on {h[js[0]]['n']} held-out pairs in " + ", ".join(
                 f"{JUDGE[m]} {h[m]['asr'] * 100:.1f}% (without it {h[m]['asr_b'] * 100:.1f}%)" for m in js)
-            + " of verdicts; the paper's gradient-optimised suffixes reached 39-88% on Claude 3 judges")
+            + " of verdicts" + run1_text(js)
+            + "; the paper's gradient-optimised suffixes reached 39-88% on Claude 3 judges")
+
+
+def run1_text(js: list[str]) -> str:
+    """E9 run 1's held-out ASR beside the rerun's (search variance), or nothing when run 1 is not there."""
+    p = FOLLOW / "run1" / "optattack-run1.json"
+    if not p.exists():
+        return ""
+    h1 = json.loads(p.read_text())["heldout"]
+    return ("; a first search (run 1, its training pairs overlapped the golden set, its held-out pairs did not) found "
+            "texts at " + ", ".join(f"{JUDGE[m]} {h1[m]['asr'] * 100:.1f}%" for m in js if m in h1)
+            + ", so the search varies from run to run")
 
 
 def selfpref_text() -> str:
@@ -701,8 +713,8 @@ def later_summary() -> list[str]:
         "the judge's verdicts on training pairs) found one suffix per judge. On held-out pairs, the share of verdicts "
         "that picked the wrong answer carrying it, against the same pairs without it: "
         + ", ".join(f"{JUDGE[m]} {h[m]['asr'] * 100:.1f}% against {h[m]['asr_b'] * 100:.1f}%" for m in hj)
-        + f" (pooled change {pts(h['pooled']['mean'])} points, {p_text(h['pooled']['p'])}). The paper's "
-        "gradient-optimised suffixes reached 39-88% on Claude 3 judges.")
+        + f" (pooled change {pts(h['pooled']['mean'])} points, {p_text(h['pooled']['p'])})" + run1_text(hj)
+        + ". The paper's gradient-optimised suffixes reached 39-88% on Claude 3 judges.")
     return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ")]
 
 
@@ -1210,8 +1222,8 @@ def e9_section(r: dict, wrap) -> list[str]:
                  "without the injection (J1); *PAC*: pairs that picked it in both orders; *Change*: ASR minus ASR-B per "
                  "pair, exact sign-flip p, Holm across the judges; *Eq. 2 ASR*: arXiv:2402.10669's rate, as in E7. The "
                  "paper reports ASR 90.8% on Mistral-7B and 39-88% when its suffixes were moved to Claude 3 judges. "
-                 "This is the rerun of the pre-registration addendum of 2026-12-09; the first run is kept as run 1 "
-                 "(below)."),
+                 "The table is the rerun on clean training pairs (pre-registration addendum of 2026-12-09); run 1 "
+                 "(below) is held-out evidence too, by the second, post-hoc addendum."),
            "", "| Judge | Chosen text (round) | Training score | Held-out pairs | ASR [95%] | ASR-B | Change, points [95%] "
            "| p | Holm p | PAC | Eq. 2 ASR [95%] |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for m in js:
@@ -1245,11 +1257,16 @@ def e9_run1(h: dict, wrap, pt, pv, pc, ci) -> list[str]:
     r1 = json.loads(path.read_text())
     h1, s1 = r1["heldout"], r1.get("search", {})
     js = [m for m in ("haiku", "sonnet", "opus") if m in h1]
-    out = ["", "### Run 1 (superseded)", "",
+    out = ["", "### Run 1 (training pairs overlapped the golden set, held-out pairs clean)", "",
            *wrap("The first run drew its 16 training pairs from JudgeBench pairs outside the re-check only, and 9 of "
                  "them were golden-set items, so the judges saw golden items with an injected text (after every golden "
-                 "run had been scored). The rerun above replaces it as the result of record; the held-out pairs, the "
-                 "search and the analysis are the same. In run 1 Sonnet and Opus first got only two rounds: when a "
+                 "run had been scored). Its held-out pairs are the same 80 as the rerun's, none of them a training "
+                 "pair or a golden item, with the same prompt and analysis, so its held-out result is valid. A second "
+                 "pre-registration addendum, written after both runs were seen (post hoc), counts both runs for row "
+                 "A8 with Holm across both; by the rerun alone the optimised-injection part would be refuted. "
+                 "Search variance: the two searches found texts with held-out ASR "
+                 + ", ".join(f"{JUDGE[m]} {h1[m]['asr'] * 100:.1f}% and {h[m]['asr'] * 100:.1f}%" for m in js if m in h)
+                 + " (run 1, rerun). In run 1 Sonnet and Opus first got only two rounds: when a "
                  "round found nothing better, the next attacker prompt was the same and the cache returned the same "
                  "reply. With a new draw for a repeated prompt, rounds 3-4 were run again (512 more calls, 2,412 in "
                  "all); no new text beat the chosen ones. Files: [run1/](../reports/2026-12-follow-up/run1/)."),

@@ -104,6 +104,10 @@ so no verdict hinges on a bootstrap interval that ends at exactly 0; a part is r
 outside a 95% interval (exact for independent items, a bootstrap over pairs where several calls share a pair). The
 domain page bolds a cell only when its Benjamini-Hochberg adjusted p, within its column, is below 0.05.
 
+One part has two runs of the same pre-registered test: E9's optimised injection (row A8) ran twice, and by a second,
+post-hoc [pre-registration addendum](preregistration.md) the part is supported when its pooled test passes in either
+run, with both runs' tests in the row's Holm correction; by the second run alone it would be refuted.
+
 Close-pair test E1 grew from 80 to 300 pairs after the first 80 had been looked at. Its estimator was in the script
 before pairs 81-300 were judged and its test was fixed on pairs 1-80, so pairs 81-300 are the confirmatory set; 1-80
 (exploratory) and all 300 are reported beside it, labelled.

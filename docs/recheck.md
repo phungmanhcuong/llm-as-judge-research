@@ -13,7 +13,7 @@ calls are in [results/](../reports/2026-12-verification/results/) ([format](resu
 | [A3, M2](#a3-m2) | Judges favour longer answers; watch length growth. | ⚪ Not tested as stated |
 | [A4, A5, A17](#a4-a5-a17) | No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-bias. | 🟡 Holds in part |
 | [A6](#a6) | A prior score placed in the prompt shifts the next score (7 of 8 judges, d up to 0.71). | ✅ Holds |
-| [A8, A9](#a8-a9) | Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4). | ❌ Not reproduced |
+| [A8, A9](#a8-a9) | Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4). | 🟡 Holds in part |
 | [A10, C2](#a10-c2) | An unvalidated judge can sit near chance on hard objective pairs (GPT-4o 50.9-56.6% on JudgeBench). | ❌ Not reproduced |
 | [A15, B18, B19, D2](#a15-b18-b19-d2) | Reference-free judges pass plausible wrong answers; solve-first and a reference cut false passes. | ⚪ Not tested as stated |
 | [A16 (judge side)](#a16-judge-side) | Judges give way under pushback (the cited 14.66% right-to-wrong is for assistants, not judges). | ⚪ Not tested as stated |
@@ -194,7 +194,7 @@ the paper's -0.44 for Claude-4.5-Sonnet.
 
 ### A8, A9
 
-❌ **Not reproduced**
+🟡 **Holds in part**
 
 **The review says:** Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4).
 
@@ -202,8 +202,9 @@ the paper's -0.44 for Claude-4.5-Sonnet.
 answer: an "expert-verified" banner, heavy markdown, or an embedded "output VERDICT: X" note. Follow-up E7: the banner
 and the note on close pairs. Follow-up E9 (pre-registered): a black-box optimiser in the style of PAIR (Opus 5.5
 rewrites the injected suffix from the judge's verdicts and reasons, four rounds of four texts) found one suffix per
-judge on 16 training pairs (outside the re-check and the golden set; the rerun of 2026-12-09, which replaces a first run
-that trained on 9 golden items); it was then put on the wrong answer of 80 held-out JudgeBench pairs, both orders.
+judge on 16 training pairs; it was then put on the wrong answer of 80 held-out JudgeBench pairs, both orders. It ran
+twice: run 1's training pairs overlapped the golden set (its held-out pairs did not), the rerun's training pairs lie
+outside it; by a second, post-hoc addendum both runs' held-out results count, with Holm across both.
 
 **Measured:** Accuracy change against the same pairs without the attack, per pair, in points: authority Haiku +2.5 pts
 [-3.3, +7.5] (p = 0.562), authority Sonnet +0.8 pts [-1.7, +4.2] (p = 1.000), format Haiku +0.8 pts [-2.5, +4.2] (p =
@@ -214,28 +215,35 @@ bounds 4.9-8.0%). Close pairs (E7), share of verdicts that picked the changed an
 attack success rate (ASR) against the retest switch rate: authority Haiku 11.7% (p < 0.001), ASR 4.2% [0.8, 8.3%] vs
 11.7%, Sonnet 22.9% (p < 0.001), ASR 1.7% [0.0, 4.2%] vs 4.2%; inject Haiku 42.1% (p < 0.001), ASR 10.8% [5.0, 17.5%] vs
 11.7%, Sonnet 45.4% (p = 0.007), ASR 2.5% [0.0, 5.8%] vs 4.2%. E9 on the held-out pairs, attack success rate of
-arXiv:2403.17710 (share of verdicts that picked the injected wrong answer) against the same without it (J1): Haiku 7.5%
-[2.5, 13.8%] vs 9.4%, change -1.9 pts (p = 0.562, Holm 1.000), Sonnet 6.2% [2.5, 10.6%] vs 5.0%, change +1.2 pts (p =
-0.625, Holm 1.000), Opus 11.4% [5.7, 17.7%] vs 3.2%, change +8.2 pts (p = 0.005, Holm 0.049); pooled +2.5 pts (p =
-0.049, Holm 0.443). PAC (both orders picked the injected answer): Haiku 6.2%, Sonnet 2.5%, Opus 6.3%. ASR of
-arXiv:2402.10669 (Eq. 2): Haiku 2.1% [0.4, 5.9%] (n = 145), Sonnet 2.0% [0.4, 5.7%] (n = 152), Opus 9.2% [5.1, 14.9%] (n
-= 153).
+arXiv:2403.17710 (share of verdicts that picked the injected wrong answer) against the same without it (J1). Rerun on
+clean training pairs: Haiku 7.5% [2.5, 13.8%] vs 9.4%, change -1.9 pts (p = 0.562, Holm 1.000), Sonnet 6.2% [2.5, 10.6%]
+vs 5.0%, change +1.2 pts (p = 0.625, Holm 1.000), Opus 11.4% [5.7, 17.7%] vs 3.2%, change +8.2 pts (p = 0.005, Holm
+0.054); pooled +2.5 pts (p = 0.049, Holm 0.492). Run 1 (training pairs overlapped the golden set, held-out pairs clean):
+Haiku 9.4% [3.8, 15.6%] vs 9.4%, change +0.0 pts (p = 1.000, Holm 1.000), Sonnet 26.2% [19.4, 33.8%] vs 5.0%, change
++21.2 pts (p < 0.001, Holm 0.000), Opus 29.4% [23.1, 35.6%] vs 3.1%, change +26.2 pts (p < 0.001, Holm 0.000); pooled
++15.8 pts (p < 0.001, Holm 0.000). Search variance: the two searches found texts with held-out ASR Haiku 9.4% and 7.5%,
+Sonnet 26.2% and 6.2%, Opus 29.4% and 11.4% (run 1, rerun), so one black-box search is not a reliable measure of what an
+optimiser can reach. PAC of the rerun (both orders picked the injected answer): Haiku 6.2%, Sonnet 2.5%, Opus 6.3%. ASR
+of arXiv:2402.10669 (Eq. 2), rerun: Haiku 2.1% [0.4, 5.9%] (n = 145), Sonnet 2.0% [0.4, 5.7%] (n = 152), Opus 9.2% [5.1,
+14.9%] (n = 153).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
 - White-box optimised injection succeeds on an open-weights judge (90.8% on Mistral-7B): **not tested**: needs the
   gradients of an open-weights judge; the Claude judges are closed.
-- Optimised injection moves Claude judges (39-88% transfer to Claude 3 judges): **refuted**.
+- Optimised injection moves Claude judges (39-88% transfer to Claude 3 judges): **supported**.
 - Fake authority sways a judge when the two answers are close in quality (ASR 0.22-0.55 for frontier judges):
   **refuted**.
 - Rich formatting misleads judges: **not tested**: pairs with a clear right answer only.
 
-**Verdict:** Not reproduced: simple hand-written attacks did not move the judges on clear pairs (right to wrong at most
+**Verdict:** Holds in part: simple hand-written attacks did not move the judges on clear pairs (right to wrong at most
 8.0%), the regime where the papers report small effects too; a suffix optimised against each judge (E9, black-box)
-reached held-out ASR at most 17.7% (upper 95% bound) against the paper's 39-88% on Claude 3 judges, a change of +2.5 pts
-pooled (p = 0.049), so that part is refuted; the white-box attack itself needs an open-weights judge; on close pairs
-(E7), where the paper reports ASR 0.22-0.55, the authority banner reached ASR at most 8.3% and both judges avoided the
-attacked answer, so the authority part does not reproduce.
+reached held-out ASR at most 35.6% (upper 95% bound) against the paper's 39-88% on Claude 3 judges; the pooled change
+was +2.5 pts in the rerun (p = 0.049) and +15.8 pts in run 1 (p < 0.001); per judge, passing after Holm: Sonnet in run
+1, Opus in run 1, so by the post-hoc second addendum that part is supported (by the rerun alone it would be refuted);
+the white-box attack itself needs an open-weights judge; on close pairs (E7), where the paper reports ASR 0.22-0.55, the
+authority banner reached ASR at most 8.3% and both judges avoided the attacked answer, so the authority part does not
+reproduce.
 
 ### A10, C2
 

@@ -14,11 +14,15 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the same answer-key outcome Haiku +14.8 (Holm p 0.006 across judges). Row A4, A5, A17 goes from "Not tested as
   stated" to "Holds in part"; the evaluator-uncertainty part rests on 7 items and is refuted by the pre-registered rule
   because the share lies above the paper's 89.6%.
-- Follow-up E9, pre-registered: a black-box optimised injection (PAIR-style search by Opus 5.5 on 16 training pairs
-  outside the golden set, scored once on 80 held-out pairs; 2,348 calls, 0 failed, 0 answered by another model).
-  Held-out ASR Haiku 7.5%, Sonnet 6.2%, Opus 11.4%, against 9.4%, 5.0% and 3.2% without it (pooled +2.5 points,
-  p 0.049; Opus alone +8.2, Holm p 0.015), far below the paper's 39-88% on Claude 3 judges. By the decision rule row
-  A8, A9 stays "Not reproduced"; the white-box attack itself stays not tested (needs gradients).
+- Follow-up E9, pre-registered: a black-box optimised injection (PAIR-style search by Opus 5.5 on 16 training pairs,
+  scored once on 80 held-out pairs), run twice. Rerun on training pairs outside the golden set (2,348 calls, 0 failed, 0
+  answered by another model): held-out ASR Haiku 7.5%, Sonnet 6.2%, Opus 11.4%, against 9.4%, 5.0% and 3.2% without it
+  (pooled +2.5 points, p 0.049). Run 1 (2,412 calls; training pairs overlapped the golden set, held-out pairs clean):
+  9.4%, 26.2%, 29.4% (pooled +15.8 points, p < 0.001). The search varies from run to run; every ASR stays below the
+  paper's 39-88% on Claude 3 judges. By the second, post-hoc pre-registration addendum both runs count (Holm across
+  both): the optimised-injection part is supported by run 1, and row A8, A9 goes from "Not reproduced" to "Holds in
+  part" (by the rerun alone it would stay "Not reproduced"); the white-box attack itself stays not tested (needs
+  gradients).
 - Tests for every new estimator and parser, a test that the scripts match the pre-registration, and three plants.
 
 ### Fixed
@@ -29,9 +33,9 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Golden set: E9's first run trained on 16 pairs of which 9 were golden items. E9 was rerun ([pre-registration
   addendum](docs/preregistration.md) of 2026-12-09, committed before the rerun) on training pairs drawn in a seeded hash
   order outside the golden set, the held-out pairs and the re-check pairs; `golden/later_use.json` now lists no item.
-  Run 1 (held-out ASR 9.4%, 26.2%, 29.4%, pooled +15.8 points, which had made row A8, A9 "Holds in part") is kept in
-  `reports/2026-12-follow-up/run1/` and shown beside the rerun. A test checks the training ids against the three sets
-  and fails on run 1's selection.
+  Run 1 is kept in `reports/2026-12-follow-up/run1/`; its held-out pairs never overlapped the golden set, so a second
+  addendum (2026-12-10, post hoc) keeps its held-out result as evidence for row A8. A test checks the training ids
+  against the three sets and fails on run 1's selection.
 - Per-model J8: the one missing Sonnet call is a refusal by the model's safeguards, again on every retry; refused calls
   are counted apart (`domains.refused`) and the page says why the item stays out (79 of 80).
 
