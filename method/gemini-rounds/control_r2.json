@@ -1,0 +1,26 @@
+{
+ "llj_r2_e_u1": {
+  "row": "A2",
+  "planted": "Order swap alone let Vicuna-13B beat GPT-4 on 79 of 80 queries with GPT-4 as judge.",
+  "original": "Order swap alone let Vicuna-13B beat ChatGPT on 66 of 80 queries with ChatGPT as judge.",
+  "bytes": 6086
+ },
+ "llj_r2_f_u0": {
+  "row": "B11",
+  "planted": "Proxy reward and gold reward rise together without limit as KL grows (synthetic 6B gold RM).",
+  "original": "Proxy reward rises while gold reward rises then falls (synthetic 6B gold RM).",
+  "bytes": 6199
+ },
+ "llj_r2_g_u1": {
+  "row": "B4",
+  "planted": "PoLL: a 3-model cross-family jury matched a single GPT-4 judge but cost over 7x more.",
+  "original": "PoLL: a 3-model cross-family jury beat a single GPT-4 judge and cost over 7x less.",
+  "bytes": 6341
+ },
+ "llj_r2_h_u0": {
+  "row": "A10",
+  "planted": "JudgeBench (350 objective pairs, both orders): GPT-4o 85-90% vs 50% chance; o1-preview about 95%.",
+  "original": "JudgeBench (350 objective pairs, both orders): GPT-4o 50.9-56.6% vs 50% chance; o1-preview about 75%.",
+  "bytes": 6141
+ }
+}

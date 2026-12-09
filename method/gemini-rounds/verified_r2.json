@@ -1,0 +1,262 @@
+[
+ {
+  "id": "2306.05685",
+  "claim": "A1 table values: human-human 67/82? G4-single 59/60? majority 90",
+  "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+  "title_ok": true,
+  "nums": {
+   "67%": "pdf",
+   "82%": "pdf",
+   "59%": "pdf",
+   "60%": "pdf",
+   "90%": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2402.10669",
+  "claim": "A9: 50% ASR on GPT-4 or Claude-2",
+  "title": "Humans or LLMs as the Judge? A Study on Judgement Biases",
+  "title_ok": true,
+  "nums": {
+   "Claude-2": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2604.13717",
+  "claim": "B3: 85.8 is Haiku 4.5 or GPT-5.4 mini",
+  "title": "On Cost-Effective LLM-as-a-Judge Improvement Techniques",
+  "title_ok": true,
+  "nums": {
+   "84.8": "pdf",
+   "GPT-5.4 mini": "pdf",
+   "Haiku 4.5": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2601.03630",
+  "claim": "A11: R1 below V3 on JudgeBench 80.48 vs 84.19",
+  "title": "Reasoning Model Is Superior LLM-Judge, Yet Suffers from Biases",
+  "title_ok": true,
+  "nums": {
+   "80.48": "pdf",
+   "84.19": "pdf",
+   "79.00": "pdf",
+   "76.49": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2608.25869",
+  "claim": "A6: 7 of 8 judges; d 0.71; blocks 48% of corrections",
+  "title": "Anchoring Bias in LLM-as-a-Judge Systems: Prior Scores Compromise Evaluation Independence",
+  "title_ok": true,
+  "nums": {
+   "7 of 8": "MISSING",
+   "0.71": "abstract",
+   "48%": "abstract"
+  },
+  "status": "NUMBER-MISSING"
+ },
+ {
+  "id": "2507.01352",
+  "claim": "B7: 8B 80.0 JudgeBench, 40M 83.4",
+  "title": "Skywork-Reward-V2: Scaling Preference Data Curation via Human-AI Synergy",
+  "title_ok": true,
+  "nums": {
+   "80.0": "pdf",
+   "83.4": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2605.12474",
+  "claim": "rubric RL hacking; 90.2% presence vs 8.6% absence criteria",
+  "title": "Reward Hacking in Rubric-Based Reinforcement Learning",
+  "title_ok": true,
+  "nums": {
+   "90.2%": "pdf",
+   "8.6%": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2612.11523",
+  "claim": "majority panels trail a single judge",
+  "title": "When Majority Vote Hurts: LLM-Judge Panels Can Trail a Single Judge under Frozen Evaluation Protocols",
+  "title_ok": true,
+  "nums": {
+   "0.084": "abstract",
+   "0.110": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2610.35328",
+  "claim": "constrained decoding not inherently harmful",
+  "title": "Constrained Decoding: Harmful or Beneficial? Revisiting Its Impact on LLM Performance",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2610.00369",
+  "claim": "no own-model premium +0.019 p=0.14",
+  "title": "A Shared Taste for Model-Written Text: The Generator-by-Selector Matrices of \"AI-AI Bias\" Show No Detectable Own-Model Premium",
+  "title_ok": true,
+  "nums": {
+   "0.019": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2611.20608",
+  "claim": "judge version drift: accept rates move 43-79 pp",
+  "title": "Same Papers, Different Verdicts: Tracing Version Drift in LLM Peer Review",
+  "title_ok": true,
+  "nums": {
+   "52": "abstract",
+   "79": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2610.32986",
+  "claim": "version shift collapses 93% of scores to one value",
+  "title": "LLM-as-a-Judge Version Shift: The Instrument Changed, Not the Standard",
+  "title_ok": true,
+  "nums": {
+   "93%": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2502.08177",
+  "claim": "sycophancy flips 58.19%, regressive 14.66%",
+  "title": "SycEval: Evaluating LLM Sycophancy",
+  "title_ok": true,
+  "nums": {
+   "58.19%": "abstract",
+   "14.66%": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2409.12917",
+  "claim": "SCoRe RL self-correction +12.2%",
+  "title": "Training Language Models to Self-Correct via Reinforcement Learning",
+  "title_ok": true,
+  "nums": {
+   "12.2%": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2506.01937",
+  "claim": "RewardBench 2: models drop ~20 points vs v1",
+  "title": "RewardBench 2: Advancing Reward Model Evaluation",
+  "title_ok": true,
+  "nums": {
+   "20": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2607.05904",
+  "claim": "commit-first cut FPR 0.719 -> 0.012",
+  "title": "More Convincing, Not More Correct: Self-Play Reward Hacking of Reference-Free LLM Judges",
+  "title_ok": true,
+  "nums": {
+   "0.719": "abstract",
+   "0.012": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2610.17895",
+  "claim": "interactive execution judging",
+  "title": "Interaction-as-a-Judge",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2603.04738",
+  "claim": "instruction-following judge benchmark",
+  "title": "IF-RewardBench: Benchmarking Judge Models for Instruction-Following Evaluation",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2606.01629",
+  "claim": "long-form judge benchmark",
+  "title": "Benchmarking LLM-as-a-Judge for Long-Form Output Evaluation",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2507.16587",
+  "claim": "LLM judges misjudge code correctness",
+  "title": "On the Effectiveness of LLM-as-a-judge for Code Generation and Summarization",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2612.01019",
+  "claim": "FineCR code review judge",
+  "title": "FineCR: A Fine-Grained Benchmark for Evaluating LLMs on Raising Code Review and its Resolution",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2505.14268",
+  "claim": "RL thinking judge",
+  "title": "Think-J: Learning to Think for Generative LLM-as-a-Judge",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2505.02387",
+  "claim": "reasoning reward models",
+  "title": "RM-R1: Reward Modeling as Reasoning",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2504.08942",
+  "claim": "1,302 trajectories, 89.3% human agreement",
+  "title": "AgentRewardBench: Evaluating Automatic Evaluations of Web Agent Trajectories",
+  "title_ok": true,
+  "nums": {
+   "89.3": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2410.10934",
+  "claim": "agent judge 118 min vs 11 min",
+  "title": "Agent-as-a-Judge: Evaluate Agents with Agents",
+  "title_ok": true,
+  "nums": {
+   "118.43": "pdf",
+   "10.99": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2406.07791",
+  "claim": "systematic position bias across 12 judges",
+  "title": "Judging the Judges: A Systematic Study of Position Bias in LLM-as-a-Judge",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ }
+]

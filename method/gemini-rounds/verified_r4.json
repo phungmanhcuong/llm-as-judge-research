@@ -1,0 +1,86 @@
+[
+ {
+  "id": "2503.05061",
+  "claim": "self-generated references collapse GPT-4o kappa 0.78 -> 0.14 on open-ended grading",
+  "title": "No Free Labels: Limitations of LLM-as-a-Judge Without Human Grounding",
+  "title_ok": true,
+  "nums": {
+   "0.78": "pdf",
+   "0.14": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2602.16802",
+  "claim": "verified human/oracle references improve non-verifiable judging",
+  "title": "References Improve LLM Alignment in Non-Verifiable Domains",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2611.29549",
+  "claim": "CompareDR: pointwise 37.8 macro-F1 vs hybrid pairwise 64.2 on controlled revisions of research reports",
+  "title": "CompareDR: Benchmarking Deep Research Reports from Individual Quality to Comparative Merit",
+  "title_ok": true,
+  "nums": {
+   "37.8": "pdf",
+   "64.2": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2510.18941",
+  "claim": "ProfBench expert-rubric judging of professional reports",
+  "title": "ProfBench: Multi-Domain Rubrics requiring Professional Knowledge to Answer and Judge",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2612.02313",
+  "claim": "sequential refinement trails equal-budget parallel sampling on hard coding tasks",
+  "title": "When Does Feedback Help? Evaluating Feedback for Iterative Refinement in Coding Agents",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2605.12280",
+  "claim": "multi-pass audits surface new defects in rounds 7-8",
+  "title": "Iterative Audit Convergence in LLM-Managed Multi-Agent Systems: A Case Study in Prompt-Engineering Quality Assurance",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2609.37145",
+  "claim": "cited quote must entail verdict",
+  "title": "From Judgment Quality to Downstream Utility: Rethinking LLM-as-a-Judge for Open-Ended Tasks",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2606.01629",
+  "claim": "LongJudgeBench covers deep research reports",
+  "title": "Benchmarking LLM-as-a-Judge for Long-Form Output Evaluation",
+  "title_ok": true,
+  "nums": {
+   "deep research": "pdf",
+   "DeepResearch": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2605.12474",
+  "claim": "rubric hacking adds length",
+  "title": "Reward Hacking in Rubric-Based Reinforcement Learning",
+  "title_ok": true,
+  "nums": {
+   "length": "pdf",
+   "verbos": "pdf"
+  },
+  "status": "OK"
+ }
+]

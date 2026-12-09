@@ -1,0 +1,11 @@
+[
+{"id":"2503.05061","title":"","nums":["0.78","0.14"],"claim":"self-generated references collapse GPT-4o kappa 0.78 -> 0.14 on open-ended grading"},
+{"id":"2602.16802","title":"","nums":[],"claim":"verified human/oracle references improve non-verifiable judging"},
+{"id":"2611.29549","title":"","nums":["37.8","64.2"],"claim":"CompareDR: pointwise 37.8 macro-F1 vs hybrid pairwise 64.2 on controlled revisions of research reports"},
+{"id":"2510.18941","title":"ProfBench","nums":[],"claim":"ProfBench expert-rubric judging of professional reports"},
+{"id":"2612.02313","title":"","nums":[],"claim":"sequential refinement trails equal-budget parallel sampling on hard coding tasks"},
+{"id":"2605.12280","title":"","nums":[],"claim":"multi-pass audits surface new defects in rounds 7-8"},
+{"id":"2609.37145","title":"","nums":[],"claim":"cited quote must entail verdict"},
+{"id":"2606.01629","title":"Long-Form","nums":["deep research","DeepResearch"],"claim":"LongJudgeBench covers deep research reports"},
+{"id":"2605.12474","title":"Rubric","nums":["length","verbos"],"claim":"rubric hacking adds length"}
+]

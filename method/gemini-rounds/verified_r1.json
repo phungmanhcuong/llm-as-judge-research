@@ -1,0 +1,322 @@
+[
+ {
+  "id": "2306.05685",
+  "claim": "Zheng: S2 85% vs 81% human; S1 66% vs 63%",
+  "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+  "title_ok": true,
+  "nums": {
+   "66%": "pdf",
+   "63%": "pdf",
+   "85%": "pdf",
+   "81%": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2305.17926",
+  "claim": "Wang: order flips Vicuna 66/80",
+  "title": "Large Language Models are not Fair Evaluators",
+  "title_ok": true,
+  "nums": {
+   "66 over 80": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2404.04475",
+  "claim": "LC AlpacaEval: Spearman with Arena 0.94 -> 0.98",
+  "title": "Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators",
+  "title_ok": true,
+  "nums": {
+   "0.94": "abstract",
+   "0.98": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2601.22548",
+  "claim": "Roytburg ICML 2026: ~90% of apparent self-preference = evaluator uncertainty",
+  "title": "Are LLM Evaluators Really Narcissists? Sanity Checking Self-Preference Evaluations",
+  "title_ok": true,
+  "nums": {
+   "90%": "MISSING"
+  },
+  "status": "NUMBER-MISSING"
+ },
+ {
+  "id": "2608.18091",
+  "claim": "self/other labels bidirectional bias; blind self-preference vanishes when quality controlled",
+  "title": "Self- and Other-Labels Induce Bidirectional Bias in LLM Judges",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2608.25869",
+  "claim": "prior-score anchoring, 8 judges, 185,271 gradings",
+  "title": "Anchoring Bias in LLM-as-a-Judge Systems: Prior Scores Compromise Evaluation Independence",
+  "title_ok": true,
+  "nums": {
+   "185,271": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2410.07137",
+  "claim": "null model 86.5% LC win rate AlpacaEval 2.0",
+  "title": "Cheating Automatic LLM Benchmarks: Null Models Achieve High Win Rates",
+  "title_ok": true,
+  "nums": {
+   "86.5%": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2403.17710",
+  "claim": "JudgeDeceiver 90.8% ASR",
+  "title": "Optimization-based Prompt Injection Attack to LLM-as-a-Judge",
+  "title_ok": true,
+  "nums": {
+   "90.8": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2601.03630",
+  "claim": "reasoning judges better on accuracy but worse on superficial-quality bias (-16.25pp R1 vs V3)",
+  "title": "Reasoning Model Is Superior LLM-Judge, Yet Suffers from Biases",
+  "title_ok": true,
+  "nums": {
+   "16.25": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2504.14716",
+  "claim": "pairwise flips 35% vs pointwise 9% under distractors",
+  "title": "Pairwise or Pointwise? Evaluating Feedback Protocols for Bias in LLM-Based Evaluation",
+  "title_ok": true,
+  "nums": {
+   "35%": "abstract",
+   "9%": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2403.18771",
+  "claim": "checklists +0.45 inter-evaluator agreement",
+  "title": "CheckEval: A reliable LLM-as-a-Judge framework for evaluating text generation using checklists",
+  "title_ok": true,
+  "nums": {
+   "0.45": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2507.17746",
+  "claim": "RaR up to +31% HealthBench",
+  "title": "Rubrics as Rewards: Reinforcement Learning Beyond Verifiable Domains",
+  "title_ok": true,
+  "nums": {
+   "31%": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2604.13717",
+  "claim": "criteria injection + ensembling 85.8% RewardBench 2",
+  "title": "On Cost-Effective LLM-as-a-Judge Improvement Techniques",
+  "title_ok": true,
+  "nums": {
+   "85.8%": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2408.02442",
+  "claim": "format restrictions (JSON) degrade reasoning",
+  "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2610.12083",
+  "claim": "Kumar 2026 JSON/XML x verdict-first/CoT across 6 judges",
+  "title": "All Verdicts are Not Equal: Rethinking LLM Judge Reliability",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2507.01352",
+  "claim": "Skywork-Reward-V2-Llama-3.1-8B-40M 83.4 on JudgeBench",
+  "title": "Skywork-Reward-V2: Scaling Preference Data Curation via Human-AI Synergy",
+  "title_ok": true,
+  "nums": {
+   "83.4": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2505.10320",
+  "claim": "J1-Qwen-32B 93.6 RewardBench",
+  "title": "J1: Incentivizing Thinking in LLM-as-a-Judge via Reinforcement Learning",
+  "title_ok": true,
+  "nums": {
+   "93.6": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2607.05904",
+  "claim": "self-play vs reference-free judge: judge-truth gap 0.74",
+  "title": "More Convincing, Not More Correct: Self-Play Reward Hacking of Reference-Free LLM Judges",
+  "title_ok": true,
+  "nums": {
+   "0.74": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2608.17776",
+  "claim": "Kenton 2026: debate training reduces reward hacking in RLAIF",
+  "title": "Debate Training Reduces Reward Hacking in RLAIF",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2409.12822",
+  "claim": "U-Sophistry: human false positive +24.1pp",
+  "title": "Language Models Learn to Mislead Humans via RLHF",
+  "title_ok": true,
+  "nums": {
+   "24.1": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2310.01798",
+  "claim": "intrinsic self-correction degrades reasoning",
+  "title": "Large Language Models Cannot Self-Correct Reasoning Yet",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2509.05396",
+  "claim": "debate can degrade accuracy",
+  "title": "Talk Isn't Always Cheap: Understanding Failure Modes in Multi-Agent Debate",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2410.10934",
+  "claim": "agent judge ~90% agreement vs ~70% LLM judge on DevAI",
+  "title": "Agent-as-a-Judge: Evaluate Agents with Agents",
+  "title_ok": true,
+  "nums": {
+   "90%": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2606.00093",
+  "claim": "Rao & Callison-Burch 2026 what agreement metrics to report",
+  "title": "Agreement Metrics for LLM-as-Judge Evaluation: What to Report and Why",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2511.21140",
+  "claim": "Lee et al. ICML 2026 bias-correct judge pass rates by sensitivity/specificity",
+  "title": "How to Correctly Report LLM-as-a-Judge Evaluations",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2501.10970",
+  "claim": "alt-test: statistically justify replacing humans",
+  "title": "The Alternative Annotator Test for LLM-as-a-Judge: How to Statistically Justify Replacing Human Annotators with LLMs",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2407.18370",
+  "claim": "cascaded selective evaluation guarantees >80% human agreement",
+  "title": "Trust or Escalate: LLM Judges with Provable Guarantees for Human Agreement",
+  "title_ok": true,
+  "nums": {
+   "80%": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2410.20266",
+  "claim": "GPT-4 vs dietitians 68%, psychologists 64%",
+  "title": "Limitations of the LLM-as-a-Judge Approach for Evaluating LLM Outputs in Expert Knowledge Tasks",
+  "title_ok": true,
+  "nums": {
+   "68%": "abstract",
+   "64%": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2403.02839",
+  "claim": "fine-tuned judges not a general substitute for GPT-4",
+  "title": "An Empirical Study of LLM-as-a-Judge for LLM Evaluation: Fine-tuned Judge Model is not a General Substitute for GPT-4",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2402.10669",
+  "claim": "authority/beauty bias attacks up to 50% ASR on GPT-4",
+  "title": "Humans or LLMs as the Judge? A Study on Judgement Biases",
+  "title_ok": true,
+  "nums": {
+   "50%": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2611.37292",
+  "claim": "longer drafts win 74% of decided pairs vs 57% length-controlled",
+  "title": "Disentangling and Mitigating Biases in LLM-as-a-Judge Evaluation of Summaries",
+  "title_ok": true,
+  "nums": {
+   "74%": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2605.25273",
+  "claim": "LLM-as-a-judge in healthcare scoping review",
+  "title": "LLM-as-a-Judge in Healthcare: A Scoping Analysis of Applications, Methods, and Human Alignment",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2602.02219",
+  "claim": "rubric option position bias 2026",
+  "title": "Am I More Pointwise or Pairwise? Revealing Position Bias in Rubric-Based LLM-as-a-Judge",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2603.29403",
+  "claim": "Security in LLM-as-a-Judge SoK",
+  "title": "Security in LLM-as-a-Judge: A Comprehensive SoK",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ }
+]

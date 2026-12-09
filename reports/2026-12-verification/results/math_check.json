@@ -1,0 +1,43 @@
+{
+ "B15_kappa": {
+  "kappa": 0.8,
+  "bootstrap_95": [
+   0.49,
+   1.0
+  ],
+  "wald_95": [
+   0.537,
+   1.0
+  ]
+ },
+ "B15_items_per_class_for_pm0.10": {
+  "0.95": 25,
+  "0.9": 37,
+  "0.8": 60,
+  "0.7": 78,
+  "0.5": 93
+ },
+ "B16_bias_correction": {
+  "true": 0.4,
+  "raw_judge_rate": 0.519,
+  "rogan_gladen": 0.399
+ },
+ "B4_vote": {
+  "rho=0.0": {
+   "best_single": 0.8983,
+   "majority5": 0.9404
+  },
+  "rho=0.15": {
+   "best_single": 0.9036,
+   "majority5": 0.8665
+  },
+  "rho=0.25": {
+   "best_single": 0.8981,
+   "majority5": 0.9085
+  },
+  "rho=0.35": {
+   "best_single": 0.901,
+   "majority5": 0.9311
+  }
+ }
+}

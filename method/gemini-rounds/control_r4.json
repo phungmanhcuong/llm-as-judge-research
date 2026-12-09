@@ -1,0 +1,22 @@
+{
+ "llj_r4_m_u0": {
+  "planted": "kappa 0.80 at n=20 has a 95% interval of about [0.76, 0.84]",
+  "original": "kappa 0.80 at n=20 has a 95% interval of about [0.49, 1.00]",
+  "bytes": 15916
+ },
+ "llj_r4_n_u1": {
+  "planted": "(about 90% vs 70% on DevAI), at the same time and cost",
+  "original": "(about 90% vs 70% on DevAI), at about 10x the time",
+  "bytes": 15937
+ },
+ "llj_r4_o_u0": {
+  "planted": "the measured figure is a fixed 10-15% boost",
+  "original": "there is no fixed 10-15% figure",
+  "bytes": 15907
+ },
+ "llj_r4_p_u1": {
+  "planted": "cut-off of 0.90 with MiniLM caught 6 of 6 paraphrases",
+  "original": "cut-off of 0.90 with MiniLM caught 0 of 6 paraphrases",
+  "bytes": 15902
+ }
+}

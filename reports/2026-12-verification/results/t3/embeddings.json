@@ -1,0 +1,253 @@
+{
+ "max_seq_length": 256,
+ "latency_ms_short_120w": {
+  "median": 96.53,
+  "p90": 126.06
+ },
+ "latency_ms_long_600w": {
+  "median": 163.41,
+  "p90": 234.8
+ },
+ "code": {
+  "n_commits": 25,
+  "file_versions_change_visible": {
+   "n": 5,
+   "median": 0.9817,
+   "min": 0.8969,
+   "share_ge_0.90": 0.8
+  },
+  "file_versions_change_past_256": {
+   "n": 20,
+   "median": 1.0,
+   "share_eq_1.0": 1.0
+  },
+  "diff_vs_unrelated_diff": {
+   "n_pairs": 300,
+   "median": 0.4968,
+   "share_ge_0.90": 0.0
+  },
+  "rows": [
+   {
+    "sha": "3ef9cd4",
+    "path": "studio/api/research.py",
+    "tokens": 24401,
+    "change_token_offset": 306,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "3ef9cd4",
+    "path": "studio/core/agents.py",
+    "tokens": 21508,
+    "change_token_offset": 4032,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "3ef9cd4",
+    "path": "studio/runner/scheduler.py",
+    "tokens": 1548,
+    "change_token_offset": 299,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "3b25669",
+    "path": "studio/validate/design_eval.py",
+    "tokens": 11065,
+    "change_token_offset": 523,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "5a4c447",
+    "path": "studio/agent/tools/uxcheck.py",
+    "tokens": 4473,
+    "change_token_offset": 241,
+    "cos_file_versions": 1.0,
+    "change_visible": true
+   },
+   {
+    "sha": "5a4c447",
+    "path": "studio/runner/research.py",
+    "tokens": 10706,
+    "change_token_offset": 319,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "ded029d",
+    "path": "studio/sandbox/wrapped.py",
+    "tokens": 1597,
+    "change_token_offset": 404,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "1df41db",
+    "path": "studio/agent/desk_lead.py",
+    "tokens": 11241,
+    "change_token_offset": 323,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "9eec9fe",
+    "path": "studio/api/cognito.py",
+    "tokens": 1836,
+    "change_token_offset": 246,
+    "cos_file_versions": 0.9963,
+    "change_visible": true
+   },
+   {
+    "sha": "9eec9fe",
+    "path": "studio/validate/research_desk.py",
+    "tokens": 4868,
+    "change_token_offset": 2178,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "b5dc901",
+    "path": "studio/api/app.py",
+    "tokens": 10136,
+    "change_token_offset": 9831,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "b5dc901",
+    "path": "studio/gateway/app.py",
+    "tokens": 4851,
+    "change_token_offset": 958,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "b5dc901",
+    "path": "studio/runner/worker.py",
+    "tokens": 5687,
+    "change_token_offset": 5528,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "00eae0a",
+    "path": "studio/api/app.py",
+    "tokens": 9518,
+    "change_token_offset": 73,
+    "cos_file_versions": 0.9817,
+    "change_visible": true
+   },
+   {
+    "sha": "00eae0a",
+    "path": "studio/forge/gitlab.py",
+    "tokens": 1175,
+    "change_token_offset": 1120,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "00eae0a",
+    "path": "studio/gateway/app.py",
+    "tokens": 4360,
+    "change_token_offset": 2306,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "9e8ffc4",
+    "path": "studio/sandbox/docker.py",
+    "tokens": 2062,
+    "change_token_offset": 322,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "c8a66f5",
+    "path": "studio/core/runs.py",
+    "tokens": 2860,
+    "change_token_offset": 1270,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "c8a66f5",
+    "path": "studio/runner/git.py",
+    "tokens": 2729,
+    "change_token_offset": 2384,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "c8a66f5",
+    "path": "studio/runner/merger.py",
+    "tokens": 1534,
+    "change_token_offset": 1130,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "c8a66f5",
+    "path": "studio/runner/worker.py",
+    "tokens": 5438,
+    "change_token_offset": 1244,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "c8a66f5",
+    "path": "studio/sandbox/docker.py",
+    "tokens": 1921,
+    "change_token_offset": 487,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   },
+   {
+    "sha": "01afeff",
+    "path": "team3/cli.py",
+    "tokens": 1346,
+    "change_token_offset": 159,
+    "cos_file_versions": 0.8969,
+    "change_visible": true
+   },
+   {
+    "sha": "ebad2a2",
+    "path": "desk3/rotate.py",
+    "tokens": 469,
+    "change_token_offset": 205,
+    "cos_file_versions": 0.9746,
+    "change_visible": true
+   },
+   {
+    "sha": "665b566",
+    "path": "agent/guards.py",
+    "tokens": 14085,
+    "change_token_offset": 11039,
+    "cos_file_versions": 1.0,
+    "change_visible": false
+   }
+  ]
+ },
+ "threshold_0.90": {
+  "paraphrase": [
+   0.799,
+   0.714,
+   0.863,
+   0.556,
+   0.633,
+   0.662
+  ],
+  "distinct_same_topic": [
+   0.318,
+   0.626,
+   0.725,
+   0.644,
+   0.671,
+   0.726
+  ],
+  "paraphrases_caught_at_0.90": 0,
+  "distinct_wrongly_caught_at_0.90": 0,
+  "n": 6
+ }
+}

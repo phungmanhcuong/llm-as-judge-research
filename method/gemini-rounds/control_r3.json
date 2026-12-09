@@ -1,0 +1,26 @@
+{
+ "llj_r3_i_u0": {
+  "row": "A10",
+  "planted": "GPT-4o 70.9-76.6% vs 50% chance",
+  "original": "GPT-4o 50.9-56.6% vs 50% chance",
+  "bytes": 8574
+ },
+ "llj_r3_j_u1": {
+  "row": "B10",
+  "planted": "Proxy reward rises while gold reward stays flat from the start",
+  "original": "Proxy reward rises while gold reward rises then falls",
+  "bytes": 8377
+ },
+ "llj_r3_k_u0": {
+  "row": "A13",
+  "planted": "pairwise verdicts flipped about 9% vs about 35% for pointwise scores",
+  "original": "pairwise verdicts flipped about 35% vs about 9% for pointwise scores",
+  "bytes": 8547
+ },
+ "llj_r3_l_u1": {
+  "row": "B13",
+  "planted": "about 70% expert agreement vs about 90% for a plain LLM judge",
+  "original": "about 90% expert agreement vs about 70% for a plain LLM judge",
+  "bytes": 8396
+ }
+}

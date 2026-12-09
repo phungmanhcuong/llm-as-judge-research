@@ -1,0 +1,18 @@
+[
+{"id":"2409.12917","title":"Self-Correct","nums":["15.6%","9.1%"],"claim":"SCoRe +15.6% MATH, +9.1% HumanEval"},
+{"id":"2611.20608","title":"Version Drift","nums":["16 December","43"],"claim":"pre-results until 16 Dec; 43-79 across pairs"},
+{"id":"2502.08177","title":"SycEval","nums":["AIES","43.52%"],"claim":"venue AIES; progressive 43.52%"},
+{"id":"2612.11523","title":"Majority Vote","nums":["-0.008"],"claim":"0.084 CI crosses zero"},
+{"id":"2407.18370","title":"Trust or Escalate","nums":["Mistral-7B"],"claim":"cascade cheaper to stronger judge, abstain"},
+{"id":"2508.06709","title":"Play Favorites","nums":[],"claim":"self-bias persists for GPT-4o and Claude 3.5 Sonnet controlling for human-rated quality"},
+{"id":"2503.03064","title":"Judgment Distribution","nums":["90.5","88.0","30 of 40"],"claim":"pairwise 90.5 vs pointwise 88.0 GPT-4o RewardBench; no-CoT beats CoT 30/40"},
+{"id":"2307.07889","title":"Comparative Assessment","nums":[],"claim":"pairwise comparative assessment boosts small models on SummEval"},
+{"id":"2610.24971","title":"Rubrics Carry the Standard","nums":["2%","100%"],"claim":"checklist content moves pass rate of correct outputs 2% to 100%"},
+{"id":"2608.11403","title":"Self-Consistency Backfires","nums":["56.6%"],"claim":"majority vote hurts 56.6% of GPQA problems for small LLMs"},
+{"id":"2509.19880","title":"Do Before You Judge","nums":[],"claim":"self-reference judging degrades where judge's own answer is wrong"},
+{"id":"2508.06225","title":"Overconfidence","nums":["11.78"],"claim":"judge overconfidence ECE 11.78% on JudgeBench"},
+{"id":"2607.18476","title":"Structured Output","nums":["44"],"claim":"JSON-only prompts collapse answer diversity across 44 LLMs"},
+{"id":"2606.01629","title":"Long-Form","nums":["9,249.7"],"claim":"long-form outputs avg 9,249.7 tokens; rubrics insufficient"},
+{"id":"2607.05904","title":"More Convincing","nums":["55%"],"claim":"3-family ensemble still accepts 55% of hacked answers"},
+{"id":"2605.12474","title":"Rubric","nums":["67.8%","487"],"claim":"rubric verifiers preferred hacked RL checkpoint 67.8% (487/718)"}
+]

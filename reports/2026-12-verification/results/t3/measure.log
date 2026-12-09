@@ -1,0 +1,54 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2974.34it/s]
+[transformers] Token indices sequence length is longer than the specified maximum sequence length for this model (24401 > 256). Running this sequence through the model will result in indexing errors
+{
+ "max_seq_length": 256,
+ "latency_ms_short_120w": {
+  "median": 96.53,
+  "p90": 126.06
+ },
+ "latency_ms_long_600w": {
+  "median": 163.41,
+  "p90": 234.8
+ },
+ "threshold_0.90": {
+  "paraphrase": [
+   0.799,
+   0.714,
+   0.863,
+   0.556,
+   0.633,
+   0.662
+  ],
+  "distinct_same_topic": [
+   0.318,
+   0.626,
+   0.725,
+   0.644,
+   0.671,
+   0.726
+  ],
+  "paraphrases_caught_at_0.90": 0,
+  "distinct_wrongly_caught_at_0.90": 0,
+  "n": 6
+ }
+}
+{
+ "n_commits": 25,
+ "file_versions_change_visible": {
+  "n": 5,
+  "median": 0.9817,
+  "min": 0.8969,
+  "share_ge_0.90": 0.8
+ },
+ "file_versions_change_past_256": {
+  "n": 20,
+  "median": 1.0,
+  "share_eq_1.0": 1.0
+ },
+ "diff_vs_unrelated_diff": {
+  "n_pairs": 300,
+  "median": 0.4968,
+  "share_ge_0.90": 0.0
+ }
+}

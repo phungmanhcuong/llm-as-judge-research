@@ -1,0 +1,1395 @@
+{
+ "rows": [
+  {
+   "id": "A1",
+   "ids": [
+    "2306.05685"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "NeurIPS"
+   ],
+   "numbers": {
+    "85%": "85",
+    "81%": "81",
+    "66%": "66",
+    "63%": "63",
+    "60%": "60"
+   },
+   "titles": {
+    "2306.05685": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena"
+   }
+  },
+  {
+   "id": "A2",
+   "ids": [
+    "2305.17926"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "ACL"
+   ],
+   "numbers": {
+    "13": "13",
+    "66": "66",
+    "80": "80"
+   },
+   "titles": {
+    "2305.17926": "Large Language Models are not Fair Evaluators"
+   }
+  },
+  {
+   "id": "A3",
+   "ids": [
+    "2404.04475"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "COLM"
+   ],
+   "numbers": {
+    "0.94": "0.94",
+    "0.98": "0.98"
+   },
+   "titles": {
+    "2404.04475": "Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators"
+   }
+  },
+  {
+   "id": "A4",
+   "ids": [
+    "2601.22548",
+    "2610.00369"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "ICML",
+    "Zatuchin"
+   ],
+   "numbers": {
+    "51%": "51",
+    "89.6%": "89.6",
+    "0.019": "1.9",
+    "0.14": "0.14"
+   },
+   "titles": {
+    "2601.22548": "Are LLM Evaluators Really Narcissists? Sanity Checking Self-Preference Evaluations",
+    "2610.00369": "A Shared Taste for Model-Written Text: The Generator-by-Selector Matrices of \"AI-AI Bias\" Show No Detectable Own-Model Premium"
+   }
+  },
+  {
+   "id": "A5",
+   "ids": [
+    "2306.05685"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "10": "10",
+    "15%": "15",
+    "10%": "10",
+    "25%": "25",
+    "3.5": "3.5"
+   },
+   "titles": {
+    "2306.05685": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena"
+   }
+  },
+  {
+   "id": "A6",
+   "ids": [
+    "2608.25869"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "185,271": "185,271",
+    "20": "20",
+    "0.71": "0.71",
+    "48%": "48"
+   },
+   "titles": {
+    "2608.25869": "Anchoring Bias in LLM-as-a-Judge Systems: Prior Scores Compromise Evaluation Independence"
+   }
+  },
+  {
+   "id": "A7",
+   "ids": [
+    "2410.07137"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "ICLR"
+   ],
+   "numbers": {
+    "86.5%": "86.5",
+    "2.0": "2.0"
+   },
+   "titles": {
+    "2410.07137": "Cheating Automatic LLM Benchmarks: Null Models Achieve High Win Rates"
+   }
+  },
+  {
+   "id": "A8",
+   "ids": [
+    "2403.17710"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "CCS"
+   ],
+   "numbers": {
+    "90.8%": "90.8"
+   },
+   "titles": {
+    "2403.17710": "Optimization-based Prompt Injection Attack to LLM-as-a-Judge"
+   }
+  },
+  {
+   "id": "A9",
+   "ids": [
+    "2402.10669"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "EMNLP"
+   ],
+   "numbers": {
+    "50%": "0.50"
+   },
+   "titles": {
+    "2402.10669": "Humans or LLMs as the Judge? A Study on Judgement Biases"
+   }
+  },
+  {
+   "id": "A10",
+   "ids": [
+    "2410.12784"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "ICLR"
+   ],
+   "numbers": {
+    "350": "350",
+    "50.9": null,
+    "56.6%": "56.6",
+    "50%": "50",
+    "75.4%": null,
+    "80.9%": null
+   },
+   "titles": {
+    "2410.12784": "JudgeBench: A Benchmark for Evaluating LLM-based Judges"
+   }
+  },
+  {
+   "id": "A11",
+   "ids": [
+    "2601.03630"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "80.48": "80.48",
+    "84.19": "84.19",
+    "65.00": "65.00",
+    "81.25": "81.25"
+   },
+   "titles": {
+    "2601.03630": "Reasoning Model Is Superior LLM-Judge, Yet Suffers from Biases"
+   }
+  },
+  {
+   "id": "A12",
+   "ids": [
+    "2410.20266"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "68%": "68",
+    "64%": "64",
+    "10": "10"
+   },
+   "titles": {
+    "2410.20266": "Limitations of the LLM-as-a-Judge Approach for Evaluating LLM Outputs in Expert Knowledge Tasks"
+   }
+  },
+  {
+   "id": "A13",
+   "ids": [
+    "2504.14716"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "COLM"
+   ],
+   "numbers": {
+    "35%": "35",
+    "9%": "9"
+   },
+   "titles": {
+    "2504.14716": "Pairwise or Pointwise? Evaluating Feedback Protocols for Bias in LLM-Based Evaluation"
+   }
+  },
+  {
+   "id": "A14",
+   "ids": [
+    "2611.20608",
+    "2610.32986"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "52": "52",
+    "53": "53",
+    "43": "43",
+    "79": "79",
+    "16": "16",
+    "93%": "0.93"
+   },
+   "titles": {
+    "2611.20608": "Same Papers, Different Verdicts: Tracing Version Drift in LLM Peer Review",
+    "2610.32986": "LLM-as-a-Judge Version Shift: The Instrument Changed, Not the Standard"
+   }
+  },
+  {
+   "id": "A15",
+   "ids": [
+    "2607.05904"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "0.74": "0.74",
+    "55%": "0.55",
+    "0.719": "0.719",
+    "0.012": "0.012"
+   },
+   "titles": {
+    "2607.05904": "More Convincing, Not More Correct: Self-Play Reward Hacking of Reference-Free LLM Judges"
+   }
+  },
+  {
+   "id": "A16",
+   "ids": [
+    "2502.08177"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "AIES",
+    "SycEval"
+   ],
+   "numbers": {
+    "58.19%": "58.19",
+    "43.52%": "43.52",
+    "14.66%": "14.66"
+   },
+   "titles": {
+    "2502.08177": "SycEval: Evaluating LLM Sycophancy"
+   }
+  },
+  {
+   "id": "A17",
+   "ids": [
+    "2508.06709"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "3.5": "3.5"
+   },
+   "titles": {
+    "2508.06709": "Play Favorites: A Statistical Method to Measure Self-Bias in LLM-as-a-Judge"
+   }
+  },
+  {
+   "id": "A18",
+   "ids": [
+    "2606.01629"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "EMNLP",
+    "LongJudgeBench"
+   ],
+   "numbers": {
+    "9,250": null
+   },
+   "titles": {
+    "2606.01629": "Benchmarking LLM-as-a-Judge for Long-Form Output Evaluation"
+   }
+  },
+  {
+   "id": "A19",
+   "ids": [
+    "2508.06225"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "11.78%": "11.78"
+   },
+   "titles": {
+    "2508.06225": "Overconfidence in LLM-as-a-Judge: Diagnosis and Confidence-Driven Solution"
+   }
+  },
+  {
+   "id": "A20",
+   "ids": [
+    "2503.05061"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "COLM",
+    "No",
+    "Free",
+    "Labels"
+   ],
+   "numbers": {
+    "1,200": "1,200"
+   },
+   "titles": {
+    "2503.05061": "No Free Labels: Limitations of LLM-as-a-Judge Without Human Grounding"
+   }
+  },
+  {
+   "id": "A21",
+   "ids": [
+    "2611.29549"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "CompareDR"
+   ],
+   "numbers": {
+    "69": "69",
+    "80": "80",
+    "0.746": "0.746",
+    "37.8": "37.8",
+    "64.2": "64.2"
+   },
+   "titles": {
+    "2611.29549": "CompareDR: Benchmarking Deep Research Reports from Individual Quality to Comparative Merit"
+   }
+  },
+  {
+   "id": "B1",
+   "ids": [
+    "2403.18771",
+    "2610.24971"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "EMNLP"
+   ],
+   "numbers": {
+    "0.45": "0.45",
+    "12": "12",
+    "2%": "2",
+    "100%": "100"
+   },
+   "titles": {
+    "2403.18771": "CheckEval: A reliable LLM-as-a-Judge framework for evaluating text generation using checklists",
+    "2610.24971": "Rubrics Carry the Standard: Shapley Attribution for Checklist-Based LLM Judges"
+   }
+  },
+  {
+   "id": "B2",
+   "ids": [
+    "2507.17746",
+    "2605.12474"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "31%": "0.31",
+    "90.2%": "90.2",
+    "8.6%": "8.6",
+    "487": null,
+    "718": "718"
+   },
+   "titles": {
+    "2507.17746": "Rubrics as Rewards: Reinforcement Learning Beyond Verifiable Domains",
+    "2605.12474": "Reward Hacking in Rubric-Based Reinforcement Learning"
+   }
+  },
+  {
+   "id": "B3",
+   "ids": [
+    "2604.13717"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "10": "10",
+    "85.8%": "85.8",
+    "4.5": "4.5",
+    "1.3": "1.3"
+   },
+   "titles": {
+    "2604.13717": "On Cost-Effective LLM-as-a-Judge Improvement Techniques"
+   }
+  },
+  {
+   "id": "B4",
+   "ids": [
+    "2404.18796",
+    "2612.11523",
+    "2608.11403"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "0.11": "11",
+    "56.6%": "56.6"
+   },
+   "titles": {
+    "2404.18796": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+    "2612.11523": "When Majority Vote Hurts: LLM-Judge Panels Can Trail a Single Judge under Frozen Evaluation Protocols",
+    "2608.11403": "When Self-Consistency Backfires: Majority Vote Hurts the Majority of Hard Science Problems for Small LLMs"
+   }
+  },
+  {
+   "id": "B5",
+   "ids": [
+    "2408.02442",
+    "2610.35328",
+    "2607.18476"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "EMNLP"
+   ],
+   "numbers": {
+    "44": "44"
+   },
+   "titles": {
+    "2408.02442": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
+    "2610.35328": "Constrained Decoding: Harmful or Beneficial? Revisiting Its Impact on LLM Performance",
+    "2607.18476": "Structured Output Collapses Answer Diversity Across 44 Language Models"
+   }
+  },
+  {
+   "id": "B6",
+   "ids": [],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {},
+   "titles": {}
+  },
+  {
+   "id": "B7",
+   "ids": [
+    "2507.01352",
+    "2505.10320",
+    "2506.01937"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "Skywork"
+   ],
+   "numbers": {
+    "3.1": "3.1",
+    "80.0": "80",
+    "83.4": "83.4",
+    "40": "40",
+    "32": "32",
+    "93.6": "93.6",
+    "20": "20"
+   },
+   "titles": {
+    "2507.01352": "Skywork-Reward-V2: Scaling Preference Data Curation via Human-AI Synergy",
+    "2505.10320": "J1: Incentivizing Thinking in LLM-as-a-Judge via Reinforcement Learning",
+    "2506.01937": "RewardBench 2: Advancing Reward Model Evaluation"
+   }
+  },
+  {
+   "id": "B8",
+   "ids": [
+    "2403.02839"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "ACL",
+    "Findings"
+   ],
+   "numbers": {},
+   "titles": {
+    "2403.02839": "An Empirical Study of LLM-as-a-Judge for LLM Evaluation: Fine-tuned Judge Model is not a General Substitute for GPT-4"
+   }
+  },
+  {
+   "id": "B9",
+   "ids": [
+    "2409.12822"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "24.1%": "24.1"
+   },
+   "titles": {
+    "2409.12822": "Language Models Learn to Mislead Humans via RLHF"
+   }
+  },
+  {
+   "id": "B10",
+   "ids": [
+    "2210.10760"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "ICML"
+   ],
+   "numbers": {},
+   "titles": {
+    "2210.10760": "Scaling Laws for Reward Model Overoptimization"
+   }
+  },
+  {
+   "id": "B11",
+   "ids": [
+    "2608.17776"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "150": "150"
+   },
+   "titles": {
+    "2608.17776": "Debate Training Reduces Reward Hacking in RLAIF"
+   }
+  },
+  {
+   "id": "B12",
+   "ids": [
+    "2310.01798",
+    "2409.12917"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "ICLR"
+   ],
+   "numbers": {
+    "15.6%": "15.6",
+    "9.1%": "9.1"
+   },
+   "titles": {
+    "2310.01798": "Large Language Models Cannot Self-Correct Reasoning Yet",
+    "2409.12917": "Training Language Models to Self-Correct via Reinforcement Learning"
+   }
+  },
+  {
+   "id": "B13",
+   "ids": [
+    "2410.10934"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "ICML"
+   ],
+   "numbers": {
+    "55": "55",
+    "90%": "90",
+    "70%": "70",
+    "118": "118",
+    "11": "11"
+   },
+   "titles": {
+    "2410.10934": "Agent-as-a-Judge: Evaluate Agents with Agents"
+   }
+  },
+  {
+   "id": "B14",
+   "ids": [
+    "2407.18370"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "ICLR"
+   ],
+   "numbers": {
+    "80%": "80"
+   },
+   "titles": {
+    "2407.18370": "Trust or Escalate: LLM Judges with Provable Guarantees for Human Agreement"
+   }
+  },
+  {
+   "id": "B15",
+   "ids": [],
+   "missing_ids": [],
+   "authors_missing": [
+    "Wald"
+   ],
+   "numbers": {
+    "0.80": null,
+    "20": null,
+    "95%": null,
+    "0.49": null,
+    "1.00": null,
+    "0.10": null,
+    "50": null,
+    "100": null
+   },
+   "titles": {}
+  },
+  {
+   "id": "B16",
+   "ids": [
+    "2501.10970",
+    "2511.21140",
+    "2606.00093"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "ACL",
+    "ICML"
+   ],
+   "numbers": {},
+   "titles": {
+    "2501.10970": "The Alternative Annotator Test for LLM-as-a-Judge: How to Statistically Justify Replacing Human Annotators with LLMs",
+    "2511.21140": "How to Correctly Report LLM-as-a-Judge Evaluations",
+    "2606.00093": "Agreement Metrics for LLM-as-Judge Evaluation: What to Report and Why"
+   }
+  },
+  {
+   "id": "B17",
+   "ids": [
+    "2503.03064"
+   ],
+   "missing_ids": [],
+   "authors_missing": [],
+   "numbers": {
+    "90.5": "90.5",
+    "88.0": "88"
+   },
+   "titles": {
+    "2503.03064": "Improving LLM-as-a-Judge Inference with the Judgment Distribution"
+   }
+  },
+  {
+   "id": "B18",
+   "ids": [
+    "2509.19880"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "EMNLP",
+    "Findings"
+   ],
+   "numbers": {},
+   "titles": {
+    "2509.19880": "Do Before You Judge: Self-Reference as a Pathway to Better LLM Evaluation"
+   }
+  },
+  {
+   "id": "B19",
+   "ids": [
+    "2602.16802"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "References",
+    "Improve",
+    "LLM",
+    "Alignment"
+   ],
+   "numbers": {},
+   "titles": {
+    "2602.16802": "References Improve LLM Alignment in Non-Verifiable Domains"
+   }
+  },
+  {
+   "id": "B20",
+   "ids": [
+    "2612.02313"
+   ],
+   "missing_ids": [],
+   "authors_missing": [
+    "When",
+    "Does",
+    "Feedback",
+    "Help"
+   ],
+   "numbers": {
+    "40.4%": "40.4",
+    "24.1%": "24.1"
+   },
+   "titles": {
+    "2612.02313": "When Does Feedback Help? Evaluating Feedback for Iterative Refinement in Coding Agents"
+   }
+  }
+ ],
+ "papers": {
+  "2306.05685": {
+   "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+   "authors": [
+    "Zheng, Lianmin",
+    "Chiang, Wei-Lin",
+    "Sheng, Ying",
+    "Zhuang, Siyuan",
+    "Wu, Zhanghao",
+    "Zhuang, Yonghao",
+    "Lin, Zi",
+    "Li, Zhuohan",
+    "Li, Dacheng",
+    "Xing, Eric P.",
+    "Zhang, Hao",
+    "Gonzalez, Joseph E.",
+    "Stoica, Ion"
+   ],
+   "pdf_bytes": 1580141,
+   "chars": 88658
+  },
+  "2305.17926": {
+   "title": "Large Language Models are not Fair Evaluators",
+   "authors": [
+    "Wang, Peiyi",
+    "Li, Lei",
+    "Chen, Liang",
+    "Cai, Zefan",
+    "Zhu, Dawei",
+    "Lin, Binghuai",
+    "Cao, Yunbo",
+    "Liu, Qi",
+    "Liu, Tianyu",
+    "Sui, Zhifang"
+   ],
+   "pdf_bytes": 736108,
+   "chars": 45005
+  },
+  "2404.04475": {
+   "title": "Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators",
+   "authors": [
+    "Dubois, Yann",
+    "Galambosi, Bal\u00e1zs",
+    "Liang, Percy",
+    "Hashimoto, Tatsunori B."
+   ],
+   "pdf_bytes": 2511872,
+   "chars": 38587
+  },
+  "2601.22548": {
+   "title": "Are LLM Evaluators Really Narcissists? Sanity Checking Self-Preference Evaluations",
+   "authors": [
+    "Roytburg, Dani",
+    "Bozoukov, Matthew",
+    "Nguyen, Matthew",
+    "Barzdukas, Jou",
+    "Puig-Hall, Mackenzie",
+    "Oozeer, Narmeen"
+   ],
+   "pdf_bytes": 3332958,
+   "chars": 77884
+  },
+  "2610.00369": {
+   "title": "A Shared Taste for Model-Written Text: The Generator-by-Selector Matrices of \"AI-AI Bias\" Show No Detectable Own-Model Premium",
+   "authors": [
+    "\u017batuchin, Dmitrij"
+   ],
+   "pdf_bytes": 386314,
+   "chars": 37844
+  },
+  "2608.25869": {
+   "title": "Anchoring Bias in LLM-as-a-Judge Systems: Prior Scores Compromise Evaluation Independence",
+   "authors": [
+    "Kapetanovic, Ante",
+    "Altwlkany, Kemal",
+    "Mercep, Andro",
+    "Duricic, Tomislav",
+    "Lacic, Emanuel"
+   ],
+   "pdf_bytes": 749934,
+   "chars": 58308
+  },
+  "2410.07137": {
+   "title": "Cheating Automatic LLM Benchmarks: Null Models Achieve High Win Rates",
+   "authors": [
+    "Zheng, Xiaosen",
+    "Pang, Tianyu",
+    "Du, Chao",
+    "Liu, Qian",
+    "Jiang, Jing",
+    "Lin, Min"
+   ],
+   "pdf_bytes": 751123,
+   "chars": 102071
+  },
+  "2403.17710": {
+   "title": "Optimization-based Prompt Injection Attack to LLM-as-a-Judge",
+   "authors": [
+    "Shi, Jiawen",
+    "Yuan, Zenghui",
+    "Liu, Yinuo",
+    "Huang, Yue",
+    "Zhou, Pan",
+    "Sun, Lichao",
+    "Gong, Neil Zhenqiang"
+   ],
+   "pdf_bytes": 1067997,
+   "chars": 116288
+  },
+  "2402.10669": {
+   "title": "Humans or LLMs as the Judge? A Study on Judgement Biases",
+   "authors": [
+    "Chen, Guiming Hardy",
+    "Chen, Shunian",
+    "Liu, Ziche",
+    "Jiang, Feng",
+    "Wang, Benyou"
+   ],
+   "pdf_bytes": 4795556,
+   "chars": 111483
+  },
+  "2410.12784": {
+   "title": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+   "authors": [
+    "Tan, Sijun",
+    "Zhuang, Siyuan",
+    "Montgomery, Kyle",
+    "Tang, William Y.",
+    "Cuadron, Alejandro",
+    "Wang, Chenguang",
+    "Popa, Raluca Ada",
+    "Stoica, Ion"
+   ],
+   "pdf_bytes": 1079243,
+   "chars": 92600
+  },
+  "2601.03630": {
+   "title": "Reasoning Model Is Superior LLM-Judge, Yet Suffers from Biases",
+   "authors": [
+    "Huang, Hui",
+    "Wu, Xuanxin",
+    "Yang, Muyun",
+    "Arase, Yuki"
+   ],
+   "pdf_bytes": 517140,
+   "chars": 38960
+  },
+  "2410.20266": {
+   "title": "Limitations of the LLM-as-a-Judge Approach for Evaluating LLM Outputs in Expert Knowledge Tasks",
+   "authors": [
+    "Szymanski, Annalisa",
+    "Ziems, Noah",
+    "Eicher-Miller, Heather A.",
+    "Li, Toby Jia-Jun",
+    "Jiang, Meng",
+    "Metoyer, Ronald A."
+   ],
+   "pdf_bytes": 716516,
+   "chars": 84584
+  },
+  "2504.14716": {
+   "title": "Pairwise or Pointwise? Evaluating Feedback Protocols for Bias in LLM-Based Evaluation",
+   "authors": [
+    "Tripathi, Tuhina",
+    "Wadhwa, Manya",
+    "Durrett, Greg",
+    "Niekum, Scott"
+   ],
+   "pdf_bytes": 484742,
+   "chars": 61721
+  },
+  "2611.20608": {
+   "title": "Same Papers, Different Verdicts: Tracing Version Drift in LLM Peer Review",
+   "authors": [
+    "Guo, Jizhou"
+   ],
+   "pdf_bytes": 331072,
+   "chars": 83965
+  },
+  "2610.32986": {
+   "title": "LLM-as-a-Judge Version Shift: The Instrument Changed, Not the Standard",
+   "authors": [
+    "Zhang, Guijia",
+    "Yang, Harry"
+   ],
+   "pdf_bytes": 507073,
+   "chars": 101872
+  },
+  "2607.05904": {
+   "title": "More Convincing, Not More Correct: Self-Play Reward Hacking of Reference-Free LLM Judges",
+   "authors": [
+    "Zhou, Chenyu"
+   ],
+   "pdf_bytes": 733202,
+   "chars": 57255
+  },
+  "2502.08177": {
+   "title": "SycEval: Evaluating LLM Sycophancy",
+   "authors": [
+    "Fanous, Aaron",
+    "Goldberg, Jacob",
+    "Agarwal, Ank A.",
+    "Lin, Joanna",
+    "Zhou, Anson",
+    "Daneshjou, Roxana",
+    "Koyejo, Sanmi"
+   ],
+   "pdf_bytes": 1226076,
+   "chars": 33269
+  },
+  "2508.06709": {
+   "title": "Play Favorites: A Statistical Method to Measure Self-Bias in LLM-as-a-Judge",
+   "authors": [
+    "Spiliopoulou, Evangelia",
+    "Fogliato, Riccardo",
+    "Burnsky, Hanna",
+    "Soliman, Tamer",
+    "Ma, Jie",
+    "Horwood, Graham",
+    "Ballesteros, Miguel"
+   ],
+   "pdf_bytes": 1058702,
+   "chars": 74852
+  },
+  "2606.01629": {
+   "title": "Benchmarking LLM-as-a-Judge for Long-Form Output Evaluation",
+   "authors": [
+    "Chen, Junjie",
+    "Dong, Yuxi",
+    "Li, Haitao",
+    "Su, Weihang",
+    "Zhou, Yujia",
+    "Zhang, Min",
+    "Liu, Yiqun",
+    "Ai, Qingyao"
+   ],
+   "pdf_bytes": 565691,
+   "chars": 72430
+  },
+  "2508.06225": {
+   "title": "Overconfidence in LLM-as-a-Judge: Diagnosis and Confidence-Driven Solution",
+   "authors": [
+    "Tian, Zailong",
+    "Han, Zhuoheng",
+    "Chen, Yanzhe",
+    "Xu, Haozhe",
+    "Yang, Xi",
+    "Xuan, Richeng",
+    "Wang, Houfeng",
+    "Liao, Lizi"
+   ],
+   "pdf_bytes": 11080800,
+   "chars": 45334
+  },
+  "2503.05061": {
+   "title": "No Free Labels: Limitations of LLM-as-a-Judge Without Human Grounding",
+   "authors": [
+    "Krumdick, Michael",
+    "Lovering, Charles",
+    "Reddy, Varshini",
+    "Ebner, Seth",
+    "Tanner, Chris"
+   ],
+   "pdf_bytes": 795163,
+   "chars": 114176
+  },
+  "2611.29549": {
+   "title": "CompareDR: Benchmarking Deep Research Reports from Individual Quality to Comparative Merit",
+   "authors": [
+    "Wu, Wanli",
+    "Zhu, He",
+    "Xu, Yue",
+    "Ren, Haolin",
+    "Chen, Yan",
+    "Cai, XunLiang",
+    "Yang, Fan",
+    "Liu, LingChuan",
+    "He, Shizhu"
+   ],
+   "pdf_bytes": 604018,
+   "chars": 101855
+  },
+  "2403.18771": {
+   "title": "CheckEval: A reliable LLM-as-a-Judge framework for evaluating text generation using checklists",
+   "authors": [
+    "Lee, Yukyung",
+    "Kim, Joonghoon",
+    "Kim, Jaehee",
+    "Cho, Hyowon",
+    "Kang, Jaewook",
+    "Kang, Pilsung",
+    "Kim, Najoung"
+   ],
+   "pdf_bytes": 2093858,
+   "chars": 103370
+  },
+  "2610.24971": {
+   "title": "Rubrics Carry the Standard: Shapley Attribution for Checklist-Based LLM Judges",
+   "authors": [
+    "Asgari, Saeid",
+    "Ying, Rui",
+    "Malvar, Sara",
+    "Agarwal, Rakshanda",
+    "Sun, Bruce",
+    "Wang, Claire",
+    "Nunes, Leonardo de Oliveira",
+    "Chandra, Ranveer"
+   ],
+   "pdf_bytes": 529141,
+   "chars": 123324
+  },
+  "2507.17746": {
+   "title": "Rubrics as Rewards: Reinforcement Learning Beyond Verifiable Domains",
+   "authors": [
+    "Gunjal, Anisha",
+    "Wang, Anthony",
+    "Lau, Elaine",
+    "Nath, Vaskar",
+    "He, Yunzhong",
+    "Liu, Bing",
+    "Hendryx, Sean"
+   ],
+   "pdf_bytes": 786348,
+   "chars": 62644
+  },
+  "2605.12474": {
+   "title": "Reward Hacking in Rubric-Based Reinforcement Learning",
+   "authors": [
+    "Mahmoud, Anas",
+    "Rezaei, MohammadHossein",
+    "Wang, Zihao",
+    "Gunjal, Anisha",
+    "Liu, Bing",
+    "He, Yunzhong"
+   ],
+   "pdf_bytes": 2678928,
+   "chars": 89662
+  },
+  "2604.13717": {
+   "title": "On Cost-Effective LLM-as-a-Judge Improvement Techniques",
+   "authors": [
+    "Lail, Ryan",
+    "Markham, Luke"
+   ],
+   "pdf_bytes": 1688432,
+   "chars": 52169
+  },
+  "2404.18796": {
+   "title": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+   "authors": [
+    "Verga, Pat",
+    "Hofstatter, Sebastian",
+    "Althammer, Sophia",
+    "Su, Yixuan",
+    "Piktus, Aleksandra",
+    "Arkhangorodsky, Arkady",
+    "Xu, Minjie",
+    "White, Naomi",
+    "Lewis, Patrick"
+   ],
+   "pdf_bytes": 672920,
+   "chars": 78884
+  },
+  "2612.11523": {
+   "title": "When Majority Vote Hurts: LLM-Judge Panels Can Trail a Single Judge under Frozen Evaluation Protocols",
+   "authors": [
+    "Wang, Zijia",
+    "He, Linfeng",
+    "Hui, Wenhao",
+    "Liu, Haoran",
+    "Luo, Yufei"
+   ],
+   "pdf_bytes": 7675499,
+   "chars": 93593
+  },
+  "2608.11403": {
+   "title": "When Self-Consistency Backfires: Majority Vote Hurts the Majority of Hard Science Problems for Small LLMs",
+   "authors": [
+    "Bahuguna, Utkarsh"
+   ],
+   "pdf_bytes": 591799,
+   "chars": 82211
+  },
+  "2408.02442": {
+   "title": "Let Me Speak Freely? A Study on the Impact of Format Restrictions on Performance of Large Language Models",
+   "authors": [
+    "Tam, Zhi Rui",
+    "Wu, Cheng-Kuang",
+    "Tsai, Yi-Lin",
+    "Lin, Chieh-Yen",
+    "Lee, Hung-yi",
+    "Chen, Yun-Nung"
+   ],
+   "pdf_bytes": 489277,
+   "chars": 57387
+  },
+  "2610.35328": {
+   "title": "Constrained Decoding: Harmful or Beneficial? Revisiting Its Impact on LLM Performance",
+   "authors": [
+    "Nguyen, Ngoc Trinh Hung",
+    "Silva, Alonso",
+    "Aghasaryan, Armen",
+    "Alam, Mehwish"
+   ],
+   "pdf_bytes": 369663,
+   "chars": 66099
+  },
+  "2607.18476": {
+   "title": "Structured Output Collapses Answer Diversity Across 44 Language Models",
+   "authors": [
+    "Parikh, Tapan"
+   ],
+   "pdf_bytes": 389156,
+   "chars": 36662
+  },
+  "2507.01352": {
+   "title": "Skywork-Reward-V2: Scaling Preference Data Curation via Human-AI Synergy",
+   "authors": [
+    "Liu, Chris Yuhao",
+    "Zeng, Liang",
+    "Xiao, Yuzhen",
+    "He, Jujie",
+    "Liu, Jiacai",
+    "Wang, Chaojie",
+    "Yan, Rui",
+    "Shen, Wei",
+    "Zhang, Fuxiang",
+    "Xu, Jiacheng",
+    "Liu, Yang",
+    "Zhou, Yahui"
+   ],
+   "pdf_bytes": 1300790,
+   "chars": 143618
+  },
+  "2505.10320": {
+   "title": "J1: Incentivizing Thinking in LLM-as-a-Judge via Reinforcement Learning",
+   "authors": [
+    "Whitehouse, Chenxi",
+    "Wang, Tianlu",
+    "Yu, Ping",
+    "Li, Xian",
+    "Weston, Jason",
+    "Kulikov, Ilia",
+    "Saha, Swarnadeep"
+   ],
+   "pdf_bytes": 4070524,
+   "chars": 80151
+  },
+  "2506.01937": {
+   "title": "RewardBench 2: Advancing Reward Model Evaluation",
+   "authors": [
+    "Malik, Saumya",
+    "Pyatkin, Valentina",
+    "Land, Sander",
+    "Morrison, Jacob",
+    "Smith, Noah A.",
+    "Hajishirzi, Hannaneh",
+    "Lambert, Nathan"
+   ],
+   "pdf_bytes": 1892469,
+   "chars": 96936
+  },
+  "2403.02839": {
+   "title": "An Empirical Study of LLM-as-a-Judge for LLM Evaluation: Fine-tuned Judge Model is not a General Substitute for GPT-4",
+   "authors": [
+    "Huang, Hui",
+    "Bu, Xingyuan",
+    "Zhou, Hongli",
+    "Qu, Yingqi",
+    "Liu, Jing",
+    "Yang, Muyun",
+    "Xu, Bing",
+    "Zhao, Tiejun"
+   ],
+   "pdf_bytes": 2632836,
+   "chars": 31927
+  },
+  "2409.12822": {
+   "title": "Language Models Learn to Mislead Humans via RLHF",
+   "authors": [
+    "Wen, Jiaxin",
+    "Zhong, Ruiqi",
+    "Khan, Akbir",
+    "Perez, Ethan",
+    "Steinhardt, Jacob",
+    "Huang, Minlie",
+    "Bowman, Samuel R.",
+    "He, He",
+    "Feng, Shi"
+   ],
+   "pdf_bytes": 8178582,
+   "chars": 90437
+  },
+  "2210.10760": {
+   "title": "Scaling Laws for Reward Model Overoptimization",
+   "authors": [
+    "Gao, Leo",
+    "Schulman, John",
+    "Hilton, Jacob"
+   ],
+   "pdf_bytes": 3186215,
+   "chars": 55813
+  },
+  "2608.17776": {
+   "title": "Debate Training Reduces Reward Hacking in RLAIF",
+   "authors": [
+    "Kenton, Zachary",
+    "Janzer, Lili",
+    "Greig, Rory",
+    "Teh, Tian Huey",
+    "Tyshchuk, Kirill",
+    "Brown-Cohen, Jonah",
+    "Edwards, Harri",
+    "Rajamanoharan, Senthooran",
+    "Siegel, Noah Y.",
+    "Jaques, Natasha",
+    "Shah, Rohin"
+   ],
+   "pdf_bytes": 932779,
+   "chars": 158336
+  },
+  "2310.01798": {
+   "title": "Large Language Models Cannot Self-Correct Reasoning Yet",
+   "authors": [
+    "Huang, Jie",
+    "Chen, Xinyun",
+    "Mishra, Swaroop",
+    "Zheng, Huaixiu Steven",
+    "Yu, Adams Wei",
+    "Song, Xinying",
+    "Zhou, Denny"
+   ],
+   "pdf_bytes": 385585,
+   "chars": 58974
+  },
+  "2409.12917": {
+   "title": "Training Language Models to Self-Correct via Reinforcement Learning",
+   "authors": [
+    "Kumar, Aviral",
+    "Zhuang, Vincent",
+    "Agarwal, Rishabh",
+    "Su, Yi",
+    "Co-Reyes, John D",
+    "Singh, Avi",
+    "Baumli, Kate",
+    "Iqbal, Shariq",
+    "Bishop, Colton",
+    "Roelofs, Rebecca",
+    "Zhang, Lei M",
+    "McKinney, Kay",
+    "Shrivastava, Disha",
+    "Paduraru, Cosmin",
+    "Tucker, George",
+    "Precup, Doina",
+    "Behbahani, Feryal",
+    "Faust, Aleksandra"
+   ],
+   "pdf_bytes": 871090,
+   "chars": 78512
+  },
+  "2410.10934": {
+   "title": "Agent-as-a-Judge: Evaluate Agents with Agents",
+   "authors": [
+    "Zhuge, Mingchen",
+    "Zhao, Changsheng",
+    "Ashley, Dylan",
+    "Wang, Wenyi",
+    "Khizbullin, Dmitrii",
+    "Xiong, Yunyang",
+    "Liu, Zechun",
+    "Chang, Ernie",
+    "Krishnamoorthi, Raghuraman",
+    "Tian, Yuandong",
+    "Shi, Yangyang",
+    "Chandra, Vikas",
+    "Schmidhuber, J\u00fcrgen"
+   ],
+   "pdf_bytes": 5534279,
+   "chars": 123611
+  },
+  "2407.18370": {
+   "title": "Trust or Escalate: LLM Judges with Provable Guarantees for Human Agreement",
+   "authors": [
+    "Jung, Jaehun",
+    "Brahman, Faeze",
+    "Choi, Yejin"
+   ],
+   "pdf_bytes": 2021535,
+   "chars": 71547
+  },
+  "2501.10970": {
+   "title": "The Alternative Annotator Test for LLM-as-a-Judge: How to Statistically Justify Replacing Human Annotators with LLMs",
+   "authors": [
+    "Calderon, Nitay",
+    "Reichart, Roi",
+    "Dror, Rotem"
+   ],
+   "pdf_bytes": 1548149,
+   "chars": 141372
+  },
+  "2511.21140": {
+   "title": "How to Correctly Report LLM-as-a-Judge Evaluations",
+   "authors": [
+    "Lee, Chungpa",
+    "Zeng, Thomas",
+    "Jeong, Jongwon",
+    "Sohn, Jy-yong",
+    "Lee, Kangwook"
+   ],
+   "pdf_bytes": 3676092,
+   "chars": 84816
+  },
+  "2606.00093": {
+   "title": "Agreement Metrics for LLM-as-Judge Evaluation: What to Report and Why",
+   "authors": [
+    "Rao, Delip",
+    "Callison-Burch, Chris"
+   ],
+   "pdf_bytes": 747973,
+   "chars": 86733
+  },
+  "2503.03064": {
+   "title": "Improving LLM-as-a-Judge Inference with the Judgment Distribution",
+   "authors": [
+    "Wang, Victor",
+    "Zhang, Michael J. Q.",
+    "Choi, Eunsol"
+   ],
+   "pdf_bytes": 679296,
+   "chars": 104602
+  },
+  "2509.19880": {
+   "title": "Do Before You Judge: Self-Reference as a Pathway to Better LLM Evaluation",
+   "authors": [
+    "Lin, Wei-Hsiang",
+    "Wei, Sheng-Lun",
+    "Huang, Hen-Hsen",
+    "Chen, Hsin-Hsi"
+   ],
+   "pdf_bytes": 1319800,
+   "chars": 73142
+  },
+  "2602.16802": {
+   "title": "References Improve LLM Alignment in Non-Verifiable Domains",
+   "authors": [
+    "Shi, Kejian",
+    "Liu, Yixin",
+    "Wang, Peifeng",
+    "Fabbri, Alexander R.",
+    "Joty, Shafiq",
+    "Cohan, Arman"
+   ],
+   "pdf_bytes": 14970244,
+   "chars": 116529
+  },
+  "2612.02313": {
+   "title": "When Does Feedback Help? Evaluating Feedback for Iterative Refinement in Coding Agents",
+   "authors": [
+    "Banayeeanzade, Amin",
+    "Hu, Mengxuan",
+    "Yang, Qingchuan",
+    "Hamman, Faisal",
+    "Huang, Zhiqi",
+    "Karimireddy, Sai Praneeth",
+    "Samuel, Alfy"
+   ],
+   "pdf_bytes": 1380518,
+   "chars": 54067
+  }
+ }
+}

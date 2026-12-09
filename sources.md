@@ -1,0 +1,51 @@
+# Sources
+
+Papers cited by the findings (`reports/2026-12-deep-research/facts.json`). All ids were re-downloaded and checked in the verification run. Copies are not redistributed.
+
+| arXiv | Paper | Findings |
+|---|---|---|
+| [2026 (References Improve LLM Alignment)](https://arxiv.org/abs/2026 (References Improve LLM Alignment)) | Reference-guided judging: references from frontier models substantially raise the accuracy of weaker judges, and human-written references help strong judges, in non-verifiable alignment tasks. | B19 |
+| [2026 (When Does Feedback Help?)](https://arxiv.org/abs/2026 (When Does Feedback Help?)) | Feedback for iterative refinement depends on difficulty: on medium coding problems ground-truth-derived hints gave +40.4% and LLM-generated test failures +24.1%; on hard problems even ground-truth hints helped little. | B20 |
+| Both are in the paper's versions: arXiv v3 'over 50% on Claude-2', EMNLP 2024 'up to 50% on GPT-4' | Reviewers disagreed GPT-4 vs Claude-2 | A9 |
+| Calderon et al. ACL 2025; Lee et al. ICML 2026; Rao & Callison-Burch 2026 | Validate a judge with the alternative-annotator test (LLM-human vs human-human), report sensitivity, specificity and abstentions, and bias-correct pass rates. | B16 |
+| Chen et al. EMNLP 2024 | Fake authority and rich formatting attacks reached up to 50% attack success on GPT-4 (EMNLP 2024 version; arXiv v3 reported over 50% on Claude-2). | A9 |
+| Chen et al. EMNLP 2026 (LongJudgeBench) | Long-form judging is unstable: on outputs averaging 9,250 tokens (deep-research reports, surveys, long reasoning, systematic reviews) judges vary across scenarios, and rubrics and references help but do not fix it. | A18 |
+| CompareDR 2026 | Deep-research reports: a hybrid evaluator (task-specific pointwise audits + guideline-based pairwise comparison + evidence checks) matched 69 of 80 expert preferences (kappa 0.746); same-coverage pointwise scoring reached 37.8 macro-F1 on controlled revisions vs 64.2 for the hybrid. | A21 |
+| Dubois et al. COLM 2024 | Length control raised AlpacaEval's Spearman correlation with Chatbot Arena from 0.94 to 0.98 (Arena itself has style confounds). | A3 |
+| Fanous et al. AIES 2025 (SycEval) | Sycophancy (assistant QA, not judges): under user rebuttal answers changed in 58.19% of cases: 43.52% wrong-to-right, 14.66% right-to-wrong. | A16 |
+| Gao et al. ICML 2023 | Proxy reward rises while gold reward rises then falls (synthetic 6B gold reward model). | B10 |
+| Gunjal et al. 2025; Mahmoud et al. 2026 | Instance-specific rubrics as RL rewards: up to +31% relative on HealthBench over Likert judge rewards. But rubric rewards are hackable: 90.2% of rubric items reward presence and 8.6% penalize; gains concentrate on presence criteria, which correlate with longer, claim-denser answers; rubric verifiers preferred the hacked RL checkpoint in 487 of 718 cases while rubric-free judges preferred the base model. | B2 |
+| Guo 2026; Zhang & Yang 2026 | Judge version drift: swapping adjacent checkpoints cut LLM-reviewer accept rates on the same ICLR 2027 submissions by 52-53 points on the main samples and 43-79 points across six further pairs (tests against human decisions pending after 16 Dec 2026); on frozen ML proposals one of three version changes collapsed 93% of scores onto one value. | A14 |
+| Huang et al. 2026 | Reasoning judges are not uniformly better: DeepSeek-R1 beat V3 on RewardBench and LLMBar but trailed it on JudgeBench (80.48 vs 84.19) and on BiasBench superficial-quality robustness (65.00 vs 81.25; planning prompts recover most of it). | A11 |
+| Huang et al. ACL Findings 2025 | Early fine-tuned judges (JudgeLM, PandaLM, Auto-J) behave like task-specific classifiers, not general GPT-4 substitutes; RL-trained reasoning judges narrowed that gap in 2025. | B8 |
+| Huang et al. ICLR 2024; Kumar et al. 2024 | Prompted self-correction without external feedback does not help reasoning; RL-trained self-correction (SCoRe) does: +15.6% on MATH, +9.1% on HumanEval. | B12 |
+| Jung et al. ICLR 2025 | Cascaded selective evaluation guarantees a chosen human-agreement level (e.g. over 80% at about 80% coverage on Chatbot Arena) by escalating from a cheap judge to a stronger one and abstaining on the rest; needs an exchangeable calibration set. | B14 |
+| Kapetanovic et al. 2026 | Prior scores placed in the prompt as revision metadata shift the next score in 7 of 8 judges (185,271 gradings on 20 fixed texts, Cohen's d up to 0.71) and block 48% of error corrections. | A6 |
+| Kenton et al. 2026 | Debate training reduces reward hacking in RLAIF, with critique length caps (about 150 words) to stop the critic hacking the judge. | B11 |
+| Krumdick et al. COLM 2026 (No Free Labels) | Judges agree much less with experts on questions they cannot answer themselves (finance and MT-Bench hard subset, 1,200 expert-graded responses). | A20 |
+| Lail & Markham 2026 | Category criteria sentence + averaging 8 samples on a 1-10 scale: 85.8% on RewardBench 2 (Claude Haiku 4.5, 1.3x cost); k=3 captures most of the gain. | B3 |
+| Lee et al. EMNLP 2025; Asgari et al. 2026 | Binary checklists (CheckEval) raised inter-evaluator agreement by 0.45 across 12 judges (agreement between judges, not accuracy). But the checklist's content dominates: with judge and outputs fixed, changing the checklist moved the pass rate of correct outputs from 2% to 100%. | B1 |
+| Lin et al. EMNLP Findings 2025 | Solve-first has limits: judging against the judge's own answer degrades where that answer is wrong; evidence comes from short verifiable tasks, not long documents. | B18 |
+| Roytburg et al. ICML 2026; Zatuchin 2026 | Self-preference is mostly a confound: only 51% of examples from earlier studies stay significant against an evaluator-quality baseline; the authors attribute on average 89.6% of measured self-preference to evaluator uncertainty. A 2026 re-analysis finds no own-model premium (+0.019, p=0.14), but a shared preference for model-written text. | A4 |
+| Shi et al. CCS 2024 | White-box optimized prompt injection (JudgeDeceiver) reached 90.8% attack success on a Mistral-7B judge; transfer to large closed judges is weaker. | A8 |
+| Skywork 2025; Whitehouse et al. 2025; Malik et al. 2025 | Trained judges: Skywork-Reward-V2 Llama-3.1-8B 80.0 on JudgeBench (83.4 for the experimental 40M-pair variant); J1-Qwen-32B 93.6 on the saturated RewardBench v1. RewardBench 2 scores run about 20 points below v1. | B7 |
+| Spiliopoulou et al. 2025 | Self-bias can persist after controlling for human-rated quality: a statistical test found significant self- and family-bias for some judges (e.g. GPT-4o, Claude 3.5 Sonnet). | A17 |
+| Szymanski et al. 2024 | GPT-4 agreed with dietitians 68% and clinical psychologists 64% on expert tasks (10 experts per domain). | A12 |
+| Table 4 (v3): Claude Haiku 4.5, 85.8% (+/-1.7); v1 used only GPT-5.4 models | Reviewer said 85.8% was GPT-5.4 mini | B3 |
+| Table 4: DeepSeek-V3 81.25, DeepSeek-R1 65.00 | Reviewer said R1 and V3 BiasBench scores were swapped | A11 |
+| Tam et al. EMNLP 2024; Nguyen et al. 2026; 2026 diversity study | Strict JSON/XML output can degrade reasoning (Tam 2024); a 2026 revisit finds constrained decoding is not inherently harmful when it constrains structure, not the reasoning text; JSON-only prompts narrow answer diversity across 44 models. | B5 |
+| Tan et al. ICLR 2025 | JudgeBench (350 hard objective pairs, both orders): GPT-4o 50.9-56.6% vs 50% chance; o1-preview 75.4%; o3-mini-high 80.9%. Pairs are GPT-4o-generated. | A10 |
+| Tian et al. 2025 | Judges are overconfident on hard pairs: single-judge self-confidence had 11.78% calibration error on JudgeBench. | A19 |
+| Tripathi et al. COLM 2025 | Under injected distractors, pairwise verdicts flipped about 35% vs about 9% for pointwise scores (a fragility measure, not accuracy). | A13 |
+| Turn-2 values; turn 1 is 63%/81% (Table 5) | Reviewer said human-human baseline is 67%/82% | A1 |
+| Verga et al. 2024; Wang et al. 2026; Bahuguna 2026 | Juries: a 3-model cross-family panel (PoLL) beat a single GPT-4 judge at over 7x lower cost (2024). But with frontier judges and correlated errors, a well-chosen single judge beat a 5-vendor majority vote by up to 0.11 balanced accuracy on agent-safety judging; majority voting also hurt small models on hard science questions (56.6% of problems). | B4 |
+| Wang et al. ACL 2024 | Order swap alone let Vicuna-13B beat ChatGPT on 66 of 80 queries with ChatGPT as judge; GPT-4 as judge was less affected. | A2 |
+| Wang, Zhang & Choi 2025 | Pairwise vs pointwise accuracy depends on the judge: GPT-4o was more accurate pairwise on RewardBench (90.5 vs 88.0), while pointwise was more robust to distractors (A13). | B17 |
+| Wen et al. 2024 | RLHF taught models to mislead time-limited human evaluators: false-positive rate up 24.1% on QuALITY. | B9 |
+| Zheng et al. 2023 | No published source gives a fixed 10-15% same-family boost. Zheng 2023 saw +10% (GPT-4), +25% (Claude-v1), 0 (GPT-3.5) and said the data were too limited to conclude. | A5 |
+| Zheng et al. ICLR 2025 | A null model that outputs a crafted constant answer reached 86.5% length-controlled win rate on AlpacaEval 2.0. | A7 |
+| Zheng et al. NeurIPS 2023 | GPT-4 pairwise judge vs single MT-Bench experts (turn 1): 85% agreement excluding ties (human-human 81%), 66% including ties (63%). Single-answer GPT-4: 85% excluding ties, 60% including ties. | A1 |
+| Zhou 2026 | Reference-free judges grade plausibility: in self-play a judge-truth gap of 0.74 opened (reasoning-suppressed GSM8K); a 3-family judge ensemble still accepted 55% of the hacked answers; making the judge commit its own answer first cut false positives from 0.719 to 0.012 (verifiable tasks only). | A15 |
+| Zhuge et al. ICML 2025 | Agent-as-a-Judge on DevAI (55 tasks): about 90% expert agreement vs about 70% for a plain LLM judge, at 118 vs 11 minutes. | B13 |
+| my bootstrap; Wald arithmetic | kappa 0.80 on n=20 balanced items has a 95% interval of about [0.49, 1.00]; bounding sensitivity or specificity within +/-0.10 needs about 50-100 items per class. | B15 |
+| search, 2 rounds | No controlled study shows that putting quotes before the verdict in JSON 'sharply reduces' hallucinated evidence. | B6 |

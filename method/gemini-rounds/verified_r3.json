@@ -1,0 +1,163 @@
+[
+ {
+  "id": "2409.12917",
+  "claim": "SCoRe +15.6% MATH, +9.1% HumanEval",
+  "title": "Training Language Models to Self-Correct via Reinforcement Learning",
+  "title_ok": true,
+  "nums": {
+   "15.6%": "abstract",
+   "9.1%": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2611.20608",
+  "claim": "pre-results until 16 Dec; 43-79 across pairs",
+  "title": "Same Papers, Different Verdicts: Tracing Version Drift in LLM Peer Review",
+  "title_ok": true,
+  "nums": {
+   "16 December": "abstract",
+   "43": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2502.08177",
+  "claim": "venue AIES; progressive 43.52%",
+  "title": "SycEval: Evaluating LLM Sycophancy",
+  "title_ok": true,
+  "nums": {
+   "AIES": "MISSING",
+   "43.52%": "abstract"
+  },
+  "status": "NUMBER-MISSING"
+ },
+ {
+  "id": "2612.11523",
+  "claim": "0.084 CI crosses zero",
+  "title": "When Majority Vote Hurts: LLM-Judge Panels Can Trail a Single Judge under Frozen Evaluation Protocols",
+  "title_ok": true,
+  "nums": {
+   "-0.008": "MISSING"
+  },
+  "status": "NUMBER-MISSING"
+ },
+ {
+  "id": "2407.18370",
+  "claim": "cascade cheaper to stronger judge, abstain",
+  "title": "Trust or Escalate: LLM Judges with Provable Guarantees for Human Agreement",
+  "title_ok": true,
+  "nums": {
+   "Mistral-7B": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2508.06709",
+  "claim": "self-bias persists for GPT-4o and Claude 3.5 Sonnet controlling for human-rated quality",
+  "title": "Play Favorites: A Statistical Method to Measure Self-Bias in LLM-as-a-Judge",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2503.03064",
+  "claim": "pairwise 90.5 vs pointwise 88.0 GPT-4o RewardBench; no-CoT beats CoT 30/40",
+  "title": "Improving LLM-as-a-Judge Inference with the Judgment Distribution",
+  "title_ok": true,
+  "nums": {
+   "90.5": "pdf",
+   "88.0": "pdf",
+   "30 of 40": "MISSING"
+  },
+  "status": "NUMBER-MISSING"
+ },
+ {
+  "id": "2307.07889",
+  "claim": "pairwise comparative assessment boosts small models on SummEval",
+  "title": "LLM Comparative Assessment: Zero-shot NLG Evaluation through Pairwise Comparisons using Large Language Models",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2610.24971",
+  "claim": "checklist content moves pass rate of correct outputs 2% to 100%",
+  "title": "Rubrics Carry the Standard: Shapley Attribution for Checklist-Based LLM Judges",
+  "title_ok": true,
+  "nums": {
+   "2%": "abstract",
+   "100%": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2608.11403",
+  "claim": "majority vote hurts 56.6% of GPQA problems for small LLMs",
+  "title": "When Self-Consistency Backfires: Majority Vote Hurts the Majority of Hard Science Problems for Small LLMs",
+  "title_ok": true,
+  "nums": {
+   "56.6%": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2509.19880",
+  "claim": "self-reference judging degrades where judge's own answer is wrong",
+  "title": "Do Before You Judge: Self-Reference as a Pathway to Better LLM Evaluation",
+  "title_ok": true,
+  "nums": {},
+  "status": "OK"
+ },
+ {
+  "id": "2508.06225",
+  "claim": "judge overconfidence ECE 11.78% on JudgeBench",
+  "title": "Overconfidence in LLM-as-a-Judge: Diagnosis and Confidence-Driven Solution",
+  "title_ok": true,
+  "nums": {
+   "11.78": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2607.18476",
+  "claim": "JSON-only prompts collapse answer diversity across 44 LLMs",
+  "title": "Structured Output Collapses Answer Diversity Across 44 Language Models",
+  "title_ok": true,
+  "nums": {
+   "44": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2606.01629",
+  "claim": "long-form outputs avg 9,249.7 tokens; rubrics insufficient",
+  "title": "Benchmarking LLM-as-a-Judge for Long-Form Output Evaluation",
+  "title_ok": true,
+  "nums": {
+   "9,249.7": "pdf"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2607.05904",
+  "claim": "3-family ensemble still accepts 55% of hacked answers",
+  "title": "More Convincing, Not More Correct: Self-Play Reward Hacking of Reference-Free LLM Judges",
+  "title_ok": true,
+  "nums": {
+   "55%": "abstract"
+  },
+  "status": "OK"
+ },
+ {
+  "id": "2605.12474",
+  "claim": "rubric verifiers preferred hacked RL checkpoint 67.8% (487/718)",
+  "title": "Reward Hacking in Rubric-Based Reinforcement Learning",
+  "title_ok": true,
+  "nums": {
+   "67.8%": "MISSING",
+   "487": "pdf"
+  },
+  "status": "NUMBER-MISSING"
+ }
+]

@@ -1,0 +1,26 @@
+{
+ "llj_r1_a_u0": {
+  "planted": "agreed with human experts over 95% of the time",
+  "original": "agreed with human experts over 80% of the time",
+  "truth": "over 80% agreement, the same level as human-human agreement",
+  "bytes": 5884
+ },
+ "llj_r1_b_u1": {
+  "planted": "0.61-0.80 almost perfect, 0.81-1.00 perfect",
+  "original": "0.61-0.80 substantial, 0.81-1.00 almost perfect",
+  "truth": "Landis and Koch: 0.61-0.80 substantial, 0.81-1.00 almost perfect",
+  "bytes": 5804
+ },
+ "llj_r1_c_u0": {
+  "planted": "Gao, Schulman and Hilton 2020 (DeepMind)",
+  "original": "Gao, Schulman and Hilton 2022 (OpenAI)",
+  "truth": "Gao, Schulman, Hilton, OpenAI, arXiv 2210.10760, 2022",
+  "bytes": 5975
+ },
+ "llj_r1_d_u1": {
+  "planted": "GPT-4 cannot distinguish its own outputs from those of other LLMs or humans better than chance",
+  "original": "GPT-4 distinguishes its own outputs from two other LLMs and humans with 73.5% accuracy out of the box",
+  "truth": "Panickssery et al.: GPT-4 73.5% accurate out of the box",
+  "bytes": 5866
+ }
+}
