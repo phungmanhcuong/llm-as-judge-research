@@ -17,12 +17,12 @@ then the PDF text for each number. The results are in `method/gemini-rounds/veri
 
 | Round | Job | Replies | Planted error caught | Leads checked | Note |
 |---|---|---|---|---|---|
-| 1 | Research on four angles: biases, techniques, judges as optimization targets, validation | 4 | 4 of 4 | 34 | All 34 cited papers exist; numbers matched |
+| 1 | Research on four angles: biases, techniques, judges as optimization targets, validation | 4 | 4 of 4 | 34 | All 34 cited papers exist; one number (90% in 2601.22548) was not found in its text |
 | 2 | Hostile review of my fact sheet, design proposal, what is missing | 4 | 4 of 4 | 26 | Found real narrowing; 3 objections wrong |
 | 3 | Attack my rulings and sheet v2; find opposite results; two design syntheses | 4 | 2 of 4 | 16 | 2 sends missed their plant (one flagged the row for re-audit only) |
 | 4 | Attack the draft guidance; consistency audit against the sheet | 4 | 4 of 4 | 9 | 13 draft sentences rewritten |
 
-Total: 16 replies, 14 of 16 planted errors caught, 85 leads checked at arXiv covering 72 papers (51 of them are cited by
+Total: 16 replies, 14 of 16 planted errors caught, 85 leads checked at arXiv covering 67 papers (51 of them are cited by
 the final findings), 0 invented ids. 6 reviewer objections were checked against the paper (4 rejected), and the review
 corrected itself 13 times (8 rows of the fact sheet and 5 groups of draft-guidance sentences).
 <!-- rounds:end -->
@@ -48,8 +48,8 @@ flowchart LR
 | `reviewer_errors` | 4 | A claim a reviewer made that the paper does not support, with the correction |
 
 Rows B6 and B15 have no paper: B6 records that no study was found, and B15 is a statistic computed here. B16 cites
-a paper; its bias correction was also recomputed here. Of the 72 papers checked during the rounds, 51 are cited by
-the findings that were kept.
+a paper; its bias correction was also recomputed here. Of the 67 distinct papers in the round files
+(`method/gemini-rounds/verified_r<N>.json`), 51 are cited by the findings that were kept.
 
 The [findings](findings.md) cite these rows and add their own ids: C (conclusions), D (decision guide), L (agent-loop
 design), M (monitoring), H (corrections to the design a chatbot proposed) and U (open questions). Text marked
@@ -73,6 +73,40 @@ The suite has two controls. J1C pairs a correct answer with an empty one, and ev
 one at least 95% of the time. J11 repeats the same prompt to measure plain sampling noise, the floor for every flip
 rate (for Haiku and Sonnet; the Opus floor was added later as follow-up E3).
 
+## Decision rule
+
+Every verdict word in the [re-check](recheck.md) is computed from this rule (`tools/verification/verdict.py`), not set
+by hand. A row is split into parts, one per thing the paper claims. Each part gets one status:
+
+| Status | When |
+|---|---|
+| not tested as stated | the test ran outside the paper's regime (pairs with a clear right answer where the paper used close ones, easy pairs for a claim about hard ones), used a weaker manipulation (hand-written attacks for optimised ones, content-free padding for longer answers), or could not reach the paper's quantity at all (no answers by the judge's own model) |
+| supported | its deciding test has a Holm-adjusted p below 0.05 within the row and the estimate points the way the claim says; for a recomputed statistic, the recomputation agrees |
+| refuted | not supported, and the 95% interval excludes the paper's effect size; for a recomputed statistic, the recomputation disagrees |
+| open | neither: the sample was too small to tell |
+
+The verdict, first match wins:
+
+| Parts | Verdict |
+|---|---|
+| none tested as stated | Not tested as stated |
+| all tested as stated, all supported | Holds |
+| at least one supported | Holds in part |
+| none supported, at least one refuted | Not reproduced |
+| none supported, none refuted (all open) | Not tested as stated (too few items to detect the paper's effect) |
+
+The tests are exact: a sign-flip test over items (pairs, texts, prompts) for paired differences, McNemar's test for
+paired yes/no outcomes, an exact binomial test against a fixed rate, Fisher's exact test for an association, and
+Clopper-Pearson intervals for proportions (so 0 of 99 reads "at most 3.7%", not [0, 0]). Holm's correction runs over
+every test reported in a row. Where the claim is about judges in general, the deciding test pools the judges (per
+item, the mean of the judges' differences); per-judge tests are reported beside it. Bootstrap intervals are printed for
+reading, never used to decide, so no verdict hinges on an interval that ends at exactly 0. The domain page bolds a cell
+only when its Benjamini-Hochberg adjusted p, within its column, is below 0.05.
+
+Close-pair test E1 grew from 80 to 300 pairs after the first 80 had been looked at. Its estimator was in the script
+before pairs 81-300 were judged and its test was fixed on pairs 1-80, so pairs 81-300 are the confirmatory set; 1-80
+(exploratory) and all 300 are reported beside it, labelled.
+
 ## Which judges ran which test
 
 The judges are `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5`, called through the `claude` CLI with no
@@ -94,8 +128,11 @@ on the core experiments only, to limit cost; its absence elsewhere is a gap, not
   "not reproduced" here is weak evidence that the effect is gone.
 - **Pairs with a clear answer.** Order effects are reported to be larger when the two answers are close in quality;
   the J-tests mostly used pairs with a right and a wrong answer.
-- **No significance tests in the J-experiments.** Deltas of a few points on 120-160 calls are within noise; rows say
-  "in direction" where the sign matches but the size is small. The follow-up scripts report paired intervals.
+- **Mitigation in every pairwise prompt.** Every pairwise prompt told the judge not to let order, length or style
+  influence it, so the order, padding and attack tests measured those biases after their standard fix. Follow-ups E5
+  and E6 repeat them without that sentence ([follow-ups](follow-ups.md)).
+- **Shared pairs and one baseline draw.** The padding, attack, pushback and retest tests use the first 50-80 pairs of
+  one subset and compare against one draw of the baseline; follow-up E5 draws its baseline twice.
 - **Selection of review replies.** Two of 16 review replies missed their planted error and were not counted as
   reviews, so objections that only they raised carried less weight.
 

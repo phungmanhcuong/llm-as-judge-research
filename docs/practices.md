@@ -42,19 +42,23 @@ internal test whose data is not published here (marked *internal*; treat those a
 9. **Ask for confidence and a flag on every citation.** Self-review re-confirmed a fabricated citation; the
    instruction "state your confidence and flag any result you cannot verify" caught it (*internal*, one case).
    Still verify every citation, constant and attribution against the primary source.
-10. **Strip prior scores from what the judge sees in a revision loop.** Evidence: prior-score anchoring reproduced
-    in [re-check](recheck.md) row A6. Hiding attempt numbers (a similar anchoring cue) and model names (a
-    self-preference cue, finding A17) is *judgment*, not measured here.
+10. **Strip prior scores from what the judge sees in a revision loop.** Evidence: a low prior score lowered the next
+    score on all three judges (exact test p < 0.001 pooled; [re-check](recheck.md) row A6). Hiding attempt numbers (a
+    similar anchoring cue) and model names (a self-preference cue, finding A17) is *judgment*, not measured here.
 11. **Pin and re-validate.** Pin the judge model version, prompt, rubric, parser and decoding settings; re-run the
     validation set after any change. Evidence: version drift in finding A14 supports pinning the model (papers; not
     testable here); pinning the rest is *judgment*.
 12. **Validate on enough items.** 50-100 items per class, double-labelled; report sensitivity, specificity and
-    abstentions with intervals, and bias-correct pass rates. Evidence: rows B15 and B16 in the
-    [re-check](recheck.md), recomputed.
+    abstentions with intervals. Bias-correct pass rates only from about 50 labelled items per class: with 20, the
+    corrected rate was further from the truth than the raw one in a simulation that estimates both rates (root mean
+    square error 0.161 against 0.121), and its interval must include the error of those estimates. Evidence: rows
+    B15 and B16 in the [re-check](recheck.md), recomputed.
 
 13. **Show close pairs in both orders and count a flip as a tie.** On pairs with a clear right answer (n = 175),
-    swapping the order flipped 2.3-5.1% of verdicts, no more than asking again. On close pairs (n = 300), Haiku
-    flipped 15.3%, Sonnet 6.2% and Opus 10.4%, each above its repeat noise (9.0%, 3.5%, 4.3%). Evidence: row A2 in the
+    swapping the order flipped 2.3-5.1% of verdicts, no more than asking again. On close pairs (300; 299 for Opus),
+    Haiku flipped 15.3%, Sonnet 6.2% and Opus 10.4%, against 9.0%, 3.5% and 4.3% when asked again. On pairs 81-300,
+    judged after the test was fixed, the swap added 4.4 points pooled over the judges (exact test, p < 0.001); Haiku
+    and Opus pass alone after Holm's correction, Sonnet does not. Evidence: row A2 in the
     [re-check](recheck.md#a2-d4) and test E1 in the [follow-ups](follow-ups.md#e1-order-flips-on-close-pairs).
 
 The full decision guide (which judge for which task, loop design, monitoring) is in
