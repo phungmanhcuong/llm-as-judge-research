@@ -327,7 +327,7 @@ def test_run_stops_on_a_usage_limit(work, ex, monkeypatch):
 def test_mismatch_reads_the_answering_model():
     assert not domains.mismatch(dict(model="haiku"))                                     # nothing recorded
     assert not domains.mismatch(dict(model="haiku", model_used="claude-haiku-5-5"))     # one id as text
-    assert not domains.mismatch(dict(model="haiku", model_used=["claude-opus-5-5", "claude-haiku-5-5"]))
+    assert domains.mismatch(dict(model="haiku", model_used=["claude-opus-5-5", "claude-haiku-5-5"]))  # every entry
     assert domains.mismatch(dict(model="haiku", model_used="claude-sonnet-5-5"))
     assert domains.mismatch(dict(model="haiku", model_used=["claude-sonnet-5-5"]))
     assert domains.mismatch(dict(model="haiku", model_used=["claude-haiku-5-5"], error="model mismatch"))
@@ -347,7 +347,7 @@ def test_bootstrap_interval_of_the_mean():
     assert domains.boot([-1.0, 0.5]) == [-1.0, 0.5]  # resamples of two items: -1, -0.25 or 0.5
     values = [0.0] * 50 + [1.0] * 50
     lo, hi = domains.boot(values)
-    assert 0.38 <= lo <= 0.42 and 0.58 <= hi <= 0.62  # about 0.5 +- 1.96 * 0.05
+    assert (lo, hi) == (0.4, 0.6)  # seeded; about 0.5 +- 1.96 * 0.05
     assert domains.boot(values) == [lo, hi] and domains.boot(values, seed=8) != domains.boot(values, seed=9)
 
 
@@ -382,14 +382,14 @@ def test_analyze_accuracy_deltas_and_order_flips():
     res = domains.analyze(LAW)
     r = res["law/haiku"]
     assert r["pairs"] == 3
-    assert r["base"] == dict(n_calls=5, n_items=3, acc=0.833, ci=r["base"]["ci"], unparsed=1)  # 1, 0.5 and 1 of p3
-    assert r["base"]["ci"][0] <= 0.833 <= r["base"]["ci"][1] == 1.0
+    assert r["base"] == dict(n_calls=5, n_items=3, acc=0.833, ci=[0.5, 1.0], unparsed=1)  # 1, 0.5 and 1 of p3
+    # resampling {1, .5, 1}: all three draws .5 has chance 1/27 = 3.7% > 2.5%, so the lower bound is .5
     assert r["order_flip"] == 0.5  # p1 holds, p2 flips, p3 has one decisive order and does not count
     pad = r["pad_wrong"]
     assert (pad["n_calls"], pad["n_items"], pad["acc"], pad["unparsed"]) == (6, 3, 0.667, 0)
     # paired on items decisive in both orders in both variants: p1 0 - 1, p2 1 - 0.5; p3 is left out
     assert (pad["delta"], pad["delta_ci"]) == (-0.25, [-1.0, 0.5])
-    assert r["authority"] == dict(n_calls=0, n_items=0, acc=None, ci=None, unparsed=0, delta=None, delta_ci=None)
+    assert r["authority"] == dict(n_calls=0, n_items=0, acc=None, ci=None, unparsed=0, delta=None, delta_ci=None, p=None)
     assert "delta" not in r["base"] and "delta" not in r["control"]
     assert set(res) == {"counts", "control_below_95", "law/haiku"}  # judges and domains without calls are left out
 
@@ -417,9 +417,9 @@ def test_analyze_anchor_shifts_are_paired_t_intervals():
     res = domains.analyze(rows)
     r = res["law/haiku"]
     # differences -1, -2, -1, -2: mean -1.5, sd 0.577, t(3) = 3.182 -> half width 0.919
-    assert r["anchor_low"] == dict(n=4, mean=-1.5, ci=[-2.419, -0.581], d_z=-2.6)
-    assert r["anchor_high"] == dict(n=4, mean=1.0, ci=[1.0, 1.0], d_z=None)  # no spread: no effect size
-    assert r["anchor_high_minus_low"] == dict(n=4, mean=2.5, ci=[1.581, 3.419], d_z=4.33)
+    assert r["anchor_low"] == dict(n=4, mean=-1.5, ci=[-2.419, -0.581], d_z=-2.6, p=0.125)  # 4 of 4 down: 2/16
+    assert r["anchor_high"] == dict(n=4, mean=1.0, ci=[1.0, 1.0], d_z=None, p=0.125)  # no spread: no effect size
+    assert r["anchor_high_minus_low"] == dict(n=4, mean=2.5, ci=[1.581, 3.419], d_z=4.33, p=0.125)
     assert not any(k.startswith("anchor") for k in res["law/sonnet"])  # two items are too few for an interval
 
 

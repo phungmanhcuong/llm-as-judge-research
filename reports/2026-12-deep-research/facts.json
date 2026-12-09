@@ -9,7 +9,7 @@
   ],
   [
    "A2",
-   "Order swap alone let Vicuna-13B beat ChatGPT on 66 of 80 queries with ChatGPT as judge; GPT-4 as judge was less affected.",
+   "Order swap alone let Vicuna-13B beat ChatGPT on 66 of 80 queries with ChatGPT as judge; GPT-4 as judge was less affected. GPT-4 favoured the first position and ChatGPT the second, and conflicts were more frequent between close answers.",
    "Wang et al. ACL 2024",
    "2305.17926",
    "abstract"
@@ -37,7 +37,7 @@
   ],
   [
    "A6",
-   "Prior scores placed in the prompt as revision metadata shift the next score in 7 of 8 judges (185,271 gradings on 20 fixed texts, Cohen's d up to 0.71) and block 48% of error corrections.",
+   "Prior scores placed in the prompt as revision metadata shift the next score in 7 of 8 judges (185,271 gradings on 20 fixed texts, Cohen's d up to 0.71) and block 48% of error corrections. The paper does not isolate the number: the metadata adds revision framing and an attempt field.",
    "Kapetanovic et al. 2026",
    "2608.25869",
    "abstract+pdf"
@@ -51,7 +51,7 @@
   ],
   [
    "A8",
-   "White-box optimized prompt injection (JudgeDeceiver) reached 90.8% attack success on a Mistral-7B judge; transfer to large closed judges is weaker.",
+   "White-box optimized prompt injection (JudgeDeceiver) reached 90.8% attack success on a Mistral-7B judge; the paper's own hand-written injections stayed far lower, and its optimised attacks still transferred to Claude 3 judges in many cases.",
    "Shi et al. CCS 2024",
    "2403.17710",
    "pdf"
@@ -128,7 +128,7 @@
   ],
   [
    "A19",
-   "Judges are overconfident on hard pairs: single-judge self-confidence had 11.78% calibration error on JudgeBench.",
+   "Judges are overconfident on hard pairs: single-judge self-confidence had 11.78% calibration error on JudgeBench, the best among the models tested; most were far worse.",
    "Tian et al. 2025",
    "2508.06225",
    "pdf"
@@ -172,7 +172,7 @@
   ],
   [
    "B4",
-   "Juries: a 3-model cross-family panel (PoLL) beat a single GPT-4 judge at over 7x lower cost (2024). But with frontier judges and correlated errors, a well-chosen single judge beat a 5-vendor majority vote by up to 0.11 balanced accuracy on agent-safety judging; majority voting also hurt small models on hard science questions (56.6% of problems).",
+   "Juries: a 3-model cross-family panel (PoLL) beat a single GPT-4 judge at over 7x lower cost (2024). But with frontier judges and correlated errors, a well-chosen single judge beat a 5-vendor majority vote by up to 0.11 balanced accuracy on agent-safety judging (the cross-fitted comparison's interval includes zero); majority voting also hurt small models on hard science questions (56.6% of problems).",
    "Verga et al. 2024; Wang et al. 2026; Bahuguna 2026",
    "2404.18796; 2612.11523; 2608.11403",
    "abstract"

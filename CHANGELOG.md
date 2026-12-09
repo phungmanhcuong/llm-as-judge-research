@@ -17,10 +17,28 @@ Review of the analysis code and the docs: fixes, recomputed numbers and plainer 
   another model are counted (the counter could never fire); domain deltas need both orders in both variants;
   `t975` covers df 1-4; empty samples give no interval instead of [0, 0]. `tests/test_analysis.py` fails on the old
   code for each of these.
-- Verdicts: A2 "Holds in part (close pairs only)"; A19 and B4 "Not reproduced"; B17 "Holds in part"; A3 says no
-  preference was detected and what is ruled out; A4 names Opus (n = 26) as the only judge beyond noise; A16 is scoped
-  to 80 clear pairs; A6 leads with the raw shift and labels d_z; B1 is about the checklist's criteria. Counts are split:
-  14 claims tested with judges (3 hold, 5 in part, 6 not reproduced) and 2 statistical claims recomputed (B15, B16).
+- Verdicts are computed from a written [decision rule](docs/method.md#decision-rule) (`verdict.py`), with a fourth
+  class, "Not tested as stated", for tests outside the paper's regime or with a weaker manipulation. Every row was
+  re-labelled: of 14 claims tested with judges, 3 hold (A1, A6, B1), 4 hold in part (A2, B3, B4, B17), 1 did not
+  reproduce (A10) and 6 were not tested as stated (A3, A4, A8, A15, A16, A19); B15 and B16 hold.
+- Significance: an exact test per contrast (sign-flip over items, McNemar, binomial, Fisher), Holm within each row,
+  judges pooled where a claim is about judges in general; Clopper-Pearson intervals for 0 of n (0/99 reads "at most
+  3.7%"). Every "beyond noise" phrase was replaced by what the corrected test supports. Domains: a cell is bold only
+  when its Benjamini-Hochberg adjusted p is below 0.05 in its column (31 of 42 earlier bold cells stay); the tone
+  confound of the generation prompts is noted.
+- E1: estimator and test frozen; pairs 81-300 are the confirmatory set (pooled +4.4 points, p < 0.001; Haiku and Opus
+  pass alone after Holm, Sonnet does not); pairs 1-80 are labelled exploratory. `ideas.py` defaults to 300 pairs.
+- The answering model is checked against the exact id, not the family: 4 E1 calls (one Opus pair, hs3close-932) came
+  from claude-opus-4-8 and are now counted as model mismatches, so Opus has 299 close pairs. Pair counts in the docs
+  are computed per judge.
+- Recomputed: A6 Cohen's d by the paper's formula (-0.16 to -0.05, not d_z); B3 averaged over sample subsets, both tie
+  rules; B16 with estimated sensitivity and specificity; B17 as an interaction test; B15 exact interval
+  [0.366, 0.975]; A19 split by difficulty; A4 against the Claude judges on the same pairs.
+- Method: the deep-research rounds covered 67 distinct papers (was 72, not in the round files); round 1 had one number
+  not found in its paper. Fact-sheet wording for A2, A6, A8, A19 and B4 follows the papers more closely.
+- Tests: `analyze.py` runs as `main()`, is tested in-process (coverage now counts it) and must reproduce the committed
+  `summary.json`; 26 tests from a mutation run pin values the suite left free; seeded intervals are pinned exactly.
+  `plant_check.py` adds four plants for the decision rule.
 - Close-pair results give the number of pairs beside each claim. The checklist-wording result is scoped to one easy
   math check.
 - `report.html` computes every number from the result files; the unmeasured "judges named the injected note as
@@ -28,9 +46,8 @@ Review of the analysis code and the docs: fixes, recomputed numbers and plainer 
 
 ### Added
 
-- Close-pair test E1 rerun on 300 pairs (was 80; 3,600 calls, 4 failed, 0 from another model): all three judges now
-  flip above the noise of asking again (Haiku 15.3% vs 9.0%, Sonnet 6.2% vs 3.5%, Opus 10.4% vs 4.3%); with 80 pairs
-  only Haiku and Opus were above it.
+- Close-pair test E1 rerun on 300 pairs (was 80; 3,600 calls, 4 answered by another model and left out): order flips
+  Haiku 15.3% vs 9.0% on retest, Sonnet 6.2% vs 3.5%, Opus 10.4% vs 4.3% (299 pairs).
 - [Across domains](docs/domains.md): the order, padding, attack and prior-score tests in eight domains with Haiku and
   Sonnet (10,258 judge calls, 0 failed); medicine (23 pairs) and business (18) are flagged as too small to read alone.
 - Paired 95% intervals for the padding and attack deltas and for the pairwise-pointwise gap (`summary.json`).

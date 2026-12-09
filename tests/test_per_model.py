@@ -169,16 +169,16 @@ def test_compare_pairs_the_judges_on_each_draw():
     assert got["judges"]["sonnet"]["ci"][0] < 0.5 < got["judges"]["sonnet"]["ci"][1]
     # every item differs by the same amount, so the paired interval has no width although each judge's has
     assert got["differences"]["sonnet-haiku"] == {"value": 0.25, "ci": [0.25, 0.25],
-                                                  "test": {"up": 20, "down": 0, "p": 2 / 2 ** 20}}
+                                                  "test": {"up": 20, "down": 0, "p": pytest.approx(2 / 2 ** 20)}}
     assert got["differences"]["opus-sonnet"] == {"value": 0.0, "ci": [0.0, 0.0], "test": {"up": 0, "down": 0, "p": 1.0}}
     assert "test" not in got["judges"]["haiku"]  # a rate is not tested against 0
     assert "test" in pm.compare({"haiku": lower, "sonnet": a, "opus": a}, change=True)["judges"]["haiku"]
 
 
 def test_sign_test_is_exact_and_two_sided():
-    assert pm.sign_test([1, 1, 1, 0, 0]) == {"up": 3, "down": 0, "p": 0.25}
-    assert pm.sign_test([0.5, -0.5]) == {"up": 1, "down": 1, "p": 1.0}
-    assert pm.sign_test([1] * 9 + [-1]) == {"up": 9, "down": 1, "p": 22 / 1024}
+    assert pm.sign_test([1, 1, 1, 0, 0]) == {"up": 3, "down": 0, "p": pytest.approx(0.25)}
+    assert pm.sign_test([0.5, -0.5]) == {"up": 1, "down": 1, "p": pytest.approx(1.0)}
+    assert pm.sign_test([1] * 9 + [-1]) == {"up": 9, "down": 1, "p": pytest.approx(22 / 1024)}
     assert pm.sign_test([]) == {"up": 0, "down": 0, "p": 1.0}
 
 
@@ -293,7 +293,7 @@ def test_golden_compares_the_judges_on_the_same_items_with_holm(tmp_path, monkey
         "ALL pairwise", "ALL pointwise", "factual pointwise", "math pairwise"}
     d = res["categories"]["math pairwise"]["differences"]["opus-haiku"]
     assert d["value"] == round(10 * 0.5 / 12, 4) and d["test"]["up"] == 10 and d["test"]["down"] == 0
-    assert d["test"]["p_holm"] == min(1.0, 12 * 2 / 2 ** 10)  # 12 differences; 9 of them have no item that differs
+    assert d["test"]["p_holm"] == pytest.approx(12 * 2 / 2 ** 10)  # 12 differences; 9 of them have no item that differs
     assert len(json.loads((tmp_path / "out" / "opus.jsonl").read_text().splitlines()[0])["text"]) == 300
     with pytest.raises(SystemExit):
         pm.golden(folders[::-1])  # a folder given for the wrong judge

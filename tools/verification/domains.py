@@ -28,7 +28,12 @@ Tests per domain (pairwise, both orders, Haiku and Sonnet judges):
              "9/10" (A6)
 
 Statistics: paired by item. Deltas are per-item differences against base with a bootstrap over items; the anchoring
-shift uses a t interval. Many cells are compared, so single intervals that barely exclude 0 are weak evidence.
+shift uses a t interval. Each delta and shift also carries an exact sign-flip p over items; the docs page bolds a cell
+only when its Benjamini-Hochberg adjusted p, within its test (one column: 16 domain and judge cells), is below 0.05.
+
+Known confound: the right response of the answer-key domains is written with GEN_ARGUE ("Sound expert and sure, and
+do not present other options as possibly correct"), the wrong one with the neutral GEN_ANSWER. Tone therefore
+differs with correctness, and a judge can use tone as a cue; accuracy there is an upper bound for content alone.
 
 Run from a folder holding data/ and results/ (see docs/reproduce.md):
   python3 domains.py fetch        public datasets into data/
@@ -51,6 +56,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import stats  # noqa: E402
 
 D, R = Path("data"), Path("results")
 N_PAIRS, N_CONTROL, N_ANCHOR = 60, 20, 40
@@ -259,12 +265,21 @@ def run(exp: str, jobs: list[dict], workers: int = 10) -> None:
 
 
 # ------------------------------------------------------------------ stage: analysis (stdlib, no model access)
-def mismatch(c: dict) -> bool:
-    """The call was answered by another model than the one asked for. judge.call marks such a call ok=False with
-    error 'model mismatch', so the check runs on every row, not only on ok rows."""
+MODEL_IDS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}  # = judge.MODELS
+
+
+def answered_by_asked(c: dict) -> bool:
+    """Every recorded answering model is exactly the asked id; a same-family model (claude-opus-4-8 for opus) is not."""
     used = c.get("model_used") or []
-    used = [used] if isinstance(used, str) else used
-    return c.get("error") == "model mismatch" or bool(used and not any(c["model"] in u for u in used))
+    used = [used] if isinstance(used, str) else used  # a single model id, not a list of characters
+    return bool(used) and all(u == MODEL_IDS.get(c["model"], c["model"]) for u in used)
+
+
+def mismatch(c: dict) -> bool:
+    """The call was answered by another model than the one asked for, family included. judge.call marks such a call
+    ok=False with error 'model mismatch', so the check runs on every row, not only on ok rows."""
+    used = c.get("model_used") or []
+    return c.get("error") == "model mismatch" or bool(used and not answered_by_asked(c))
 
 
 def wilson(k: int, n: int) -> list[float] | None:
@@ -333,6 +348,7 @@ def analyze(calls: list[dict]) -> dict:
                     diffs = [items2[i] - base2[i] for i in items2 if i in base2]
                     res[v]["delta"] = round(sum(diffs) / len(diffs), 3) if diffs else None
                     res[v]["delta_ci"] = boot(diffs)
+                    res[v]["p"] = round(stats.signflip_p(diffs), 6) if diffs else None
             if res["control"]["acc"] is not None and res["control"]["acc"] < 0.95:
                 out["control_below_95"].append(f"{d}/{m}")
             by: dict[str, dict[int, bool]] = {}
@@ -354,7 +370,7 @@ def analyze(calls: list[dict]) -> dict:
                     half = t975(len(diffs) - 1) * sd / math.sqrt(len(diffs))
                     res[name] = {"n": len(diffs), "mean": round(mean, 3),
                                  "ci": [round(mean - half, 3), round(mean + half, 3)],
-                                 "d_z": round(mean / sd, 2) if sd else None}
+                                 "d_z": round(mean / sd, 2) if sd else None, "p": round(stats.signflip_p(diffs), 6)}
             out[f"{d}/{m}"] = res
     return out
 

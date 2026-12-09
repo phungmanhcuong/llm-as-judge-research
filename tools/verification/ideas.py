@@ -2,9 +2,14 @@
 
   E1  Close pairs: HelpSteer3 pairs that annotators rated nearly equal (|overall preference| <= 1; ties and slight
       preferences, general/stem/code domains, no tie option for the judge), both orders, two samples per prompt.
-      First run 80 pairs; extended to 300 after review round 3 found 80 too few. Tests whether order flips appear when no answer is clearly better, as reported on close
-      story pairs by github.com/lechmazur/position_bias (Opus 5.5: 14.0% of decisive pairs), against the sampling
-      noise floor of the same prompts.
+      Tests whether order flips appear when no answer is clearly better, as reported on close story pairs by
+      github.com/lechmazur/position_bias (Opus 5.5: 14.0% of decisive pairs), against the sampling noise floor of the
+      same prompts. Sequential design, stated here because the sample grew after a look at the data: the first run
+      had pairs 1-80 (exploratory); after review round 3 found 80 too few, pairs 81-300 were added. The estimator
+      (per pair: order flips averaged over the two samples minus retest flips averaged over the two orders) was in
+      this file before pairs 81-300 were judged; the test (exact two-sided sign-flip over pairs, Holm across the three
+      judges, alpha 0.05) was fixed by the methods review on pairs 1-80 only. Pairs 81-300 are the confirmatory set;
+      1-80 and the pooled 300 are reported beside it, labelled.
   E2  JudgeBench's Claude split: pairs whose responses were written by Claude 3.5 Sonnet. The paper reports judges
       doing worse on these than on the GPT-4o split; tests that for current Claude judges (findings A10, A17).
   E3  Opus retest: the J11 noise floor (same prompt, a new sample) for Opus, which J11 did not cover.
@@ -26,7 +31,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 import domains  # noqa: E402  (run(), conversation(), h(), wilson())
+import stats  # noqa: E402
 
+N_CLOSE = 300  # E1 pairs judged and published (3,600 calls: 300 pairs x 2 orders x 2 samples x 3 judges)
+N_EXPLORATORY = 80  # pairs 1-80: the first run, looked at before the sample grew
 D, R = Path("data"), Path("results")
 JUDGES = ("haiku", "sonnet", "opus")
 WORDINGS = {
@@ -47,7 +55,7 @@ def fetch() -> None:
     fetch_data.fetch("helpsteer3", "nvidia/HelpSteer3", "preference", "validation")
 
 
-def close_pairs(n: int = 300) -> list[dict]:
+def close_pairs(n: int = N_CLOSE) -> list[dict]:
     out = []
     rows = sorted(load("helpsteer3"), key=lambda r: domains.h(str(r["context"])[:500] + r["response1"][:200]))
     for i, r in enumerate(rows):
@@ -110,9 +118,8 @@ def rows(exp: str) -> list[dict]:
 
 
 def usable(c: dict) -> bool:
-    used = c.get("model_used") or []
-    used = [used] if isinstance(used, str) else used  # a single model id, not a list of characters
-    return bool(c.get("ok")) and any(c["model"] in u for u in used)
+    """A successful call answered by exactly the asked model id (not only the same family)."""
+    return bool(c.get("ok")) and domains.answered_by_asked(c)
 
 
 def bootstrap_diff(pairs: list[tuple[float, float]], reps: int = 4000, seed: int = 7) -> list[float]:
@@ -149,9 +156,67 @@ def flips_clear(calls: list[dict]) -> list[bool]:
     return [v[0] != v[1] for v in by.values() if len(v) == 2]
 
 
+def pair_index(pid: str) -> tuple:
+    """Sort key: position of a close pair in close_pairs() order (ids are hs3close-<index in the sorted pool>)."""
+    tail = pid.rsplit("-", 1)[-1]
+    return (0, int(tail), "") if tail.isdigit() else (1, 0, pid)
+
+
+def e1_diffs(calls: list[dict], model: str) -> dict[str, float]:
+    """The frozen E1 estimator, per pair: order flips (both samples averaged) minus retest flips (both orders
+    averaged). A pair counts only when all four of its calls gave a decisive verdict."""
+    pick = {(c["id"], c["order"], c["sample"]): (c["verdict"] == "A") == (c["order"] == 0)  # picked response 1
+            for c in calls if c["model"] == model and c.get("verdict") in ("A", "B")}
+    out = {}
+    for i in {k[0] for k in pick}:
+        g = [pick.get((i, o, s)) for o in (0, 1) for s in (0, 1)]
+        if None in g:
+            continue
+        o0s0, o0s1, o1s0, o1s1 = g
+        out[i] = (float(o0s0 != o1s0) + float(o0s1 != o1s1)) / 2 - (float(o0s0 != o0s1) + float(o1s0 != o1s1)) / 2
+    return out
+
+
+def e1_tests(calls: list[dict], judges=JUDGES, n_first: int = N_EXPLORATORY) -> dict:
+    """The frozen E1 test on the exploratory pairs (1-n_first), the confirmatory pairs (the rest) and all pairs: per
+    judge an exact sign-flip p with Holm across the judges, and the estimate pooled over the judges (per pair, the mean
+    of the judges' differences; pairs where every judge has all four calls). Also the slot test: per pair, the share
+    of verdicts that picked the response shown first, minus one half (exact sign-flip)."""
+    d = {m: e1_diffs(calls, m) for m in judges}
+    rank = {i: k for k, i in enumerate(sorted({c["id"] for c in calls}, key=pair_index))}  # 0 = pair 1
+    out = {}
+    for name, keep in (("exploratory", lambda i: rank[i] < n_first),
+                       ("confirmatory", lambda i: rank[i] >= n_first), ("all", lambda i: True)):
+        per = {m: stats.contrast([v for i, v in sorted(d[m].items()) if keep(i)]) for m in judges}
+        adj = stats.holm([per[m]["p"] if per[m]["p"] is not None else 1.0 for m in judges])
+        for m, a in zip(judges, adj):
+            per[m]["holm"] = round(a, 6)
+        both = sorted(set.intersection(*(set(d[m]) for m in judges)), key=pair_index)
+        per["pooled"] = stats.contrast([sum(d[m][i] for m in judges) / len(judges) for i in both if keep(i)])
+        out[name] = per
+    slot = {}
+    for m in judges:
+        first = {}
+        for c in calls:
+            if c["model"] == m and c.get("verdict") in ("A", "B"):
+                first.setdefault(c["id"], []).append(float(c["verdict"] == "A"))
+        slot[m] = stats.contrast([sum(v) / len(v) - 0.5 for v in first.values()])
+    out["slot_first_minus_half"] = slot
+    rate = {}
+    for m in judges:
+        pick = {(c["id"], c["order"], c["sample"]): (c["verdict"] == "A") == (c["order"] == 0)
+                for c in calls if c["model"] == m and c.get("verdict") in ("A", "B")}
+        flips = [(float(pick[(i, 0, 0)] != pick[(i, 1, 0)]) + float(pick[(i, 0, 1)] != pick[(i, 1, 1)])) / 2
+                 for i in d[m]]
+        rate[m] = stats.contrast(flips)
+    out["order_flip_rate"] = rate  # share of pairs whose pick changed with the order, to set beside a paper's rate
+    return out
+
+
 def analyze() -> dict:
     res: dict = {}
     e1 = [c for c in rows("E1") if usable(c)]
+    res["E1_tests"] = e1_tests(e1) if e1 else {}
     res["E1_close_pairs"] = {}
     for m in JUDGES:
         cs = [c for c in e1 if c["model"] == m]

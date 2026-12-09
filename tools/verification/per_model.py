@@ -28,7 +28,6 @@ from __future__ import annotations
 
 import collections
 import json
-import math
 import random
 import subprocess
 import sys
@@ -37,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+import stats  # noqa: E402  (exact binomial test, Holm)
 from judge import MODELS  # noqa: E402  (the exact model id asked for per judge)
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -335,18 +335,13 @@ def sign_test(d: list[float]) -> dict:
     """Exact two-sided sign test of per-item numbers against 0; items at 0 are left out. For an item with one 0/1
     number per judge this is the exact McNemar test."""
     up, down = sum(1 for x in d if x > 1e-12), sum(1 for x in d if x < -1e-12)
-    n = up + down
-    p = min(1.0, 2 * sum(math.comb(n, k) for k in range(min(up, down) + 1)) / 2 ** n) if n else 1.0
-    return {"up": up, "down": down, "p": p}
+    return {"up": up, "down": down, "p": stats.binom_two_sided(up, up + down)}
 
 
 def holm(tests: list[dict]) -> None:
     """Holm's step-down adjustment over one family of tests: sets p_holm on each."""
-    order = sorted(range(len(tests)), key=lambda i: tests[i]["p"])
-    run = 0.0
-    for rank, i in enumerate(order):
-        run = max(run, min(1.0, (len(tests) - rank) * tests[i]["p"]))
-        tests[i]["p_holm"] = run
+    for t, p in zip(tests, stats.holm([t["p"] for t in tests])):
+        t["p_holm"] = p
 
 
 def item_means(v: dict[str, list[float]]) -> dict[str, float]:

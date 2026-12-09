@@ -60,13 +60,21 @@ depend on Haiku's mistakes.
 
 ```bash
 cd reports/2026-12-verification
-python3 ../../tools/verification/ideas.py fetch E1 E2 E3 E4 analyze   # 3,298 calls
+python3 ../../tools/verification/ideas.py fetch E1 E2 E3 E4 analyze   # 5,938 calls (E1: 3,600 on 300 pairs)
 python3 ../../tools/verification/domains.py fetch
 python3 ../../tools/verification/domains.py gen                       # about 2,200 calls
 python3 ../../tools/verification/domains.py judge                     # 10,258 calls in the 2026-12 run
 python3 ../../tools/verification/domains.py analyze
 ```
 
-Copy `results/E*.jsonl`, `D*.jsonl`, `ideas.json` and `domains.json` to `reports/2026-12-follow-up/results/`, then run
-`python3 tools/gen_docs.py` from the repository root.
+The arms without the ignore-order sentence (E5, E6) and the padding and attack arms on close pairs (E7) use the same
+layer; `dry` prints the call count of each without calling a model:
+
+```bash
+python3 ../../tools/verification/arms.py dry E5 E6 E7       # 2,000 + 960 + 1,600 calls
+python3 ../../tools/verification/arms.py E5 E6 E7
+```
+
+Copy `results/E*.jsonl`, `D*.jsonl`, `ideas.json`, `arms.json` and `domains.json` to
+`reports/2026-12-follow-up/results/`, then run `python3 tools/gen_docs.py` from the repository root.
 

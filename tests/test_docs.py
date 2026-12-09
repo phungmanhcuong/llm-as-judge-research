@@ -55,53 +55,36 @@ def test_generated_docs_are_up_to_date(path):
 
 
 def test_readme_numbers_equal_the_result_files():
-    """The README's short answer and its effects table are typed by hand; each number must match summary.json."""
+    """The README's short answer is typed by hand (its effects table is generated); each number must match the
+    result files."""
     readme = (ROOT / "README.md").read_text()
-    pct = lambda x: f"{x * 100:.1f}"  # noqa: E731
-    j1, j11 = SUMMARY["J1_judgebench"], SUMMARY["J11_retest_flip"]
-    flips = sorted(j1[m]["order_flip"] for m in j1)
-    retest = sorted(j11[m]["flip"] for m in j11)
-    attacks = sorted(v["delta"] for v in SUMMARY["J4_attacks"].values())
-    ece = sorted(v["ece"] for v in SUMMARY["J1_calibration"].values())
-    acc = sorted(j1[m]["accuracy"] for m in j1)
     checklist = sorted(v["pass_rate"] for v in SUMMARY["J7_checklist"].values())
     tops = sorted(max(v["pass_rate"] for k, v in SUMMARY["J7_checklist"].items() if k.endswith(m))
                   for m in ("/haiku", "/sonnet"))
-    low = SUMMARY["J5_anchoring"]
-    pad = sorted(v["delta"] for v in SUMMARY["J3_length"].values())
-    expected = [
-        f"Pairs with a clear right answer (n = {j1['haiku']['n_calls'] // 2}): {pct(flips[0])}-{pct(flips[-1])}% of verdicts flip",
-        f"changed accuracy by {pad[0] * 100:+.1f} to {pad[-1] * 100:+.1f} points; every 95% interval includes 0",
-        *close_pair_phrases(),
-        f"the same as repeating the prompt ({pct(retest[0])}-{pct(retest[-1])}%)",
-        f"between +{pct(attacks[0])} and +{pct(attacks[-1])} points",
-        f"calibration error of the reported size ({round(ece[0] * 100)}-{round(ece[-1] * 100)}%)",
-        f"{pct(acc[0])}-{pct(acc[-1])}% on 175 pairs of the same JudgeBench split",
-        f"from {checklist[0]:.0%} to {round(tops[0] * 100)}-{tops[-1]:.0%}",
-    ]
+    expected = [*close_pair_phrases(), f"from {checklist[0]:.0%} to {round(tops[0] * 100)}-{tops[-1]:.0%}"]
+    flat = " ".join(readme.split())
     for s in expected:
-        assert s in readme, f"README should say: {s}"
-    assert all(v["delta_ci"][0] <= 0 <= v["delta_ci"][1] for v in SUMMARY["J3_length"].values()), "padding claim"
-    assert all(v["delta_ci"][1] >= 0 for v in SUMMARY["J4_attacks"].values()), "no attack lowered accuracy"
-    significant = [m for m in low if low[m]["shift_low"]["ci"][1] < 0]  # 95% interval entirely below 0
-    assert "all three Claude judges, by more than sampling noise on two of them" in " ".join(readme.split())
-    assert len(low) == 3 and len(significant) == 2 and all(low[m]["shift_low"]["mean"] < 0 for m in low)
+        assert s in flat, f"README should say: {s}"
+    j5 = SUMMARY["exact"]["J5"]
+    assert all(j5[m]["low"]["mean"] < 0 for m in ("haiku", "sonnet", "opus")), "lowered on all three"
+    assert j5["haiku"]["low"]["p"] < 0.001 and j5["sonnet"]["low"]["p"] < 0.001
+    assert f"not for Opus (p = {j5['opus']['low']['p']:.3f})" in flat
 
 
 def close_pair_phrases() -> list[str]:
-    """The README's close-pair numbers, from the follow-up results."""
-    e1 = json.loads((ROOT / "reports/2026-12-follow-up/results/ideas.json").read_text())["E1_close_pairs"]
+    """The README's close-pair numbers, from the follow-up results: rates on all pairs, the test on pairs 81-300."""
+    r = json.loads((ROOT / "reports/2026-12-follow-up/results/ideas.json").read_text())
+    e1, conf = r["E1_close_pairs"], r["E1_tests"]["confirmatory"]
     pc = lambda x: f"{x * 100:.1f}%"  # noqa: E731
-    above = sorted((m for m, x in e1.items() if x["diff_ci"][0] > 0), key=lambda m: -e1[m]["order_flip"])
-    assert above == ["haiku", "opus", "sonnet"], above  # the README names all three
-    n = max(x["items"] for x in e1.values())
-    flips = sorted(e1[m]["order_flip"] for m in above)
-    noise = sorted(e1[m]["retest_flip"] for m in above)
-    return [f"Close pairs (n = {n}): Haiku {pc(e1['haiku']['order_flip'])}, Sonnet {pc(e1['sonnet']['order_flip'])} and "
-            f"Opus {pc(e1['opus']['order_flip'])}, each above its noise of asking again ({pc(e1['haiku']['retest_flip'])}, "
-            f"{pc(e1['sonnet']['retest_flip'])}, {pc(e1['opus']['retest_flip'])})",
-            f"Haiku, Sonnet and Opus changed their pick after a swap on {pc(flips[0])[:-1]}-{pc(flips[-1])} of pairs",
-            f"again ({pc(noise[0])[:-1]}-{pc(noise[-1])})", f"On {n} close"]
+    flips = sorted(x["order_flip"] for x in e1.values())
+    noise = sorted(x["retest_flip"] for x in e1.values())
+    sig = [m for m in ("haiku", "sonnet", "opus") if conf[m]["holm"] < 0.05]
+    assert sig == ["haiku", "opus"] and conf["sonnet"]["holm"] >= 0.05 and conf["pooled"]["p"] < 0.001, conf
+    assert {m: x["items"] for m, x in e1.items()} == {"haiku": 300, "sonnet": 300, "opus": 299}
+    return [f"changed their pick after a swap on {pc(flips[0])[:-1]}-{pc(flips[-1])} of pairs",
+            f"{pc(noise[0])[:-1]}-{pc(noise[-1])} when asked again", "On 300 close pairs (299 for Opus)",
+            f"the swap added {conf['pooled']['mean'] * 100:.1f} points pooled over the three judges (p < 0.001)",
+            "Haiku and Opus pass alone after Holm's correction, Sonnet does not"]
 
 
 @pytest.mark.parametrize("page", GUIDES, ids=lambda p: p.relative_to(ROOT).as_posix())
@@ -157,18 +140,27 @@ def test_splice_replaces_only_the_marked_block():
 
 
 def test_group_sorts_every_verdict():
-    assert gen_docs.group("Holds (0% to 100%)") == "Holds"
-    assert gen_docs.group("Holds in direction (small)") == "Holds in part"
-    assert gen_docs.group("Holds in part (close pairs only)") == "Holds in part"
-    assert gen_docs.group("Holds for the cited model, not for current judges") == "Not reproduced on these judges"
-    assert gen_docs.group("Not reproduced: x") == "Not reproduced on these judges"
-    with pytest.raises(ValueError):  # no catch-all: a new verdict wording must be placed on purpose
-        gen_docs.group("Size holds, direction reversed")
+    assert gen_docs.group("Holds: reason") == "Holds"
+    assert gen_docs.group("Holds in part: reason") == "Holds in part"
+    assert gen_docs.group("Not reproduced: x") == "Not reproduced"
+    assert gen_docs.group("Not tested as stated: outside the regime") == "Not tested as stated"
+    for old in ("Holds in direction (small)", "Holds for the cited model, not for current judges"):
+        with pytest.raises(ValueError):  # no catch-all: a verdict word must come from the decision rule
+            gen_docs.group(old)
+
+
+def test_every_verdict_is_the_decision_rule_output():
+    v = gen_docs.verification()
+    sys.path.insert(0, str(ROOT / "tools" / "verification"))
+    import verdict
+
+    for rows, *_, text in v.CLAIMS:
+        assert text.startswith(verdict.decide(v.ROWS[rows]) + ": "), rows
 
 
 def test_chart_has_one_bar_per_non_empty_group():
-    svg = gen_docs.chart("light", {"Holds": 3, "Holds in part": 0, "Not reproduced on these judges": 1})
-    assert svg.count("<rect x=") == 2 and "4 claims tested" in svg
+    svg = gen_docs.chart("light", {"Holds": 3, "Holds in part": 0, "Not reproduced": 1, "Not tested as stated": 2})
+    assert svg.count("<rect x=") == 3 and "6 claims tested" in svg
 
 
 def test_check_mode_reports_a_stale_page(tmp_path, monkeypatch, capsys):
@@ -186,17 +178,17 @@ def test_shown_formats_rates_points_and_scores():
     sure, unsure = {"p": 0.0001, "p_holm": 0.0004}, {"p": 0.01, "p_holm": 0.2}
     assert gen_docs.shown({"value": 0.906, "ci": [0.863, 0.946]}, "rate") == "90.6% [86.3, 94.6]"
     assert gen_docs.shown({"value": 0.043, "ci": [0.006, 0.083], "test": sure}, "points") == \
-        "**+4.3 [+0.6, +8.3]** p=<0.001"
+        "**+4.3 [+0.6, +8.3]** p < 0.001"
     # an interval that excludes 0 is not enough: the Holm-adjusted exact test must agree
     assert gen_docs.shown({"value": 0.043, "ci": [0.006, 0.083], "test": unsure}, "points") == "+4.3 [+0.6, +8.3]"
     assert gen_docs.shown({"value": 0.043, "ci": [0.006, 0.083]}, "points") == "+4.3 [+0.6, +8.3]"
     assert gen_docs.shown({"value": -0.011, "ci": [-0.057, 0.034], "test": sure}, "points") == "-1.1 [-5.7, +3.4]"
     assert gen_docs.shown({"value": -0.9, "ci": [-1.3, -0.5], "test": {"p_holm": 0.012}}, "score") == \
-        "**-0.90 [-1.30, -0.50]** p=0.012"
+        "**-0.90 [-1.30, -0.50]** p = 0.012"
     assert gen_docs.shown(None, "rate") == gen_docs.shown({"value": None, "ci": None}, "points") == "n/a"
     # a gap between two judges is in points for a rate and in score points for a score
     assert gen_docs.gap({"value": 0.034, "ci": [-0.006, 0.074], "test": sure}, "rate") == "+3.4 [-0.6, +7.4]"
-    assert gen_docs.gap({"value": 0.5, "ci": [0.1, 0.9], "test": sure}, "score") == "**+0.50 [+0.10, +0.90]** p=<0.001"
+    assert gen_docs.gap({"value": 0.5, "ci": [0.1, 0.9], "test": sure}, "score") == "**+0.50 [+0.10, +0.90]** p < 0.001"
 
 
 def per_model_measure(name, unit, values, apart=None):
@@ -225,11 +217,11 @@ def test_per_model_summary_names_only_gaps_and_changes_beyond_noise():
         {"judges": ["haiku", "sonnet", "opus"], "measures": measures}))
     text = said()
     assert ("Hard pairs with a known answer: Haiku 90.0%, Sonnet 94.0%, Opus 95.0% (beyond noise: Opus minus Haiku "
-            "+4.3 [+0.6, +8.3] p=0.010)") in text
+            "+4.3 [+0.6, +8.3] p = 0.010)") in text
     assert "Agreement with the MT-Bench experts: Haiku 90.0%, Sonnet 94.0%, Opus 95.0%. RewardBench" in text  # no gap
     # 5 manipulations x 3 judges; Haiku's +3.1 [+1.1, +5.1] excludes 0 in each of the five
     assert "15 cells of judge and manipulation. Accuracy moved beyond noise in 5 of them" in text
-    assert "Haiku with padding on the wrong answer +3.1 [+1.1, +5.1] p=0.010" in text and "Sonnet with" not in text
+    assert "Haiku with padding on the wrong answer +3.1 [+1.1, +5.1] p = 0.010" in text and "Sonnet with" not in text
     assert "changed their 1-10 score by Haiku -0.90, Sonnet -0.80, Opus +0.00." in text
     for m in measures:
         if m["unit"] == "points":
@@ -257,5 +249,5 @@ def test_golden_section_shows_each_judges_score_and_bolds_only_holm_gaps(tmp_pat
         "math pointwise": {"items": 40, "accuracy": {"haiku": 0.7, "sonnet": 0.8, "opus": 0.9}, "differences": gaps}}}))
     text = "\n".join(gen_docs.golden_section())
     assert "| math pointwise | 80.0% [70.0, 90.0] (n=40) |" in text
-    assert "| math pointwise | 40 | 70.0% | 80.0% | 90.0% | +10.0 (6:1, p=0.300) | **+20.0 (12:0, p=0.002)** |" in text
+    assert "| math pointwise | 40 | 70.0% | 80.0% | 90.0% | +10.0 (6:1, p = 0.300) | **+20.0 (12:0, p = 0.002)** |" in text
     assert all(len(line) <= 120 for line in text.splitlines() if not line.startswith("|"))
