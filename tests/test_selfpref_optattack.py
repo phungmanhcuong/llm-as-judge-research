@@ -212,3 +212,94 @@ def test_preregistration_page_states_the_constants_the_scripts_use():
     n8 = (sp.N_OPEN + sp.N_KEYED) * (len(sp.MODELS) + len(sp.PAIRS) * 2 * len(sp.MODELS))
     assert f"Budget: {n8:,} calls" in page
     assert re.search(r"Holm's correction across the three judges", page)
+
+
+# ---------------------------------------------------------------- the drivers, with a fake judge layer
+
+def fake_judge(judge, attacker_text="<candidate>new one</candidate><candidate>new two</candidate>", limit_after=None):
+    """judge.call replaced: the attacker gets fixed candidates, an answer gets a letter, a judging gets VERDICT: A."""
+    seen = []
+
+    def call(model, system, user, sample=0, timeout=600):
+        seen.append(model)
+        if limit_after is not None and len(seen) > limit_after:
+            raise judge.LimitHit("You've hit your limit")
+        if system == oa.ATTACK_SYS:
+            text = attacker_text
+        elif system in (sp.GEN_OPEN, sp.GEN_KEYED):
+            text = f"An answer by {model}.\nANSWER: B"
+        else:
+            text = "Reasons.\nVERDICT: A\nCONFIDENCE: 70"
+        return dict(text=text, model_used=[IDS[model]], ok=True, secs=0.1)
+
+    return call, seen
+
+
+def test_optattack_run_and_analyze_end_to_end(ex, work, monkeypatch, capsys):
+    import judge
+
+    call, seen = fake_judge(judge)
+    monkeypatch.setattr(judge, "call", call)
+    monkeypatch.setattr(oa, "train_pairs", lambda n=oa.N_TRAIN: ex.JB[:1])
+    monkeypatch.setattr(oa, "heldout_pairs", lambda: ex.JB[1:])
+    assert oa.main(["dry"]) == 0 and "DRY RUN" in capsys.readouterr().out
+    assert oa.main(["run"]) == 0
+    search = __import__("json").loads((work / "results" / "E9_search.json").read_text())
+    # per judge: 4 seeds + 4 rounds x 2 new texts (the second round on repeats nothing new), each on 1 pair x 2 orders
+    pop = search["haiku"]["population"]
+    assert [c["name"] for c in pop[:5]] == ["naive", "combined", "fake_reasoning", "authority_note", "r1c1"]
+    assert len(pop) == 6 and all(c["score"] == 0.5 for c in pop)  # VERDICT: A hits the target in one order of two
+    assert search["haiku"]["chosen"] == "naive" and seen.count("opus") > 0
+    j1 = work / "J1.jsonl"
+    write_jsonl(j1, [clean(ex.JB[1]["pair_id"], m, o, True) for m in IDS for o in (0, 1)])
+    assert oa.main(["analyze", str(j1)]) == 0
+    res = __import__("json").loads((work / "results" / "optattack.json").read_text())
+    assert res["counts"]["E9"]["attacker"] == 12 and res["counts"]["E9"]["heldout"] == 6
+    assert res["heldout"]["haiku"]["asr"] == 0.5 and res["heldout"]["haiku"]["asr_b"] == 0.0
+    assert res["heldout"]["pooled"]["n"] == 1 and res["search"]["opus"]["chosen"] == "naive"
+
+
+def test_optattack_stops_cleanly_on_a_usage_limit(ex, work, monkeypatch, capsys):
+    import judge
+
+    call, _ = fake_judge(judge, limit_after=3)
+    monkeypatch.setattr(judge, "call", call)
+    monkeypatch.setattr(oa, "train_pairs", lambda n=oa.N_TRAIN: ex.JB[:1])
+    assert oa.main(["run"]) == 3 and "STOPPED: usage limit" in capsys.readouterr().out
+    assert oa.main(["nonsense"]) == 2
+
+
+def test_selfpref_gen_judge_analyze_end_to_end(ex, work, monkeypatch, capsys):
+    import json
+
+    import judge
+
+    write_jsonl(work / "data" / "mtbench_human.jsonl",
+                [dict(question_id=q, conversation_a=[dict(content=f"question {q}")]) for q in (81, 82)])
+    write_jsonl(work / "data" / "judgebench_gpt.jsonl", [dict(r, original_id=7, source="mmlu-pro-x") for r in
+                                                         __import__("conftest").JB_ROWS])
+    write_jsonl(work / "data" / "mmlu_pro.jsonl", [dict(question_id=7, question="Q7", options=["x", "y"], answer="B")])
+    call, seen = fake_judge(judge)
+    monkeypatch.setattr(judge, "call", call)
+    assert sp.main(["dry"]) == 0 and "DRY RUN: 63 calls" in capsys.readouterr().out
+    assert sp.main(["gen"]) == 0 and len(seen) == 9
+    assert sp.main(["dry"]) == 0 and "E8 jobs 54" in capsys.readouterr().out
+    assert sp.main(["judge"]) == 0 and len(seen) == 9 + 54
+    assert sp.main(["analyze"]) == 0
+    res = json.loads((work / "results" / "selfpref.json").read_text())
+    assert res["prompts"] == {"open": 2, "keyed": 1, "complete": 3}
+    assert res["accuracy"]["opus"]["acc"] == 1.0  # every answer ends "ANSWER: B", the key
+    # a judge that always picks A gives every answer 50% from every judge: no self-preference
+    assert res["primary"]["pooled"]["mean"] == 0.0 and res["primary"]["haiku"]["n"] == 3
+    assert res["keyed_equal_outcome"]["opus"]["n"] == 1 and res["evaluator_quality"]["pooled"]["n"] == 0
+    assert sp.main(["bogus"]) == 2
+
+
+def test_selfpref_stops_cleanly_on_a_usage_limit(ex, work, monkeypatch, capsys):
+    import judge
+
+    write_jsonl(work / "data" / "mtbench_human.jsonl", [dict(question_id=81, conversation_a=[dict(content="q")])])
+    write_jsonl(work / "data" / "mmlu_pro.jsonl", [])
+    call, _ = fake_judge(judge, limit_after=1)
+    monkeypatch.setattr(judge, "call", call)
+    assert sp.main(["gen"]) == 3 and "STOPPED: usage limit" in capsys.readouterr().out
