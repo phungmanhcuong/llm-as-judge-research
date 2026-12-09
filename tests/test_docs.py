@@ -239,7 +239,7 @@ def test_per_model_summary_names_only_gaps_and_changes_beyond_noise():
 
 def test_golden_section_shows_each_judges_score_and_bolds_only_holm_gaps(tmp_path, monkeypatch):
     monkeypatch.setattr(gen_docs, "PER_MODEL", tmp_path)
-    assert gen_docs.golden_section() == []
+    assert gen_docs.golden_section() == [] and gen_docs.golden_short() == []
     g = tmp_path / "golden"
     g.mkdir()
     cat = {"items": 40, "accuracy": 0.8, "ci95": [0.7, 0.9]}
@@ -256,3 +256,9 @@ def test_golden_section_shows_each_judges_score_and_bolds_only_holm_gaps(tmp_pat
     assert "| math pointwise | 80.0% [70.0, 90.0] (n=40) |" in text
     assert "| math pointwise | 40 | 70.0% | 80.0% | 90.0% | +10.0 (6:1, p = 0.300) | **+20.0 (12:0, p = 0.002)** |" in text
     assert all(len(line) <= 120 for line in text.splitlines() if not line.startswith("|"))
+    short = " ".join(gen_docs.golden_short())
+    assert "Of 3 gaps between judges by category, 1 pass after Holm's correction: math pointwise, Opus minus Haiku" in short
+    gaps["opus-haiku"]["test"]["p_holm"] = 0.2
+    (g / "compare.json").write_text(json.dumps({"same_items": 40, "categories": {
+        "math pointwise": {"items": 40, "accuracy": {"haiku": 0.7, "sonnet": 0.8, "opus": 0.9}, "differences": gaps}}}))
+    assert "none passes after Holm's correction" in " ".join(gen_docs.golden_short())

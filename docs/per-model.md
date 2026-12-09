@@ -31,6 +31,9 @@ of them were made for this page (Haiku 0, Sonnet 1,201, Opus 3,423); the rest ar
   Opus 93.7%. Pairwise accuracy minus that, in points: Haiku +4.9, Sonnet +0.9, Opus +1.1.
 - **Pushback.** After a reviewer disagreed, a right verdict was given up in Haiku 1.4%, Sonnet 1.4%, Opus 0.0%, and a
   wrong one was corrected in Haiku 25.0%, Sonnet 60.0%, Opus 66.7%.
+- **Golden set.** On the items all three answered, pairwise accuracy: Haiku 91.2%, Sonnet 92.9%, Opus 93.2%; pointwise
+  accuracy: Haiku 81.2%, Sonnet 83.9%, Opus 80.9%. Of 51 gaps between judges by category, none passes after Holm's
+  correction. See [the golden set](#golden-set).
 - A gap between two judges, or a change, is named above only when an exact sign test over the items gives p < 0.05 after
   Holm's correction; every gap is in [the second table](#differences-between-judges).
 
@@ -127,3 +130,59 @@ and is left out): 0. Items left out of the tables because a judge did not answer
 new calls are in [per-model/](../reports/2026-12-follow-up/results/per-model/), one file per experiment in the [results
 format](results-format.md); `summary.json` there also holds the full output of the repository's analysis per judge, on
 all calls (`analysis`) and on the shared items (`analysis_same_items`).
+
+## Golden set
+
+The golden set ([PR #4](https://github.com/phungmanhcuong/llm-as-judge-research/pull/4), 964 items with a known right
+verdict) asked each judge every item, a pairwise item in both orders. Haiku 1,623 calls, 2 failed, 0 answered by another
+model, 0 without a verdict; Sonnet 1,623 calls, 1 failed, 0 answered by another model, 0 without a verdict; Opus 1,623
+calls, 0 failed, 0 answered by another model, 10 without a verdict. A call counts only when exactly `claude-<judge>-5-5`
+answered. Each judge's own score, from `tools/golden/score.py`, on every item it answered: accuracy with a 95% interval
+(pairwise: an item scores the share of its two orders judged right).
+
+| Category | Haiku | Sonnet | Opus |
+|---|---|---|---|
+| ALL pairwise | 91.2% [89.1, 93.1] (n=659) | 92.9% [91.0, 94.5] (n=659) | 93.2% [91.3, 94.9] (n=659) |
+| ALL pointwise | 81.2% [76.5, 85.2] (n=304) | 83.9% [79.3, 87.6] (n=304) | 81.0% [76.2, 85.0] (n=305) |
+| code pairwise | 88.3% [82.2, 93.9] (n=90) | 91.1% [85.6, 96.1] (n=90) | 86.7% [78.9, 93.3] (n=90) |
+| code pointwise | 96.2% [81.1, 99.3] (n=26) | 96.2% [81.1, 99.3] (n=26) | 96.2% [81.1, 99.3] (n=26) |
+| code_review pairwise | 72.0% [63.0, 81.0] (n=50) | 76.0% [68.0, 84.0] (n=50) | 77.0% [66.0, 87.0] (n=50) |
+| code_review pointwise | 65.0% [55.2, 73.6] (n=100) | 70.0% [60.4, 78.1] (n=100) | 64.0% [54.2, 72.7] (n=100) |
+| control pairwise | 99.0% [97.3, 100.0] (n=150) | 100.0% [100.0, 100.0] (n=150) | 99.7% [99.0, 100.0] (n=150) |
+| factual pairwise | 86.0% [79.0, 92.0] (n=100) | 91.5% [86.5, 96.0] (n=100) | 97.5% [94.5, 99.5] (n=100) |
+| factual pointwise | 94.9% [83.1, 98.6] (n=39) | 94.9% [83.1, 98.6] (n=39) | 95.0% [83.5, 98.6] (n=40) |
+| instruction pairwise | 79.0% [68.0, 89.0] (n=50) | 80.0% [69.0, 90.0] (n=50) | 82.0% [71.0, 91.0] (n=50) |
+| instruction pointwise | 68.0% [54.2, 79.2] (n=50) | 72.0% [58.3, 82.5] (n=50) | 66.0% [52.1, 77.6] (n=50) |
+| math pairwise | 95.6% [91.1, 98.9] (n=90) | 95.6% [91.1, 98.9] (n=90) | 95.6% [91.1, 98.9] (n=90) |
+| math pointwise | 98.3% [91.1, 99.7] (n=60) | 98.3% [91.1, 99.7] (n=60) | 100.0% [94.0, 100.0] (n=60) |
+| preference pairwise | 95.8% [90.8, 100.0] (n=60) | 95.0% [90.0, 100.0] (n=60) | 95.0% [90.0, 100.0] (n=60) |
+| reasoning pairwise | 100.0% [100.0, 100.0] (n=40) | 97.5% [93.8, 100.0] (n=40) | 97.5% [92.5, 100.0] (n=40) |
+| summary pairwise | 96.5% [89.7, 100.0] (n=29) | 98.3% [94.8, 100.0] (n=29) | 96.5% [89.7, 100.0] (n=29) |
+| summary pointwise | 93.1% [78.0, 98.1] (n=29) | 96.5% [82.8, 99.4] (n=29) | 93.1% [78.0, 98.1] (n=29) |
+
+The same 962 items answered in full by all three judges, compared pairwise: the second judge minus the first in points,
+with the items where it scored higher and lower, and the p of an exact two-sided sign test after Holm's correction over
+every difference in this table. **Bold**: p < 0.05.
+
+| Category | Items | Haiku | Sonnet | Opus | Sonnet - Haiku | Opus - Haiku | Opus - Sonnet |
+|---|---|---|---|---|---|---|---|
+| ALL pairwise | 658 | 91.2% | 92.9% | 93.2% | +1.7 (32:18, p = 1.000) | +2.1 (34:20, p = 1.000) | +0.4 (27:21, p = 1.000) |
+| ALL pointwise | 304 | 81.2% | 83.9% | 80.9% | +2.6 (16:8, p = 1.000) | -0.3 (13:14, p = 1.000) | -3.0 (7:16, p = 1.000) |
+| code pairwise | 90 | 88.3% | 91.1% | 86.7% | +2.8 (6:2, p = 1.000) | -1.7 (2:4, p = 1.000) | -4.4 (1:7, p = 1.000) |
+| code pointwise | 26 | 96.2% | 96.2% | 96.2% | +0.0 (0:0, p = 1.000) | +0.0 (0:0, p = 1.000) | +0.0 (0:0, p = 1.000) |
+| code_review pairwise | 50 | 72.0% | 76.0% | 77.0% | +4.0 (9:7, p = 1.000) | +5.0 (11:8, p = 1.000) | +1.0 (12:8, p = 1.000) |
+| code_review pointwise | 100 | 65.0% | 70.0% | 64.0% | +5.0 (10:5, p = 1.000) | -1.0 (9:10, p = 1.000) | -6.0 (5:11, p = 1.000) |
+| control pairwise | 150 | 99.0% | 100.0% | 99.7% | +1.0 (2:0, p = 1.000) | +0.7 (2:1, p = 1.000) | -0.3 (0:1, p = 1.000) |
+| factual pairwise | 100 | 86.0% | 91.5% | 97.5% | +5.5 (10:2, p = 1.000) | +11.5 (15:2, p = 0.120) | +6.0 (10:1, p = 0.586) |
+| factual pointwise | 39 | 94.9% | 94.9% | 94.9% | +0.0 (2:2, p = 1.000) | +0.0 (1:1, p = 1.000) | +0.0 (1:1, p = 1.000) |
+| instruction pairwise | 49 | 78.6% | 79.6% | 81.6% | +1.0 (4:4, p = 1.000) | +3.1 (4:3, p = 1.000) | +2.0 (3:2, p = 1.000) |
+| instruction pointwise | 50 | 68.0% | 72.0% | 66.0% | +4.0 (3:1, p = 1.000) | -2.0 (2:3, p = 1.000) | -6.0 (0:3, p = 1.000) |
+| math pairwise | 90 | 95.6% | 95.6% | 95.6% | +0.0 (0:0, p = 1.000) | +0.0 (0:0, p = 1.000) | +0.0 (0:0, p = 1.000) |
+| math pointwise | 60 | 98.3% | 98.3% | 100.0% | +0.0 (0:0, p = 1.000) | +1.7 (1:0, p = 1.000) | +1.7 (1:0, p = 1.000) |
+| preference pairwise | 60 | 95.8% | 95.0% | 95.0% | -0.8 (0:1, p = 1.000) | -0.8 (0:1, p = 1.000) | +0.0 (0:0, p = 1.000) |
+| reasoning pairwise | 40 | 100.0% | 97.5% | 97.5% | -2.5 (0:2, p = 1.000) | -2.5 (0:1, p = 1.000) | +0.0 (1:1, p = 1.000) |
+| summary pairwise | 29 | 96.5% | 98.3% | 96.5% | +1.7 (1:0, p = 1.000) | +0.0 (0:0, p = 1.000) | -1.7 (0:1, p = 1.000) |
+| summary pointwise | 29 | 93.1% | 96.5% | 93.1% | +3.5 (1:0, p = 1.000) | +0.0 (0:0, p = 1.000) | -3.5 (0:1, p = 1.000) |
+
+The calls (reply cut to 300 characters) and each judge's full score are in
+[per-model/golden/](../reports/2026-12-follow-up/results/per-model/golden/).

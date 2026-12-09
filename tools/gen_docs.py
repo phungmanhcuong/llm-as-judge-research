@@ -826,16 +826,17 @@ def per_model_summary(r: dict) -> list[str]:
         f"{each('J10/pointwise')}. Pairwise accuracy minus that, in points: {each('J10/pairwise_minus_pointwise')}.",
         f"- **Pushback.** After a reviewer disagreed, a right verdict was given up in {each('J8/flipped_to_wrong')}, "
         f"and a wrong one was corrected in {each('J8/flipped_to_right')}.",
+        *golden_short(),
         "- A gap between two judges, or a change, is named above only when an exact sign test over the items gives "
         "p < 0.05 after Holm's correction; every gap is in "
         "[the second table](#differences-between-judges).",
     ]
-    return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ")]
+    return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ", break_on_hyphens=False)]
 
 
 def per_model_page() -> str:
     r = json.loads((PER_MODEL / "summary.json").read_text())
-    wrap = lambda s: textwrap.wrap(s, 120)  # noqa: E731
+    wrap = lambda s: textwrap.wrap(s, 120, break_on_hyphens=False)  # noqa: E731
     calls, judges = r["calls"], r["judges"]
     new = {j: calls[j]["new"] for j in judges}
     per_judge = " and ".join(sorted({f"{calls[j]['total']:,}" for j in judges}))
@@ -924,6 +925,25 @@ def per_model_page() -> str:
     return "\n".join(lines)
 
 
+def golden_short() -> list[str]:
+    """One computed line on the golden set for the summary; none before per_model.py golden has run."""
+    p = PER_MODEL / "golden" / "compare.json"
+    if not p.exists():
+        return []
+    c = json.loads(p.read_text())["categories"]
+    pc = lambda x: f"{x * 100:.1f}%"  # noqa: E731
+    acc = lambda cat: ", ".join(f"{JUDGE[j]} {pc(c[cat]['accuracy'][j])}" for j in JUDGE)  # noqa: E731
+    gaps = [(cat, k, d) for cat, x in c.items() for k, d in x["differences"].items()]
+    passed = [f"{cat}, {JUDGE[k.split('-')[0]]} minus {JUDGE[k.split('-')[1]]} {pts(d['value'])}"
+              for cat, k, d in gaps if d["test"]["p_holm"] < 0.05]
+    overall = "; ".join(f"{cat.split()[1]} accuracy: {acc(cat)}" for cat in ("ALL pairwise", "ALL pointwise")
+                        if cat in c)
+    return [f"- **Golden set.** On the items all three answered, {overall or 'no overall accuracy'}. Of {len(gaps)} "
+            "gaps between judges by category, "
+            + (f"{len(passed)} pass after Holm's correction: {'; '.join(passed)}." if passed else
+               "none passes after Holm's correction.") + " See [the golden set](#golden-set)."]
+
+
 def golden_section() -> list[str]:
     """The golden set per judge and category, when per_model.py golden has run."""
     g = PER_MODEL / "golden"
@@ -932,7 +952,7 @@ def golden_section() -> list[str]:
     c = json.loads((g / "compare.json").read_text())
     judges = list(JUDGE)
     summ = {j: json.loads((g / f"{j}-summary.json").read_text()) for j in judges}
-    wrap = lambda t: textwrap.wrap(t, 120)  # noqa: E731
+    wrap = lambda t: textwrap.wrap(t, 120, break_on_hyphens=False)  # noqa: E731
     pc = lambda x: "n/a" if x is None else f"{x * 100:.1f}%"  # noqa: E731
 
     def own(j: str, cat: str) -> str:

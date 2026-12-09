@@ -1,0 +1,639 @@
+{
+ "same_items": 962,
+ "items_answered": {
+  "haiku": 962,
+  "sonnet": 963,
+  "opus": 964
+ },
+ "categories": {
+  "ALL pairwise": {
+   "items": 658,
+   "accuracy": {
+    "haiku": 0.9119,
+    "sonnet": 0.9286,
+    "opus": 0.9324
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.0167,
+     "test": {
+      "up": 32,
+      "down": 18,
+      "p": 0.06490864707227363,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": 0.0205,
+     "test": {
+      "up": 34,
+      "down": 20,
+      "p": 0.07590472948909856,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": 0.0038,
+     "test": {
+      "up": 27,
+      "down": 21,
+      "p": 0.47087901362170914,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "ALL pointwise": {
+   "items": 304,
+   "accuracy": {
+    "haiku": 0.8125,
+    "sonnet": 0.8388,
+    "opus": 0.8092
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.0263,
+     "test": {
+      "up": 16,
+      "down": 8,
+      "p": 0.15158963203430184,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": -0.0033,
+     "test": {
+      "up": 13,
+      "down": 14,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": -0.0296,
+     "test": {
+      "up": 7,
+      "down": 16,
+      "p": 0.09313964843750035,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "code pairwise": {
+   "items": 90,
+   "accuracy": {
+    "haiku": 0.8833,
+    "sonnet": 0.9111,
+    "opus": 0.8667
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.0278,
+     "test": {
+      "up": 6,
+      "down": 2,
+      "p": 0.2890624999999995,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": -0.0166,
+     "test": {
+      "up": 2,
+      "down": 4,
+      "p": 0.6875000000000012,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": -0.0444,
+     "test": {
+      "up": 1,
+      "down": 7,
+      "p": 0.07031249999999992,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "code pointwise": {
+   "items": 26,
+   "accuracy": {
+    "haiku": 0.9615,
+    "sonnet": 0.9615,
+    "opus": 0.9615
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.0,
+     "test": {
+      "up": 0,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": 0.0,
+     "test": {
+      "up": 0,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": 0.0,
+     "test": {
+      "up": 0,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "code_review pairwise": {
+   "items": 50,
+   "accuracy": {
+    "haiku": 0.72,
+    "sonnet": 0.76,
+    "opus": 0.77
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.04,
+     "test": {
+      "up": 9,
+      "down": 7,
+      "p": 0.8036193847656251,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": 0.05,
+     "test": {
+      "up": 11,
+      "down": 8,
+      "p": 0.647605895996095,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": 0.01,
+     "test": {
+      "up": 12,
+      "down": 8,
+      "p": 0.5034446716308606,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "code_review pointwise": {
+   "items": 100,
+   "accuracy": {
+    "haiku": 0.65,
+    "sonnet": 0.7,
+    "opus": 0.64
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.05,
+     "test": {
+      "up": 10,
+      "down": 5,
+      "p": 0.3017578124999999,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": -0.01,
+     "test": {
+      "up": 9,
+      "down": 10,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": -0.06,
+     "test": {
+      "up": 5,
+      "down": 11,
+      "p": 0.21011352539062492,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "control pairwise": {
+   "items": 150,
+   "accuracy": {
+    "haiku": 0.99,
+    "sonnet": 1.0,
+    "opus": 0.9967
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.01,
+     "test": {
+      "up": 2,
+      "down": 0,
+      "p": 0.5,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": 0.0067,
+     "test": {
+      "up": 2,
+      "down": 1,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": -0.0033,
+     "test": {
+      "up": 0,
+      "down": 1,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "factual pairwise": {
+   "items": 100,
+   "accuracy": {
+    "haiku": 0.86,
+    "sonnet": 0.915,
+    "opus": 0.975
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.055,
+     "test": {
+      "up": 10,
+      "down": 2,
+      "p": 0.03857421875,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": 0.115,
+     "test": {
+      "up": 15,
+      "down": 2,
+      "p": 0.0023498535156250056,
+      "p_holm": 0.11984252929687529
+     }
+    },
+    "opus-sonnet": {
+     "value": 0.06,
+     "test": {
+      "up": 10,
+      "down": 1,
+      "p": 0.011718750000000019,
+      "p_holm": 0.585937500000001
+     }
+    }
+   }
+  },
+  "factual pointwise": {
+   "items": 39,
+   "accuracy": {
+    "haiku": 0.9487,
+    "sonnet": 0.9487,
+    "opus": 0.9487
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.0,
+     "test": {
+      "up": 2,
+      "down": 2,
+      "p": 0.9999999999999996,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": 0.0,
+     "test": {
+      "up": 1,
+      "down": 1,
+      "p": 0.9999999999999998,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": 0.0,
+     "test": {
+      "up": 1,
+      "down": 1,
+      "p": 0.9999999999999998,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "instruction pairwise": {
+   "items": 49,
+   "accuracy": {
+    "haiku": 0.7857,
+    "sonnet": 0.7959,
+    "opus": 0.8163
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.0102,
+     "test": {
+      "up": 4,
+      "down": 4,
+      "p": 0.9999999999999988,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": 0.0306,
+     "test": {
+      "up": 4,
+      "down": 3,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": 0.0204,
+     "test": {
+      "up": 3,
+      "down": 2,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "instruction pointwise": {
+   "items": 50,
+   "accuracy": {
+    "haiku": 0.68,
+    "sonnet": 0.72,
+    "opus": 0.66
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.04,
+     "test": {
+      "up": 3,
+      "down": 1,
+      "p": 0.6249999999999994,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": -0.02,
+     "test": {
+      "up": 2,
+      "down": 3,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": -0.06,
+     "test": {
+      "up": 0,
+      "down": 3,
+      "p": 0.25000000000000006,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "math pairwise": {
+   "items": 90,
+   "accuracy": {
+    "haiku": 0.9556,
+    "sonnet": 0.9556,
+    "opus": 0.9556
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.0,
+     "test": {
+      "up": 0,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": 0.0,
+     "test": {
+      "up": 0,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": 0.0,
+     "test": {
+      "up": 0,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "math pointwise": {
+   "items": 60,
+   "accuracy": {
+    "haiku": 0.9833,
+    "sonnet": 0.9833,
+    "opus": 1.0
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.0,
+     "test": {
+      "up": 0,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": 0.0167,
+     "test": {
+      "up": 1,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": 0.0167,
+     "test": {
+      "up": 1,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "preference pairwise": {
+   "items": 60,
+   "accuracy": {
+    "haiku": 0.9583,
+    "sonnet": 0.95,
+    "opus": 0.95
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": -0.0083,
+     "test": {
+      "up": 0,
+      "down": 1,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": -0.0083,
+     "test": {
+      "up": 0,
+      "down": 1,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": 0.0,
+     "test": {
+      "up": 0,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "reasoning pairwise": {
+   "items": 40,
+   "accuracy": {
+    "haiku": 1.0,
+    "sonnet": 0.975,
+    "opus": 0.975
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": -0.025,
+     "test": {
+      "up": 0,
+      "down": 2,
+      "p": 0.5,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": -0.025,
+     "test": {
+      "up": 0,
+      "down": 1,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": 0.0,
+     "test": {
+      "up": 1,
+      "down": 1,
+      "p": 0.9999999999999998,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "summary pairwise": {
+   "items": 29,
+   "accuracy": {
+    "haiku": 0.9655,
+    "sonnet": 0.9828,
+    "opus": 0.9655
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.0173,
+     "test": {
+      "up": 1,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": 0.0,
+     "test": {
+      "up": 0,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": -0.0173,
+     "test": {
+      "up": 0,
+      "down": 1,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    }
+   }
+  },
+  "summary pointwise": {
+   "items": 29,
+   "accuracy": {
+    "haiku": 0.931,
+    "sonnet": 0.9655,
+    "opus": 0.931
+   },
+   "differences": {
+    "sonnet-haiku": {
+     "value": 0.0345,
+     "test": {
+      "up": 1,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-haiku": {
+     "value": 0.0,
+     "test": {
+      "up": 0,
+      "down": 0,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    },
+    "opus-sonnet": {
+     "value": -0.0345,
+     "test": {
+      "up": 0,
+      "down": 1,
+      "p": 1.0,
+      "p_holm": 1.0
+     }
+    }
+   }
+  }
+ }
+}
