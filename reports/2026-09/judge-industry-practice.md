@@ -1,10 +1,22 @@
 # LLM-as-judge in industry: what is preached, what is shipped, what we measured — verified against source
 
-**Date:** 2026-09-04 · **Method:** a deep-research skill on Fable 5.1 — Phase 0 predictions written before any search (`scratchpad/phase0-predictions.md`), Phase 3.5 instrument control, Phase 6 measurement over cloned source · **Time box:** cut from 2 h to 45 min mid-run (01:03–01:48 SGT); the dissent section and the "what to test next" ranking were dropped on the coordinator's instruction · **Spend:** $0 — no API calls, no Bedrock, no GPU; everything below is read from cloned source and fetched primary pages
+**Date:** 2026-09-04 · **Method:** a deep-research skill on Fable 5.1 — Phase 0 predictions written before any search
+(`scratchpad/phase0-predictions.md`), Phase 3.5 instrument control, Phase 6 measurement over cloned source · **Time
+box:** cut from 2 h to 45 min mid-run (01:03–01:48 SGT); the dissent section and the "what to test next" ranking were
+dropped on the coordinator's instruction · **Spend:** $0 — no API calls, no Bedrock, no GPU; everything below is read
+from cloned source and fetched primary pages
 
 **Question (verbatim):** *"about how to use llm as judge from standard industry, community, big compay"* — sharpened to: **when big companies, eval vendors and practitioners run LLM judges, what do they document doing, what do they actually ship as defaults, and where does that agree or disagree with what this project measured on 2026-09-03?**
 
-**Verdict in one line:** **"Standard practice" splits into three things that disagree.** Published guidance (OpenAI, Anthropic, Google) names position bias, reasoning-first and human-label calibration; the shipped defaults of 15 open judge libraries implement almost none of it — **0 of 14 plant a known-bad control, 1 of 14 swaps pair order by default (FastChat, a research artefact), 0 of 14 measure a noise floor by default, 7 of 12 leave the judge temperature at the provider default, and 4 ship score-before-reasoning as the default** — while the one big-company practice that agrees with our measurements (calibrate on 50–100 human labels: Databricks/MLflow MemAlign, Ragas `align`, TruLens `FewShotOptimizer`) is an opt-in nobody turns on for you. The single largest documented contradiction with our own numbers is OpenAI's *"use the most capable model to grade if you can"*: on our 480-item ladder three sub-20-cent models tied Claude Haiku 4.5 at one-fifth the cost.
+**Verdict in one line:** **"Standard practice" splits into three things that disagree.** Published guidance (OpenAI,
+Anthropic, Google) names position bias, reasoning-first and human-label calibration; the shipped defaults of 15 open
+judge libraries implement almost none of it — **0 of 14 plant a known-bad control, 1 of 14 swaps pair order by default
+(FastChat, a research artefact), 0 of 14 measure a noise floor by default, 7 of 12 leave the judge temperature at the
+provider default, and 4 ship score-before-reasoning as the default** — while the one big-company practice that agrees
+with our measurements (calibrate on 50–100 human labels: Databricks/MLflow MemAlign, Ragas `align`, TruLens
+`FewShotOptimizer`) is an opt-in nobody turns on for you. The single largest documented contradiction with our own
+numbers is OpenAI's *"use the most capable model to grade if you can"*: on our 480-item ladder three sub-20-cent models
+tied Claude Haiku 4.5 at one-fifth the cost.
 
 ---
 
@@ -12,19 +24,37 @@
 
 **This rests on:**
 
-1. **Source read directly** in 15 repositories shallow-cloned 2026-09-04 01:06 SGT, pinned by commit: openai/evals `8eac7a7` (2026-04-14) · lm-sys/FastChat `587d5cf` (2025-06-02) · langchain-ai/openevals `bdb122e` (2026-08-20) · langchain-ai/langsmith-sdk `abf10e8` (2026-09-02) · confident-ai/deepeval `077c81b` (2026-09-03) · wandb/weave `499eaba` (2026-09-02) · explodinggradients/ragas `298b682` (2026-02-24) · truera/trulens `5c69547` (2026-09-03) · braintrustdata/autoevals `b0e1055` (2026-07-24) · promptfoo `81eac06` (2026-09-03) · mlflow `647a94d` (2026-09-03, sparse: `mlflow/genai/judges`) · Azure/azure-sdk-for-python `b5a5a87` (2026-09-03, sparse: `azure-ai-evaluation/_evaluators`) · googleapis/python-aiplatform `7c94277` (2026-09-01, sparse: `vertexai/preview/evaluation`) · UKGovernmentBEIS/inspect_ai `65173c1` (2026-09-03) · Arize-ai/phoenix `64f6c60` (cloned, **not read** — see Unknowns). Every matrix cell cites file:line in that checkout. No third-party code was executed.
-2. **Primary pages opened and grepped as text** (fetched 01:06–01:13 SGT): OpenAI *Evaluation best practices* · Anthropic *Define success criteria and build evaluations* · Google *Configure a judge model* (Vertex/Agent Platform) · Microsoft *General purpose evaluators* · Databricks *Significant improvements to the built-in LLM judges* blog · AWS Bedrock *LLM-as-a-judge* job page.
-3. **This project's own measurements** (doc 10 and doc 12, 2026-09-03): 13 conditions and a 9-judge ladder on 480 held-out SummEval items, planted controls per judge, noise floor by verbatim repeat.
+1. **Source read directly** in 15 repositories shallow-cloned 2026-09-04 01:06 SGT, pinned by commit: openai/evals
+   `8eac7a7` (2026-04-14) · lm-sys/FastChat `587d5cf` (2025-06-02) · langchain-ai/openevals `bdb122e` (2026-08-20) ·
+   langchain-ai/langsmith-sdk `abf10e8` (2026-09-02) · confident-ai/deepeval `077c81b` (2026-09-03) · wandb/weave
+   `499eaba` (2026-09-02) · explodinggradients/ragas `298b682` (2026-02-24) · truera/trulens `5c69547` (2026-09-03) ·
+   braintrustdata/autoevals `b0e1055` (2026-07-24) · promptfoo `81eac06` (2026-09-03) · mlflow `647a94d` (2026-09-03,
+   sparse: `mlflow/genai/judges`) · Azure/azure-sdk-for-python `b5a5a87` (2026-09-03, sparse:
+   `azure-ai-evaluation/_evaluators`) · googleapis/python-aiplatform `7c94277` (2026-09-01, sparse:
+   `vertexai/preview/evaluation`) · UKGovernmentBEIS/inspect_ai `65173c1` (2026-09-03) · Arize-ai/phoenix `64f6c60`
+   (cloned, **not read** — see Unknowns). Every matrix cell cites file:line in that checkout. No third-party code was
+   executed.
+2. **Primary pages opened and grepped as text** (fetched 01:06–01:13 SGT): OpenAI *Evaluation best practices* ·
+   Anthropic *Define success criteria and build evaluations* · Google *Configure a judge model* (Vertex/Agent Platform)
+   · Microsoft *General purpose evaluators* · Databricks *Significant improvements to the built-in LLM judges* blog ·
+   AWS Bedrock *LLM-as-a-judge* job page.
+3. **This project's own measurements** (doc 10 and doc 12, 2026-09-03): 13 conditions and a 9-judge ladder on 480
+   held-out SummEval items, planted controls per judge, noise floor by verbatim repeat.
 
-**Everything else is context** — the MemAlign blog figures, Meta's Self-Taught Evaluator protocol, Shopify's human-swap check, and the dissent papers (fetched, not read) are `Reported` or `Unknown` and carry no weight in §5.
+**Everything else is context** — the MemAlign blog figures, Meta's Self-Taught Evaluator protocol, Shopify's human-swap
+check, and the dissent papers (fetched, not read) are `Reported` or `Unknown` and carry no weight in §5.
 
-**Evidence distribution, 45 load-bearing claims in the ledger (§7): 33 Measured (27 read in source or a primary's own text, 6 from this project's own runs) · 5 Reported · 7 Unknown.** The matrix (§1) and the contradictions (§4) rest only on the Measured rows.
+**Evidence distribution, 45 load-bearing claims in the ledger (§7): 33 Measured (27 read in source or a primary's own
+text, 6 from this project's own runs) · 5 Reported · 7 Unknown.** The matrix (§1) and the contradictions (§4) rest only
+on the Measured rows.
 
 ---
 
 ## 1 · The practice matrix — library × practice, shipped defaults
 
-Legend: **D** = on by default · **O** = shipped as an option, off by default · **—** = absent (judge path read; see §2 for how negatives were checked) · **n/a** = not applicable (no pairwise judge in the module) · **?** = not checked in the time box (`Unknown / Method`). File paths are relative to each clone.
+Legend: **D** = on by default · **O** = shipped as an option, off by default · **—** = absent (judge path read; see §2
+for how negatives were checked) · **n/a** = not applicable (no pairwise judge in the module) · **?** = not checked in
+the time box (`Unknown / Method`). File paths are relative to each clone.
 
 | Library (commit) | 1 Planted known-bad control | 2 Blind / randomised order | 3 Position swap (both orders) | 4 Repeat run / noise floor | 5 Held-out split | 6 Few-shot slot | 7 Multi-model ensemble | 8 Calibrate on human labels | a Reasoning before score | b Logprobs | c Judge temperature |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -83,7 +113,9 @@ flowchart LR
 | Consequence | every **—** cell for practice 3 was set by reading the pairwise code path (`classify.py`, `classify_utils.py`, `battle.yaml`, `comparison.ts`, `llm.py`), never from grep | cells that could not be read in the time box are **?**, not **—** |
 | Planted-control negatives | second-pass grep with a different vocabulary (`canary`, `known_bad`, `sanity_check`, `planted`, `golden_control`) over every judge directory | 1 hit, a TruLens rubric sentence mentioning "sanity checks" (`templates/agent.py:80`) — not a feature. A control under a name neither vocabulary contains would still be missed; that is the residual risk on row 1 |
 
-**What this means for the counts:** the *absent* cells for practice 3 are read, not grepped. The *absent* cells for practices 1, 4, 5, 7 rest on reading the core judge file plus two grep vocabularies; a feature hidden in a file I did not open would be missed. Where I did not open enough to be confident the cell says **?**.
+**What this means for the counts:** the *absent* cells for practice 3 are read, not grepped. The *absent* cells for
+practices 1, 4, 5, 7 rest on reading the core judge file plus two grep vocabularies; a feature hidden in a file I did
+not open would be missed. Where I did not open enough to be confident the cell says **?**.
 
 ---
 
@@ -98,7 +130,11 @@ flowchart LR
 | **Databricks** · *Significant improvements to the built-in LLM judges* blog | "On academic datasets, the new judge reported **88.1 ± 5.5 % agreement and Cohen's kappa scores of 0.64 ± 0.13**" · "On industry datasets, achieving **82.2 ± 4.6 % agreement** and Cohen's kappa scores of 0.65 ± 0.0…" (cut in extract) · bootstrapped 95 % intervals, repeated runs "to account for non-determinism" · label balance in industry sets 52.4 % yes / 46.6 % no · "outperformed the next closest open-source baseline [RAGAS, PromptFlow, MLflow] by 13-14 % in agreement and 0.27 in Cohen's kappa" | n/a (pointwise correctness judge) | **the only big-company human-agreement number with a CI found in the time box**; academic sets named in the text are NQ and HotPotQA (the search summary's "FinanceBench, DocsQA" does not appear in the extract); **n of items and the human–human κ are not in the text I extracted** → the 88.1 % cannot be placed against its ceiling | Databricks-hosted judge; open-source `mlflow` ships `align()` → MemAlign as the default optimizer (§1) |
 | **AWS** · Bedrock *LLM-as-a-judge* job page | job mechanics only (S3, IAM, built-in vs custom metrics); the metrics page returned a 1 kB JS stub | **Unknown (Method)** — not fetched with a JS engine | Unknown | choose "an LLM as your judge from several available on Bedrock" (GA announcement, March 2025 — `Reported`) |
 
-Context only, not opened (`Reported`): **Meta** *Self-Taught Evaluators* (2408.02666) randomises response order and reports position-consistent accuracy; **Shopify** engineering (ICML 2025 talk) validates a judge by randomly replacing it with humans and measuring correlation; **MLflow MemAlign** blog: judges disagreed with experts "by up to 0.68 MAE on a 3-point scale", ~50 labelled examples, "reduced judge error by 74–89 %" on the three worst dimensions; docs recommend 10 traces minimum, 50–100 for better results.
+Context only, not opened (`Reported`): **Meta** *Self-Taught Evaluators* (2408.02666) randomises response order and
+reports position-consistent accuracy; **Shopify** engineering (ICML 2025 talk) validates a judge by randomly replacing
+it with humans and measuring correlation; **MLflow MemAlign** blog: judges disagreed with experts "by up to 0.68 MAE on
+a 3-point scale", ~50 labelled examples, "reduced judge error by 74–89 %" on the three worst dimensions; docs recommend
+10 traces minimum, 50–100 for better results.
 
 ---
 
@@ -116,7 +152,10 @@ Context only, not opened (`Reported`): **Meta** *Self-Taught Evaluators* (2408.0
 | **Position swap for pairwise** (recommended in doc 12 from MT-Bench Table 2; not measured by us) | OpenAI names position bias; Google ships flipping; Meta randomises | default in FastChat only; Vertex opt-in off; openai/evals `battle`, autoevals `battle`, promptfoo `select-best` fixed order | 🔴 **guidance vs shipped gap** — the lab that names the bias ships a pairwise template with no swap |
 | **Reason-first** (Anthropic/OpenAI guidance; we ran score-only, `max_tokens 10`, so **not measured here**) | both labs: reason first | 8 of 14 default reason-first; **LangSmith `LLMEvaluator`, MLflow `make_judge`, promptfoo `llm-rubric`, Vertex pairwise template put the score first** | ⚠️ guidance vs shipped gap; **our own harness sits on the score-first side** — a limitation of doc 10/12, not evidence either way |
 
-**The single biggest gap between documented guidance and shipped defaults:** *"test the judge before trusting it"* is in every lab's guidance and in **no** library's defaults — not as a plant, not as a repeat run, not as an agreement check that runs unless asked. The closest shipped artefacts (`metaeval` in openai/evals, `GroundTruthAgreement` in TruLens, `validate_alignment` in Ragas) are all opt-in and all measure agreement rather than plant a known failure.
+**The single biggest gap between documented guidance and shipped defaults:** *"test the judge before trusting it"* is in
+every lab's guidance and in **no** library's defaults — not as a plant, not as a repeat run, not as an agreement check
+that runs unless asked. The closest shipped artefacts (`metaeval` in openai/evals, `GroundTruthAgreement` in TruLens,
+`validate_alignment` in Ragas) are all opt-in and all measure agreement rather than plant a known failure.
 
 ---
 
@@ -133,13 +172,21 @@ Context only, not opened (`Reported`): **Meta** *Self-Taught Evaluators* (2408.0
 | 5 "Audit the paradox. When test–retest exceeds 0.95, verify position bias is below 0.10 before claiming reliability" | 3 + 4 | 0 | n/a (pointwise) |
 | *(absent from MVVP)* a planted known-bad item in every run | 1 | 0 | plant separated 4/4 per judge — the one step we run that the published protocol does not name |
 
-Reading: the strongest published community protocol and this project's own stack overlap on the repeat run and the swap, and **neither is a shipped default anywhere**; the protocol does not include the planted control, and this project does not include cross-benchmark validation.
+Reading: the strongest published community protocol and this project's own stack overlap on the repeat run and the swap,
+and **neither is a shipped default anywhere**; the protocol does not include the planted control, and this project does
+not include cross-benchmark validation.
 
 ## 5 · What a team should actually adopt — one line, then the evidence it stands on
 
-**Take the shipped judge you already have, keep its reason-first prompt, pin temperature and a seed, and add the three things nothing ships: a planted known-bad item in every run, a verbatim repeat run for the floor, and a 50–100-row human-labelled slice you re-check each release — then, if the task is preference/quality rather than objective correctness, replace the single frontier judge with the mean of three cheap models of different families.**
+**Take the shipped judge you already have, keep its reason-first prompt, pin temperature and a seed, and add the three
+things nothing ships: a planted known-bad item in every run, a verbatim repeat run for the floor, and a 50–100-row
+human-labelled slice you re-check each release — then, if the task is preference/quality rather than objective
+correctness, replace the single frontier judge with the mean of three cheap models of different families.**
 
-Stands on: plant 4/4 per judge and noise floor −0.016 (doc 10, doc 12, `Measured`, own runs); 3-model ensemble 0.621 vs Haiku 0.602 (doc 12, `Measured`, own run, CI spans zero — a tie at 21 % of the cost); the matrix in §1 (`Measured`, source read). The 50–100-row figure is MLflow/Databricks' documented recommendation and 2502.04997's `Reported` result — a stated vendor constraint, not a performance number, and it is the one `Reported` input to the sentence.
+Stands on: plant 4/4 per judge and noise floor −0.016 (doc 10, doc 12, `Measured`, own runs); 3-model ensemble 0.621 vs
+Haiku 0.602 (doc 12, `Measured`, own run, CI spans zero — a tie at 21 % of the cost); the matrix in §1 (`Measured`,
+source read). The 50–100-row figure is MLflow/Databricks' documented recommendation and 2502.04997's `Reported` result —
+a stated vendor constraint, not a performance number, and it is the one `Reported` input to the sentence.
 
 ---
 
@@ -204,12 +251,43 @@ Stands on: plant 4/4 per judge and noise floor −0.016 (doc 10, doc 12, `Measur
 
 ## 8 · Sources
 
-**Primary — source read (clones at `scratchpad/repos/`, commits in §0):** [openai/evals](https://github.com/openai/evals) · [lm-sys/FastChat](https://github.com/lm-sys/FastChat) · [langchain-ai/openevals](https://github.com/langchain-ai/openevals) · [langchain-ai/langsmith-sdk](https://github.com/langchain-ai/langsmith-sdk) · [confident-ai/deepeval](https://github.com/confident-ai/deepeval) · [wandb/weave](https://github.com/wandb/weave) · [explodinggradients/ragas](https://github.com/explodinggradients/ragas) · [truera/trulens](https://github.com/truera/trulens) · [braintrustdata/autoevals](https://github.com/braintrustdata/autoevals) · [promptfoo/promptfoo](https://github.com/promptfoo/promptfoo) · [mlflow/mlflow](https://github.com/mlflow/mlflow) · [Azure/azure-sdk-for-python (azure-ai-evaluation)](https://github.com/Azure/azure-sdk-for-python/tree/main/sdk/evaluation/azure-ai-evaluation) · [googleapis/python-aiplatform (vertexai/preview/evaluation)](https://github.com/googleapis/python-aiplatform) · [UKGovernmentBEIS/inspect_ai](https://github.com/UKGovernmentBEIS/inspect_ai) · [Arize-ai/phoenix](https://github.com/Arize-ai/phoenix) (not read).
+**Primary — source read (clones at `scratchpad/repos/`, commits in §0):**
+[openai/evals](https://github.com/openai/evals) · [lm-sys/FastChat](https://github.com/lm-sys/FastChat) ·
+[langchain-ai/openevals](https://github.com/langchain-ai/openevals) ·
+[langchain-ai/langsmith-sdk](https://github.com/langchain-ai/langsmith-sdk) ·
+[confident-ai/deepeval](https://github.com/confident-ai/deepeval) · [wandb/weave](https://github.com/wandb/weave) ·
+[explodinggradients/ragas](https://github.com/explodinggradients/ragas) ·
+[truera/trulens](https://github.com/truera/trulens) ·
+[braintrustdata/autoevals](https://github.com/braintrustdata/autoevals) ·
+[promptfoo/promptfoo](https://github.com/promptfoo/promptfoo) · [mlflow/mlflow](https://github.com/mlflow/mlflow) ·
+[Azure/azure-sdk-for-python
+(azure-ai-evaluation)](https://github.com/Azure/azure-sdk-for-python/tree/main/sdk/evaluation/azure-ai-evaluation) ·
+[googleapis/python-aiplatform (vertexai/preview/evaluation)](https://github.com/googleapis/python-aiplatform) ·
+[UKGovernmentBEIS/inspect_ai](https://github.com/UKGovernmentBEIS/inspect_ai) ·
+[Arize-ai/phoenix](https://github.com/Arize-ai/phoenix) (not read).
 
-**Primary — pages opened:** [OpenAI Evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices) · [Anthropic: Define success criteria and build evaluations](https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests) · [Google: Configure a judge model](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/configure-judge-model) · [Microsoft: General purpose evaluators](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/general-purpose-evaluators) · [Databricks: improvements to the built-in LLM judges](https://www.databricks.com/blog/databricks-announces-significant-improvements-built-llm-judges-agent-evaluation) · [AWS Bedrock LLM-as-a-judge](https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation-type-judge.html).
+**Primary — pages opened:** [OpenAI Evaluation best
+practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices) · [Anthropic: Define success
+criteria and build evaluations](https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests) · [Google: Configure
+a judge model](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/configure-judge-model) ·
+[Microsoft: General purpose
+evaluators](https://learn.microsoft.com/en-us/azure/ai-foundry/concepts/evaluation-evaluators/general-purpose-evaluators)
+· [Databricks: improvements to the built-in LLM
+judges](https://www.databricks.com/blog/databricks-announces-significant-improvements-built-llm-judges-agent-evaluation)
+· [AWS Bedrock LLM-as-a-judge](https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation-type-judge.html).
 
-**Own prior measurements:** [doc 10 — golden dataset / rubric induction](rubric-induction.md) · [doc 12 — judge model strength](judge-model-strength.md) · [`llm-judge` skill].
+**Own prior measurements:** [doc 10 — golden dataset / rubric induction](rubric-induction.md) · [doc 12 — judge model
+strength](judge-model-strength.md) · [`llm-judge` skill].
 
-**Context only (not opened):** [MemAlign blog](https://mlflow.org/blog/memalign/) · [Meta Self-Taught Evaluators 2408.02666](https://arxiv.org/abs/2408.02666) · [Shopify: production-ready agentic systems](https://shopify.engineering/building-production-ready-agentic-systems) · [2606.19544 §5.3 opened](https://arxiv.org/abs/2606.19544) · fetched but unread dissent: [2502.01534](https://arxiv.org/abs/2502.01534) · [2603.05399](https://arxiv.org/abs/2603.05399) · [2604.16790](https://arxiv.org/abs/2604.16790) · [2512.16041](https://arxiv.org/abs/2512.16041) · [Judge Arena](https://huggingface.co/blog/arena-atla) · [Hamel Husain, LLM-as-a-judge](https://hamel.dev/blog/posts/llm-judge/) · [Eugene Yan, LLM evaluators](https://eugeneyan.com/writing/llm-evaluators/) · [Hamel & Shreya, Evals FAQ](https://hamel.dev/blog/posts/evals-faq/).
+**Context only (not opened):** [MemAlign blog](https://mlflow.org/blog/memalign/) · [Meta Self-Taught Evaluators
+2408.02666](https://arxiv.org/abs/2408.02666) · [Shopify: production-ready agentic
+systems](https://shopify.engineering/building-production-ready-agentic-systems) · [2606.19544 §5.3
+opened](https://arxiv.org/abs/2606.19544) · fetched but unread dissent: [2502.01534](https://arxiv.org/abs/2502.01534) ·
+[2603.05399](https://arxiv.org/abs/2603.05399) · [2604.16790](https://arxiv.org/abs/2604.16790) ·
+[2512.16041](https://arxiv.org/abs/2512.16041) · [Judge Arena](https://huggingface.co/blog/arena-atla) · [Hamel Husain,
+LLM-as-a-judge](https://hamel.dev/blog/posts/llm-judge/) · [Eugene Yan, LLM
+evaluators](https://eugeneyan.com/writing/llm-evaluators/) · [Hamel & Shreya, Evals
+FAQ](https://hamel.dev/blog/posts/evals-faq/).
 
-Working files: `scratchpad/phase0-predictions.md` (predictions and Phase 3.5 log), `scratchpad/clone_logs/_summary.txt` (commit pins), `scratchpad/docs/*.txt` (stripped page text).
+Working files: `scratchpad/phase0-predictions.md` (predictions and Phase 3.5 log), `scratchpad/clone_logs/_summary.txt`
+(commit pins), `scratchpad/docs/*.txt` (stripped page text).

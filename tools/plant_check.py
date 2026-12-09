@@ -1,0 +1,68 @@
+"""Prove the docs tests can fail: copy the repository once per check, plant one mistake, and expect that check to fail.
+
+    python3 tools/plant_check.py      # prints one line per plant; exit 1 unless every plant is caught
+
+A test that passes with its mistake planted is a rubber stamp. The clean copy must pass first (the control).
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# (name, test selector, file, old text, new text)
+PLANTS = [
+    ("broken link", "test_links_and_images_resolve", "README.md", "Details: [method](docs/method.md)", "Details: [method](docs/methods.md)"),
+    ("wrong number in the README", "test_readme_numbers_equal_the_result_files", "README.md",
+     "2.3-5.1% of verdicts flip", "2.3-5.8% of verdicts flip"),
+    ("result changed, page not rebuilt", "test_generated_docs_are_up_to_date",
+     "reports/2026-12-verification/results/summary.json", '"majority3": 0.951', '"majority3": 0.961'),
+    ("line too long", "test_prose_lines_fit_120_characters", "docs/practices.md",
+     "# Practices for LLM judges\n", "# Practices for LLM judges\n\n" + "word " * 30 + "\n"),
+    ("cited paper not listed", "test_every_cited_paper_is_in_sources", "sources.md",
+     "| [2306.05685](https://arxiv.org/abs/2306.05685)", "| [2306.05685](https://example.org/2306.05685)"),
+    ("private path", "test_no_private_terms", "docs/method.md", "# Method\n", "# Method\n\nSee /" + "Users/someone/x.\n"),
+    ("bad mermaid block", "test_mermaid_blocks_name_a_diagram_type", "README.md", "flowchart LR", "flowchrt LR"),
+]
+
+
+def run(repo: Path, selector: str | None) -> int:
+    args = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-x"]
+    if selector:
+        args += ["-k", selector]
+    return subprocess.run(args, cwd=repo, capture_output=True, text=True).returncode
+
+
+def copy(dst: Path) -> Path:
+    shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache", "data"))
+    return dst
+
+
+def main() -> int:
+    with tempfile.TemporaryDirectory() as tmp:
+        clean = copy(Path(tmp) / "clean")
+        if run(clean, None) != 0:
+            print("CONTROL FAILED: the clean copy does not pass; fix that first")
+            return 1
+        print("control: clean copy passes")
+        caught = 0
+        for i, (name, selector, file, old, new) in enumerate(PLANTS):
+            repo = copy(Path(tmp) / f"plant{i}")
+            path = repo / file
+            text = path.read_text()
+            assert text.count(old) == 1, f"plant '{name}': text to replace must occur once in {file}"
+            path.write_text(text.replace(old, new))
+            failed = run(repo, selector) != 0
+            caught += failed
+            print(f"{'caught' if failed else 'MISSED'}: {name} ({selector})")
+        print(f"{caught} / {len(PLANTS)} planted mistakes caught")
+        return 0 if caught == len(PLANTS) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

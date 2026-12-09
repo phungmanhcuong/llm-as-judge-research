@@ -1,0 +1,25 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false  # both versions always report
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install pytest
+      # links, generated pages, README numbers, line width, sources, privacy terms
+      - run: python -m pytest -q
+      - run: python tools/gen_docs.py --check
+      # every docs check must catch its planted mistake
+      - run: python tools/plant_check.py

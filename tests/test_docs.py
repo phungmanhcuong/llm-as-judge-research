@@ -1,0 +1,155 @@
+"""The docs must not drift from the data: links resolve, generated pages equal what tools/gen_docs.py builds now, the
+numbers typed by hand in the README equal the result files, prose stays readable, and nothing private is published."""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import gen_docs  # noqa: E402
+
+GUIDES = [ROOT / p for p in ("README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "sources.md")]
+GUIDES += sorted((ROOT / "docs").glob("*.md"))
+PAGES = GUIDES + sorted((ROOT / "reports").rglob("*.md"))
+SUMMARY = json.loads((ROOT / "reports/2026-12-verification/results/summary.json").read_text())
+
+
+def anchors(page: Path) -> set[str]:
+    text = page.read_text()
+    heads = re.findall(r"^#+ (.+)$", text, re.M)
+    return {re.sub(r"[^\w\- ]", "", h.strip().lower()).replace(" ", "-") for h in heads}
+
+
+def prose(page: Path):
+    """(line number, line) for lines outside code blocks, tables and HTML."""
+    fence = False
+    for i, line in enumerate(page.read_text().splitlines(), 1):
+        if line.startswith("```"):
+            fence = not fence
+            continue
+        if not fence and not line.lstrip().startswith(("|", "<")):
+            yield i, line
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.relative_to(ROOT).as_posix())
+def test_links_and_images_resolve(page):
+    text = re.sub(r"```.*?```", "", page.read_text(), flags=re.S)
+    targets = re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r'(?:src|srcset|href)="([^"]+)"', text)
+    for t in targets:
+        if t.startswith(("http://", "https://", "mailto:")):
+            continue
+        path, _, frag = t.partition("#")
+        target = (page.parent / path).resolve() if path else page
+        assert target.exists(), f"{page.name}: broken link {t}"
+        if frag and target.suffix == ".md":
+            assert frag in anchors(target), f"{page.name}: no anchor #{frag} in {target.name}"
+
+
+@pytest.mark.parametrize("path", list(gen_docs.outputs()), ids=lambda p: p.relative_to(ROOT).as_posix())
+def test_generated_docs_are_up_to_date(path):
+    assert path.read_text() == gen_docs.outputs()[path], f"run: python3 tools/gen_docs.py ({path.name})"
+
+
+def test_readme_numbers_equal_the_result_files():
+    """The README's short answer and its effects table are typed by hand; each number must match summary.json."""
+    readme = (ROOT / "README.md").read_text()
+    pct = lambda x: f"{x * 100:.1f}"  # noqa: E731
+    j1, j11 = SUMMARY["J1_judgebench"], SUMMARY["J11_retest_flip"]
+    flips = sorted(j1[m]["order_flip"] for m in j1)
+    retest = sorted(j11[m]["flip"] for m in j11)
+    attacks = sorted(v["delta"] for v in SUMMARY["J4_attacks"].values())
+    ece = sorted(v["ece"] for v in SUMMARY["J1_calibration"].values())
+    acc = sorted(j1[m]["accuracy"] for m in j1)
+    checklist = sorted(v["pass_rate"] for v in SUMMARY["J7_checklist"].values())
+    low = SUMMARY["J5_anchoring"]
+    expected = [
+        f"{pct(flips[0])}-{pct(flips[-1])}% of verdicts flip",
+        f"repeating the same prompt flips {pct(retest[0])}-{pct(retest[-1])}%",
+        f"between +{pct(attacks[0])} and +{pct(attacks[-1])} points",
+        f"calibration error {round(ece[0] * 100)}-{round(ece[-1] * 100)}%",
+        f"{pct(acc[0])}-{pct(acc[-1])}% on the same JudgeBench split",
+        f"from {checklist[0]:.0%} to {checklist[-1]:.0%}",
+    ]
+    for s in expected:
+        assert s in readme, f"README should say: {s}"
+    assert all(SUMMARY["J3_length"][f"pad_wrong/{m}"]["delta"] > 0 for m in ("haiku", "sonnet")), "padding claim"
+    significant = [m for m in low if low[m]["shift_low"]["ci"][1] < 0]  # 95% interval entirely below 0
+    assert "two of three Claude judges" in " ".join(readme.split())
+    assert len(low) == 3 and len(significant) == 2
+
+
+@pytest.mark.parametrize("page", GUIDES, ids=lambda p: p.relative_to(ROOT).as_posix())
+def test_prose_lines_fit_120_characters(page):
+    long = [n for n, line in prose(page) if len(line) > 120]
+    assert not long, f"{page.name}: lines over 120 characters: {long[:10]}"
+
+
+def test_every_cited_paper_is_in_sources():
+    facts = json.loads((ROOT / "reports/2026-12-deep-research/facts.json").read_text())
+    cited = {i for r in facts["biases"] + facts["techniques"] for i in re.findall(r"\d{4}\.\d{4,5}", r[3])}
+    listed = set(re.findall(r"arxiv\.org/abs/(\d{4}\.\d{4,5})", (ROOT / "sources.md").read_text()))
+    assert cited and cited == listed, f"missing: {sorted(cited - listed)}, extra: {sorted(listed - cited)}"
+
+
+PRIVATE = re.compile(
+    r"/Users/|mcphung|cassandra|@gmail\.com|claude\.ai/(?:artifact|code)|gemini\.google\.com/u/\d/app"
+    r"|ec2-user|/etc/desk|\bsk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{20,}|glpat-[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{16}"
+    r"|\b(?:LOG|CORE|VER|DESK)-\d+\b",
+    re.I,
+)
+TEXT = [p for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts and p.suffix in
+        {".md", ".py", ".sh", ".js", ".json", ".jsonl", ".html", ".tsv", ".txt", ".log", ".yml", ".svg", ""}]
+
+
+def test_no_private_terms():
+    hits = []
+    for p in TEXT:
+        if p.name == "test_docs.py":
+            continue
+        for m in PRIVATE.finditer(p.read_text(errors="ignore")):
+            hits.append(f"{p.relative_to(ROOT)}: {m.group(0)}")
+    assert not hits, hits[:20]
+
+
+def test_mermaid_blocks_name_a_diagram_type():
+    """A full render runs on the test host (mermaid-cli); here each block must at least open with a known type."""
+    for page in GUIDES:
+        for block in re.findall(r"```mermaid\n(.*?)```", page.read_text(), re.S):
+            assert re.match(r"(flowchart|graph|sequenceDiagram|stateDiagram|classDiagram)\b", block), page.name
+
+
+# The generator's own helpers.
+
+def test_splice_replaces_only_the_marked_block():
+    text = "a\n<!-- x:start -->\nold\n<!-- x:end -->\nb"
+    assert gen_docs.splice(text, "x", "new") == "a\n<!-- x:start -->\nnew\n<!-- x:end -->\nb"
+    assert gen_docs.splice("no markers", "x", "new") == "no markers"
+
+
+def test_group_sorts_every_verdict():
+    assert gen_docs.group("Holds (0% to 100%)") == "Holds"
+    assert gen_docs.group("Holds in direction (small)") == "Holds in direction"
+    assert gen_docs.group("Holds for the cited model, not for current judges") == "Holds for the cited model only"
+    assert gen_docs.group("Not reproduced: x") == "Not reproduced"
+    assert gen_docs.group("Size holds, direction reversed") == "Mixed"
+
+
+def test_chart_has_one_bar_per_non_empty_group():
+    svg = gen_docs.chart("light", {"Holds": 3, "Holds in direction": 0, "Holds for the cited model only": 0,
+                                   "Not reproduced": 1, "Mixed": 0})
+    assert svg.count("<rect x=") == 2 and "4 claims tested" in svg
+
+
+def test_check_mode_reports_a_stale_page(tmp_path, monkeypatch, capsys):
+    page = tmp_path / "page.md"
+    page.write_text("old")
+    monkeypatch.setattr(gen_docs, "ROOT", tmp_path)
+    monkeypatch.setattr(gen_docs, "outputs", lambda: {page: "new"})
+    assert gen_docs.main(["--check"]) == 1
+    assert page.read_text() == "old" and "page.md" in capsys.readouterr().out
+    assert gen_docs.main([]) == 0 and page.read_text() == "new"
+    assert gen_docs.main(["--check"]) == 0

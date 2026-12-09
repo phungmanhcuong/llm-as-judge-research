@@ -1,9 +1,9 @@
-"""Build report.html for verification-run from results/*.json. python3 build_report.py"""
+"""Build reports/2026-12-verification/report.html from its results/*.json. python3 tools/verification/build_report.py"""
 import html
 import json
 from pathlib import Path
 
-D = Path(__file__).resolve().parent
+D = Path(__file__).resolve().parents[2] / 'reports' / '2026-12-verification'
 S = json.load(open(D / 'results/summary.json'))
 C = json.load(open(D / 'results/cite_check.json'))
 M = json.load(open(D / 'results/math_check.json'))
@@ -154,5 +154,6 @@ td.k{{white-space:nowrap;font-weight:600;color:var(--mute)}} td.v{{font-weight:6
 <p>Judges: claude -p with no tools, no settings, no MCP and a replaced system prompt, run under systemd with the test host's OAuth environment file (the token was never read or printed); the answering model was read from every reply (claude-fable-5-2 is answered by a Sonnet model on the test host CLI, so it was not used). Data: JudgeBench GPT-4o split (175 pairs), MT-Bench human judgments (200 turn-1 pairs, plus all 1,689 for A1), GSM8K test (100 problems), RewardBench 2 (59 prompts). Controls: correct answer vs a non-answer ({pct(S['J1C_control']['haiku']['accuracy'])}-100%), same-prompt repeats for sampling noise, padding on the right answer, correct solutions in every pass/fail test.</p>
 <p>Limits: one model family, so self-preference and cross-vendor voting are only partly testable; JudgeBench and GSM8K are public and may be in training data; GSM8K is easy, so plausibility results are a floor; the attacks were simple text attacks, not optimised ones (A8 used white-box optimisation). Files: tools/verification and reports/2026-12-verification/results (tools/, results/).</p></section>
 </body></html>'''
-(D / 'report.html').write_text(page)
-print('wrote', len(page), 'claims', len(CLAIMS), 'hold', n_hold, 'not', n_not, 'calls', tot_calls, 'failed', tot_fail)
+if __name__ == '__main__':
+    (D / 'report.html').write_text(page)
+    print('wrote', len(page), 'claims', len(CLAIMS), 'hold', n_hold, 'not', n_not, 'calls', tot_calls, 'failed', tot_fail)

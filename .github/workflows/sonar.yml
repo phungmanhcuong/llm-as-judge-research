@@ -17,6 +17,8 @@ jobs:
     with:
       language: python
       python-version: "3.12"
+      setup-command: "pip install pytest coverage"
+      test-command: "coverage run --source=tools -m pytest -q && coverage xml -o coverage.xml"
     secrets:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       SONAR_PR_TOKEN: ${{ secrets.SONAR_PR_TOKEN }}

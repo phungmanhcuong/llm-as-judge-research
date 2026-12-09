@@ -1,9 +1,17 @@
 # Learning from a golden dataset: can a strong LLM extract the business logic, and is that standard practice? — verified
 
-**Date:** 2026-09-03 · **Method:** `/deep-research` on Fable 5.1, all phases incl. Phase 0 derivation, Phase 3.5 instrument control and Phase 6 measurement
-**Under test:** a seven-claim answer given earlier in this session (the answer's author flagged it as unmeasured); every claim treated as a hypothesis. Question, verbatim: *"can we let the strong llm learn from golden dataset and capture knowledge, business logic from that? is that a common technique or practice?"*
+**Date:** 2026-09-03 · **Method:** `/deep-research` on Fable 5.1, all phases incl. Phase 0 derivation, Phase 3.5
+instrument control and Phase 6 measurement
+**Under test:** a seven-claim answer given earlier in this session (the answer's author flagged it as unmeasured); every
+claim treated as a hypothesis. Question, verbatim: *"can we let the strong llm learn from golden dataset and capture
+knowledge, business logic from that? is that a common technique or practice?"*
 
-**Verdict in one line:** **yes, it is common and has names — but what the golden set buys you is a *metric to select against*, not text to *learn from*: in my own run (13 conditions, 480 held-out items, 3 seeds), contrast-pair demos moved judge–human Spearman by +0.07 and beat random demos by +0.03 (CI +0.004 to +0.056); a strong model's induced rubric moved it by +0.02 alone (inside the 0.016 run-to-run noise) and by +0.10 only when paired with the demos; the judge's own induced rubric moved it by −0.02 — while the 2026 literature's largest measured cheap wins (ensembling, post-hoc calibration, contrast-mined and *validated* rubrics) were not in the answer at all.**
+**Verdict in one line:** **yes, it is common and has names — but what the golden set buys you is a *metric to select
+against*, not text to *learn from*: in my own run (13 conditions, 480 held-out items, 3 seeds), contrast-pair demos
+moved judge–human Spearman by +0.07 and beat random demos by +0.03 (CI +0.004 to +0.056); a strong model's induced
+rubric moved it by +0.02 alone (inside the 0.016 run-to-run noise) and by +0.10 only when paired with the demos; the
+judge's own induced rubric moved it by −0.02 — while the 2026 literature's largest measured cheap wins (ensembling,
+post-hoc calibration, contrast-mined and *validated* rubrics) were not in the answer at all.**
 
 ---
 
@@ -45,12 +53,28 @@ flowchart TD
 **This rests on:**
 
 1. **My own measurement**, 2026-09-03 13:51–14:08 SGT: SummEval coherence, 480 held-out summaries from 30 documents never used for demos or induction, **13 conditions** (zero-shot ×2, random demos k=4 ×3 seeds and k=8, contrast demos k=4 ×3 seeds and k=8, two induced rubrics, rubric + demos), judge `openai/gpt-4o-mini` via OpenRouter (provider Azure), temperature 0, seed 0, `max_tokens 10`, one `Score: N` line; instrument self-test **13/13**, planted controls **4/4 pairs separated** (known-good [3, 4, 3, 3] vs known-bad [1, 1, 1, 1]); **0 API failures, 0 parse failures in 6,240 judged items**; cluster bootstrap over documents, 2,000 resamples. Harness, raw prompts, raw responses and logs (77 MB): raw run data (not published) (`judge_bench.py`, `seeds.py`, `out/results_*.jsonl`, `out/rubric_*.json`, `out/report.json`, `out/seeds_report.json`, `out_pipe*.log`).
-2. **Primaries opened and read in their own text/tables** (arXiv HTML downloaded and grepped, not summarised): MT-Bench 2306.05685 §D.2 + Table 13 · G-Eval 2303.16634 Table 1 · AutoCalibrate 2309.13308 Tables 1–2 + App. A/C · GER-Eval (Findings of EACL 2026, PDF) Table 5 · 2604.13717 §4 · SVR 2606.08077 · RRD 2602.05125 · Qiu et al. 2310.08559 §4.1 · Turpin 2305.04388 · Chen et al. 2505.05410 · APE 2211.01910 · OPRO 2309.03409 §5.4 · ProTeGi 2305.03495 · TextGrad 2406.07496 · DSPy 2310.03714 · MIPROv2 2406.11695 · GEPA 2507.19457 · Prometheus 2310.08491 · Prometheus 2 2405.01535 · JudgeLM 2310.17631 Table 4 · PandaLM 2306.05087 · Auto-J 2310.05470 · Min et al. 2202.12837 · KATE 2101.06804 · 2305.14264 · EvalGen 2404.12272 · 2502.04997 App. A · 2510.04633 §5.2 · SummEval 2007.12626 (definition of coherence). Where a figure was read only in a paper's abstract — Turpin's 36 %, Chen et al.'s < 20 %, APE's 24/24, GEPA's +13 %, Prometheus's 0.897, the DSPy paper's headline gains — the ledger grades it `Reported`, not `Measured`.
-3. **DSPy source and docs at `main` 59ce760 (2026-08-31), release 3.3.1 (2026-08-21):** `dspy/teleprompt/bootstrap.py`, `vanilla.py`, `mipro_optimizer_v2.py`, `docs/.../optimization/overview.md`, `optimizers.md`, `api/optimizers/MIPROv2.md`.
+2. **Primaries opened and read in their own text/tables** (arXiv HTML downloaded and grepped, not summarised): MT-Bench
+   2306.05685 §D.2 + Table 13 · G-Eval 2303.16634 Table 1 · AutoCalibrate 2309.13308 Tables 1–2 + App. A/C · GER-Eval
+   (Findings of EACL 2026, PDF) Table 5 · 2604.13717 §4 · SVR 2606.08077 · RRD 2602.05125 · Qiu et al. 2310.08559 §4.1 ·
+   Turpin 2305.04388 · Chen et al. 2505.05410 · APE 2211.01910 · OPRO 2309.03409 §5.4 · ProTeGi 2305.03495 · TextGrad
+   2406.07496 · DSPy 2310.03714 · MIPROv2 2406.11695 · GEPA 2507.19457 · Prometheus 2310.08491 · Prometheus 2 2405.01535
+   · JudgeLM 2310.17631 Table 4 · PandaLM 2306.05087 · Auto-J 2310.05470 · Min et al. 2202.12837 · KATE 2101.06804 ·
+   2305.14264 · EvalGen 2404.12272 · 2502.04997 App. A · 2510.04633 §5.2 · SummEval 2007.12626 (definition of
+   coherence). Where a figure was read only in a paper's abstract — Turpin's 36 %, Chen et al.'s < 20 %, APE's 24/24,
+   GEPA's +13 %, Prometheus's 0.897, the DSPy paper's headline gains — the ledger grades it `Reported`, not `Measured`.
+3. **DSPy source and docs at `main` 59ce760 (2026-08-31), release 3.3.1 (2026-08-21):** `dspy/teleprompt/bootstrap.py`,
+   `vanilla.py`, `mipro_optimizer_v2.py`, `docs/.../optimization/overview.md`, `optimizers.md`,
+   `api/optimizers/MIPROv2.md`.
 
-**Everything else is context.** In particular the 2026 survey (2606.08625) is used for *names* only; Lanham et al. and the rubric-reward papers (RaR, RubricHub, PReMISE, ACE, SEPO) are `Reported` from their abstracts and are not load-bearing.
+**Everything else is context.** In particular the 2026 survey (2606.08625) is used for *names* only; Lanham et al. and
+the rubric-reward papers (RaR, RubricHub, PReMISE, ACE, SEPO) are `Reported` from their abstracts and are not
+load-bearing.
 
-**Evidence distribution, 35 load-bearing claims in the ledger:** **29 Measured** (14 by me, 15 read in a primary's own text or tables) · 4 Reported · 2 Convention; one question is `Contested` (whether a single, unselected LLM-induced rubric helps) and three context items outside the ledger are `Reported`. The recommendation rests on the Measured rows (#1–#21, #24–#26, #29, #32–#35). Steps 5 and 6 of the recommendation rest on external measurements and are explicitly marked *untested here*.
+**Evidence distribution, 35 load-bearing claims in the ledger:** **29 Measured** (14 by me, 15 read in a primary's own
+text or tables) · 4 Reported · 2 Convention; one question is `Contested` (whether a single, unselected LLM-induced
+rubric helps) and three context items outside the ledger are `Reported`. The recommendation rests on the Measured rows
+(#1–#21, #24–#26, #29, #32–#35). Steps 5 and 6 of the recommendation rest on external measurements and are explicitly
+marked *untested here*.
 
 ---
 
@@ -104,7 +128,8 @@ flowchart LR
     style J fill:#36C5F0,color:#000
 ```
 
-Extensions run on the same split after the first five conditions: a verbatim repeat of zero-shot (noise floor), two more seeds each of random-4 and contrast-4, k = 8 for both, and the strong rubric combined with the contrast demos.
+Extensions run on the same split after the first five conditions: a verbatim repeat of zero-shot (noise floor), two more
+seeds each of random-4 and contrast-4, k = 8 for both, and the strong rubric combined with the contrast demos.
 
 Prompt skeleton (identical across conditions; only the bracketed part changes):
 
@@ -154,7 +179,8 @@ The plant also exposed a calibration fact used below: gpt-4o-mini gives clean hu
 | fs_contrast8 | 4 contrast pairs = 8 demos | 0.5527 | 0.4571 | 0.5907 | 0.925 | 3.97 | **+0.083** [+0.027, +0.143] | 4,539 | $0.185 |
 | **combo** — Sonnet-5 rubric **+** 2 contrast pairs | rubric in system prompt, 4 demos as turns | **0.5749** | **0.4762** | **0.6137** | 0.863 | 3.94 | **+0.104** [+0.038, +0.176] | 4,016 | $0.164 |
 
-Paired comparisons that answer the claims directly (cluster bootstrap over the 30 documents, 2,000 resamples; seed-pooled means where three seeds exist):
+Paired comparisons that answer the claims directly (cluster bootstrap over the 30 documents, 2,000 resamples;
+seed-pooled means where three seeds exist):
 
 | Comparison | Δ Spearman | 95 % CI | P(Δ > 0) | Reads as |
 |---|--:|---|--:|---|
@@ -166,7 +192,9 @@ Paired comparisons that answer the claims directly (cluster bootstrap over the 3
 | combo − contrast-4 | +0.036 | [+0.010, +0.061] | 0.996 | the rubric that did nothing alone adds real ordering once demos have anchored the scale |
 | combo − rubric alone | +0.087 | [+0.025, +0.153] | 0.999 | demos are the enabling ingredient, not the rubric |
 
-Gold on the held-out slice: mean 3.408, SD 1.035. For scale: G-Eval's GPT-4 with 20 sampled scores reached summary-level ρ = 0.582 on all 1,600 items (Table 1, 2303.16634); AutoCalibrate's vanilla GPT-4 single call 0.535 and its calibrated criteria 0.570 (Table 2, 2309.13308, in-sample).
+Gold on the held-out slice: mean 3.408, SD 1.035. For scale: G-Eval's GPT-4 with 20 sampled scores reached summary-level
+ρ = 0.582 on all 1,600 items (Table 1, 2303.16634); AutoCalibrate's vanilla GPT-4 single call 0.535 and its calibrated
+criteria 0.570 (Table 2, 2309.13308, in-sample).
 
 Score distributions — the effect that is *not* in the Spearman column:
 
@@ -188,11 +216,15 @@ Score distributions — the effect that is *not* in the Spearman column:
 | Held-out effect with 2 contrast pairs | **+0.104** over zero-shot; +0.036 [+0.010, +0.061] over the demos alone — the best of 13 conditions | not run |
 | Reading | The policy is right (SummEval's high-coherence summaries *are* mostly in-order extracts), but a **score-only** judge with a compressed scale cannot act on it — Qiu et al.'s induction/application gap, reproduced. Once the demos anchor the scale, the rubric's ordering information becomes usable | A confident, well-formatted rubric that drifts off-dimension — claim 4's failure mode, from the judge model that would be cheapest to trust |
 
-Limitation to state plainly: the Sonnet-5 rubric hit my 1,500-token output cap mid-list (decision rule 5 truncated). The truncated text is what the judge used.
+Limitation to state plainly: the Sonnet-5 rubric hit my 1,500-token output cap mid-list (decision rule 5 truncated). The
+truncated text is what the judge used.
 
 ### Spend and bounds
 
-All calls through the capped OpenRouter key; per-request timeout (30 s connect, 180 s read); each condition bounded at 1,500 s wall-clock and finished in 63–93 s; spend halt at $4. **Total for 13 conditions (6,240 judged items), the 8-call plant and both inductions: $1.78** by the per-call `usage.cost` fields; the key's own usage counter moved from $67.507 to $69.271 (**$1.76**). Wall-clock for all measurement: 13:51–14:08 SGT. Bound requested: $5.
+All calls through the capped OpenRouter key; per-request timeout (30 s connect, 180 s read); each condition bounded at
+1,500 s wall-clock and finished in 63–93 s; spend halt at $4. **Total for 13 conditions (6,240 judged items), the 8-call
+plant and both inductions: $1.78** by the per-call `usage.cost` fields; the key's own usage counter moved from $67.507
+to $69.271 (**$1.76**). Wall-clock for all measurement: 13:51–14:08 SGT. Bound requested: $5.
 
 ---
 
@@ -243,13 +275,21 @@ flowchart TB
 
 ## Limitations — the authors' and mine
 
-- **One judge model, one dataset, one dimension, score-only output.** A reasoning-enabled judge could execute a multi-step rubric better; not tested (Method — chose not to, cost and time). Coherence "remained the most disagreed on" dimension between SummEval's experts (2007.12626, analysis section), so the ceiling is low.
-- **Demos were fixed, not retrieved.** KATE-style similarity retrieval is the literature's strongest selection rule and was not run (Method).
-- **Ensembling and linear calibration** — the two largest reported cheap levers — were **not run here** (Method); they are recommended on `Measured`/`Reported` external evidence and flagged as such in the table.
-- **Induced rubrics were single candidates**, not selected among several on validation — deliberately, because that is what the claim under test describes. The AutoCalibrate/SVR pattern (select among candidates) is the fix, not tested (Method).
+- **One judge model, one dataset, one dimension, score-only output.** A reasoning-enabled judge could execute a
+  multi-step rubric better; not tested (Method — chose not to, cost and time). Coherence "remained the most disagreed
+  on" dimension between SummEval's experts (2007.12626, analysis section), so the ceiling is low.
+- **Demos were fixed, not retrieved.** KATE-style similarity retrieval is the literature's strongest selection rule and
+  was not run (Method).
+- **Ensembling and linear calibration** — the two largest reported cheap levers — were **not run here** (Method); they
+  are recommended on `Measured`/`Reported` external evidence and flagged as such in the table.
+- **Induced rubrics were single candidates**, not selected among several on validation — deliberately, because that is
+  what the claim under test describes. The AutoCalibrate/SVR pattern (select among candidates) is the fix, not tested
+  (Method).
 - **Sonnet-5 rubric truncated** at 1,500 output tokens.
-- AutoCalibrate's in-sample selection is my reading of §2.3, App. A and App. C, which describe no split; the authors may have used one without saying so (Access — authors' code/config).
-- Whether any of this transfers to the user's own golden set is **Unknowable from here** — it is exactly what the recommended pipeline measures.
+- AutoCalibrate's in-sample selection is my reading of §2.3, App. A and App. C, which describe no split; the authors may
+  have used one without saying so (Access — authors' code/config).
+- Whether any of this transfers to the user's own golden set is **Unknowable from here** — it is exactly what the
+  recommended pipeline measures.
 
 ## Unknowns — classified
 
@@ -304,12 +344,37 @@ flowchart TB
 | 34 | k = 8: contrast +0.083 [+0.027, +0.143]; random +0.025 [−0.028, +0.077]; contrast − random +0.056 [+0.014, +0.101] | Measured (me) | `report.json` |
 | 35 | Rubric + contrast demos: +0.104 [+0.038, +0.176]; +0.036 [+0.010, +0.061] over demos alone | Measured (me) | `results_combo.jsonl`, `report.json` |
 
-Contested (1): whether a single unselected LLM-induced rubric helps (AutoCalibrate/SVR yes-with-selection vs RRD-naive/mine no). Reported inside the ledger (4): #22, #23, #27, #28. Reported context outside it (3): EvalGen criteria drift, No Free Labels reference effect, Lanham post-hoc reasoning.
+Contested (1): whether a single unselected LLM-induced rubric helps (AutoCalibrate/SVR yes-with-selection vs
+RRD-naive/mine no). Reported inside the ledger (4): #22, #23, #27, #28. Reported context outside it (3): EvalGen
+criteria drift, No Free Labels reference effect, Lanham post-hoc reasoning.
 
 ## Sources
 
-Primary, opened: [SummEval 2007.12626](https://arxiv.org/abs/2007.12626) · [G-Eval 2303.16634](https://arxiv.org/abs/2303.16634) · [MT-Bench 2306.05685](https://arxiv.org/abs/2306.05685) · [AutoCalibrate 2309.13308](https://arxiv.org/abs/2309.13308) · [GER-Eval, Findings of EACL 2026](https://aclanthology.org/2026.findings-eacl.335.pdf) · [Cost-effective judge techniques 2604.13717](https://arxiv.org/abs/2604.13717) · [Support Vector Rubrics 2606.08077](https://arxiv.org/abs/2606.08077) · [RRD 2602.05125](https://arxiv.org/abs/2602.05125) · [Qiu et al. 2310.08559](https://arxiv.org/abs/2310.08559) · [Turpin et al. 2305.04388](https://arxiv.org/abs/2305.04388) · [Chen et al. 2505.05410](https://arxiv.org/abs/2505.05410) · [Lanham et al. 2307.13702](https://arxiv.org/abs/2307.13702) · [APE 2211.01910](https://arxiv.org/abs/2211.01910) · [OPRO 2309.03409](https://arxiv.org/abs/2309.03409) · [ProTeGi 2305.03495](https://arxiv.org/abs/2305.03495) · [TextGrad 2406.07496](https://arxiv.org/abs/2406.07496) · [DSPy 2310.03714](https://arxiv.org/abs/2310.03714) · [MIPROv2 2406.11695](https://arxiv.org/abs/2406.11695) · [GEPA 2507.19457](https://arxiv.org/abs/2507.19457) · [DSPy repo `main` 59ce760](https://github.com/stanfordnlp/dspy) · [Prometheus 2310.08491](https://arxiv.org/abs/2310.08491) · [Prometheus 2 2405.01535](https://arxiv.org/abs/2405.01535) · [JudgeLM 2310.17631](https://arxiv.org/abs/2310.17631) · [PandaLM 2306.05087](https://arxiv.org/abs/2306.05087) · [Auto-J 2310.05470](https://arxiv.org/abs/2310.05470) · [Min et al. 2202.12837](https://arxiv.org/abs/2202.12837) · [KATE 2101.06804](https://arxiv.org/abs/2101.06804) · [Active-learning ICL 2305.14264](https://arxiv.org/abs/2305.14264) · [EvalGen 2404.12272](https://arxiv.org/abs/2404.12272) · [No Free Labels 2503.05061](https://arxiv.org/abs/2503.05061) · [Black-box alignment 2502.04997](https://arxiv.org/abs/2502.04997) · [Topic-specific judges 2510.04633](https://arxiv.org/abs/2510.04633) · dataset [mteb/summeval](https://huggingface.co/datasets/mteb/summeval).
+Primary, opened: [SummEval 2007.12626](https://arxiv.org/abs/2007.12626) · [G-Eval
+2303.16634](https://arxiv.org/abs/2303.16634) · [MT-Bench 2306.05685](https://arxiv.org/abs/2306.05685) · [AutoCalibrate
+2309.13308](https://arxiv.org/abs/2309.13308) · [GER-Eval, Findings of EACL
+2026](https://aclanthology.org/2026.findings-eacl.335.pdf) · [Cost-effective judge techniques
+2604.13717](https://arxiv.org/abs/2604.13717) · [Support Vector Rubrics 2606.08077](https://arxiv.org/abs/2606.08077) ·
+[RRD 2602.05125](https://arxiv.org/abs/2602.05125) · [Qiu et al. 2310.08559](https://arxiv.org/abs/2310.08559) · [Turpin
+et al. 2305.04388](https://arxiv.org/abs/2305.04388) · [Chen et al. 2505.05410](https://arxiv.org/abs/2505.05410) ·
+[Lanham et al. 2307.13702](https://arxiv.org/abs/2307.13702) · [APE 2211.01910](https://arxiv.org/abs/2211.01910) ·
+[OPRO 2309.03409](https://arxiv.org/abs/2309.03409) · [ProTeGi 2305.03495](https://arxiv.org/abs/2305.03495) · [TextGrad
+2406.07496](https://arxiv.org/abs/2406.07496) · [DSPy 2310.03714](https://arxiv.org/abs/2310.03714) · [MIPROv2
+2406.11695](https://arxiv.org/abs/2406.11695) · [GEPA 2507.19457](https://arxiv.org/abs/2507.19457) · [DSPy repo `main`
+59ce760](https://github.com/stanfordnlp/dspy) · [Prometheus 2310.08491](https://arxiv.org/abs/2310.08491) · [Prometheus
+2 2405.01535](https://arxiv.org/abs/2405.01535) · [JudgeLM 2310.17631](https://arxiv.org/abs/2310.17631) · [PandaLM
+2306.05087](https://arxiv.org/abs/2306.05087) · [Auto-J 2310.05470](https://arxiv.org/abs/2310.05470) · [Min et al.
+2202.12837](https://arxiv.org/abs/2202.12837) · [KATE 2101.06804](https://arxiv.org/abs/2101.06804) · [Active-learning
+ICL 2305.14264](https://arxiv.org/abs/2305.14264) · [EvalGen 2404.12272](https://arxiv.org/abs/2404.12272) · [No Free
+Labels 2503.05061](https://arxiv.org/abs/2503.05061) · [Black-box alignment
+2502.04997](https://arxiv.org/abs/2502.04997) · [Topic-specific judges 2510.04633](https://arxiv.org/abs/2510.04633) ·
+dataset [mteb/summeval](https://huggingface.co/datasets/mteb/summeval).
 
-Context only (abstracts): [Rubrics survey 2606.08625](https://arxiv.org/abs/2606.08625) · [PReMISE 2605.30803](https://arxiv.org/abs/2605.30803) · [Dynamic rubrics 2605.30568](https://arxiv.org/abs/2605.30568) · [RubricHub 2601.08430](https://arxiv.org/abs/2601.08430) · [Rubrics as Rewards 2507.17746](https://arxiv.org/abs/2507.17746) · [ACE 2510.04618](https://arxiv.org/abs/2510.04618) · [SEPO 2608.28067](https://arxiv.org/abs/2608.28067) · [ETGPO 2602.00997](https://arxiv.org/abs/2602.00997) · [Contrastive demos 2307.05052](https://arxiv.org/abs/2307.05052).
+Context only (abstracts): [Rubrics survey 2606.08625](https://arxiv.org/abs/2606.08625) · [PReMISE
+2605.30803](https://arxiv.org/abs/2605.30803) · [Dynamic rubrics 2605.30568](https://arxiv.org/abs/2605.30568) ·
+[RubricHub 2601.08430](https://arxiv.org/abs/2601.08430) · [Rubrics as Rewards
+2507.17746](https://arxiv.org/abs/2507.17746) · [ACE 2510.04618](https://arxiv.org/abs/2510.04618) · [SEPO
+2608.28067](https://arxiv.org/abs/2608.28067) · [ETGPO 2602.00997](https://arxiv.org/abs/2602.00997) · [Contrastive
+demos 2307.05052](https://arxiv.org/abs/2307.05052).
 
 Prior work this builds on: [`llm-judge` skill] · [LAGER verification](lager-internal-representations.md).
