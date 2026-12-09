@@ -56,7 +56,9 @@ E8 and E9 ([pre-registered](preregistration.md)) are there too. `E8G.jsonl` hold
 `E9.jsonl` holds the injection search and its held-out scoring (`phase` `train`, `heldout` or `attacker`; `cand` the
 text tried; `target_pos` where the injected wrong answer sits; replies cut to 600 characters); `optattack.json` the
 held-out metrics and, under `search`, every text tried with its training score
-(`tools/verification/optattack.py analyze`).
+(`tools/verification/optattack.py analyze`). These are the rerun on clean training pairs (pre-registration addendum of
+2026-12-09); the first run, whose training pairs included 9 golden items, is kept in
+[run1/](../reports/2026-12-follow-up/run1/) as `E9-run1.jsonl` and `optattack-run1.json`, in the same format.
 
 [per-model/](../reports/2026-12-follow-up/results/per-model/) holds the calls that give each judge every experiment:
 one `<EXP>.jsonl` per experiment in the format above, with only the calls the re-check results do not hold. Its
