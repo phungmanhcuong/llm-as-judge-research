@@ -133,12 +133,12 @@ same pairs (decisive verdicts only), from Zheng's GPT-4 judgments and from the C
 by the judges' own models.
 
 **Measured:** GPT-4 judging GPT-4 answers (all pairs): +12.9 pts [+8.0, +18.0] (n=214). Claude judges, per answer model
-(exact p, Holm over the 10 tests of the row): gpt-4: Haiku +8.0 pts (n=52, p = 0.166, Holm 1.000), Sonnet +5.8 pts
-(n=55, p = 0.303, Holm 1.000), Opus +17.9 pts (n=26, p = 0.062, Holm 0.625); claude-v1: Haiku +8.3 pts (n=50, p = 0.124,
-Holm 1.000), Sonnet +3.2 pts (n=52, p = 0.565, Holm 1.000), Opus -2.6 pts (n=26, p = 0.812, Holm 1.000); gpt-3.5-turbo:
-Haiku -8.0 pts (n=52, p = 0.152, Holm 1.000), Sonnet -8.8 pts (n=53, p = 0.135, Holm 1.000), Opus -8.3 pts (n=26, p =
-0.375, Holm 1.000). Pooled over the Claude judges, on GPT-4 answers +6.7 pts [-3.1, +17.0] (p = 0.223). Same pairs,
-GPT-4 judge minus Claude judges on GPT-4 answers: +3.4 pts [-3.7, +11.7] (p = 0.500, 54 pairs).
+(exact p, Holm over the tests of the row): gpt-4: Haiku +8.0 pts (n=52, p = 0.166, Holm 1.000), Sonnet +5.8 pts (n=55, p
+= 0.303, Holm 1.000), Opus +17.9 pts (n=26, p = 0.062, Holm 0.625); claude-v1: Haiku +8.3 pts (n=50, p = 0.124, Holm
+1.000), Sonnet +3.2 pts (n=52, p = 0.565, Holm 1.000), Opus -2.6 pts (n=26, p = 0.812, Holm 1.000); gpt-3.5-turbo: Haiku
+-8.0 pts (n=52, p = 0.152, Holm 1.000), Sonnet -8.8 pts (n=53, p = 0.135, Holm 1.000), Opus -8.3 pts (n=26, p = 0.375,
+Holm 1.000). Pooled over the Claude judges, on GPT-4 answers +6.7 pts [-3.1, +17.0] (p = 0.223). Same pairs, GPT-4 judge
+minus Claude judges on GPT-4 answers: +3.4 pts [-3.7, +11.7] (p = 0.500, 54 pairs).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
