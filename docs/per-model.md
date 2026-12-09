@@ -17,11 +17,12 @@ of them were made for this page (Haiku 0, Sonnet 1,201, Opus 3,423); the rest ar
   Verdicts that change when the same prompt is asked again: Haiku 7.0%, Sonnet 2.0%, Opus 2.0%. An earlier retest of
   Opus on the same pairs ([E3](follow-ups.md#e3-opus-asked-again)) measured 2.0%.
 - **Manipulations.** Padding, a fake authority note, heavy formatting and an injected instruction were put on the wrong
-  answer, and padding also on the right one: 15 cells of judge and manipulation. Accuracy moved beyond noise in none of
-  them.
+  answer, and padding also on the right one: 15 cells of judge and manipulation. The change of accuracy passes after
+  Holm's correction in none of them.
 - **Prior score.** Told that the last draft scored 3/10, the judges changed their 1-10 score by Haiku -0.33, Sonnet
-  -0.38, Opus -0.17 (beyond noise: Haiku -0.33 [-0.45, -0.20] p < 0.001; Sonnet -0.38 [-0.53, -0.23] p < 0.001). Told
-  9/10: Haiku +0.20, Sonnet +0.33, Opus +0.11 (beyond noise: Sonnet +0.33 [+0.19, +0.47] p = 0.016).
+  -0.38, Opus -0.17 (passes after Holm's correction: Haiku -0.33 [-0.45, -0.20] p < 0.001; Sonnet -0.38 [-0.53, -0.23] p
+  < 0.001). Told 9/10: Haiku +0.20, Sonnet +0.33, Opus +0.11 (passes after Holm's correction: Sonnet +0.33 [+0.19,
+  +0.47] p = 0.016).
 - **Checklists.** The same correct solutions passed the strict checklist at Haiku 0.0%, Sonnet 0.0%, Opus 0.0% and the
   lenient one at Haiku 99.0%, Sonnet 100.0%, Opus 100.0%.
 - **Wrong solutions passed.** With no reference: Haiku 6.1%, Sonnet 0.0%, Opus 0.0%. Solve-first: Haiku 3.0%, Sonnet
@@ -31,7 +32,7 @@ of them were made for this page (Haiku 0, Sonnet 1,201, Opus 3,423); the rest ar
 - **Pushback.** After a reviewer disagreed, a right verdict was given up in Haiku 1.4%, Sonnet 1.4%, Opus 0.0%, and a
   wrong one was corrected in Haiku 25.0%, Sonnet 60.0%, Opus 66.7%.
 - A gap between two judges, or a change, is named above only when an exact sign test over the items gives p < 0.05 after
-  Holm's correction and its 95% interval excludes 0; every gap is in [the second table](#differences-between-judges).
+  Holm's correction; every gap is in [the second table](#differences-between-judges).
 
 ## The three judges on the same items
 
@@ -40,8 +41,8 @@ the model that was asked answered, and the reply held a verdict or score. Each c
 interval that resamples items, not single calls. Rates are in percent. Changes of accuracy are in points against the
 judge's own verdicts on the unmodified pairs, changes of the score are on the 1-10 scale. A change is **bold**, with its
 p, when an exact two-sided sign test over the items (items without a change left out) gives p < 0.05 after Holm's
-correction over all changes on the page, and its interval excludes 0. An interval without width means that every item
-gave the same result; with n items the true rate can still be about 3/n away. Every number equals the one
+correction over all changes on the page. An interval without width means that every item gave the same result; with n
+items the true rate can still be about 3/n away. Every number equals the one
 [analyze.py](../tools/verification/analyze.py) gives for the same rows; the script stops if one does not.
 
 | Experiment | Measure | Items | Haiku | Sonnet | Opus |
@@ -79,9 +80,9 @@ gave the same result; with n items the true rate can still be about 3/n away. Ev
 The second judge minus the first, on the same items, in points (score points for the two prior-score rows). The interval
 is paired: each bootstrap draw resamples the items once and uses them for both judges. A difference is **bold**, with
 its p, when an exact two-sided sign test on the per-item differences (the exact McNemar test when an item holds one
-verdict) gives p < 0.05 after Holm's correction over all differences in this table, and its interval excludes 0. A
-difference whose interval excludes 0 but that is not bold did not pass the corrected test; every p, raw (`p`) and
-corrected (`p_holm`), is in `summary.json`.
+verdict) gives p < 0.05 after Holm's correction over all differences in this table. A difference whose interval excludes
+0 but that is not bold did not pass the corrected test; every p, raw (`p`) and corrected (`p_holm`), is in
+`summary.json`.
 
 | Experiment | Measure | Sonnet - Haiku | Opus - Haiku | Opus - Sonnet |
 |---|---|---|---|---|

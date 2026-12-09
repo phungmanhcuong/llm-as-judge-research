@@ -20,8 +20,8 @@ parsed; (3) on those items, each measure with a 95% interval, and the difference
 interval. Both intervals resample items, never single calls, and use one draw for the three judges. Every measure of
 (3) must equal the number analyze.py gives in (2), or the script stops. (4) An exact two-sided sign test per item for
 each difference between judges, and for each change (points, score) against 0; Holm's correction runs over all
-differences between judges as one family and over all changes as another. A difference is called real only when its
-Holm-adjusted p is below 0.05.
+differences between judges as one family and over all changes as another. A difference passes, as in the decision rule
+(verdict.py), when its Holm-adjusted p is below 0.05.
 """
 
 from __future__ import annotations
@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
+import domains  # noqa: E402  (mismatch(): the exact model-id check)
 import stats  # noqa: E402  (exact binomial test, Holm)
 from judge import MODELS  # noqa: E402  (the exact model id asked for per judge)
 
@@ -136,12 +137,9 @@ def parsed(r: dict) -> bool:
 
 
 def mismatch(r: dict) -> bool:
-    """The call was answered by another model than the one asked for: every model the CLI names must be exactly the
-    id asked for (claude-opus-4-8 is not claude-opus-5-5). judge.call marks some such calls ok=False with error
-    'model mismatch'; a failed call that names no model is not a mismatch."""
-    used = r.get("model_used") or []
-    used = [used] if isinstance(used, str) else used
-    return r.get("error") == "model mismatch" or any(u != MODELS[r["model"]] for u in used)
+    """The call was answered by another model than the exact id asked for (claude-opus-4-8 is not claude-opus-5-5):
+    the repository's shared check, domains.mismatch."""
+    return domains.mismatch(r)
 
 
 def usable(r: dict) -> bool:

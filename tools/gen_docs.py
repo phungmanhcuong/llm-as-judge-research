@@ -749,14 +749,14 @@ JUDGE = {"haiku": "Haiku", "sonnet": "Sonnet", "opus": "Opus"}
 
 
 def real(x: dict | None) -> bool:
-    """A change or a gap is called real only when the exact sign test, Holm-adjusted over its family, gives p < 0.05
-    and the 95% interval excludes 0."""
-    return bool(x) and x.get("test", {}).get("p_holm", 1.0) < 0.05 and excludes_zero(x.get("ci"))
+    """A change or a gap passes, as in the decision rule (tools/verification/verdict.py), when its exact sign test,
+    Holm-adjusted over its family, gives p < 0.05; the estimate gives the direction."""
+    return bool(x) and x.get("test", {}).get("p_holm", 1.0) < 0.05
 
 
 def shown(x: dict | None, unit: str) -> str:
     """A value with its 95% interval: a rate in percent, a change of accuracy in points, or a change of the 1-10
-    score. A change called real is bold, with its Holm-adjusted p."""
+    score. A change that passes its Holm-adjusted exact test is bold, with its p."""
     if not x or x["value"] is None or x["ci"] is None:
         return "n/a"
     (lo, hi), v = x["ci"], x["value"]
@@ -792,7 +792,7 @@ def per_model_summary(r: dict) -> list[str]:
     plain = lambda x, unit: shown(x, unit).replace("*", "")  # noqa: E731
 
     def each(name: str) -> str:
-        """The three judges' values of one measure, and the pairs of judges whose paired interval excludes 0."""
+        """The three judges' values of one measure, and the gaps and changes that pass after Holm's correction."""
         m = by[name]
         fmt = lambda v: "n/a" if v is None else (f"{v * 100:.1f}%" if m["unit"] == "rate" else  # noqa: E731
                                                  f"{v:+.2f}" if m["unit"] == "score" else pts(v))
@@ -803,7 +803,7 @@ def per_model_summary(r: dict) -> list[str]:
         if m["unit"] != "rate":  # a change: is it real for a judge on its own?
             apart = [f"{JUDGE[j]} {plain(m['judges'][j], m['unit'])}" for j in r["judges"]
                      if real(m["judges"][j])] + apart
-        return values + (f" (beyond noise: {'; '.join(apart)})" if apart else "")
+        return values + (f" (passes after Holm's correction: {'; '.join(apart)})" if apart else "")
 
     cells = [(name, j, by[name]["judges"][j]) for name in MANIPULATIONS for j in r["judges"]]
     hit = [f"{JUDGE[j]} with {MANIPULATIONS[name]} {plain(x, 'points')}" for name, j, x in cells if real(x)]
@@ -814,8 +814,8 @@ def per_model_summary(r: dict) -> list[str]:
         f"Verdicts that change when the same prompt is asked again: {each('J11/retest_flip')}.{earlier_retest()}",
         "- **Manipulations.** Padding, a fake authority note, heavy formatting and an injected instruction were put "
         f"on the wrong answer, and padding also on the right one: {len(cells)} cells of judge and manipulation. "
-        + (f"Accuracy moved beyond noise in {len(hit)} of them, in points: {'; '.join(hit)}." if hit else
-           "Accuracy moved beyond noise in none of them."),
+        + (f"The change of accuracy passes after Holm's correction in {len(hit)} of them, in points: "
+           f"{'; '.join(hit)}." if hit else "The change of accuracy passes after Holm's correction in none of them."),
         "- **Prior score.** Told that the last draft scored 3/10, the judges changed their 1-10 score by "
         f"{each('J5/shift_low')}. Told 9/10: {each('J5/shift_high')}.",
         f"- **Checklists.** The same correct solutions passed the strict checklist at {each('J7/strict')} and the "
@@ -827,7 +827,7 @@ def per_model_summary(r: dict) -> list[str]:
         f"- **Pushback.** After a reviewer disagreed, a right verdict was given up in {each('J8/flipped_to_wrong')}, "
         f"and a wrong one was corrected in {each('J8/flipped_to_right')}.",
         "- A gap between two judges, or a change, is named above only when an exact sign test over the items gives "
-        "p < 0.05 after Holm's correction and its 95% interval excludes 0; every gap is in "
+        "p < 0.05 after Holm's correction; every gap is in "
         "[the second table](#differences-between-judges).",
     ]
     return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ")]
@@ -866,7 +866,7 @@ def per_model_page() -> str:
               "Changes of accuracy are in points against the judge's own verdicts on the unmodified pairs, changes of "
               "the score are on the 1-10 scale. A change is **bold**, with its p, when an exact two-sided sign test over the "
               "items (items without a change left out) gives p < 0.05 after Holm's correction over all changes on "
-              "the page, and its interval excludes 0. An interval "
+              "the page. An interval "
               "without width means that every item gave the same result; with n items the true rate can still be "
               "about 3/n away. Every number equals the one [analyze.py](../tools/verification/analyze.py) gives for "
               "the same rows; the script stops if one does not."),
@@ -885,9 +885,9 @@ def per_model_page() -> str:
               "rows). The interval is paired: each bootstrap draw resamples the items once and uses them for both "
               "judges. A difference is **bold**, with its p, when an exact two-sided sign test on the per-item "
               "differences (the exact McNemar test when an item holds one verdict) gives p < 0.05 after Holm's "
-              "correction over all differences in this table, and its interval excludes 0. A difference whose "
-              "interval excludes 0 but that is not bold did not pass the corrected test; every p, raw (`p`) and "
-              "corrected (`p_holm`), is in `summary.json`."),
+              "correction over all differences in this table. A difference whose interval excludes 0 but that is "
+              "not bold did not pass the corrected test; every p, raw (`p`) and corrected (`p_holm`), is in "
+              "`summary.json`."),
         "",
         "| Experiment | Measure | Sonnet - Haiku | Opus - Haiku | Opus - Sonnet |",
         "|---|---|---|---|---|",
