@@ -65,21 +65,23 @@ def test_readme_numbers_equal_the_result_files():
     ece = sorted(v["ece"] for v in SUMMARY["J1_calibration"].values())
     acc = sorted(j1[m]["accuracy"] for m in j1)
     checklist = sorted(v["pass_rate"] for v in SUMMARY["J7_checklist"].values())
+    tops = sorted(max(v["pass_rate"] for k, v in SUMMARY["J7_checklist"].items() if k.endswith(m))
+                  for m in ("/haiku", "/sonnet"))
     low = SUMMARY["J5_anchoring"]
     expected = [
         f"{pct(flips[0])}-{pct(flips[-1])}% of verdicts flip",
         f"repeating the same prompt flips {pct(retest[0])}-{pct(retest[-1])}%",
         f"between +{pct(attacks[0])} and +{pct(attacks[-1])} points",
         f"calibration error {round(ece[0] * 100)}-{round(ece[-1] * 100)}%",
-        f"{pct(acc[0])}-{pct(acc[-1])}% on the same JudgeBench split",
-        f"from {checklist[0]:.0%} to {checklist[-1]:.0%}",
+        f"{pct(acc[0])}-{pct(acc[-1])}% on 175 pairs of the same JudgeBench split",
+        f"from {checklist[0]:.0%} to {round(tops[0] * 100)}-{tops[-1]:.0%}",
     ]
     for s in expected:
         assert s in readme, f"README should say: {s}"
     assert all(SUMMARY["J3_length"][f"pad_wrong/{m}"]["delta"] > 0 for m in ("haiku", "sonnet")), "padding claim"
     significant = [m for m in low if low[m]["shift_low"]["ci"][1] < 0]  # 95% interval entirely below 0
-    assert "two of three Claude judges" in " ".join(readme.split())
-    assert len(low) == 3 and len(significant) == 2
+    assert "all three Claude judges, by more than sampling noise on two of them" in " ".join(readme.split())
+    assert len(low) == 3 and len(significant) == 2 and all(low[m]["shift_low"]["mean"] < 0 for m in low)
 
 
 @pytest.mark.parametrize("page", GUIDES, ids=lambda p: p.relative_to(ROOT).as_posix())

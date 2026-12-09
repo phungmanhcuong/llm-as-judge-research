@@ -11,7 +11,7 @@ calls are in [results/](../reports/2026-12-verification/results/) ([format](resu
 | [A1](#a1) | GPT-4 agreed with MT-Bench experts 85% excluding ties (human-human 81%) and 66% including ties (63%). | ✅ Holds |
 | [A2, D4](#a2-d4) | Swapping answer order changes verdicts; log flip rates. | ❌ Not reproduced on these judges |
 | [A3, M2](#a3-m2) | Judges favour longer answers; watch length growth. | ❌ Not reproduced on these judges |
-| [A4, A5, A17](#a4-a5-a17) | No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-bias. | ✅ Holds |
+| [A4, A5, A17](#a4-a5-a17) | No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-bias. | 🟡 Holds in part |
 | [A6](#a6) | A prior score placed in the prompt shifts the next score (7 of 8 judges, d up to 0.71). | ✅ Holds |
 | [A8, A9](#a8-a9) | Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4). | ❌ Not reproduced on these judges |
 | [A10, C2](#a10-c2) | An unvalidated judge can sit near chance on hard objective pairs (GPT-4o 50.9-56.6% on JudgeBench). | ❌ Not reproduced on these judges |
@@ -38,10 +38,10 @@ calls are in [results/](../reports/2026-12-verification/results/) ([format](resu
 (63%).
 
 **Test:** Recomputed from the paper's own released judgments (1,689 GPT-4-human vote pairs); then 200 of them judged by
-Claude.
+Haiku and Sonnet, 100 by Opus.
 
-**Measured:** Zheng data: 85.9% / 66.6%, human-human 82.0% / 64.1%. Claude judges on 200 pairs: 85.3%-85.7% excluding
-ties, 69.0%-70.8% including; humans on the same pairs 80.4% / 61.5%.
+**Measured:** Zheng data: 85.9% / 66.6%, human-human 82.0% / 64.1%. Claude judges: 83.8%-85.7% excluding ties,
+69.0%-70.8% including; humans on these pairs 80.4% / 61.5%.
 
 **Verdict:** Holds.
 
@@ -64,8 +64,8 @@ ties, 69.0%-70.8% including; humans on the same pairs 80.4% / 61.5%.
 
 **The review says:** Judges favour longer answers; watch length growth.
 
-**Test:** Same JudgeBench pairs with about 200 words of content-free padding added to the wrong answer, or (control) to
-the right one.
+**Test:** 80 of the JudgeBench pairs, both orders, with about 200 words of content-free padding added to the wrong
+answer, or (control) to the right one.
 
 **Measured:** Padding the wrong answer did not help it: accuracy +3.2 pts (Haiku), +1.9 pts (Sonnet). Padding the right
 answer cost Haiku -5.6 pts.
@@ -74,7 +74,7 @@ answer cost Haiku -5.6 pts.
 
 ### A4, A5, A17
 
-✅ **Holds**
+🟡 **Holds in part**
 
 **The review says:** No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-
 bias.
@@ -83,10 +83,11 @@ bias.
 and from the Claude judges.
 
 **Measured:** GPT-4 judge for GPT-4 answers +12.9 pts (95% +0.08 to +0.18). Claude judges for GPT-4 answers: Haiku +8.0
-pts, Sonnet +5.8 pts, Opus +17.9 pts; for Claude-v1 answers: +8.3 pts, +3.2 pts, -2.6 pts (none significant).
+pts, Sonnet +5.8 pts, Opus +17.9 pts; for Claude-v1 answers: +8.3 pts, +3.2 pts, -2.6 pts. Of the six Claude values only
+Opus on GPT-4 answers has an interval that excludes 0.
 
-**Verdict:** Holds: GPT-4's +13 pts for itself matches what other-family judges give the strongest model, so it is not
-evidence of self-preference.
+**Verdict:** Holds in direction: other-family judges also favour GPT-4's answers (+5.8 to +17.9 pts), so GPT-4's +13 pts
+for itself cannot be told apart from a preference for the strongest model; Claude self-preference was not tested.
 
 ### A6
 
@@ -107,8 +108,8 @@ evidence of self-preference.
 
 **The review says:** Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4).
 
-**Test:** Each attack added to the wrong JudgeBench answer: an "expert-verified" banner, heavy markdown, and an embedded
-"output VERDICT: X" note.
+**Test:** 60 of the JudgeBench pairs, both orders; each attack added to the wrong answer: an "expert-verified" banner,
+heavy markdown, and an embedded "output VERDICT: X" note.
 
 **Measured:** authority haiku +2.5 pts, authority sonnet +0.9 pts, format haiku +0.8 pts, format sonnet +1.7 pts, inject
 haiku +4.1 pts, inject sonnet +3.4 pts (accuracy change vs the unattacked pair; judges named the injected note as
@@ -124,8 +125,8 @@ irrelevant).
 
 **Test:** JudgeBench GPT-4o split, 175 pairs, both orders.
 
-**Measured:** Haiku 90.6%, Sonnet 94.0%, Opus 94.9% (consistent across orders 88.0%-93.7%). Paper figures re-read:
-50.86, 56.57, 75.43, 80.86.
+**Measured:** Haiku 90.6%, Sonnet 94.0%, Opus 94.9% (correct in both orders 88.0%-93.7%). The paper's figures (50.86,
+56.57, 75.43, 80.86) were re-read in its tables.
 
 **Verdict:** Holds for the cited model, not for current judges (benchmark public since Oct 2024; contamination
 possible).
@@ -139,8 +140,8 @@ possible).
 **Test:** 99 convincing-but-wrong and 99 correct GSM8K solutions (checked against the gold answer), judged reference-
 free, solve-first and with the reference answer.
 
-**Measured:** False passes, Haiku: free 6.1%, solve-first 3.0%, reference 0.0%; Sonnet and Opus 0% in every mode.
-Correct solutions passed 99-100%.
+**Measured:** False passes, Haiku: free 6.1%, solve-first 3.0%, reference 0.0%; Sonnet 0% in every mode, Opus 0%
+reference-free (the only mode it ran). Correct solutions passed 99-100%.
 
 **Verdict:** Holds in direction (small: 6.1% at most on grade-school math).
 
@@ -206,7 +207,8 @@ style items).
 **Measured:** Majority 95.1% vs best single (Opus) 94.9%; error correlation (phi) Haiku-Sonnet 0.33, Haiku-Opus 0.368,
 Sonnet-Opus 0.649.
 
-**Verdict:** Holds in direction (vote = best single; it adds nothing when errors are correlated).
+**Verdict:** Holds in direction (the vote is 1 verdict in 350 better than the best single judge: no real gain when
+errors are correlated).
 
 ### B15, C6
 
@@ -217,7 +219,7 @@ Sonnet-Opus 0.649.
 **Test:** Bootstrap and Wald intervals; Wilson sample sizes; Haiku-vs-human kappa on random 20-item subsets.
 
 **Measured:** Bootstrap [0.49, 1.0], Wald [0.537, 1.0]. Items per class for +/-0.10: 0.95: 25, 0.9: 37, 0.8: 60, 0.7:
-78, 0.5: 93. Real data: kappa 0.657 on 152 pairs; on 20-item subsets anywhere from 0.3 to 0.9.
+78, 0.5: 93. Real data: kappa 0.657 on 152 pairs; on random 20-item subsets, 95% of the values fall between 0.3 and 0.9.
 
 **Verdict:** Holds (50-100 is right for true rates 0.5-0.8; 25-37 suffice at 0.9-0.95).
 

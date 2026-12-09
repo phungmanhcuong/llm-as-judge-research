@@ -82,8 +82,9 @@ def numbers() -> dict:
         "numbers_found": v.n_found + len(v.EXPL),
         "numbers_total": len(v.cl) - v.n_b15,
         "papers": len(v.C["papers"]),
-        "calls": v.tot_calls,
-        "calls_failed": v.tot_fail,
+        "calls": v.tot_calls - v.cnt["G"]["total"],
+        "calls_failed": v.tot_fail - v.cnt["G"]["failed"],
+        "gen_calls": v.cnt["G"]["total"],
         "claims": len(v.CLAIMS),
         "holds": counts["Holds"],
         "holds_in_part": counts["Holds in part"],
@@ -91,6 +92,8 @@ def numbers() -> dict:
         "groups": counts,
         "checklist_low": min(r["pass_rate"] for r in checklist.values()),
         "checklist_high": max(r["pass_rate"] for r in checklist.values()),
+        "checklist_high_min": min(max(r["pass_rate"] for k, r in checklist.items() if k.endswith(m))
+                                  for m in ("/haiku", "/sonnet")),
         "vote": vote["majority3"],
         "best_single": max(vote["single"].values()),
         "phi_low": min(vote["error_phi"].values()),
@@ -144,11 +147,12 @@ def highlights(n: dict) -> str:
         ("🔎 **Citations re-checked**", f"{n['numbers_found']} / {n['numbers_total']} paper numbers found again in fresh "
          f"downloads; all {n['papers']} arXiv ids exist and list the named authors "
          "([re-check](docs/recheck.md#citations))"),
-        ("⚖️ **Claims tested**", f"{n['calls']:,} judge calls ({n['calls'] - n['calls_failed']:,} usable) on public data "
-         f"with known answers or expert labels: of {n['claims']} claims, {n['holds']} hold, {n['holds_in_part']} hold in "
+        ("⚖️ **Claims tested**", f"{n['calls']:,} judge calls ({n['calls'] - n['calls_failed']:,} usable, plus "
+         f"{n['gen_calls']} calls that wrote test solutions) on public data with known answers or expert labels: of {n['claims']} claims, {n['holds']} hold, {n['holds_in_part']} hold in "
          f"part, {n['not_reproduced']} do not reproduce on these judges ([claim by claim](docs/recheck.md))"),
-        ("📝 **Checklist wording**", f"The same correct solutions pass {n['checklist_low']:.0%} or "
-         f"{n['checklist_high']:.0%} depending on the checklist ([row B1](docs/recheck.md#b1-c4))"),
+        ("📝 **Checklist criteria**", f"The same correct solutions pass {n['checklist_low']:.0%} or "
+         f"{round(n['checklist_high_min'] * 100)}-{n['checklist_high']:.0%} depending on the checklist's criteria "
+         "([row B1](docs/recheck.md#b1-c4))"),
         ("🗳️ **Votes**", f"Three judges voting: {pct(n['vote'])} vs the best single judge's {pct(n['best_single'])}; "
          f"error correlation {n['phi_low']:.2f}-{n['phi_high']:.2f} ([row B4](docs/recheck.md#b4))"),
         ("🧭 **Decision guide**", "Which judge for which task, a generator-critic-judge loop, monitoring "
@@ -262,8 +266,11 @@ def rounds() -> str:
         *textwrap.wrap(
             f"Total: {sent} replies, {caught} of {sent} planted errors caught, {leads} leads checked at arXiv covering "
             f"{s['papers']} papers ({len(papers())} of them are cited by the final findings), {s['fake_ids']} invented "
-            f"ids, {len(s['reviewer_errors'])} reviewer claims rejected after reading the paper, and {s['corrections']} "
-            "corrections to the review's own fact sheet.", 120),
+            f"ids. {len(s['reviewer_errors'])} reviewer objections were checked against the paper "
+            f"({sum(1 for r in s['reviewer_errors'] if not r[2].startswith(('Accepted', 'Both')))} rejected), and the "
+            f"review corrected itself {s['corrections']} times "
+            f"({sum(1 for c in s['my_corrections'] if not c.startswith('Draft'))} rows of the fact sheet, "
+            f"{sum(1 for c in s['my_corrections'] if c.startswith('Draft'))} sentences of the draft guidance).", 120),
     ])
 
 
@@ -312,9 +319,9 @@ def findings() -> str:
         "# Findings and decision guide",
         "",
         "Conclusions of the literature review. Ids in brackets (A1-A21, B1-B20) are findings in",
-        "[facts.json](../reports/2026-12-deep-research/facts.json), each with its paper in [sources](../sources.md);",
-        '"judgment" marks a recommendation no paper measured. What the re-check changed is in',
-        "[the re-check](recheck.md).",
+        "[facts.json](../reports/2026-12-deep-research/facts.json), with their papers in [sources](../sources.md) (B6 and",
+        "B15 have none). arXiv 2605.17193 is cited here but sits outside the fact sheet. \"Judgment\" marks a",
+        "recommendation no paper measured. What the re-check changed is in [the re-check](recheck.md).",
     ]
     for line in (DEEP / "findings.md").read_text().splitlines():
         m = re.match(r"([A-Z]\d+)\. (.*)", line)

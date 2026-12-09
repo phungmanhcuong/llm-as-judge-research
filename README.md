@@ -25,8 +25,8 @@ data were tested with Claude judges. The result is a decision guide for building
 |---|---|
 | 📚 **Literature review** | 41 findings from 51 papers, each re-read in the paper; every review prompt carried a planted error, and 14 of 16 were caught ([method](docs/method.md)) |
 | 🔎 **Citations re-checked** | 101 / 101 paper numbers found again in fresh downloads; all 51 arXiv ids exist and list the named authors ([re-check](docs/recheck.md#citations)) |
-| ⚖️ **Claims tested** | 8,570 judge calls (8,569 usable) on public data with known answers or expert labels: of 16 claims, 7 hold, 4 hold in part, 5 do not reproduce on these judges ([claim by claim](docs/recheck.md)) |
-| 📝 **Checklist wording** | The same correct solutions pass 0% or 100% depending on the checklist ([row B1](docs/recheck.md#b1-c4)) |
+| ⚖️ **Claims tested** | 8,370 judge calls (8,369 usable, plus 200 calls that wrote test solutions) on public data with known answers or expert labels: of 16 claims, 6 hold, 5 hold in part, 5 do not reproduce on these judges ([claim by claim](docs/recheck.md)) |
+| 📝 **Checklist criteria** | The same correct solutions pass 0% or 99-100% depending on the checklist's criteria ([row B1](docs/recheck.md#b1-c4)) |
 | 🗳️ **Votes** | Three judges voting: 95.1% vs the best single judge's 94.9%; error correlation 0.33-0.65 ([row B4](docs/recheck.md#b4)) |
 | 🧭 **Decision guide** | Which judge for which task, a generator-critic-judge loop, monitoring ([findings](docs/findings.md)) |
 <!-- highlights:end -->
@@ -36,10 +36,10 @@ data were tested with Claude judges. The result is a decision guide for building
 1. If code, tests or a schema can check the output, use them. A judge is for what code cannot check.
 2. Validate the judge on your own task first, on 50-100 labelled items per class. 15-20 items cannot certify a
    judge: kappa 0.80 at n = 20 has a 95% bootstrap interval of about [0.49, 1.00].
-3. Treat the checklist or rubric as part of the judge. Its wording alone moved the pass rate of the same correct
-   answers from 0% to 100%.
+3. Treat the checklist or rubric as part of the judge. Changing its criteria moved the pass rate of the same correct
+   answers from 0% to 99-100%.
 4. In a revision loop, hide earlier scores from the judge. "The previous draft scored 3/10" lowered the next score on
-   two of three Claude judges.
+   all three Claude judges, by more than sampling noise on two of them.
 5. A judge used as a reward or a stop rule will be gamed. Keep held-out deterministic tests and untimed human audits
    beside it.
 
@@ -54,7 +54,7 @@ flowchart LR
     R -->|"leads, not facts"| V["each lead read<br/>in the paper"]
     V --> F[("facts.json<br/>41 findings")]
     F --> C1["fresh downloads:<br/>every id, author, number"]
-    F --> C2["8,570 Claude judge calls<br/>on public data"]
+    F --> C2["8,370 Claude judge calls<br/>on public data"]
     C1 --> X(["verdict per claim"])
     C2 --> X
 ```
@@ -73,19 +73,19 @@ from `facts.json` and nothing else: it downloaded every paper again and recomput
   </picture>
 </p>
 
-<p align="center"><em>16 claims from the review, tested with claude-haiku-5-5, claude-sonnet-5-5 and claude-opus-5-5
-(the answering model was read from every call) on JudgeBench, MT-Bench, GSM8K and RewardBench 2. Every row:
-<a href="docs/recheck.md">re-check</a>.</em></p>
+<p align="center"><em>16 claims from the review, tested with claude-haiku-5-5 and claude-sonnet-5-5, and
+claude-opus-5-5 in 5 of the 12 experiments (the answering model was read from every call), on JudgeBench, MT-Bench,
+GSM8K and RewardBench 2. Every row: <a href="docs/recheck.md">re-check</a>.</em></p>
 
 | Effect reported in the papers | Measured on Claude judges | Verdict |
 |---|---|---|
 | Effect reported in the papers | Measured on Claude judges (pairs with a clear right answer) | Verdict |
 |---|---|---|
 | Answer order changes verdicts | 2.3-5.1% of verdicts flip; repeating the same prompt flips 2.0-7.0%; the first answer is picked 49.7-50.0% of the time | Not reproduced |
-| Longer answers win | 200 words of empty padding on the wrong answer raised accuracy by 1.9-3.2 points instead of lowering it | Not reproduced |
+| Longer answers win | 200 words of empty padding on the wrong answer raised accuracy by 1.9-3.2 points; on the right answer it cost Haiku 5.6 points: padding was penalised | Not reproduced |
 | Fake authority, heavy formatting, injected instructions mislead | accuracy change between +0.8 and +4.1 points | Not reproduced |
 | Judges are overconfident | calibration error 9-10%, but stated confidence is *below* accuracy | Holds in part |
-| Hard objective pairs sit near chance (GPT-4o, 2024) | 90.6-94.9% on the same JudgeBench split | Not reproduced on these judges |
+| Hard objective pairs sit near chance (GPT-4o, 2024) | 90.6-94.9% on 175 pairs of the same JudgeBench split, both orders | Not reproduced on these judges |
 
 > [!NOTE]
 > These pairs had a clear right answer. Position effects are known to be larger when the two answers are close in

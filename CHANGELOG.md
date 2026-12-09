@@ -28,6 +28,12 @@ The docs are rebuilt from the result files, and a test fails when they drift.
   longer says the second run "reused nothing" (it took the claims from `facts.json`); the subtitle is scoped to
   Claude judges; kappa's interval is named as a bootstrap; the method page no longer calls 13 corrections to its own
   fact sheet "corrections to the reviewers' claims"; row A1 says 200 of the 1,689 pairs were judged by Claude.
+- Review round 2 (numbers checked against `summary.json`, `math_check.json`, `facts.json` and `stats.json`; 4 of 4
+  planted errors caught) found: 8,570 calls included 200 that wrote test solutions (8,370 judge calls); row A1's
+  range skipped Sonnet's 83.8% and Opus judged 100 pairs, not 200; row A15 said Opus ran modes it did not; row
+  A4/A5/A17 overstated (now "holds in part": Claude judges also favour GPT-4); row B4's vote is 1 verdict in 350
+  better, not equal; 6 reviewer objections had 4 rejections; 13 self-corrections were 8 to the fact sheet and 5 to
+  the draft; several findings cited rows that measured something narrower (B3, B13, B19, B20, A19, B16, A17).
 - Verdicts are grouped in three classes (holds, holds in part, not reproduced on these judges) everywhere, instead of
   five in the chart and two in the highlights.
 

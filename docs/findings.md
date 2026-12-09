@@ -3,9 +3,9 @@
 # Findings and decision guide
 
 Conclusions of the literature review. Ids in brackets (A1-A21, B1-B20) are findings in
-[facts.json](../reports/2026-12-deep-research/facts.json), each with its paper in [sources](../sources.md);
-"judgment" marks a recommendation no paper measured. What the re-check changed is in
-[the re-check](recheck.md).
+[facts.json](../reports/2026-12-deep-research/facts.json), with their papers in [sources](../sources.md) (B6 and
+B15 have none). arXiv 2605.17193 is cited here but sits outside the fact sheet. "Judgment" marks a
+recommendation no paper measured. What the re-check changed is in [the re-check](recheck.md).
 
 ## Conclusions
 
@@ -20,10 +20,10 @@ experts on questions they cannot answer themselves (A20).
 
 **C3.** The biases that change a design are order and distractor effects (A2, A13), length (A3), formatting and
 fake-authority attacks (A9), prior-score anchoring (A6), plausibility grading without a reference (A15) and version
-drift (A14). Same-family self-preference is largely evaluator uncertainty plus a shared taste for model-written text
-(A4), with no fixed 10-15% figure (A5), though some judges still show self- and family-bias after quality control (A17).
+drift (A14). Self-preference is largely evaluator uncertainty plus a shared taste for model-written text (A4), with no
+fixed 10-15% figure (A5), though some judges still show self- and family-bias after quality control (A17).
 
-**C4.** Checklists make judges agree with each other, not necessarily with experts, and the checklist's wording can
+**C4.** Checklists make judges agree with each other, not necessarily with experts, and the checklist's content can
 swing the pass rate of correct outputs from 2% to 100% (B1). Rubric rewards stay hackable under optimization (B2). Audit
 the checklist against expert labels and pair it with a rubric-free check.
 
@@ -41,21 +41,22 @@ abstentions, and bias-correct pass rates (B15, B16).
 **D1.** Output checkable by code, tests or schema: deterministic check, no LLM judge (judgment; C2).
 
 **D2.** Objective but hard to check (proof, factual claim): a validated judge (reasoning, strong non-reasoning or
-trained) given a verified reference where one exists (A10, A11, B7, B19); solve-first only for short verifiable tasks
-the judge can solve reliably (A15, B18, A20); uncertain items go through a calibrated cheap-to-strong cascade with
-abstention (B14, A19).
+trained) given a verified reference where one exists (A10, A11, B7; B19 measured reference help on non-verifiable
+alignment tasks); solve-first only for short verifiable tasks the judge can solve reliably (A15, B18, A20); uncertain
+items go through a calibrated cheap-to-strong cascade with abstention (B14, A19).
 
 **D3.** Open-ended document quality: either an expert-audited binary checklist with penalty items (B1, B2; penalty items
-are judgment) or pointwise 1-10 scoring with a criteria sentence averaged over 3 samples (B3); validate either against
-experts (B16). For long reports, pointwise scores alone miss revisions; a hybrid of pointwise audits, pairwise
-comparison and evidence checks matched 86% of expert preferences on research reports (A18, A21).
+are judgment) or pointwise 1-10 scoring with a criteria sentence averaged over 3 samples (B3, measured on RewardBench 2,
+not on documents); validate either against experts (B16). For long reports, pointwise scores alone miss revisions; a
+hybrid of pointwise audits, pairwise comparison and evidence checks matched 86% of expert preferences on research
+reports (A18, A21).
 
 **D4.** Comparing two system versions: pairwise in both orders where validated for your judge (B17), logging flip rates
-rather than assuming ties fix bias (A1, A2, A13), with length control and adversarial tests for null answers, formatting
-and fake authority (A3, A7, A9).
+rather than assuming ties fix bias (judgment; A1, A2, A13 show the order and distractor effects), with length control
+and adversarial tests for null answers, formatting and fake authority (A3, A7, A9).
 
 **D5.** Agent trajectories: an agent judge that inspects files, logs and tests beat a text-only judge (about 90% vs 70%
-on DevAI) at similar API cost but about 10x the wall-clock time (B13).
+on DevAI) at about 10x the wall-clock time, 118 vs 11 minutes (B13).
 
 **D6.** Safety screening: one validated, version-pinned judge (A14), not an assumed-safer majority vote (B4); treat
 prompt injection and formatting or authority attacks as open risks needing input isolation and red-teaming (A8, A9);
@@ -78,19 +79,19 @@ requirements so fixes do not regress others (judgment). B11's 150-word cap appli
 in RL training, not to generator feedback.
 
 **L3.** Ground revisions in external verification: tests, execution traces, source checks. Prompted self-correction
-without external feedback does not improve reasoning (B12), and the best feedback type depends on difficulty (B20). Long
-closed multi-LLM chats collapse semantically (arXiv 2605.17193, 200-1,000 rounds); this is not yet shown for short
-revision loops.
+without external feedback does not improve reasoning (B12), and feedback helps less on hard problems: ground-truth hints
+gave +40.4% on medium coding problems and little on hard ones (B20). Long closed multi-LLM chats collapse semantically
+(arXiv 2605.17193, 200-1,000 rounds); this is not yet shown for short revision loops.
 
 **L4.** Cap revisions at 2-3 and return the best verified draft when the cap is hit (judgment). Stop when all
 deterministic checks and judge criteria pass, when a revision makes no net progress or regresses a check, or when judge
-samples disagree or abstain (escalate; B14, A19).
+samples disagree or abstain (escalate; B14).
 
 **L5.** Pin the judge model snapshot, prompt, rubric, parser and decoding settings; re-validate after any change and run
 scheduled anchor checks to catch silent provider drift (A14, B1, B5).
 
 **L6.** Log every draft, check output, per-item verdict, abstention, judge sample variance, length and every pinned
-version (B16).
+version (judgment; B16 covers the reporting of sensitivity, specificity and abstentions).
 
 **L7.** Humans: a double-labeled validation set of 50-100 items per class before use and after each judge change (A14,
 B15, B16); run-time escalations (B14); periodic untimed blind audits of accepted and rejected outputs (judgment; B9
@@ -102,13 +103,13 @@ shows time-limited reviewers are fooled).
 **M1.** Gaming: live judge pass rate against held-out deterministic tests and untimed human audits; for rubric gaming
 add a rubric-free judge (A15, B2). A widening gap means gaming or input shift. Thresholds: judgment.
 
-**M2.** Length and formatting growth across revisions without new verified content (A3, A9; B2 shows the correlation
-under RL). Claim counts need a validated extractor (judgment).
+**M2.** Length growth across revisions without new verified content (A3; B2 shows longer answers go with rubric gains
+under RL); formatting growth is judgment. Claim counts need a validated extractor (judgment).
 
 **M3.** Boilerplate convergence across independent runs: rising similarity between runs on different tasks (judgment;
 motivated by arXiv 2605.17193). Successive targeted revisions of one draft are naturally similar and are not a failure
-signal. Calibrate any embedding threshold on local positive and negative pairs: in our earlier test a 0.90 cosine
-cut-off with MiniLM caught 0 of 6 paraphrases (the earlier semantic-collapse test).
+signal. Calibrate any embedding threshold on local positive and negative pairs: in an earlier internal test, not
+published here, a 0.90 cosine cut-off with MiniLM caught 0 of 6 paraphrases.
 
 **M4.** Drift: re-score a frozen, stratified anchor set of accepted and rejected outputs on every judge change and on a
 schedule (A14); test separately whether metadata leaks into live judge prompts (A6).
@@ -124,12 +125,13 @@ separately under an explicit pass / revise / escalate / abstain policy (B14). Th
 (judgment).
 
 **H3.** Replace "judge from another family because same-family judges score 10-15% higher": no such figure exists (A5).
-Pin the judge version (A14), blind model names and prior scores (A6, A17), and choose the judge by validated
-sensitivity, specificity and alt-test results (B16). Cross-family is a cheap hedge, not a fix (A4, A17, B4).
+Pin the judge version (A14), blind prior scores (A6) and model names (judgment; A17 shows family bias can survive
+quality control), and choose the judge by validated sensitivity, specificity and alt-test results (B16). Cross-family is
+a cheap hedge, not a fix (A4, A17, B4).
 
 **H4.** Keep atomic binary criteria with penalty items, and audit the checklist's sensitivity on expert-approved drafts
-(B1, B2). A criterion the judge omits is an invalid output: retry, then escalate; never average it away (judgment; the
-earlier semantic-collapse test found that averaging turned one PASS and two omissions into 1.0).
+(B1, B2). A criterion the judge omits is an invalid output: retry, then escalate; never average it away (judgment; in an
+earlier internal test, averaging turned one PASS and two omissions into 1.0).
 
 **H5.** Replace "quotes -> reasoning -> verdict in JSON sharply reduces hallucination": unproven (B6). Keep reasoning
 unconstrained and constrain only the verdict schema (B5); check every quote verbatim against the document and check that
@@ -148,4 +150,4 @@ covered (A18, A21) and show real gaps.
 **U2.** Whether solve-first works on multi-page open documents: untested; on short tasks it fails when the judge's own
 answer is wrong (B18, A20), while verified references help (B19).
 
-**U3.** Universal revision caps and drift thresholds: none exist; only task-specific results such as B20.
+**U3.** Universal revision caps and drift thresholds: none found in the papers reviewed (judgment).

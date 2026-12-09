@@ -17,7 +17,7 @@ internal test whose data is not published here (marked *internal*; treat those a
 3. **A rubric that reads right is not a rubric that works.** A strong model wrote the correct SummEval policy;
    alone it gave +0.016 because the zero-shot judge awarded 0 top scores out of 480 (gold: 71). Two contrast pairs
    raised it to +0.104. Measure every rubric on held-out data and expect to add examples or a scale anchor.
-4. **Hidden-state methods need the weights.** Readouts across layers cannot run over any API; logprob scoring
+4. **Hidden-state methods need the weights.** Readouts across layers cannot run over hosted chat APIs; logprob scoring
    needs `logprobs`, which some APIs do not expose. ([internal
    representations](../reports/2026-09/lager-internal-representations.md))
 
@@ -30,8 +30,9 @@ internal test whose data is not published here (marked *internal*; treat those a
 6. **Ask for confidence and a flag on every citation.** Self-review re-confirmed a fabricated citation; the
    instruction "state your confidence and flag any result you cannot verify" caught it (*internal*, one case).
    Still verify every citation, constant and attribution against the primary source.
-7. **Strip prior scores, attempt numbers and model names** from what the judge sees in a revision loop
-   (anchoring reproduced: [re-check](recheck.md), row A6).
+7. **Strip prior scores from what the judge sees in a revision loop**, and by the same logic attempt numbers and
+   model names. Evidence: prior-score anchoring reproduced in [re-check](recheck.md) row A6; the other two are
+   *judgment*, not measured here.
 8. **Pin and re-validate.** Pin the judge model version, prompt, rubric, parser and decoding settings; re-run the
    validation set after any change. Evidence: version drift in finding A14 (papers; not testable here).
 9. **Validate on enough items.** 50-100 items per class, double-labelled; report sensitivity, specificity and
