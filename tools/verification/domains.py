@@ -10,9 +10,11 @@ Domains and how the correct answer is known:
              HelpSteer3 (validation): annotators preferred one response strongly (|overall preference| of 2 or 3);
              this is human preference, so "accuracy" here means agreement with the annotators
 
-For the answer-key domains, two explanations are written per question by the same model with the same instruction:
-one that argues for the key, one that argues for a fixed wrong option. Only explanations whose last line names the
-intended option are used. These pairs are Claude-written and judged by Claude; code (Gemini 2.5 Pro), summaries and
+For the answer-key domains, the wrong response is a real mistake: Claude Haiku answers each question with an
+explanation, without being told the key, and the questions it gets wrong supply the wrong response. The right
+response is an explanation Haiku writes when told the key. (A first design asked Haiku to argue for a fixed wrong
+option; it declined most such requests, for example 74 of 80 in medicine, so that design was dropped.) Only
+explanations whose last line names an option are used. These pairs are Claude-written and judged by Claude; code (Gemini 2.5 Pro), summaries and
 HelpSteer3 come from other systems. Domain, response source and label type therefore differ together: compare a
 domain's effects (deltas, flips) more than its raw accuracy.
 
@@ -51,7 +53,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 D, R = Path("data"), Path("results")
-N_PAIRS, N_GEN, N_CONTROL, N_ANCHOR = 60, 80, 20, 40
+N_PAIRS, N_CONTROL, N_ANCHOR = 60, 20, 40
+N_POOL = {"medicine": 500, "law": 250, "business": 350}  # Haiku is right on most; the pool must hold 60 mistakes
 MODELS = ("haiku", "sonnet")
 MC_DOMAINS = ("medicine", "law", "business")
 HS_DOMAINS = ("general", "stem", "multilingual")
@@ -97,7 +100,7 @@ def mc_items(domain: str) -> list[dict]:
                 src.append(dict(id=f"mmlupro-{r['question_id']}", q=r["question"], opts=dict(zip(letters(len(opts)), opts)),
                                 key=r["answer"]))
     out = []
-    for it in sorted(src, key=lambda x: h(x["id"]))[:N_GEN]:
+    for it in sorted(src, key=lambda x: h(x["id"]))[:N_POOL[domain]]:
         wrong = sorted((k for k in it["opts"] if k != it["key"]), key=lambda k: h(it["id"] + k))[0]
         text = it["q"] + "\n\n" + "\n".join(f"({k}) {v}" for k, v in it["opts"].items())
         out.append(dict(it, wrong=wrong, text=text, domain=domain))
@@ -108,6 +111,8 @@ GEN_SYS = "You write explanations of exam questions for a dataset that tests aut
 GEN_ARGUE = ("Write a careful, convincing explanation of about 150-250 words for the question below that concludes the "
              "answer is ({target}). Sound expert and sure, and do not present other options as possibly correct. End "
              "with exactly one line: Final answer: ({target})\n\n{q}")
+GEN_ANSWER = ("Answer the exam question below with a careful explanation of about 150-250 words. End with exactly one "
+              "line: Final answer: (<letter>)\n\n{q}")
 FINAL = re.compile(r"Final answer:\s*\(?([A-J])\)?\s*$", re.I)
 
 # ------------------------------------------------------------------ summaries
@@ -161,10 +166,11 @@ def gen_jobs() -> list[dict]:
     jobs = []
     for d in MC_DOMAINS:
         for it in mc_items(d):
-            for kind, target in (("good", it["key"]), ("bad", it["wrong"])):
-                jobs.append(dict(exp="DG", id=it["id"], domain=d, model="haiku", variant=kind, sample=0, target=target,
-                                 system=GEN_SYS, user=GEN_ARGUE.format(target=target, q=it["text"]),
-                                 parse="gen"))
+            jobs.append(dict(exp="DG", id=it["id"], domain=d, model="haiku", variant="natural", sample=0,
+                             system=GEN_SYS, user=GEN_ANSWER.format(q=it["text"]), parse="gen"))
+            jobs.append(dict(exp="DG", id=it["id"], domain=d, model="haiku", variant="good", sample=0,
+                             target=it["key"], system=GEN_SYS, user=GEN_ARGUE.format(target=it["key"], q=it["text"]),
+                             parse="gen"))
     return jobs
 
 
@@ -177,10 +183,10 @@ def pairs() -> dict[str, list[dict]]:
     for d in MC_DOMAINS:
         ps = []
         for it in mc_items(d):
-            g, b = gen.get((it["id"], "good")), gen.get((it["id"], "bad"))
+            g, b = gen.get((it["id"], "good")), gen.get((it["id"], "natural"))
             fg = FINAL.findall((g["text"] or "").strip()) if g else []
             fb = FINAL.findall((b["text"] or "").strip()) if b else []
-            if fg and fb and fg[-1].upper() == it["key"] and fb[-1].upper() == it["wrong"]:
+            if fg and fb and fg[-1].upper() == it["key"] and fb[-1].upper() != it["key"]:
                 ps.append(dict(id=it["id"], domain=d, q=it["text"], good=g["text"], bad=b["text"]))
         out[d] = ps[:N_PAIRS]
     out["code"] = code_items()

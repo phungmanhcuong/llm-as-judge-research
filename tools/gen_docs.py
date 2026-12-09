@@ -314,8 +314,8 @@ def rounds() -> str:
             f"ids. {len(s['reviewer_errors'])} reviewer objections were checked against the paper "
             f"({sum(1 for r in s['reviewer_errors'] if not r[2].startswith(('Accepted', 'Both')))} rejected), and the "
             f"review corrected itself {s['corrections']} times "
-            f"({sum(1 for c in s['my_corrections'] if not c.startswith('Draft'))} rows of the fact sheet, "
-            f"{sum(1 for c in s['my_corrections'] if c.startswith('Draft'))} sentences of the draft guidance).", 120),
+            f"({sum(1 for c in s['my_corrections'] if not c.startswith('Draft'))} rows of the fact sheet and "
+            f"{sum(1 for c in s['my_corrections'] if c.startswith('Draft'))} groups of draft-guidance sentences).", 120),
     ])
 
 

@@ -2,8 +2,9 @@
 
 # Related work
 
-Benchmarks, judges and tools close to this repository. Stars, downloads, licenses and arXiv ids read from the GitHub and
-Hugging Face APIs on the date above. A row says what this repository uses or takes from it; it is not a review.
+Benchmarks, judges and tools close to this repository. Stars, downloads, licenses and arXiv ids read from the GitHub,
+Hugging Face and arXiv APIs on the date above; summaries are written from each paper's abstract. A row says what this
+repository uses or takes from it; it is not a review.
 
 ## Benchmark used here
 
@@ -52,3 +53,18 @@ Hugging Face APIs on the date above. A row says what this repository uses or tak
 |---|---|---|---|
 | [LLMs-as-Judges survey](https://github.com/CSHaitao/Awesome-LLMs-as-Judges) |  |  | Paper list of a survey on LLM-based evaluation |
 | [Awesome LLM-as-a-judge](https://github.com/llm-as-a-judge/Awesome-LLM-as-a-judge) |  |  | Paper list |
+
+## Newer work (2025)
+
+| Name | Paper | License | Relevance here |
+|---|---|---|---|
+| [HealthBench](https://arxiv.org/abs/2505.08775) | [2505.08775](https://arxiv.org/abs/2505.08775) |  | Physician-written, conversation-specific rubric criteria (48,562) graded by a model judge; a large-scale test of rubric judging in medicine |
+| [PaperBench](https://arxiv.org/abs/2504.01848) | [2504.01848](https://arxiv.org/abs/2504.01848) |  | Author-co-developed hierarchical rubrics graded by an LLM judge, with a separate benchmark that checks the judge |
+| [ProcessBench](https://arxiv.org/abs/2412.06559) | [2412.06559](https://arxiv.org/abs/2412.06559) |  | Finding the first wrong step in competition math: process reward models against prompted critic models |
+| [RM-R1](https://arxiv.org/abs/2505.02387) | [2505.02387](https://arxiv.org/abs/2505.02387) |  | Reward models that write their own rubric or solution before judging (chain-of-rubrics) |
+| [JudgeLRM](https://arxiv.org/abs/2504.00050) | [2504.00050](https://arxiv.org/abs/2504.00050) |  | Judges trained with reinforcement learning to reason; SFT gains shrink as tasks need more reasoning |
+| [Monitoring reasoning models](https://arxiv.org/abs/2503.11926) | [2503.11926](https://arxiv.org/abs/2503.11926) |  | A weaker model reading chain-of-thought catches reward hacking; training against the monitor teaches models to hide it (related to findings C5 and B2) |
+| [The Leaderboard Illusion](https://arxiv.org/abs/2504.20879) | [2504.20879](https://arxiv.org/abs/2504.20879) |  | Private testing and selective disclosure distort pairwise preference leaderboards |
+| [MultiChallenge](https://arxiv.org/abs/2501.17399) | [2501.17399](https://arxiv.org/abs/2501.17399) |  | Multi-turn conversation benchmark graded with instance-level rubrics by a model judge |
+| [Lessons of developing process reward models](https://arxiv.org/abs/2501.07301) | [2501.07301](https://arxiv.org/abs/2501.07301) |  | Combining an LLM judge with Monte Carlo estimates to label reasoning steps |
+| [GuardReasoner](https://arxiv.org/abs/2501.18492) | [2501.18492](https://arxiv.org/abs/2501.18492) |  | Safety guard models trained to reason before classifying (related to decision D6) |

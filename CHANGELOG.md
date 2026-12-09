@@ -9,6 +9,7 @@ The docs are rebuilt from the result files, and a test fails when they drift.
 
 ### Added
 
+- Related work: 10 papers from 2025 suggested in review, each checked against its arXiv title and abstract.
 - Follow-up tests on the test host (3,298 judge calls, 0 failed, 0 answered by another model), page
   `docs/follow-ups.md`: close pairs bring order effects back for Haiku and Opus; JudgeBench's Claude-written split is
   not harder for Claude judges; checklist wording alone does not move pass rates. Rows A2, A10 and B1 of the re-check
@@ -33,6 +34,8 @@ The docs are rebuilt from the result files, and a test fails when they drift.
   longer says the second run "reused nothing" (it took the claims from `facts.json`); the subtitle is scoped to
   Claude judges; kappa's interval is named as a bootstrap; the method page no longer calls 13 corrections to its own
   fact sheet "corrections to the reviewers' claims"; row A1 says 200 of the 1,689 pairs were judged by Claude.
+- Review round 3 (3 replies, 3 of 3 planted errors caught): the method page no longer claims a control per
+  experiment or a reason for Opus's coverage it cannot show; practices separate measured evidence from judgment.
 - Review round 2 (numbers checked against `summary.json`, `math_check.json`, `facts.json` and `stats.json`; 4 of 4
   planted errors caught) found: 8,570 calls included 200 that wrote test solutions (8,370 judge calls); row A1's
   range skipped Sonnet's 83.8% and Opus judged 100 pairs, not 200; row A15 said Opus ran modes it did not; row

@@ -7,12 +7,12 @@ internal test whose data is not published here (marked *internal*; treat those a
 ## Building the judge
 
 1. **Prove the judge can tell good from bad before tuning it.** Include a known-bad control in every evaluation:
-   a judge that passes it is rubber-stamping. Evidence: the J1C control in the [re-check](recheck.md) (an empty
+   a judge that does not reject it is rubber-stamping. Evidence: the J1C control in the [re-check](recheck.md) (an empty
    answer must lose at least 95% of the time) and finding C1.
 2. **Contrast examples plus a rubric beat either alone.** On SummEval coherence (gpt-4o-mini, 480 held-out items,
    cluster bootstrap): rubric + contrast examples +0.104 [+0.038, +0.176] Spearman; examples alone +0.069;
    random examples +0.037 (interval touches 0); rubric alone +0.016 (noise floor); the judge's own rubric -0.023.
-   Try ensembling and linear calibration before anything elaborate. ([rubric
+   Try ensembling and linear calibration before anything elaborate (*judgment*, not measured here). ([rubric
    induction](../reports/2026-09/rubric-induction.md))
 3. **A rubric that reads right is not a rubric that works.** A strong model wrote the correct SummEval policy;
    alone it gave +0.016 because the zero-shot judge awarded 0 top scores out of 480 (gold: 71). Two contrast pairs
@@ -30,11 +30,12 @@ internal test whose data is not published here (marked *internal*; treat those a
 6. **Ask for confidence and a flag on every citation.** Self-review re-confirmed a fabricated citation; the
    instruction "state your confidence and flag any result you cannot verify" caught it (*internal*, one case).
    Still verify every citation, constant and attribution against the primary source.
-7. **Strip prior scores from what the judge sees in a revision loop**, and by the same logic attempt numbers and
-   model names. Evidence: prior-score anchoring reproduced in [re-check](recheck.md) row A6; the other two are
-   *judgment*, not measured here.
+7. **Strip prior scores from what the judge sees in a revision loop.** Evidence: prior-score anchoring reproduced
+   in [re-check](recheck.md) row A6. Hiding attempt numbers (a similar anchoring cue) and model names (a
+   self-preference cue, finding A17) is *judgment*, not measured here.
 8. **Pin and re-validate.** Pin the judge model version, prompt, rubric, parser and decoding settings; re-run the
-   validation set after any change. Evidence: version drift in finding A14 (papers; not testable here).
+   validation set after any change. Evidence: version drift in finding A14 supports pinning the model (papers; not
+   testable here); pinning the rest is *judgment*.
 9. **Validate on enough items.** 50-100 items per class, double-labelled; report sensitivity, specificity and
    abstentions with intervals, and bias-correct pass rates. Evidence: rows B15 and B16 in the
    [re-check](recheck.md), recomputed.

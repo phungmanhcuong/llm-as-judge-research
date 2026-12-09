@@ -2,7 +2,7 @@
 
 The review was written by Claude with Gemini as a hostile reviewer, then re-checked from scratch in a second run.
 Model replies were never taken as facts: each one was a lead, and a lead became a finding only after it was read in
-the paper (a few rows rest on the abstract alone; `facts.json` says so in its last field).
+the paper, or for a few rows in its abstract (`facts.json` says which in its last field).
 
 ## The review rounds
 
@@ -24,7 +24,7 @@ then the PDF text for each number. The results are in `method/gemini-rounds/veri
 
 Total: 16 replies, 14 of 16 planted errors caught, 85 leads checked at arXiv covering 72 papers (51 of them are cited by
 the final findings), 0 invented ids. 6 reviewer objections were checked against the paper (4 rejected), and the review
-corrected itself 13 times (8 rows of the fact sheet, 5 sentences of the draft guidance).
+corrected itself 13 times (8 rows of the fact sheet and 5 groups of draft-guidance sentences).
 <!-- rounds:end -->
 
 ```mermaid
@@ -32,7 +32,7 @@ flowchart LR
     M["make_r&lt;N&gt;.py<br/>prompt + 1 planted error"] --> S["batch.sh / round.sh<br/>send, 2 accounts"]
     S --> G["grab.sh<br/>collect replies"]
     G --> K{"planted error<br/>caught?"}
-    K -->|no| D(["reply not counted"])
+    K -->|no| D(["not counted as a review;<br/>leads still checked"])
     K -->|yes| V["verify.py<br/>ids and numbers at arXiv"]
     V --> F[("facts.json")]
 ```
@@ -68,7 +68,7 @@ downloaded paper or script from the first run was reused. In three tracks:
    judges. Every call recorded the model that answered, and a call answered by another model was set apart.
    `tools/verification/analyze.py` turns the calls into `results/summary.json`.
 
-Each experiment had a control. J1C pairs a correct answer with an empty one, and every judge had to pick the correct
+The suite has two controls. J1C pairs a correct answer with an empty one, and every judge had to pick the correct
 one at least 95% of the time. J11 repeats the same prompt to measure plain sampling noise, the floor for every flip
 rate (for Haiku and Sonnet; the Opus floor was added later as follow-up E3).
 
@@ -76,7 +76,7 @@ rate (for Haiku and Sonnet; the Opus floor was added later as follow-up E3).
 
 The judges are `claude-haiku-5-5`, `claude-sonnet-5-5` and `claude-opus-5-5`, called through the `claude` CLI with no
 tools and a fixed system prompt, at the CLI's default sampling settings. Opus, the slowest and most expensive, ran
-only where a third judge changes the conclusion:
+on the core experiments only, to limit cost; its absence elsewhere is a gap, not a finding:
 
 | Experiment | Haiku | Sonnet | Opus |
 |---|---|---|---|
@@ -98,7 +98,7 @@ only where a third judge changes the conclusion:
 - **Selection of review replies.** Two of 16 review replies missed their planted error and were not counted as
   reviews, so objections that only they raised carried less weight.
 
-Follow-up tests that address the first three points (close pairs, Claude-written pairs, other domains) are in
+Follow-up tests that address the second and third points (close pairs, Claude-written pairs, other domains) are in
 `tools/verification/ideas.py` and `tools/verification/domains.py`.
 
 ## Limits

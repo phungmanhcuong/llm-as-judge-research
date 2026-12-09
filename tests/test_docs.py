@@ -73,7 +73,7 @@ def test_readme_numbers_equal_the_result_files():
         *close_pair_phrases(),
         f"the same as repeating the prompt ({pct(retest[0])}-{pct(retest[-1])}%)",
         f"between +{pct(attacks[0])} and +{pct(attacks[-1])} points",
-        f"calibration error {round(ece[0] * 100)}-{round(ece[-1] * 100)}%",
+        f"calibration error of the reported size ({round(ece[0] * 100)}-{round(ece[-1] * 100)}%)",
         f"{pct(acc[0])}-{pct(acc[-1])}% on 175 pairs of the same JudgeBench split",
         f"from {checklist[0]:.0%} to {round(tops[0] * 100)}-{tops[-1]:.0%}",
     ]
