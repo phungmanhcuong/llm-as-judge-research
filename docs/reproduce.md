@@ -51,3 +51,22 @@ python3 ../../tools/gen_docs.py
 ```
 
 The full set of 8,570 calls took several hours on one machine with Haiku, Sonnet and Opus 5.5.
+
+## Run the follow-up and domain tests (hours, model access)
+
+Both scripts use the same judge layer and cache, and run from the same folder as the judge experiments (E4 reuses
+`results/G.jsonl`). The domain test first has Claude Haiku answer exam questions without the key, so its pair counts
+depend on Haiku's mistakes.
+
+```bash
+cd reports/2026-12-verification
+python3 ../../tools/verification/ideas.py fetch E1 E2 E3 E4 analyze   # 3,298 calls
+python3 ../../tools/verification/domains.py fetch
+python3 ../../tools/verification/domains.py gen                       # about 2,200 calls
+python3 ../../tools/verification/domains.py judge                     # about 12,000 calls
+python3 ../../tools/verification/domains.py analyze
+```
+
+Copy `results/E*.jsonl`, `D*.jsonl`, `ideas.json` and `domains.json` to `reports/2026-12-follow-up/results/`, then run
+`python3 tools/gen_docs.py` from the repository root.
+

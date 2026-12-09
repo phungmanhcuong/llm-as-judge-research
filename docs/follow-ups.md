@@ -2,46 +2,62 @@
 
 # Follow-up tests
 
-Tests added after the review rounds and the search of related work. Script: [ideas.py](../tools/verification/ideas.py).
+Four tests of the Claude judges, added after the review rounds and the search of related work: order flips on near-equal
+pairs (E1), accuracy on Claude-written pairs (E2), how often Opus changes its verdict when asked again (E3), and
+checklist wording (E4). Script: [ideas.py](../tools/verification/ideas.py).
 
 ## In short
 
-- **Close pairs bring order effects back.** On pairs annotators rated nearly equal, Haiku and Opus changed their pick
-  after the swap more often than plain sampling noise explains (18.8%, 12.5% vs 10.0%, 5.0%); Sonnet stayed within
-  noise. Pairs with a clear right answer showed no such effect.
-- **Claude-written pairs are not harder for Claude judges.** Accuracy Haiku 91.7%, Sonnet 92.0%, Opus 98.6% on
-  JudgeBench's Claude split, against 90.6%, 94.0%, 94.9% on its GPT-4o split.
-- **Wording alone does not move a checklist.** Phrasing one criterion three ways kept the pass rate of correct solutions
-  at 99-100% and of wrong ones at 0-8%. The 0-100% swing in row B1 came from changing the criteria.
+- **Order matters when the answers are close.** On 80 pairs that annotators rated nearly equal, each judge saw both
+  orders. How often it changed its pick after the swap, against how often it changed its pick when the same prompt was
+  simply asked again: Haiku 18.8% against 10.0%; Sonnet 6.9% against 3.1%; Opus 12.5% against 5.0%. The swap effect is
+  larger than plain sampling noise for Haiku and Opus; Sonnet is not clearly above it. On pairs with a clear right
+  answer, swaps changed only 0.6-6.3% of picks.
+- **Pairs written by Claude are not harder for Claude judges.** Accuracy on JudgeBench's Claude-written split: Haiku
+  91.7%, Sonnet 92.0%, Opus 98.6%; on its GPT-4o split (from the re-check): 90.6%, 94.0%, 94.9%.
+- **Rephrasing one check does not change the verdict.** Asking "is the final answer correct?" three ways passed 99-100%
+  of correct math solutions and 0-8.1% of wrong ones. The large swing in the re-check (row B1) came from adding
+  different criteria, not from rewording. These math checks are easy, so a harder task could still show a wording
+  effect.
 
 ## E1. Order flips on close pairs
 
-HelpSteer3 pairs that annotators rated nearly equal, shown in both orders. A flip means the judge picked a different
-response after the swap. The retest column asks the same prompt twice: its flips are plain sampling noise. Interval:
-order flips minus retest flips, 95% bootstrap over pairs.
+HelpSteer3 pairs whose annotators rated the two responses nearly equal (overall preference -1, 0 or +1, in the general,
+STEM and code domains). The judge must pick one; it cannot call a tie. Each pair was shown in both orders, and every
+prompt was asked twice. *Order flips*: the judge picked a different response after the order was swapped (both samples
+averaged). *Retest flips*: the judge picked a different response when the identical prompt was asked again, which is
+plain sampling noise. *Difference*: order flips minus retest flips, with a 95% bootstrap interval over pairs; above 0
+means the order itself moves the judge. *First answer picked*: how often the judge chose whichever response came first;
+50% means no pull toward either slot.
 
-| Judge | Pairs | Order flips | Retest flips | Difference [95%] | First answer picked |
+| Judge | Pairs | Order flips | Retest flips | Difference, points [95%] | First answer picked |
 |---|---|---|---|---|---|
-| haiku | 80 | 18.8% | 10.0% | [+0.6, +17.5] | 53.7% |
-| sonnet | 80 | 5.0% | 3.1% | [-3.1, +6.9] | 50.3% |
-| opus | 80 | 12.5% | 5.0% | [+0.6, +15.0] | 47.5% |
+| haiku | 80 | 18.8% | 10.0% | +8.8 [+2.5, +16.3] | 53.7% |
+| sonnet | 80 | 6.9% | 3.1% | +3.8 [+0.0, +8.7] | 50.3% |
+| opus | 80 | 12.5% | 5.0% | +7.5 [+1.3, +13.8] | 47.5% |
 
 ## E2. Pairs written by Claude (JudgeBench, Claude split)
 
-| Judge | Calls | Accuracy | 95% |
-|---|---|---|---|
-| haiku | 350 | 91.7% | [88.4, 94.2] |
-| sonnet | 350 | 92.0% | [88.7, 94.4] |
-| opus | 350 | 98.6% | [96.7, 99.4] |
+JudgeBench's second split has responses written by Claude 3.5 Sonnet, one right and one wrong. Each pair was judged in
+both orders; the interval resamples pairs, not calls. Order flips are on these clear pairs, next to the same judge's
+flips on the GPT-4o split.
 
-## E3. Opus retest
+| Judge | Pairs | Accuracy [95%] | Order flips | Order flips, GPT-4o split |
+|---|---|---|---|---|
+| haiku | 175 | 91.7% [88.0, 95.1] | 6.3% | 5.1% |
+| sonnet | 175 | 92.0% [88.3, 95.4] | 5.7% | 4.0% |
+| opus | 175 | 98.6% [96.9, 100.0] | 0.6% | 2.3% |
 
-The same 50 JudgeBench pairs asked again: 2.0% of 100 verdicts changed.
+## E3. Opus asked again
+
+Opus judged 50 JudgeBench pairs from the re-check again, in both orders (100 verdicts). 2.0% of the verdicts changed
+(95% interval 0.6-7.0%). The first answers were given hours earlier, so this also includes any drift over that time.
 
 ## E4. Checklist wording only
 
-One criterion, whether the final answer is correct, phrased three ways. Pass rates on correct and on wrong GSM8K
-solutions.
+One criterion, whether the final answer is correct, phrased three ways, on GSM8K solutions known to be right or wrong.
+*plain*: "Is the final numeric answer correct?" *neutral*: "Check the final answer against the problem. Is it right?"
+*stern*: "Only a fully correct final answer may pass. Is the final numeric answer exactly correct?"
 
 | Wording | Judge | Correct solutions passed | Wrong solutions passed |
 |---|---|---|---|
@@ -52,5 +68,6 @@ solutions.
 | stern | haiku | 99.0% (n=99) | 6.1% (n=99) |
 | stern | sonnet | 100.0% (n=99) | 0.0% (n=99) |
 
-Calls: E1 960 (0 failed, 0 answered by another model), E2 1,050 (0 failed, 0 answered by another model), E3 100 (0
-failed, 0 answered by another model), E4 1,188 (0 failed, 0 answered by another model).
+Calls: E1 960 (0 failed, 0 answered by a different model than asked), E2 1,050 (0 failed, 0 answered by a different
+model than asked), E3 100 (0 failed, 0 answered by a different model than asked), E4 1,188 (0 failed, 0 answered by a
+different model than asked).

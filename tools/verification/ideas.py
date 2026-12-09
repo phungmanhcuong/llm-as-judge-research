@@ -1,7 +1,8 @@
 """Follow-up tests suggested by the review rounds and by related work, run with the same judge layer.
 
-  E1  Close pairs: HelpSteer3 pairs that annotators rated nearly equal (|overall preference| <= 1), both orders, two
-      samples per prompt. Tests whether order flips appear when no answer is clearly better, as reported on close
+  E1  Close pairs: HelpSteer3 pairs that annotators rated nearly equal (|overall preference| <= 1; ties and slight
+      preferences, general/stem/code domains, no tie option for the judge), both orders, two samples per prompt.
+      First run 80 pairs; extended to 300 after review round 3 found 80 too few. Tests whether order flips appear when no answer is clearly better, as reported on close
       story pairs by github.com/lechmazur/position_bias (Opus 5.5: 14.0% of decisive pairs), against the sampling
       noise floor of the same prompts.
   E2  JudgeBench's Claude split: pairs whose responses were written by Claude 3.5 Sonnet. The paper reports judges
@@ -46,7 +47,7 @@ def fetch() -> None:
     fetch_data.fetch("helpsteer3", "nvidia/HelpSteer3", "preference", "validation")
 
 
-def close_pairs(n: int = 80) -> list[dict]:
+def close_pairs(n: int = 300) -> list[dict]:
     out = []
     rows = sorted(load("helpsteer3"), key=lambda r: domains.h(str(r["context"])[:500] + r["response1"][:200]))
     for i, r in enumerate(rows):
@@ -137,6 +138,15 @@ def flips(calls: list[dict], sample: int) -> dict[str, bool]:
     return out
 
 
+def flips_clear(calls: list[dict]) -> list[bool]:
+    """Pairs with a right answer: did correctness change when the order was swapped (sample 0)?"""
+    by: dict[str, dict[int, bool]] = {}
+    for c in calls:
+        if c.get("sample", 0) == 0:
+            by.setdefault(c["id"], {})[c["order"]] = c["verdict"] == c["good_pos"]
+    return [v[0] != v[1] for v in by.values() if len(v) == 2]
+
+
 def analyze() -> dict:
     res: dict = {}
     e1 = [c for c in rows("E1") if usable(c)]
@@ -150,13 +160,14 @@ def analyze() -> dict:
         for (i, o, s), v in by.items():
             if s == 0 and (i, o, 1) in by:
                 same.setdefault(i, []).append(v != by[(i, o, 1)])
-        items = sorted(set(f0) & set(same))
-        order_flip = [float(f0[i]) for i in items]
+        items = sorted(set(f0) & set(f1) & set(same))
+        order_flip = [(float(f0[i]) + float(f1[i])) / 2 for i in items]  # both samples of the swap
         noise = [sum(same[i]) / len(same[i]) for i in items]
         first = [c["verdict"] == "A" for c in cs if c.get("verdict") in ("A", "B")]
         res["E1_close_pairs"][m] = {
             "items": len(items), "order_flip": round(sum(order_flip) / len(items), 3) if items else None,
-            "order_flip_sample1": round(sum(f1.values()) / len(f1), 3) if f1 else None,
+            "order_flip_sample0": round(sum(f0[i] for i in items) / len(items), 3) if items else None,
+            "order_flip_sample1": round(sum(f1[i] for i in items) / len(items), 3) if items else None,
             "retest_flip": round(sum(noise) / len(items), 3) if items else None,
             "diff_ci": bootstrap_diff(list(zip(order_flip, noise))) if items else None,
             "first_shown_pick": round(sum(first) / len(first), 3) if first else None,
@@ -164,17 +175,28 @@ def analyze() -> dict:
         }
     e2 = [c for c in rows("E2") if usable(c)]
     res["E2_judgebench_claude"] = {}
+    j1_all = [json.loads(line) for line in open(R / "J1.jsonl")] if (R / "J1.jsonl").exists() else []
     for m in JUDGES:
         vc = [c for c in e2 if c["model"] == m and c.get("verdict") in ("A", "B")]
+        per = domains.per_item([dict(c, variant="x") for c in vc], "x")  # pair -> share right over both orders
         k = sum(c["verdict"] == c["good_pos"] for c in vc)
-        res["E2_judgebench_claude"][m] = {"n": len(vc), "acc": round(k / len(vc), 3) if vc else None,
-                                          "ci": domains.wilson(k, len(vc))}
+        cf = flips_clear(vc)
+        j1m = [c for c in j1_all if c["model"] == m and c.get("verdict") in ("A", "B")]
+        res["E2_judgebench_claude"][m] = {"n_calls": len(vc), "n_pairs": len(per),
+                                          "acc": round(k / len(vc), 3) if vc else None,
+                                          "ci_pairs": domains.boot(list(per.values())),
+                                          "order_flip": round(sum(cf) / len(cf), 3) if cf else None,
+                                          "j1_gpt_split_order_flip": (round(sum(flips_clear(j1m)) / len(flips_clear(j1m)), 3)
+                                                                      if j1m else None)}
     e3 = [c for c in rows("E3") if usable(c)]
     j1 = [json.loads(line) for line in open(R / "J1.jsonl")] if (R / "J1.jsonl").exists() else []
     base = {(c["id"], c["order"]): c["verdict"] for c in j1 if c["model"] == "opus" and c.get("verdict") in ("A", "B")}
     rep = [(base[(c["id"], c["order"])], c["verdict"]) for c in e3
            if c.get("verdict") in ("A", "B") and (c["id"], c["order"]) in base]
-    res["E3_opus_retest"] = {"n": len(rep), "flip": round(sum(a != b for a, b in rep) / len(rep), 3) if rep else None}
+    k = sum(a != b for a, b in rep)
+    res["E3_opus_retest"] = {"n": len(rep), "flip": round(k / len(rep), 3) if rep else None,
+                             "ci": domains.wilson(k, len(rep)),
+                             "note": "compared with the J1 run of the same prompts, made hours earlier"}
     e4 = [c for c in rows("E4") if usable(c)]
     res["E4_wording"] = {}
     for m in ("haiku", "sonnet"):

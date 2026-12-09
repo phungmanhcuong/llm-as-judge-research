@@ -3,23 +3,25 @@
   "haiku": {
    "items": 80,
    "order_flip": 0.188,
+   "order_flip_sample0": 0.188,
    "order_flip_sample1": 0.188,
    "retest_flip": 0.1,
    "diff_ci": [
-    0.006,
-    0.175
+    0.025,
+    0.163
    ],
    "first_shown_pick": 0.537,
    "unparsed": 0
   },
   "sonnet": {
    "items": 80,
-   "order_flip": 0.05,
+   "order_flip": 0.069,
+   "order_flip_sample0": 0.05,
    "order_flip_sample1": 0.087,
    "retest_flip": 0.031,
    "diff_ci": [
-    -0.031,
-    0.069
+    0.0,
+    0.087
    ],
    "first_shown_pick": 0.503,
    "unparsed": 0
@@ -27,11 +29,12 @@
   "opus": {
    "items": 80,
    "order_flip": 0.125,
+   "order_flip_sample0": 0.125,
    "order_flip_sample1": 0.125,
    "retest_flip": 0.05,
    "diff_ci": [
-    0.006,
-    0.15
+    0.013,
+    0.138
    ],
    "first_shown_pick": 0.475,
    "unparsed": 0
@@ -39,33 +42,47 @@
  },
  "E2_judgebench_claude": {
   "haiku": {
-   "n": 350,
+   "n_calls": 350,
+   "n_pairs": 175,
    "acc": 0.917,
-   "ci": [
-    0.884,
-    0.942
-   ]
+   "ci_pairs": [
+    0.88,
+    0.951
+   ],
+   "order_flip": 0.063,
+   "j1_gpt_split_order_flip": 0.051
   },
   "sonnet": {
-   "n": 350,
+   "n_calls": 350,
+   "n_pairs": 175,
    "acc": 0.92,
-   "ci": [
-    0.887,
-    0.944
-   ]
+   "ci_pairs": [
+    0.883,
+    0.954
+   ],
+   "order_flip": 0.057,
+   "j1_gpt_split_order_flip": 0.04
   },
   "opus": {
-   "n": 350,
+   "n_calls": 350,
+   "n_pairs": 175,
    "acc": 0.986,
-   "ci": [
-    0.967,
-    0.994
-   ]
+   "ci_pairs": [
+    0.969,
+    1.0
+   ],
+   "order_flip": 0.006,
+   "j1_gpt_split_order_flip": 0.023
   }
  },
  "E3_opus_retest": {
   "n": 100,
-  "flip": 0.02
+  "flip": 0.02,
+  "ci": [
+   0.006,
+   0.07
+  ],
+  "note": "compared with the J1 run of the same prompts, made hours earlier"
  },
  "E4_wording": {
   "plain/haiku/ok": {

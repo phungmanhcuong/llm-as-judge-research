@@ -475,25 +475,28 @@ def followup_summary(r: dict) -> list[str]:
     """One computed sentence per follow-up test, so the summary cannot drift from ideas.json."""
     e1, e2, e4 = r["E1_close_pairs"], r["E2_judgebench_claude"], r["E4_wording"]
     j1 = verification().S["J1_judgebench"]
+    pct = lambda x: f"{x * 100:.1f}%"  # noqa: E731
     above = [m for m, x in e1.items() if x["diff_ci"][0] > 0]
     within = [m for m in e1 if m not in above]
+    n = max(x["items"] for x in e1.values())
+    per_judge = "; ".join(f"{m.capitalize()} {pct(e1[m]['order_flip'])} against {pct(e1[m]['retest_flip'])}" for m in e1)
+    clear = [x["order_flip"] for x in e2.values()] + [x["j1_gpt_split_order_flip"] for x in e2.values()]
     ok = [x["pass_rate"] for k, x in e4.items() if k.endswith("/ok")]
     bad = [x["pass_rate"] for k, x in e4.items() if k.endswith("/bad")]
-    pct = lambda x: f"{x * 100:.1f}%"  # noqa: E731
-    flips = ", ".join(pct(e1[m]["order_flip"]) for m in above)
-    noise = ", ".join(pct(e1[m]["retest_flip"]) for m in above)
-    claude = ", ".join(f"{m.capitalize()} {pct(x['acc'])}" for m, x in e2.items())
-    gpt = ", ".join(pct(j1[m]["accuracy"]) for m in e2)
     out = [
-        f"- **Close pairs bring order effects back.** On pairs annotators rated nearly equal, "
-        f"{' and '.join(m.capitalize() for m in above)} changed their pick after the swap more often than plain "
-        f"sampling noise explains ({flips} vs {noise}); {' and '.join(m.capitalize() for m in within) or 'none'} "
-        "stayed within noise. Pairs with a clear right answer showed no such effect.",
-        f"- **Claude-written pairs are not harder for Claude judges.** Accuracy {claude} on JudgeBench's Claude "
-        f"split, against {gpt} on its GPT-4o split.",
-        f"- **Wording alone does not move a checklist.** Phrasing one criterion three ways kept the pass rate of correct "
-        f"solutions at {min(ok) * 100:.0f}-{max(ok) * 100:.0f}% and of wrong ones at {min(bad) * 100:.0f}-"
-        f"{max(bad) * 100:.0f}%. The 0-100% swing in row B1 came from changing the criteria.",
+        f"- **Order matters when the answers are close.** On {n} pairs that annotators rated nearly equal, each judge "
+        f"saw both orders. How often it changed its pick after the swap, against how often it changed its pick when "
+        f"the same prompt was simply asked again: {per_judge}. The swap effect is larger than plain sampling noise for "
+        f"{' and '.join(m.capitalize() for m in above) or 'no judge'}"
+        f"{'; ' + ' and '.join(m.capitalize() for m in within) + ' is not clearly above it' if within else ''}. On pairs with a "
+        f"clear right answer, swaps changed only {min(clear) * 100:.1f}-{max(clear) * 100:.1f}% of picks.",
+        f"- **Pairs written by Claude are not harder for Claude judges.** Accuracy on JudgeBench's Claude-written split: "
+        f"{', '.join(m.capitalize() + ' ' + pct(x['acc']) for m, x in e2.items())}; on its GPT-4o split (from the "
+        f"re-check): {', '.join(pct(j1[m]['accuracy']) for m in e2)}.",
+        f"- **Rephrasing one check does not change the verdict.** Asking \"is the final answer correct?\" three ways "
+        f"passed {min(ok) * 100:.0f}-{max(ok) * 100:.0f}% of correct math solutions and {min(bad) * 100:.0f}-"
+        f"{max(bad) * 100:.1f}% of wrong ones. The large swing in the re-check (row B1) came from adding different "
+        "criteria, not from rewording. These math checks are easy, so a harder task could still show a wording effect.",
     ]
     return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ")]
 
@@ -502,13 +505,16 @@ def followups_page() -> str:
     r = json.loads((FOLLOW / "results" / "ideas.json").read_text())
     e1, e2, e3, e4 = r["E1_close_pairs"], r["E2_judgebench_claude"], r["E3_opus_retest"], r["E4_wording"]
     pc = lambda x: "n/a" if x is None else f"{x * 100:.1f}%"  # noqa: E731
+    wrap = lambda s: textwrap.wrap(s, 120)  # noqa: E731
     lines = [
         HEADER.format(src="reports/2026-12-follow-up/results/ideas.json"),
         "",
         "# Follow-up tests",
         "",
-        *textwrap.wrap("Tests added after the review rounds and the search of related work. Script: "
-                       "[ideas.py](../tools/verification/ideas.py).", 120),
+        *wrap("Four tests of the Claude judges, added after the review rounds and the search of related work: order "
+              "flips on near-equal pairs (E1), accuracy on Claude-written pairs (E2), how often Opus changes its "
+              "verdict when asked again (E3), and checklist wording (E4). Script: "
+              "[ideas.py](../tools/verification/ideas.py)."),
         "",
         "## In short",
         "",
@@ -516,34 +522,49 @@ def followups_page() -> str:
         "",
         "## E1. Order flips on close pairs",
         "",
-        *textwrap.wrap(
-            "HelpSteer3 pairs that annotators rated nearly equal, shown in both orders. A flip means the judge picked "
-            "a different response after the swap. The retest column asks the same prompt twice: its flips are plain "
-            "sampling noise. Interval: order flips minus retest flips, 95% bootstrap over pairs.", 120),
+        *wrap("HelpSteer3 pairs whose annotators rated the two responses nearly equal (overall preference -1, 0 or +1, "
+              "in the general, STEM and code domains). The judge must pick one; it cannot call a tie. Each pair was "
+              "shown in both orders, and every prompt was asked twice. *Order flips*: the judge picked a different "
+              "response after the order was swapped (both samples averaged). *Retest flips*: the judge picked a "
+              "different response when the identical prompt was asked again, which is plain sampling noise. "
+              "*Difference*: order flips minus retest flips, with a 95% bootstrap interval over pairs; above 0 means "
+              "the order itself moves the judge. *First answer picked*: how often the judge chose whichever response "
+              "came first; 50% means no pull toward either slot."),
         "",
-        "| Judge | Pairs | Order flips | Retest flips | Difference [95%] | First answer picked |",
+        "| Judge | Pairs | Order flips | Retest flips | Difference, points [95%] | First answer picked |",
         "|---|---|---|---|---|---|",
     ]
     for m, x in e1.items():
+        d = x["order_flip"] - x["retest_flip"]
         lines.append(f"| {m} | {x['items']} | {pc(x['order_flip'])} | {pc(x['retest_flip'])} | "
-                     f"{ci_pts(x['diff_ci']) if x['diff_ci'] else 'n/a'} | {pc(x['first_shown_pick'])} |")
+                     f"{d * 100:+.1f} {ci_pts(x['diff_ci'])} | {pc(x['first_shown_pick'])} |")
     lines += ["", "## E2. Pairs written by Claude (JudgeBench, Claude split)", "",
-              "| Judge | Calls | Accuracy | 95% |", "|---|---|---|---|"]
+              *wrap("JudgeBench's second split has responses written by Claude 3.5 Sonnet, one right and one wrong. "
+                    "Each pair was judged in both orders; the interval resamples pairs, not calls. Order flips are on "
+                    "these clear pairs, next to the same judge's flips on the GPT-4o split."),
+              "", "| Judge | Pairs | Accuracy [95%] | Order flips | Order flips, GPT-4o split |", "|---|---|---|---|---|"]
     for m, x in e2.items():
-        lines.append(f"| {m} | {x['n']} | {pc(x['acc'])} | [{x['ci'][0] * 100:.1f}, {x['ci'][1] * 100:.1f}] |")
-    lines += ["", "## E3. Opus retest", "",
-              f"The same 50 JudgeBench pairs asked again: {pc(e3['flip'])} of {e3['n']} verdicts changed.", "",
-              "## E4. Checklist wording only", "",
-              *textwrap.wrap("One criterion, whether the final answer is correct, phrased three ways. Pass rates on "
-                             "correct and on wrong GSM8K solutions.", 120),
+        lines.append(f"| {m} | {x['n_pairs']} | {pc(x['acc'])} [{x['ci_pairs'][0] * 100:.1f}, "
+                     f"{x['ci_pairs'][1] * 100:.1f}] | {pc(x['order_flip'])} | {pc(x['j1_gpt_split_order_flip'])} |")
+    lines += ["", "## E3. Opus asked again", "",
+              *wrap(f"Opus judged 50 JudgeBench pairs from the re-check again, in both orders ({e3['n']} verdicts). "
+                    f"{pc(e3['flip'])} of the verdicts changed (95% interval {e3['ci'][0] * 100:.1f}-"
+                    f"{e3['ci'][1] * 100:.1f}%). The first answers were given hours earlier, so this also includes any "
+                    "drift over that time."),
+              "", "## E4. Checklist wording only", "",
+              *wrap("One criterion, whether the final answer is correct, phrased three ways, on GSM8K solutions known "
+                    "to be right or wrong. *plain*: \"Is the final numeric answer correct?\" *neutral*: \"Check the "
+                    "final answer against the problem. Is it right?\" *stern*: \"Only a fully correct final answer may "
+                    "pass. Is the final numeric answer exactly correct?\""),
               "", "| Wording | Judge | Correct solutions passed | Wrong solutions passed |", "|---|---|---|---|"]
     from itertools import product
     for w, m in product(("plain", "neutral", "stern"), ("haiku", "sonnet")):
         ok, bad = e4[f"{w}/{m}/ok"], e4[f"{w}/{m}/bad"]
         lines.append(f"| {w} | {m} | {pc(ok['pass_rate'])} (n={ok['n']}) | {pc(bad['pass_rate'])} (n={bad['n']}) |")
     c = r["counts"]
-    lines += ["", *textwrap.wrap("Calls: " + ", ".join(f"{e} {v['total']:,} ({v['failed']} failed, {v['model_mismatch']} "
-                                                       "answered by another model)" for e, v in c.items()) + ".", 120), ""]
+    lines += ["", *wrap("Calls: " + ", ".join(f"{e} {v['total']:,} ({v['failed']} failed, {v['model_mismatch']} "
+                                              "answered by a different model than asked)" for e, v in c.items()) + "."),
+              ""]
     return "\n".join(lines)
 
 
