@@ -1,0 +1,89 @@
+{
+ "headline": "LLM judges work where you have measured them, and get gamed wherever you optimize against them",
+ "lede": "Four rounds of review with Gemini Neon High, with every paper and number checked at arXiv, give a consistent picture. Judges carry measured, design-changing biases (order, distractors, length, prior-score anchoring, plausibility grading, version drift); the popular '10-15% same-family bias' has no source; checklists raise agreement between judges but the checklist's wording decides the outcome; and any judge used as a reward or a loop's stop rule gets gamed. The practical answer is deterministic checks first, a pinned and validated judge, held-out audits the loop never sees, and validation sets of 50-100 items per class instead of 15-20.",
+ "papers": 67,
+ "fake_ids": 0,
+ "corrections": 13,
+ "rounds": [
+  {
+   "n": 1,
+   "job": "Research on four angles: biases, techniques, judges as optimization targets, validation",
+   "answered": 4,
+   "plants": 4,
+   "leads": 34,
+   "note": "All 34 cited papers exist; one number (90% in 2601.22548) was not found in its text"
+  },
+  {
+   "n": 2,
+   "job": "Hostile review of my fact sheet, design proposal, what is missing",
+   "answered": 4,
+   "plants": 4,
+   "leads": 26,
+   "note": "Found real narrowing; 3 objections wrong"
+  },
+  {
+   "n": 3,
+   "job": "Attack my rulings and sheet v2; find opposite results; two design syntheses",
+   "answered": 4,
+   "plants": 2,
+   "leads": 16,
+   "note": "2 sends missed their plant (one flagged the row for re-audit only)"
+  },
+  {
+   "n": 4,
+   "job": "Attack the draft guidance; consistency audit against the sheet",
+   "answered": 4,
+   "plants": 4,
+   "leads": 9,
+   "note": "13 draft sentences rewritten"
+  }
+ ],
+ "reviewer_errors": [
+  [
+   "A1",
+   "Reviewer said human-human baseline is 67%/82%",
+   "Turn-2 values; turn 1 is 63%/81% (Table 5)"
+  ],
+  [
+   "A11",
+   "Reviewer said R1 and V3 BiasBench scores were swapped",
+   "Table 4: DeepSeek-V3 81.25, DeepSeek-R1 65.00"
+  ],
+  [
+   "B3",
+   "Reviewer said 85.8% was GPT-5.4 mini",
+   "Table 4 (v3): Claude Haiku 4.5, 85.8% (+/-1.7); v1 used only GPT-5.4 models"
+  ],
+  [
+   "A9",
+   "Reviewers disagreed GPT-4 vs Claude-2",
+   "Both are in the paper's versions: arXiv v3 'over 50% on Claude-2', EMNLP 2024 'up to 50% on GPT-4'"
+  ],
+  [
+   "A11",
+   "A third reviewer said reasoning judges beat non-reasoning ones on 3 of 4 JudgeBench pairs, so my row cherry-picked",
+   "Accepted as context; the R1-vs-V3 numbers in the row are exact (Table 4)"
+  ],
+  [
+   "M2",
+   "Reviewer said the rubric-hacking paper never mentions length",
+   "The paper reports correlational evidence that presence criteria go with longer, claim-denser answers"
+  ]
+ ],
+ "my_corrections": [
+  "A6: the anchoring effect held in 7 of 8 judges, not all 8, on only 20 fixed texts.",
+  "A9: the paper's versions differ: arXiv v3 says over 50% on Claude-2, the EMNLP 2024 version up to 50% on GPT-4. My ruling named only GPT-4.",
+  "A14: drift was 52-53 points on the main samples and 43-79 across six other pairs (not 52-79), and the tests against human ICLR decisions come only after 16 Dec 2026.",
+  "A16: SycEval appeared at AIES 2025, not FAccT, and measures assistant answers, not judges.",
+  "B12: SCoRe's headline gains are +15.6% (MATH) and +9.1% (HumanEval), not +12.2% on code.",
+  "B7: the 83.4 JudgeBench score belongs to an experimental 40M-pair Skywork variant; the released 8B model scores 80.0.",
+  "B14: the cascade escalates from a cheap judge to a stronger one and abstains on the rest; it does not send uncertain items straight to humans.",
+  "B2 and B4: I had left out published contradictions (rubric-reward hacking; majority votes losing to a single judge).",
+  "Draft D3 combined averaged 1-10 scoring with binary checklists, a recipe no study tested.",
+  "Draft L2 applied a debate critic's 150-word cap to generator feedback, where it was never tested.",
+  "Draft L3 and M3 stretched the 1,000-round semantic-collapse result to short revision loops.",
+  "Draft U1 said research briefs were unstudied; LongJudgeBench and CompareDR cover long research reports.",
+  "Draft D5 and C5, D6, D7 overstated what the cited rows show; all rewritten against the rows."
+ ],
+ "method": "Gemini 4 Neon High in Chrome on two accounts through the session's own send and capture tools, 16 sends in 4 rounds (9 Dec 2026, 05:17-05:52 SGT), each 6-16 KB with one planted false statement as a control; no fallback to another model was seen. Every arXiv id, title and key number Gemini gave was checked by script against the arXiv abstract page or the PDF text (85 lead checks plus 8 for the starting note); disputed values were settled by reading the table or sentence in the paper. Gemini's findings were used as leads only. The kappa interval in B15 is my own bootstrap. Limits: arXiv preprints from 2026 are not yet peer-reviewed; a few rows rest on abstracts only (marked); vendor guidance pages were not checked."
+}

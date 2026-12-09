@@ -8,6 +8,10 @@
   "wald_95": [
    0.537,
    1.0
+  ],
+  "exact_95": [
+   0.366,
+   0.975
   ]
  },
  "B15_items_per_class_for_pm0.10": {
@@ -39,5 +43,54 @@
    "best_single": 0.901,
    "majority5": 0.9311
   }
+ },
+ "B16_estimated_rates": {
+  "sens": 0.85,
+  "spec": 0.7,
+  "true": 0.4,
+  "n_test": 2000,
+  "reps": 2000,
+  "rows": [
+   {
+    "m_per_class": 20,
+    "mean": 0.386,
+    "sd": 0.16,
+    "rmse_corrected": 0.161,
+    "rmse_raw": 0.121,
+    "cover_ignoring_calibration": 0.256,
+    "cover_with_calibration": 0.959,
+    "dropped": 0
+   },
+   {
+    "m_per_class": 50,
+    "mean": 0.395,
+    "sd": 0.087,
+    "rmse_corrected": 0.087,
+    "rmse_raw": 0.121,
+    "cover_ignoring_calibration": 0.357,
+    "cover_with_calibration": 0.96,
+    "dropped": 0
+   },
+   {
+    "m_per_class": 100,
+    "mean": 0.395,
+    "sd": 0.062,
+    "rmse_corrected": 0.062,
+    "rmse_raw": 0.12,
+    "cover_ignoring_calibration": 0.497,
+    "cover_with_calibration": 0.953,
+    "dropped": 0
+   },
+   {
+    "m_per_class": 200,
+    "mean": 0.398,
+    "sd": 0.045,
+    "rmse_corrected": 0.045,
+    "rmse_raw": 0.121,
+    "cover_ignoring_calibration": 0.629,
+    "cover_with_calibration": 0.953,
+    "dropped": 0
+   }
+  ]
  }
 }

@@ -1,6 +1,8 @@
 # Does the judge have to be stronger than the generator? — verified, and measured
 
-**Date:** 2026-09-03 · **Method:** a deep-research skill, all phases, on Fable 5.1 · **Time box:** 90 min · **Spend:** USD 0.80 (capped OpenRouter account, exhausted at $70.08 / $70.00 before the two frontier conditions finished — see Unknowns)
+**Date:** 2026-09-03 · **Method:** a deep-research skill, all phases, on Fable 5.1 · **Time box:** 90 min · **Spend:**
+USD 0.80 (capped OpenRouter account, exhausted at $70.08 / $70.00 before the two frontier conditions finished — see
+Unknowns)
 
 **Verdict in one line:** **"The judge must be stronger than the generator" is Convention for preference/quality judging, Measured-true only for objective-correctness judging without tools, and not the operative variable at all for oracle-verifiable tasks.** On my own ladder (SummEval coherence, 480 held-out summaries, 30 documents, 9 judges, planted controls per judge) a mean of three sub-20-cent open models reached Spearman **0.621 [0.557, 0.685]** against expert labels at **$0.17 per 1,000 items**, statistically tied with Claude Haiku 4.5 (**0.602**, $0.81 per 1,000; Δ +0.019 [−0.021, +0.058]); the two frontier judges could only be scored on 27 and 45 items before the account ran dry and are **partial**. The published primaries say the same thing once their tables are read instead of their abstracts: Prometheus-13B's "0.897 vs GPT-4's 0.882" is a 45-instance figure with no variance that the same lab's 2,000-response follow-up reverses (0.449 vs 0.679); PandaLM-70B "beats GPT-4" by +0.4 pp accuracy on its own in-distribution 1K set and scores 13% (random = 50%) off it; topic-specific LoRA adapters on 64–256 human labels do beat every prompted LLM at ρ ≥ 0.96 system-level, with the authors' own caveat that they are valid for one topic and one assessor only. Where capability does buy agreement is objective correctness: on JudgeBench the 2026 κ spread across 21 judges is **60.4 pp** (Opus 4.6 0.875 → Mixtral 0.271) versus **13.5 pp** on MT-Bench preference judging.
 
@@ -31,12 +33,29 @@ flowchart TD
 
 **This rests on:**
 
-1. **My own measurement, 2026-09-03 14:53–15:00 SGT** — SummEval coherence, the same 480 held-out summaries / 30 documents and the same zero-shot prompt as the earlier golden-rubric run; 9 judge models via OpenRouter (capped key), temperature 0, seed 0, `max_tokens 10`, one `Score: N` line; instrument self-test **13/13** (harness) + **12/12** (ladder additions); planted known-good / known-bad controls **run per judge** — 7 of 9 separated all 4 pairs, Sonnet 5 separated 2/2 scorable pairs and *refused* 2 garbled inputs (`finish_reason=content_filter`, reproduced on the Anthropic route), GPT-5.4 separated 5/5 scorable calls with 3 calls lost to HTTP 402; **4,800 judged items with 0 API failures and 0 parse failures** across the 10 conditions completed in this run (the gpt-4o-mini zero-shot and repeat rows are reused unchanged from the 13:51–14:08 golden-rubric run on the identical prompt and slice, not re-run); doc-cluster bootstrap, 2,000 resamples; two repeat runs for the noise floor. Harness, prompts, raw responses, logs: raw run data (not published) — `judge_ladder.py` (sha256 `7941ae9f…3980`), `out_ladder/results_*.jsonl`, `out_ladder/plant_*.json`, `out_ladder/final_summary.txt`, `out_ladder/ladder_report.json`, `out_ladder_*.log`.
-2. **Primaries opened and read in their own tables**: Prometheus (§5.1, Fig. 4, Tables 3–5, App. J), Prometheus 2 (Tables 2–4), PandaLM (§4, Tables 2, 12), 2510.04633 (§5.2–5.3, §6, Tables 3–4), MT-Bench (Tables 2, 3, 5, 6, 13, §3.3, App. D.3), JudgeBench (Tables 1–4, Fig. 4), RewardBench 2 (Table 3), 2604.13717 (Tables 2, 4, §5), Judge's Verdict 2510.09738 (Tables 2–3), Reliability-without-Validity 2606.19544 (Tables 1–3), Panickssery 2404.13076 (§2), Wataoka 2410.21819 (§4), RoPoLL 2606.30931 (§6 text), Skywork-Reward-V2 2507.01352 (abstract).
+1. **My own measurement, 2026-09-03 14:53–15:00 SGT** — SummEval coherence, the same 480 held-out summaries / 30
+   documents and the same zero-shot prompt as the earlier golden-rubric run; 9 judge models via OpenRouter (capped key),
+   temperature 0, seed 0, `max_tokens 10`, one `Score: N` line; instrument self-test **13/13** (harness) + **12/12**
+   (ladder additions); planted known-good / known-bad controls **run per judge** — 7 of 9 separated all 4 pairs, Sonnet
+   5 separated 2/2 scorable pairs and *refused* 2 garbled inputs (`finish_reason=content_filter`, reproduced on the
+   Anthropic route), GPT-5.4 separated 5/5 scorable calls with 3 calls lost to HTTP 402; **4,800 judged items with 0 API
+   failures and 0 parse failures** across the 10 conditions completed in this run (the gpt-4o-mini zero-shot and repeat
+   rows are reused unchanged from the 13:51–14:08 golden-rubric run on the identical prompt and slice, not re-run);
+   doc-cluster bootstrap, 2,000 resamples; two repeat runs for the noise floor. Harness, prompts, raw responses, logs:
+   raw run data (not published) — `judge_ladder.py` (sha256 `7941ae9f…3980`), `out_ladder/results_*.jsonl`,
+   `out_ladder/plant_*.json`, `out_ladder/final_summary.txt`, `out_ladder/ladder_report.json`, `out_ladder_*.log`.
+2. **Primaries opened and read in their own tables**: Prometheus (§5.1, Fig. 4, Tables 3–5, App. J), Prometheus 2
+   (Tables 2–4), PandaLM (§4, Tables 2, 12), 2510.04633 (§5.2–5.3, §6, Tables 3–4), MT-Bench (Tables 2, 3, 5, 6, 13,
+   §3.3, App. D.3), JudgeBench (Tables 1–4, Fig. 4), RewardBench 2 (Table 3), 2604.13717 (Tables 2, 4, §5), Judge's
+   Verdict 2510.09738 (Tables 2–3), Reliability-without-Validity 2606.19544 (Tables 1–3), Panickssery 2404.13076 (§2),
+   Wataoka 2410.21819 (§4), RoPoLL 2606.30931 (§6 text), Skywork-Reward-V2 2507.01352 (abstract).
 
-**Everything else below is context** — vendor claims about distilled judges, Jury-on-Demand, the judge-panel routing paper — and was not verified to that standard.
+**Everything else below is context** — vendor claims about distilled judges, Jury-on-Demand, the judge-panel routing
+paper — and was not verified to that standard.
 
-**Evidence distribution, 36 load-bearing claims in the ledger (§10):** **29 Measured** (7 by me, 22 read in a primary's own tables or text) · 3 Reported · 2 Convention · 2 Contested. The decision table rests on the Measured rows; the one cell that depends on an incomplete measurement (frontier single vs cheap ensemble at full n) says so in the cell.
+**Evidence distribution, 36 load-bearing claims in the ledger (§10):** **29 Measured** (7 by me, 22 read in a primary's
+own tables or text) · 3 Reported · 2 Convention · 2 Contested. The decision table rests on the Measured rows; the one
+cell that depends on an incomplete measurement (frontier single vs cheap ensemble at full n) says so in the cell.
 
 ## 3 · Phase 0 — what had to be true before any source was opened
 
@@ -91,7 +110,10 @@ flowchart LR
 | **Verbosity** | MT-Bench Table 3, "repetitive list" attack, 23 answers | Failure: **GPT-4 8.7 %**, GPT-3.5 91.3 %, Claude-v1 91.3 % | yes, much less | `Measured` |
 | | 2606.19544 Table 3, Pearson(length, verdict) | **< 0.011 for all 21 judges** under a pairwise rubric, "in sharp contrast to the 20–40 % variance reported in 2023" | negligible everywhere now | `Measured` |
 
-**Does self-enhancement justify Rule 2 ("different family, same tier")?** Yes, and cheaply: the measured magnitudes are 10–25 pp of win-rate (uncontrolled) and a 0.52 recall gap (controlled for human preference) in the *strongest* judge of each study, and the cause (familiar-text preference) cannot be prompted away. Switching family costs nothing. Position bias is handled by swapping, not by tier. Verbosity bias is no longer a reason to pick a frontier judge.
+**Does self-enhancement justify Rule 2 ("different family, same tier")?** Yes, and cheaply: the measured magnitudes are
+10–25 pp of win-rate (uncontrolled) and a 0.52 recall gap (controlled for human preference) in the *strongest* judge of
+each study, and the cause (familiar-text preference) cannot be prompted away. Switching family costs nothing. Position
+bias is handled by swapping, not by tier. Verbosity bias is no longer a reason to pick a frontier judge.
 
 ## 7 · What changed since May 2026 — the cheap-ensemble question
 
@@ -118,7 +140,9 @@ flowchart LR
     J --> A["pooled Spearman / Kendall vs gold<br/>doc-cluster bootstrap CI (2,000×)<br/>paired Δ vs Haiku 4.5 · ensembles = mean score<br/>noise floor = verbatim repeat"]
 ```
 
-**Instrument:** `judge_bench.py selftest` 13/13; `judge_ladder.py selftest` 12/12 (ensemble of identical members reproduces the member; member + its reverse is flat and must not correlate; missing parse drops the item; unknown tag must fail; perfect judge → CI [1, 1]).
+**Instrument:** `judge_bench.py selftest` 13/13; `judge_ladder.py selftest` 12/12 (ensemble of identical members
+reproduces the member; member + its reverse is flat and must not correlate; missing parse drops the item; unknown tag
+must fail; perfect judge → CI [1, 1]).
 
 **Planted controls (known-good reference summary vs its word-and-sentence-shuffled copy, 4 documents):**
 
@@ -150,14 +174,24 @@ flowchart LR
 | mean of 3: llama-8b + gemma-12b + mistral-24b | — | 0.583 | [0.521, 0.647] | 0.454 | 0.73 | 3.07 | −0.019 [−0.063, +0.025] | $0.055 | $0.114 |
 | **3 samples of llama-8b at T = 1 (seeds 1–3), mean** | 0.05 | **0.384** | [0.295, 0.470] | 0.297 | 0.95 | 2.81 | −0.219 [−0.297, −0.142] | $0.032 | $0.066 |
 
-**Noise floor (verbatim repeats):** llama-8b — 88.3 % identical scores, ρ between runs 0.879, Δρ vs gold **+0.025 [−0.009, +0.058]**; gpt-4o-mini — 97.1 % identical, Δρ **−0.016 [−0.030, −0.002]**. Differences under ≈ 0.03 are run-to-run noise on this slice.
+**Noise floor (verbatim repeats):** llama-8b — 88.3 % identical scores, ρ between runs 0.879, Δρ vs gold **+0.025
+[−0.009, +0.058]**; gpt-4o-mini — 97.1 % identical, Δρ **−0.016 [−0.030, −0.002]**. Differences under ≈ 0.03 are
+run-to-run noise on this slice.
 
 **Readings:**
 
-- **Capability tier buys agreement only at the bottom of the ladder.** llama-8B (0.40) and gpt-4o-mini (0.47) are clearly below Haiku; everything from a 12B open model upward is within ±0.04 of Haiku 4.5 and inside the CI. The 70B and 235B open models tie Haiku at 1/7 and 1/11 of its cost.
-- **gpt-4o-mini ranks below three cheaper open models** (0.470 vs 0.564–0.576, a gap of ≈ 0.10 — three times the 0.03 noise floor; paired Δ vs Haiku −0.131 [−0.197, −0.064] against −0.027 to −0.038 for the open models). A general benchmark rank did not predict this task.
-- **Ensembling helps only when the members are different models.** Three different cheap models: **0.621**, above Haiku by +0.019 (CI spans zero — a tie, at 21 % of Haiku's cost). Three T = 1 samples of the same 8B model: **0.384**, no better than one T = 0 call — the Phase 0 derivation held. 2604.13717's k = 8 same-model gains came at T = 1.0 with a 1–10 scale on a four-way task; on a 1–5 Likert single call the same-model variance is not useful signal.
-- **Score-scale differences are large and invisible to Spearman:** gpt-4o-mini never gave a 5; qwen3-235B gave 97. Rank agreement, not calibration, is what this table measures.
+- **Capability tier buys agreement only at the bottom of the ladder.** llama-8B (0.40) and gpt-4o-mini (0.47) are
+  clearly below Haiku; everything from a 12B open model upward is within ±0.04 of Haiku 4.5 and inside the CI. The 70B
+  and 235B open models tie Haiku at 1/7 and 1/11 of its cost.
+- **gpt-4o-mini ranks below three cheaper open models** (0.470 vs 0.564–0.576, a gap of ≈ 0.10 — three times the 0.03
+  noise floor; paired Δ vs Haiku −0.131 [−0.197, −0.064] against −0.027 to −0.038 for the open models). A general
+  benchmark rank did not predict this task.
+- **Ensembling helps only when the members are different models.** Three different cheap models: **0.621**, above Haiku
+  by +0.019 (CI spans zero — a tie, at 21 % of Haiku's cost). Three T = 1 samples of the same 8B model: **0.384**, no
+  better than one T = 0 call — the Phase 0 derivation held. 2604.13717's k = 8 same-model gains came at T = 1.0 with a
+  1–10 scale on a four-way task; on a 1–5 Likert single call the same-model variance is not useful signal.
+- **Score-scale differences are large and invisible to Spearman:** gpt-4o-mini never gave a 5; qwen3-235B gave 97. Rank
+  agreement, not calibration, is what this table measures.
 
 **Partial frontier results (labelled partial — the capped account ran out of credit at $70.08 / $70.00):**
 
@@ -166,9 +200,14 @@ flowchart LR
 | anthropic/claude-sonnet-5 | **27** of 480 (4 docs; 2 further real summaries refused by the content filter) | 0.646 | mistral-24b 0.642, **Δ +0.01 [−0.13, +0.20]**; llama-70b 0.284, Δ −0.36 [−0.97, +0.09]; Haiku 0.431, Δ −0.25 [−0.58, −0.05]; 3-model ensemble 0.442, Δ −0.19 [−0.33, −0.08] | ≈ $0.90 ($1.87 / 1K) |
 | openai/gpt-5.4, `reasoning: none` | **45** of 480 (7 docs) | 0.669 | 3-model ensemble 0.625, **Δ −0.04 [−0.22, +0.14]**; qwen3-235b 0.595, Δ −0.09 [−0.26, +0.03]; Haiku 0.579, Δ −0.12 [−0.25, −0.03]; mistral-24b 0.563, Δ −0.10 [−0.32, +0.07]; llama-70b 0.356, Δ −0.30 [−0.50, −0.17] | ≈ $0.77 ($1.60 / 1K) |
 
-On 4–7 documents the CIs are ±0.2 or wider; these rows can neither confirm nor rule out a frontier advantage over the cheap ensemble. **They are not in the decision table's evidence column.** The harness resumes from the saved rows; completing both conditions needs ≈ $1.60 of credit on the capped account.
+On 4–7 documents the CIs are ±0.2 or wider; these rows can neither confirm nor rule out a frontier advantage over the
+cheap ensemble. **They are not in the decision table's evidence column.** The harness resumes from the saved rows;
+completing both conditions needs ≈ $1.60 of credit on the capped account.
 
-**Spend and bounds:** account usage 69.287 → 70.083 (**$0.80**) for 10 completed conditions (4,800 items), 9 planted-control runs, 6 probes and the two partial frontier runs; every request had a 30 s connect / 180 s read timeout, every condition a 1,500 s wall-clock bound and a $2.50 halt, the whole ladder a `perl alarm` guard; 8 workers for the cheap models; completed conditions took 46–115 s each. Public SummEval rows only; capped key only.
+**Spend and bounds:** account usage 69.287 → 70.083 (**$0.80**) for 10 completed conditions (4,800 items), 9
+planted-control runs, 6 probes and the two partial frontier runs; every request had a 30 s connect / 180 s read timeout,
+every condition a 1,500 s wall-clock bound and a $2.50 halt, the whole ladder a `perl alarm` guard; 8 workers for the
+cheap models; completed conditions took 46–115 s each. Public SummEval rows only; capped key only.
 
 ## 9 · Disagreements — kept, not averaged
 
@@ -229,12 +268,30 @@ On 4–7 documents the CIs are ±0.2 or wider; these rows can neither confirm no
 | One task, one dimension, one prompt, score-only output | Method — chose the fixed harness for comparability with the earlier run | Repeat on a pairwise task with position swap; on a task with an objective label |
 | OpenRouter provider variance | Measured but not controlled — llama-70b was served by 10 providers, qwen3-235b by 10, others by 1–3; scores are per-call recorded | Pin `provider.order` per model and rerun |
 
-**Scope of every number I measured:** SummEval coherence only; 480 summaries of 30 CNN/DailyMail articles; expert-label ceiling is low (coherence was SummEval's most-disagreed dimension); zero-shot single call; rank agreement, not calibration; costs are OpenRouter list prices on 2026-09-03.
+**Scope of every number I measured:** SummEval coherence only; 480 summaries of 30 CNN/DailyMail articles; expert-label
+ceiling is low (coherence was SummEval's most-disagreed dimension); zero-shot single call; rank agreement, not
+calibration; costs are OpenRouter list prices on 2026-09-03.
 
 ## 12 · Sources
 
-**Primary, opened and read in their tables/text:** [Prometheus 2310.08491](https://arxiv.org/abs/2310.08491) · [Prometheus 2 2405.01535](https://arxiv.org/abs/2405.01535) · [PandaLM 2306.05087](https://arxiv.org/abs/2306.05087) · [Topic-specific classifiers 2510.04633](https://arxiv.org/abs/2510.04633) · [MT-Bench 2306.05685](https://arxiv.org/abs/2306.05685) · [JudgeBench 2410.12784](https://arxiv.org/abs/2410.12784) · [RewardBench 2 2506.01937](https://arxiv.org/abs/2506.01937) · [Cost-effective judge techniques 2604.13717](https://arxiv.org/abs/2604.13717) · [Judge's Verdict 2510.09738](https://arxiv.org/abs/2510.09738) · [Reliability without Validity 2606.19544](https://arxiv.org/abs/2606.19544) · [RoPoLL 2606.30931](https://arxiv.org/abs/2606.30931) · [Panickssery et al. 2404.13076](https://arxiv.org/abs/2404.13076) · [Wataoka et al. 2410.21819](https://arxiv.org/abs/2410.21819) · [Skywork-Reward-V2 2507.01352](https://arxiv.org/abs/2507.01352) · dataset [mteb/summeval](https://huggingface.co/datasets/mteb/summeval) · own run: raw run data (not published) · own prior measurement: [doc 07](lager-internal-representations.md), [doc 10](rubric-induction.md).
+**Primary, opened and read in their tables/text:** [Prometheus 2310.08491](https://arxiv.org/abs/2310.08491) ·
+[Prometheus 2 2405.01535](https://arxiv.org/abs/2405.01535) · [PandaLM 2306.05087](https://arxiv.org/abs/2306.05087) ·
+[Topic-specific classifiers 2510.04633](https://arxiv.org/abs/2510.04633) · [MT-Bench
+2306.05685](https://arxiv.org/abs/2306.05685) · [JudgeBench 2410.12784](https://arxiv.org/abs/2410.12784) · [RewardBench
+2 2506.01937](https://arxiv.org/abs/2506.01937) · [Cost-effective judge techniques
+2604.13717](https://arxiv.org/abs/2604.13717) · [Judge's Verdict 2510.09738](https://arxiv.org/abs/2510.09738) ·
+[Reliability without Validity 2606.19544](https://arxiv.org/abs/2606.19544) · [RoPoLL
+2606.30931](https://arxiv.org/abs/2606.30931) · [Panickssery et al. 2404.13076](https://arxiv.org/abs/2404.13076) ·
+[Wataoka et al. 2410.21819](https://arxiv.org/abs/2410.21819) · [Skywork-Reward-V2
+2507.01352](https://arxiv.org/abs/2507.01352) · dataset [mteb/summeval](https://huggingface.co/datasets/mteb/summeval) ·
+own run: raw run data (not published) · own prior measurement: [doc 07](lager-internal-representations.md), [doc
+10](rubric-induction.md).
 
-**Context only (abstract or secondary):** [Jury-on-Demand 2512.01786](https://arxiv.org/abs/2512.01786) · [Stopping and Routing Judge Panels 2608.19802](https://arxiv.org/abs/2608.19802) · [Debate helps weak judges 2605.27483](https://arxiv.org/abs/2605.27483) · [Aggregating weak verifiers for layout 2606.05268](https://arxiv.org/abs/2606.05268) · OpenRouter model list and pricing, fetched 2026-09-03 · vendor posts (Future AGI, Galileo) — Tier 4.
+**Context only (abstract or secondary):** [Jury-on-Demand 2512.01786](https://arxiv.org/abs/2512.01786) · [Stopping and
+Routing Judge Panels 2608.19802](https://arxiv.org/abs/2608.19802) · [Debate helps weak judges
+2605.27483](https://arxiv.org/abs/2605.27483) · [Aggregating weak verifiers for layout
+2606.05268](https://arxiv.org/abs/2606.05268) · OpenRouter model list and pricing, fetched 2026-09-03 · vendor posts
+(Future AGI, Galileo) — Tier 4.
 
-PDFs and extracted text for every primary are in the session scratchpad (`scratchpad/pdf/*.txt`); the fetch and extraction commands are in the session log.
+PDFs and extracted text for every primary are in the session scratchpad (`scratchpad/pdf/*.txt`); the fetch and
+extraction commands are in the session log.

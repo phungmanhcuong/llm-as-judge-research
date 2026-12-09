@@ -1,9 +1,14 @@
 # LAGER — reading the judge's hidden layers: the paper, its code and its data, verified
 
-**Date:** 2026-09-03 · **Method:** `/deep-research` on Fable 5.1, all phases incl. Phase 0 derivation and Phase 3.5 instrument control
-**Under test:** a five-bullet summary of *Beyond the Surface: Enhancing LLM-as-a-Judge Alignment with Human via Internal Representations* (Lai et al., NeurIPS 2025, [arXiv 2508.03550v3](https://arxiv.org/html/2508.03550v3)) — every bullet treated as a claim, plus the paper itself.
+**Date:** 2026-09-03 · **Method:** `/deep-research` on Fable 5.1, all phases incl. Phase 0 derivation and Phase 3.5
+instrument control
+**Under test:** a five-bullet summary of *Beyond the Surface: Enhancing LLM-as-a-Judge Alignment with Human via Internal
+Representations* (Lai et al., NeurIPS 2025, [arXiv 2508.03550v3](https://arxiv.org/html/2508.03550v3)) — every bullet
+treated as a claim, plus the paper itself.
 
-**Verdict in one line:** **the mechanism is real — I reproduced it from the authors' own released logits — but it needs the model's hidden states at every layer, so it cannot run through any API we use; and it measures agreement with human Likert ratings, not correctness, so "more reliable verifiers" is a scope swap.**
+**Verdict in one line:** **the mechanism is real — I reproduced it from the authors' own released logits — but it needs
+the model's hidden states at every layer, so it cannot run through any API we use; and it measures agreement with human
+Likert ratings, not correctness, so "more reliable verifiers" is a scope swap.**
 
 ---
 
@@ -11,17 +16,30 @@
 
 **This rests on:**
 
-1. **The paper itself**, opened and read end to end — HTML v1, v2, v3 ([abs](https://arxiv.org/abs/2508.03550)), diffed. v2 and v3 are byte-identical HTML (437,779 B).
-2. **The official code**, [`github.com/sustech-nlp/LAGER`](https://github.com/sustech-nlp/LAGER) at commit `6af57c8` (2025-08-19) — read, **not executed**.
+1. **The paper itself**, opened and read end to end — HTML v1, v2, v3 ([abs](https://arxiv.org/abs/2508.03550)), diffed.
+   v2 and v3 are byte-identical HTML (437,779 B).
+2. **The official code**, [`github.com/sustech-nlp/LAGER`](https://github.com/sustech-nlp/LAGER) at commit `6af57c8`
+   (2025-08-19) — read, **not executed**.
 3. **My own computation on the authors' released per-layer logits** for `Meta-Llama-3.1-8B-Instruct` (git-LFS objects, **8 of 8 sha256-verified** against the pointers): Flask n = 1,998, HelpSteer n = 1,990, BiGGen n = 2,751. Scripts and logs: raw run data (not published) (`lager_measure.py`, `lager_measure2.py`, `lager_measure3.py` + `.log`). Plain numpy/scipy/torch-autograd; no repo code ran.
 4. **transformers v4.49.0 source** (`modeling_llama.py` lines 574–615) for what `output_hidden_states` actually returns.
-5. **API references opened today:** [Anthropic Messages API](https://platform.claude.com/docs/en/api/messages) (19 top-level parameters, **no `logprobs`**), [OpenAI OpenAPI spec](https://github.com/openai/openai-openapi) (`top_logprobs` 0–20), [OpenRouter parameters](https://openrouter.ai/docs/api-reference/parameters) (`logprobs`, `top_logprobs` 0–20).
+5. **API references opened today:** [Anthropic Messages API](https://platform.claude.com/docs/en/api/messages) (19
+   top-level parameters, **no `logprobs`**), [OpenAI OpenAPI spec](https://github.com/openai/openai-openapi)
+   (`top_logprobs` 0–20), [OpenRouter parameters](https://openrouter.ai/docs/api_reference/parameters) (`logprobs`,
+   `top_logprobs` 0–20).
 6. **Our own judge run**, measured 2026-09-02: [`llm-judge` skill], ladder doc, `LEDGER.md`.
-7. **Opened for the addendum (2026-09-03, later the same day):** MT-Bench judge prompts from the FastChat repo ([`judge_prompts.jsonl`](https://raw.githubusercontent.com/lm-sys/FastChat/main/fastchat/llm_judge/data/judge_prompts.jsonl)), [G-Eval §2](https://arxiv.org/html/2303.16634), [LoRA abstract](https://arxiv.org/abs/2106.09685), and our own SummEval run ([doc 10](rubric-induction.md) + `report.json`); new measurement on the same released logits: `lager_measure4.py`, `lager_measure5.log`.
+7. **Opened for the addendum (2026-09-03, later the same day):** MT-Bench judge prompts from the FastChat repo
+   ([`judge_prompts.jsonl`](https://raw.githubusercontent.com/lm-sys/FastChat/main/fastchat/llm_judge/data/judge_prompts.jsonl)),
+   [G-Eval §2](https://arxiv.org/html/2303.16634), [LoRA abstract](https://arxiv.org/abs/2106.09685), and our own
+   SummEval run ([doc 10](rubric-induction.md) + `report.json`); new measurement on the same released logits:
+   `lager_measure4.py`, `lager_measure5.log`.
 
-**Everything else is context.** In particular: Table 1 rows for the **other five backbones** and **every "reasoning" row** are `Reported` — only LLaMA-3.1-8B *direct* logits were released, so I could not recompute them. OpenReview reviews could not be read (bot challenge).
+**Everything else is context.** In particular: Table 1 rows for the **other five backbones** and **every "reasoning"
+row** are `Reported` — only LLaMA-3.1-8B *direct* logits were released, so I could not recompute them. OpenReview
+reviews could not be read (bot challenge).
 
-**Evidence distribution, 34 load-bearing claims (25 original + 9 from the addendum):** **30 Measured** (9 of them computed by me on the authors' data or our own run logs) · 1 Reported · 1 Contested · 2 Unknown. The recommendation below rests on the Measured rows (#3, #5, #7, #13, #20 in the ledger at the end).
+**Evidence distribution, 34 load-bearing claims (25 original + 9 from the addendum):** **30 Measured** (9 of them
+computed by me on the authors' data or our own run logs) · 1 Reported · 1 Contested · 2 Unknown. The recommendation
+below rests on the Measured rows (#3, #5, #7, #13, #20 in the ledger at the end).
 
 ---
 
@@ -55,12 +73,16 @@ flowchart LR
 **The formula, verbatim (paper §3.2, equation numbers as printed):**
 
 $$\hat{\mathbf z}_l = \mathbf h^{(l)}_n \mathbf W_{\text{unembd}} \quad (8) \qquad
-\hat{\mathbf z}_{[\mathcal M]} = \sum_{i=0}^{L} w_i\,[\mathbf h^{(i)}_n \mathbf W_{\text{unembd}}]_{\mathcal M} \quad (10)$$
+\hat{\mathbf z}_{[\mathcal M]} = \sum_{i=0}^{L} w_i\,[\mathbf h^{(i)}_n \mathbf W_{\text{unembd}}]_{\mathcal M} \quad
+(10)$$
 
-$$P(s) = \frac{\exp(\hat{\mathbf z}[s])}{\sum_{s' \in \mathbb S}\exp(\hat{\mathbf z}[s'])},\; s \in \mathbb S \quad (11) \qquad
+$$P(s) = \frac{\exp(\hat{\mathbf z}[s])}{\sum_{s' \in \mathbb S}\exp(\hat{\mathbf z}[s'])},\; s \in \mathbb S \quad (11)
+\qquad
 s^* = \sum_{s \in \mathbb S} s \cdot P(s) \quad (12)$$
 
-with $\mathbb S = \{1,\dots,5\}$, $\mathcal M = \{\text{Tokenize}(s)\}$ (single tokens), $w_l = 1/(L+1)$ untuned, or $L+1$ learned weights (§3.3, Eq. 13: $\mathcal L = \alpha\,\mathcal L_{CE} + (1-\alpha)\,\mathcal L_{MAE}$ — the printed formula and the code are both **squared** error).
+with $\mathbb S = \{1,\dots,5\}$, $\mathcal M = \{\text{Tokenize}(s)\}$ (single tokens), $w_l = 1/(L+1)$ untuned, or
+$L+1$ learned weights (§3.3, Eq. 13: $\mathcal L = \alpha\,\mathcal L_{CE} + (1-\alpha)\,\mathcal L_{MAE}$ — the printed
+formula and the code are both **squared** error).
 
 | Three readouts, same forward pass | Where the number comes from | What you need |
 |---|---|---|
@@ -99,7 +121,8 @@ with $\mathbb S = \{1,\dots,5\}$, $\mathcal M = \{\text{Tokenize}(s)\}$ (single 
 
 ### Phase 3.5 · instrument control (run before any judgement)
 
-*Definition used:* "my readout is correct" = *the E-score I compute from the stored logits at the final entry equals the authors' stored `weighted_socre`; the same computation at the first entry must not.*
+*Definition used:* "my readout is correct" = *the E-score I compute from the stored logits at the final entry equals the
+authors' stored `weighted_socre`; the same computation at the first entry must not.*
 
 | Control | Flask | HelpSteer | BiGGen | Result |
 |---|---|---|---|---|
@@ -118,7 +141,9 @@ with $\mathbb S = \{1,\dots,5\}$, $\mathcal M = \{\text{Tokenize}(s)\}$ (single 
 | LAGER w.o. tuning — **as shipped in `evaluation.py:84,92` (drops entry 32)** | 0.455 | 0.528 | 0.446 | — | **does not reproduce the paper** |
 | LAGER w. tuning — my re-fit, paper convention, 3 seeds | 0.470 | 0.524–0.525 | 0.472–0.473 | .477 / .515 / .482 | within 0.01; tuning ≈ untuned |
 
-🔴 **The released evaluation code and the published numbers disagree on whether the final layer is in the sum.** Both variants still beat E-Score, so the qualitative claim survives either way — but someone reproducing from the repo will not get Table 1.
+🔴 **The released evaluation code and the published numbers disagree on whether the final layer is in the sum.** Both
+variants still beat E-Score, so the qualitative claim survives either way — but someone reproducing from the repo will
+not get Table 1.
 
 ### The per-layer curve (E-score readout, Spearman vs human)
 
@@ -147,11 +172,15 @@ Entries 0–14 are all ≤ 0.20 on every benchmark. The interesting region:
 | entries beating the final | 13 of 32 | 14 of 32 | 13 of 32 | |
 | best − final | +0.040 | +0.091 | +0.067 | |
 
-The shape — **a contiguous plateau from entry 18 to 31, every point above the final layer** — is what makes this more than a best-of-32 artefact. The peak sits at 19–22 of 32 (60–70 % depth), consistent with the paper's "approximately layers 20 to 30".
+The shape — **a contiguous plateau from entry 18 to 31, every point above the final layer** — is what makes this more
+than a best-of-32 artefact. The peak sits at 19–22 of 32 (60–70 % depth), consistent with the paper's "approximately
+layers 20 to 30".
 
 ### Uncertainty the paper does not publish — cluster bootstrap, 2,000 resamples
 
-Rows are not independent: Flask's 1,998 rows come from **168 instructions / 668 (instruction, response) clusters**; HelpSteer's 1,990 rows from **371 clusters** × 5 criteria (the 2,001-row files hold 669 and 372; the difference is the 2,048-token filter and rows with no score token). So I resampled **clusters**, not rows.
+Rows are not independent: Flask's 1,998 rows come from **168 instructions / 668 (instruction, response) clusters**;
+HelpSteer's 1,990 rows from **371 clusters** × 5 criteria (the 2,001-row files hold 669 and 372; the difference is the
+2,048-token filter and rows with no score token). So I resampled **clusters**, not rows.
 
 | Δ Spearman (paper-convention LAGER) | Flask (668 clusters) | HelpSteer (371) | BiGGen (2,737) |
 |---|---|---|---|
@@ -160,18 +189,23 @@ Rows are not independent: Flask's 1,998 rows come from **168 instructions / 668 
 | E-Score − VScore | +0.052 [+0.022, +0.083] | +0.090 [+0.062, +0.120] | +0.079 [+0.057, +0.102] |
 | best single layer − final (optimistic: best picked on the same data) | +0.040 [**+0.004**, +0.074] | +0.091 [+0.070, +0.112] | +0.067 [+0.044, +0.093] |
 
-Every LAGER interval excludes zero. The *single-layer* claim on Flask is the fragile one — its lower bound is +0.004 before any correction for picking the best of 32.
+Every LAGER interval excludes zero. The *single-layer* claim on Flask is the fragile one — its lower bound is +0.004
+before any correction for picking the best of 32.
 
 ### "Uniform weights" are not uniform in effect
 
-The un-normed residual stream grows with depth; so do the score-token logits (mean L2 norm: entry 5 = 0.1, entry 31 = 12.0, normed final = 51.9). In an **unnormalised logit sum with equal weights**, the layer with the biggest logits wins:
+The un-normed residual stream grows with depth; so do the score-token logits (mean L2 norm: entry 5 = 0.1, entry 31 =
+12.0, normed final = 51.9). In an **unnormalised logit sum with equal weights**, the layer with the biggest logits wins:
 
 | Share of the summed logit mass (Flask) | entries 0–17 | entries 18–26 | entries 27–31 | entry 32 (final) |
 |---|--:|--:|--:|--:|
 | paper convention (33 entries) | 2.6 % | 12.8 % | 36.1 % | **48.5 %** |
 | code convention (drop 32) | 5.0 % | 24.9 % | 70.1 % | — |
 
-So `LAGER w.o. tuning` ≈ *final layer × ½ + the top five layers × ⅓ + everything else*. This is also the mechanism behind the paper's ablation "logits aggregation beats probability aggregation (up to +0.07)": probability aggregation gives the noisy bottom layers an equal vote; logit aggregation silently down-weights them by norm. *(Interpretation mine; the shares are measured.)*
+So `LAGER w.o. tuning` ≈ *final layer × ½ + the top five layers × ⅓ + everything else*. This is also the mechanism
+behind the paper's ablation "logits aggregation beats probability aggregation (up to +0.07)": probability aggregation
+gives the noisy bottom layers an equal vote; logit aggregation silently down-weights them by norm. *(Interpretation
+mine; the shares are measured.)*
 
 ### What the tuning actually learns
 
@@ -181,7 +215,10 @@ So `LAGER w.o. tuning` ≈ *final layer × ½ + the top five layers × ⅓ + eve
 | **Full-batch optimum** (L-BFGS, same loss) | 0.456 | 0.535 | 0.466 | **collapses to entry 23 = 0.92**, entry 32 = 0.08, **α → 0** (pure MSE) |
 | Best single entry chosen on the tuning set (entry 24) | 0.350 | 0.531 | 0.352 | — |
 
-Two engineering facts fall out. **(a)** The one-epoch schedule is doing the regularising: run the objective to convergence and it overfits to HelpSteer and loses 0.016 / 0.009 on the other two sets. Nobody wrote that hyperparameter down. **(b)** "Pick the best layer on a validation set" transfers badly across benchmarks (entry 24 → 0.350 on Flask where entry 19 gives 0.433) — the paper's argument for aggregating instead of selecting is supported.
+Two engineering facts fall out. **(a)** The one-epoch schedule is doing the regularising: run the objective to
+convergence and it overfits to HelpSteer and loses 0.016 / 0.009 on the other two sets. Nobody wrote that hyperparameter
+down. **(b)** "Pick the best layer on a validation set" transfers badly across benchmarks (entry 24 → 0.350 on Flask
+where entry 19 gives 0.433) — the paper's argument for aggregating instead of selecting is supported.
 
 ### Data hygiene, checked
 
@@ -206,7 +243,8 @@ Two engineering facts fall out. **(a)** The one-epoch schedule is doing the regu
 | Table 5, Flask direct, E-Score Pearson = **0.386** | From their own stored scores: **0.423** (the printed value equals the *Spearman* cell). The other 8 cells I checked match to 3 decimals | 🔴 transcription error; makes LAGER's Pearson gain read 0.101 instead of 0.064 |
 | "consistently weaker results for lager (with tuning) under the reasoning setting" | reasoning − direct is negative in **14 of 18** cells | ✅ the authors' own caveat is accurate |
 
-Direction check: of the four statements that are off, **all four err in the flattering direction** — consistent with the skill's prior.
+Direction check: of the four statements that are off, **all four err in the flattering direction** — consistent with the
+skill's prior.
 
 ---
 
@@ -223,7 +261,8 @@ Direction check: of the four statements that are off, **all four err in the flat
 
 ## Limitations — the authors' and the ones a reviewer adds
 
-**Stated by the authors:** *"Our method relies on obtaining the hidden states from all model layers … applicable and can be optimized only for open-source models."* That is the whole Limitation section.
+**Stated by the authors:** *"Our method relies on obtaining the hidden states from all model layers … applicable and can
+be optimized only for open-source models."* That is the whole Limitation section.
 
 | # | Reviewer addition | Evidence |
 |--:|---|---|
@@ -270,7 +309,8 @@ flowchart TB
     style B3 fill:#ECB22E,color:#000
 ```
 
-Our judges are Fable 5.1 / Opus 5 agents behind the Anthropic API (and OpenRouter for other models). Two independent blockers, either sufficient:
+Our judges are Fable 5.1 / Opus 5 agents behind the Anthropic API (and OpenRouter for other models). Two independent
+blockers, either sufficient:
 
 | Blocker | Fact | What it would take |
 |---|---|---|
@@ -286,7 +326,10 @@ Our judges are Fable 5.1 / Opus 5 agents behind the Anthropic API (and OpenRoute
 | Failure that matters | a score that ranks responses differently from a human | a confident ACCEPT of a solution that fails at max size |
 | Can the target itself be wrong? | yes — humans disagree; FLASK's GPT-4 tops out at ρ ≈ 0.68 with them | no — the limits are the definition |
 
-The paper contains **zero** correctness evaluation. Its nearest relative is App. D.2 (SelfAware "know / don't know", F1 0.590) — still self-report, not a verifier. A judge that agrees more with humans can be exactly as wrong as the humans about whether `2061/F2` runs in 2 s. Our 2026-09-02 result is the case in point: the artefact I had labelled "known good" was refuted by a judge that **ran** it (20.6 s / 3.58 GB), not by one that scored it more human-like.
+The paper contains **zero** correctness evaluation. Its nearest relative is App. D.2 (SelfAware "know / don't know", F1
+0.590) — still self-report, not a verifier. A judge that agrees more with humans can be exactly as wrong as the humans
+about whether `2061/F2` runs in 2 s. Our 2026-09-02 result is the case in point: the artefact I had labelled "known
+good" was refuted by a judge that **ran** it (20.6 s / 3.58 GB), not by one that scored it more human-like.
 
 ### Q3 · What transfers? — three things, each bounded
 
@@ -296,7 +339,8 @@ The paper contains **zero** correctness evaluation. Its nearest relative is App.
 | **A single final-layer token is a lossy readout of what the model "knows".** Layers 18–31 carry more rank information than the normed output | measured on 8B | Real, but exploitable only with weights. If we ever self-host a judge for *scoring* tasks (data selection, rubric grading), LAGER-untuned is a free +0.05–0.12 Spearman — with the caveat that it is a norm-weighted top-layer ensemble, not a 33-way vote |
 | **Reasoning does not always help a score readout** (14/18 cells) | Table 1 | Does **not** transfer to tool-using judges. The paper's "reasoning" is a 256-token feedback paragraph before `Score:`; our judges' value came from executing code. Different regime — do not cite this paper to shorten our judges' reasoning |
 
-**Bottom line for the protocol:** keep the planted control, the blind randomised assignment, and the reproduce-the-refutation rule. LAGER is orthogonal to all three.
+**Bottom line for the protocol:** keep the planted control, the blind randomised assignment, and the
+reproduce-the-refutation rule. LAGER is orthogonal to all three.
 
 ---
 
@@ -326,7 +370,9 @@ v_score     = int(Z[-1].argmax()) + 1                                  # vanilla
 # Note: inserting model.model.norm() before lm_head gives a different method the paper did not evaluate.
 ```
 
-**E-Score through an OpenAI-compatible API** (the only piece that works remotely): request `logprobs=true, top_logprobs=20`, take the score position, keep entries whose token is `"1"…"5"`, renormalise, take the expectation. Not available on the Anthropic Messages API.
+**E-Score through an OpenAI-compatible API** (the only piece that works remotely): request `logprobs=true,
+top_logprobs=20`, take the score position, keep entries whose token is `"1"…"5"`, renormalise, take the expectation. Not
+available on the Anthropic Messages API.
 
 ---
 
@@ -342,9 +388,14 @@ v_score     = int(Z[-1].argmax()) + 1                                  # vanilla
 
 ## Addendum 2026-09-03 — a circulated "industry standard vs LAGER" comparison, checked
 
-**Under test:** a four-row comparison table, four numbered analyses and a trade-off line pasted by the user (LLM-generated in style). Every cell treated as a claim. **New primaries opened:** MT-Bench judge prompts from the FastChat repo, G-Eval §2, LoRA abstract, our own SummEval run (doc 10 + `report.json`). **New measurement:** score distributions and scale compression on LAGER's own released logits (`lager_measure4.py`, `lager_measure5.log` in the raw run data, not published).
+**Under test:** a four-row comparison table, four numbered analyses and a trade-off line pasted by the user
+(LLM-generated in style). Every cell treated as a claim. **New primaries opened:** MT-Bench judge prompts from the
+FastChat repo, G-Eval §2, LoRA abstract, our own SummEval run (doc 10 + `report.json`). **New measurement:** score
+distributions and scale compression on LAGER's own released logits (`lager_measure4.py`, `lager_measure5.log` in the raw
+run data, not published).
 
-**Verdict in one line:** **the white-box row is right; the other three rows credit LAGER with G-Eval's readout, turn the authors' own *speculation* into a *finding*, and call "parameter-free" a method that trains 34 scalars.**
+**Verdict in one line:** **the white-box row is right; the other three rows credit LAGER with G-Eval's readout, turn the
+authors' own *speculation* into a *finding*, and call "parameter-free" a method that trains 34 scalars.**
 
 ### Who actually introduced what
 
@@ -441,15 +492,38 @@ flowchart LR
 ## Sources
 
 **Primary (opened and read):**
-- [arXiv 2508.03550 abs](https://arxiv.org/abs/2508.03550) · [HTML v3](https://arxiv.org/html/2508.03550v3) · [v2](https://arxiv.org/html/2508.03550v2) · [v1](https://arxiv.org/html/2508.03550v1) · [NeurIPS 2025 proceedings PDF](https://proceedings.neurips.cc/paper_files/paper/2025/file/8629b0fff229b8a27efb1422e990605f-Paper-Conference.pdf) · [NeurIPS poster 119399](https://neurips.cc/virtual/2025/poster/119399)
-- [github.com/sustech-nlp/LAGER](https://github.com/sustech-nlp/LAGER) @ `6af57c85c1eadfc29e9916388cb9cd5119f1065f` — `utils.py`, `lager/get_pointwise_outputs.py`, `lager/optimize_layer_weights.py`, `lager/evaluation.py`, `scripts/run_direct.sh`; LFS objects `results/{flask,helpsteer,biggen,valid}/Meta-Llama-3___1-8B-Instruct_logits.json`, `data/main/*.json`, `data/valid/hs_valid.jsonl` (sha256 = pointer OIDs, 8/8)
-- [transformers v4.49.0 `modeling_llama.py`](https://raw.githubusercontent.com/huggingface/transformers/v4.49.0/src/transformers/models/llama/modeling_llama.py) lines 574–615 · [Llama-3.1-8B-Instruct `config.json`](https://huggingface.co/unsloth/Llama-3.1-8B-Instruct/raw/main/config.json) (ungated mirror; `hidden_size 4096`, `num_hidden_layers 32`, `vocab_size 128256`)
-- Benchmarks: [FLASK, arXiv 2307.10928](https://arxiv.org/html/2307.10928) · [HelpSteer dataset card](https://huggingface.co/datasets/nvidia/HelpSteer) · [BiGGen Bench, arXiv 2406.05761](https://arxiv.org/html/2406.05761)
-- APIs: [Anthropic Messages API](https://platform.claude.com/docs/en/api/messages) · [OpenAI OpenAPI spec](https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml) · [OpenRouter parameters](https://openrouter.ai/docs/api-reference/parameters)
-- Local, measured: [`llm-judge` skill] · `06-superhard-ladder-opus5-solo-20260902.md` · `solo-opus5/LEDGER.md` · my scripts and logs in raw run data (not published)
+- [arXiv 2508.03550 abs](https://arxiv.org/abs/2508.03550) · [HTML v3](https://arxiv.org/html/2508.03550v3) ·
+  [v2](https://arxiv.org/html/2508.03550v2) · [v1](https://arxiv.org/html/2508.03550v1) · [NeurIPS 2025 proceedings
+  PDF](https://proceedings.neurips.cc/paper_files/paper/2025/file/8629b0fff229b8a27efb1422e990605f-Paper-Conference.pdf)
+  · [NeurIPS poster 119399](https://neurips.cc/virtual/2025/poster/119399)
+- [github.com/sustech-nlp/LAGER](https://github.com/sustech-nlp/LAGER) @ `6af57c85c1eadfc29e9916388cb9cd5119f1065f` —
+  `utils.py`, `lager/get_pointwise_outputs.py`, `lager/optimize_layer_weights.py`, `lager/evaluation.py`,
+  `scripts/run_direct.sh`; LFS objects
+  `results/{flask,helpsteer,biggen,valid}/Meta-Llama-3___1-8B-Instruct_logits.json`, `data/main/*.json`,
+  `data/valid/hs_valid.jsonl` (sha256 = pointer OIDs, 8/8)
+- [transformers v4.49.0
+  `modeling_llama.py`](https://raw.githubusercontent.com/huggingface/transformers/v4.49.0/src/transformers/models/llama/modeling_llama.py)
+  lines 574–615 · [Llama-3.1-8B-Instruct
+  `config.json`](https://huggingface.co/unsloth/Llama-3.1-8B-Instruct/raw/main/config.json) (ungated mirror;
+  `hidden_size 4096`, `num_hidden_layers 32`, `vocab_size 128256`)
+- Benchmarks: [FLASK, arXiv 2307.10928](https://arxiv.org/html/2307.10928) · [HelpSteer dataset
+  card](https://huggingface.co/datasets/nvidia/HelpSteer) · [BiGGen Bench, arXiv
+  2406.05761](https://arxiv.org/html/2406.05761)
+- APIs: [Anthropic Messages API](https://platform.claude.com/docs/en/api/messages) · [OpenAI OpenAPI
+  spec](https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml) · [OpenRouter
+  parameters](https://openrouter.ai/docs/api_reference/parameters)
+- Local, measured: [`llm-judge` skill] · `06-superhard-ladder-opus5-solo-20260902.md` · `solo-opus5/LEDGER.md` · my
+  scripts and logs in raw run data (not published)
 
-- Addendum primaries: [FastChat `judge_prompts.jsonl`](https://raw.githubusercontent.com/lm-sys/FastChat/main/fastchat/llm_judge/data/judge_prompts.jsonl) (MT-Bench `single-v1`) · [MT-Bench, arXiv 2306.05685](https://arxiv.org/html/2306.05685) · [G-Eval, arXiv 2303.16634](https://arxiv.org/html/2303.16634) §2 · [LoRA, arXiv 2106.09685](https://arxiv.org/abs/2106.09685) · [doc 10, SummEval run](rubric-induction.md) · `golden-rubric-20260903/out/report.json`
+- Addendum primaries: [FastChat
+  `judge_prompts.jsonl`](https://raw.githubusercontent.com/lm-sys/FastChat/main/fastchat/llm_judge/data/judge_prompts.jsonl)
+  (MT-Bench `single-v1`) · [MT-Bench, arXiv 2306.05685](https://arxiv.org/html/2306.05685) · [G-Eval, arXiv
+  2303.16634](https://arxiv.org/html/2303.16634) §2 · [LoRA, arXiv 2106.09685](https://arxiv.org/abs/2106.09685) · [doc
+  10, SummEval run](rubric-induction.md) · `golden-rubric-20260903/out/report.json`
 
-**Secondary (orientation only):** [Inside the Unfair Judge, arXiv 2607.11871](https://arxiv.org/html/2607.11871v1) — cites LAGER in related work without critique · [Beyond Scores, arXiv 2609.01604](https://arxiv.org/abs/2609.01604) — does not mention LAGER · OpenReview forum [`BCWQ5w9aGd`](https://openreview.net/forum?id=BCWQ5w9aGd) — blocked (403 challenge) · Semantic Scholar — 429 rate-limited, no citation count obtained.
+**Secondary (orientation only):** [Inside the Unfair Judge, arXiv 2607.11871](https://arxiv.org/html/2607.11871v1) —
+cites LAGER in related work without critique · [Beyond Scores, arXiv 2609.01604](https://arxiv.org/abs/2609.01604) —
+does not mention LAGER · OpenReview forum [`BCWQ5w9aGd`](https://openreview.net/forum?id=BCWQ5w9aGd) — blocked (403
+challenge) · Semantic Scholar — 429 rate-limited, no citation count obtained.
 
 **House template:** `03-frontiercode-fable51-claim-verified-20260903.md`.

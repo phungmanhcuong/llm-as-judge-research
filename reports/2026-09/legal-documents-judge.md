@@ -280,7 +280,7 @@ lawyer must look at, never whether.
 
 **Primary, opened and read:**
 [Stanford *Hallucination-Free?* arXiv 2405.20362](https://arxiv.org/abs/2405.20362) ·
-[Dahl, *Large Legal Fictions*, JLA 16(1)](https://academic.oup.com/jla/article/16/1/64/7699227) ·
+[Dahl, *Large Legal Fictions*, JLA 16(1)](https://doi.org/10.1093/jla/laae003) ·
 [LegalBench 2308.11462](https://arxiv.org/abs/2308.11462) ·
 [CUAD 2103.06268](https://arxiv.org/abs/2103.06268) ·
 [LEXam 2505.12864](https://arxiv.org/abs/2505.12864) ·
@@ -291,9 +291,13 @@ lawyer must look at, never whether.
 [LePhantomCite 2606.21155](https://arxiv.org/abs/2606.21155) ·
 [MT-Bench 2306.05685](https://arxiv.org/abs/2306.05685) ·
 [Panickssery 2404.13076](https://arxiv.org/abs/2404.13076) ·
-[Noland v. Land of the Free](https://www.law.berkeley.edu/wp-content/uploads/archive/2025/12/Noland-v-Land-of-the-Free-LP.pdf) ·
-[Ayinde / Al-Haroun](https://www.judiciary.uk/wp-content/uploads/2025/06/Ayinde-v-London-Borough-of-Haringey-and-Al-Haroun-v-Qatar-National-Bank.pdf) ·
-[ABA Opinion 512](https://www.thesedonaconference.org/sites/default/files/meeting_paper/9.8%20aba-formal-opinion-512.pdf) ·
+[Noland v. Land of the
+Free](https://www.law.berkeley.edu/wp-content/uploads/archive/2025/12/Noland-v-Land-of-the-Free-LP.pdf) ·
+[Ayinde /
+Al-Haroun](https://www.judiciary.uk/wp-content/uploads/2025/06/Ayinde-v-London-Borough-of-Haringey-and-Al-Haroun-v-Qatar-National-Bank.pdf)
+·
+[ABA Opinion
+512](https://www.thesedonaconference.org/sites/default/files/meeting_paper/9.8%20aba-formal-opinion-512.pdf) ·
 [Charlotin AI Hallucination Cases](https://www.damiencharlotin.com/hallucinations/)
 
 **Run artefacts:** raw run data (not published) — `merged.jsonl` (265 records),

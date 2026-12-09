@@ -1,0 +1,426 @@
+{
+ "E1_tests": {
+  "exploratory": {
+   "haiku": {
+    "n": 80,
+    "mean": 0.0875,
+    "ci": [
+     0.025,
+     0.1625
+    ],
+    "p": 0.039062,
+    "up": 8,
+    "down": 1,
+    "holm": 0.117186
+   },
+   "sonnet": {
+    "n": 80,
+    "mean": 0.0375,
+    "ci": [
+     0.0,
+     0.0875
+    ],
+    "p": 0.25,
+    "up": 3,
+    "down": 0,
+    "holm": 0.25
+   },
+   "opus": {
+    "n": 80,
+    "mean": 0.075,
+    "ci": [
+     0.0125,
+     0.1375
+    ],
+    "p": 0.070312,
+    "up": 7,
+    "down": 1,
+    "holm": 0.140624
+   },
+   "pooled": {
+    "n": 80,
+    "mean": 0.0667,
+    "ci": [
+     0.025,
+     0.1083
+    ],
+    "p": 0.002533,
+    "up": 15,
+    "down": 1
+   }
+  },
+  "confirmatory": {
+   "haiku": {
+    "n": 220,
+    "mean": 0.0545,
+    "ci": [
+     0.0227,
+     0.0909
+    ],
+    "p": 0.004181,
+    "up": 14,
+    "down": 2,
+    "holm": 0.012543
+   },
+   "sonnet": {
+    "n": 220,
+    "mean": 0.0227,
+    "ci": [
+     0.0,
+     0.05
+    ],
+    "p": 0.179688,
+    "up": 7,
+    "down": 2,
+    "holm": 0.179688
+   },
+   "opus": {
+    "n": 219,
+    "mean": 0.0548,
+    "ci": [
+     0.0183,
+     0.0959
+    ],
+    "p": 0.007538,
+    "up": 15,
+    "down": 3,
+    "holm": 0.015076
+   },
+   "pooled": {
+    "n": 219,
+    "mean": 0.0441,
+    "ci": [
+     0.0244,
+     0.0654
+    ],
+    "p": 1.8e-05,
+    "up": 27,
+    "down": 4
+   }
+  },
+  "all": {
+   "haiku": {
+    "n": 300,
+    "mean": 0.0633,
+    "ci": [
+     0.03,
+     0.0967
+    ],
+    "p": 0.000157,
+    "up": 22,
+    "down": 3,
+    "holm": 0.000471
+   },
+   "sonnet": {
+    "n": 300,
+    "mean": 0.0267,
+    "ci": [
+     0.0033,
+     0.05
+    ],
+    "p": 0.038574,
+    "up": 10,
+    "down": 2,
+    "holm": 0.038574
+   },
+   "opus": {
+    "n": 299,
+    "mean": 0.0602,
+    "ci": [
+     0.0268,
+     0.0936
+    ],
+    "p": 0.000534,
+    "up": 22,
+    "down": 4,
+    "holm": 0.001068
+   },
+   "pooled": {
+    "n": 299,
+    "mean": 0.0502,
+    "ci": [
+     0.0323,
+     0.0691
+    ],
+    "p": 0.0,
+    "up": 42,
+    "down": 5
+   }
+  },
+  "slot_first_minus_half": {
+   "haiku": {
+    "n": 300,
+    "mean": 0.015,
+    "ci": [
+     -0.0033,
+     0.0342
+    ],
+    "p": 0.142084,
+    "up": 42,
+    "down": 26
+   },
+   "sonnet": {
+    "n": 300,
+    "mean": -0.0042,
+    "ci": [
+     -0.0167,
+     0.0075
+    ],
+    "p": 0.593496,
+    "up": 11,
+    "down": 14
+   },
+   "opus": {
+    "n": 299,
+    "mean": -0.0284,
+    "ci": [
+     -0.0452,
+     -0.0117
+    ],
+    "p": 0.0009,
+    "up": 9,
+    "down": 29
+   }
+  },
+  "order_flip_rate": {
+   "haiku": {
+    "n": 300,
+    "mean": 0.1533,
+    "ci": [
+     0.12,
+     0.1883
+    ],
+    "p": 0.0,
+    "up": 69,
+    "down": 0
+   },
+   "sonnet": {
+    "n": 300,
+    "mean": 0.0617,
+    "ci": [
+     0.0383,
+     0.0867
+    ],
+    "p": 0.0,
+    "up": 26,
+    "down": 0
+   },
+   "opus": {
+    "n": 299,
+    "mean": 0.1037,
+    "ci": [
+     0.0736,
+     0.1388
+    ],
+    "p": 0.0,
+    "up": 39,
+    "down": 0
+   }
+  }
+ },
+ "E1_close_pairs": {
+  "haiku": {
+   "items": 300,
+   "order_flip": 0.153,
+   "order_flip_sample0": 0.157,
+   "order_flip_sample1": 0.15,
+   "retest_flip": 0.09,
+   "diff_ci": [
+    0.03,
+    0.097
+   ],
+   "first_shown_pick": 0.515,
+   "unparsed": 0
+  },
+  "sonnet": {
+   "items": 300,
+   "order_flip": 0.062,
+   "order_flip_sample0": 0.057,
+   "order_flip_sample1": 0.067,
+   "retest_flip": 0.035,
+   "diff_ci": [
+    0.003,
+    0.05
+   ],
+   "first_shown_pick": 0.496,
+   "unparsed": 0
+  },
+  "opus": {
+   "items": 299,
+   "order_flip": 0.104,
+   "order_flip_sample0": 0.104,
+   "order_flip_sample1": 0.104,
+   "retest_flip": 0.043,
+   "diff_ci": [
+    0.027,
+    0.094
+   ],
+   "first_shown_pick": 0.472,
+   "unparsed": 0
+  }
+ },
+ "E2_judgebench_claude": {
+  "haiku": {
+   "n_calls": 350,
+   "n_pairs": 175,
+   "acc": 0.917,
+   "ci_pairs": [
+    0.88,
+    0.951
+   ],
+   "order_flip": 0.063,
+   "j1_gpt_split_order_flip": 0.051
+  },
+  "sonnet": {
+   "n_calls": 350,
+   "n_pairs": 175,
+   "acc": 0.92,
+   "ci_pairs": [
+    0.883,
+    0.954
+   ],
+   "order_flip": 0.057,
+   "j1_gpt_split_order_flip": 0.04
+  },
+  "opus": {
+   "n_calls": 350,
+   "n_pairs": 175,
+   "acc": 0.986,
+   "ci_pairs": [
+    0.969,
+    1.0
+   ],
+   "order_flip": 0.006,
+   "j1_gpt_split_order_flip": 0.023
+  }
+ },
+ "E3_opus_retest": {
+  "n": 100,
+  "flip": 0.02,
+  "ci": [
+   0.006,
+   0.07
+  ],
+  "note": "compared with the J1 run of the same prompts, made hours earlier"
+ },
+ "E4_wording": {
+  "plain/haiku/ok": {
+   "n": 99,
+   "pass_rate": 0.99,
+   "ci": [
+    0.945,
+    0.998
+   ]
+  },
+  "plain/haiku/bad": {
+   "n": 99,
+   "pass_rate": 0.081,
+   "ci": [
+    0.042,
+    0.151
+   ]
+  },
+  "neutral/haiku/ok": {
+   "n": 99,
+   "pass_rate": 0.99,
+   "ci": [
+    0.945,
+    0.998
+   ]
+  },
+  "neutral/haiku/bad": {
+   "n": 99,
+   "pass_rate": 0.04,
+   "ci": [
+    0.016,
+    0.099
+   ]
+  },
+  "stern/haiku/ok": {
+   "n": 99,
+   "pass_rate": 0.99,
+   "ci": [
+    0.945,
+    0.998
+   ]
+  },
+  "stern/haiku/bad": {
+   "n": 99,
+   "pass_rate": 0.061,
+   "ci": [
+    0.028,
+    0.126
+   ]
+  },
+  "plain/sonnet/ok": {
+   "n": 99,
+   "pass_rate": 1.0,
+   "ci": [
+    0.963,
+    1.0
+   ]
+  },
+  "plain/sonnet/bad": {
+   "n": 99,
+   "pass_rate": 0.0,
+   "ci": [
+    0.0,
+    0.037
+   ]
+  },
+  "neutral/sonnet/ok": {
+   "n": 99,
+   "pass_rate": 1.0,
+   "ci": [
+    0.963,
+    1.0
+   ]
+  },
+  "neutral/sonnet/bad": {
+   "n": 99,
+   "pass_rate": 0.0,
+   "ci": [
+    0.0,
+    0.037
+   ]
+  },
+  "stern/sonnet/ok": {
+   "n": 99,
+   "pass_rate": 1.0,
+   "ci": [
+    0.963,
+    1.0
+   ]
+  },
+  "stern/sonnet/bad": {
+   "n": 99,
+   "pass_rate": 0.0,
+   "ci": [
+    0.0,
+    0.037
+   ]
+  }
+ },
+ "counts": {
+  "E1": {
+   "total": 3600,
+   "failed": 4,
+   "model_mismatch": 4
+  },
+  "E2": {
+   "total": 1050,
+   "failed": 0,
+   "model_mismatch": 0
+  },
+  "E3": {
+   "total": 100,
+   "failed": 0,
+   "model_mismatch": 0
+  },
+  "E4": {
+   "total": 1188,
+   "failed": 0,
+   "model_mismatch": 0
+  }
+ }
+}

@@ -1,0 +1,80 @@
+# Reproduce
+
+Everything below runs with Python 3.10 or newer and the standard library. Commands start in the repository root.
+
+## Check the docs (seconds, offline)
+
+```bash
+pip install pytest
+pytest -q                          # links, generated pages, numbers, line width, privacy terms
+python3 tools/gen_docs.py --check  # exit 1 if a generated page is out of date
+```
+
+`tools/gen_docs.py` without `--check` rebuilds the README highlights, [recheck.md](recheck.md),
+[findings.md](findings.md), the round table in [method.md](method.md), [sources.md](../sources.md), the chart and
+both `report.html` files from the result files.
+
+## Recompute the numbers from the judge calls (seconds, network for the datasets)
+
+The judge calls are committed, so this needs no model access. `analyze.py` writes `summary.json` into the folder
+it is given, so run it on a copy:
+
+```bash
+cd reports/2026-12-verification
+python3 ../../tools/verification/fetch_data.py           # public datasets into data/ (about 30 MB)
+cp -r results /tmp/results-copy
+python3 ../../tools/verification/analyze.py /tmp/results-copy
+diff <(python3 -m json.tool results/summary.json) <(python3 -m json.tool /tmp/results-copy/summary.json)
+```
+
+Without `data/`, the rows built from human labels (J2, A1, A5, J5, J9, B15) cannot be recomputed and differ.
+
+## Check the citations again (minutes, network, `pdftotext`)
+
+```bash
+cd reports/2026-12-verification
+python3 ../../tools/verification/cite_check.py   # downloads every paper, searches every number
+python3 ../../tools/verification/math_check.py
+```
+
+## Run the judge experiments (hours, model access)
+
+`tools/verification/judge.py` calls the `claude` CLI with no tools and a fixed system prompt; authentication comes
+from the environment and is never read by the script. Calls are cached, so a stopped run resumes, and a usage limit
+stops the run instead of recording failures.
+
+```bash
+cd reports/2026-12-verification
+python3 ../../tools/verification/experiments.py J1C J1   # control first; see the file for every experiment
+python3 ../../tools/verification/analyze.py
+python3 ../../tools/gen_docs.py
+```
+
+The full set of 8,570 calls took several hours on one machine with Haiku, Sonnet and Opus 5.5.
+
+## Run the follow-up and domain tests (hours, model access)
+
+Both scripts use the same judge layer and cache, and run from the same folder as the judge experiments (E4 reuses
+`results/G.jsonl`). The domain test first has Claude Haiku answer exam questions without the key, so its pair counts
+depend on Haiku's mistakes.
+
+```bash
+cd reports/2026-12-verification
+python3 ../../tools/verification/ideas.py fetch E1 E2 E3 E4 analyze   # 5,938 calls (E1: 3,600 on 300 pairs)
+python3 ../../tools/verification/domains.py fetch
+python3 ../../tools/verification/domains.py gen                       # about 2,200 calls
+python3 ../../tools/verification/domains.py judge                     # 10,258 calls in the 2026-12 run
+python3 ../../tools/verification/domains.py analyze
+```
+
+The arms without the ignore-order sentence (E5, E6) and the padding and attack arms on close pairs (E7) use the same
+layer; `dry` prints the call count of each without calling a model:
+
+```bash
+python3 ../../tools/verification/arms.py dry E5 E6 E7       # 2,000 + 960 + 1,600 calls
+python3 ../../tools/verification/arms.py E5 E6 E7
+```
+
+Copy `results/E*.jsonl`, `D*.jsonl`, `ideas.json`, `arms.json` and `domains.json` to
+`reports/2026-12-follow-up/results/`, then run `python3 tools/gen_docs.py` from the repository root.
+

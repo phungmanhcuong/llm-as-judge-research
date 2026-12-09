@@ -5,9 +5,9 @@ import json
 import re
 from pathlib import Path
 
-D = Path(__file__).resolve().parent
+D = Path(__file__).resolve().parents[2] / 'reports' / '2026-12-deep-research'
 F = json.load(open(D / 'facts.json'))
-S = json.load(open(D / 'out/stats.json'))
+S = json.load(open(D / 'stats.json'))
 e = html.escape
 
 
@@ -21,7 +21,7 @@ def link_ids(t):
 
 secs = {}
 cur = None
-for line in open(D / 'draft.md'):
+for line in open(D / 'findings.md'):
     line = line.rstrip('\n')
     if line.startswith('## '):
         cur = line[3:].strip(); secs[cur] = []
@@ -111,5 +111,6 @@ td.n{{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}} tr
 <h2 style="margin-top:28px">Where I was wrong</h2><ul>{my_err}</ul></section>
 <section class="band" id="method"><h2>Method</h2><p>{e(S["method"])}</p></section>
 </body></html>'''
-(D / 'report.html').write_text(page)
-print('wrote', len(page))
+if __name__ == '__main__':
+    (D / 'report.html').write_text(page)
+    print('wrote', len(page))
