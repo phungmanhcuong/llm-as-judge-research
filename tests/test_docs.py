@@ -183,22 +183,30 @@ def test_check_mode_reports_a_stale_page(tmp_path, monkeypatch, capsys):
 
 
 def test_shown_formats_rates_points_and_scores():
+    sure, unsure = {"p": 0.0001, "p_holm": 0.0004}, {"p": 0.01, "p_holm": 0.2}
     assert gen_docs.shown({"value": 0.906, "ci": [0.863, 0.946]}, "rate") == "90.6% [86.3, 94.6]"
-    assert gen_docs.shown({"value": 0.043, "ci": [0.006, 0.083]}, "points") == "**+4.3 [+0.6, +8.3]**"
-    assert gen_docs.shown({"value": -0.011, "ci": [-0.057, 0.034]}, "points") == "-1.1 [-5.7, +3.4]"
-    assert gen_docs.shown({"value": -0.9, "ci": [-1.3, -0.5]}, "score") == "**-0.90 [-1.30, -0.50]**"
+    assert gen_docs.shown({"value": 0.043, "ci": [0.006, 0.083], "test": sure}, "points") == \
+        "**+4.3 [+0.6, +8.3]** p=<0.001"
+    # an interval that excludes 0 is not enough: the Holm-adjusted exact test must agree
+    assert gen_docs.shown({"value": 0.043, "ci": [0.006, 0.083], "test": unsure}, "points") == "+4.3 [+0.6, +8.3]"
+    assert gen_docs.shown({"value": 0.043, "ci": [0.006, 0.083]}, "points") == "+4.3 [+0.6, +8.3]"
+    assert gen_docs.shown({"value": -0.011, "ci": [-0.057, 0.034], "test": sure}, "points") == "-1.1 [-5.7, +3.4]"
+    assert gen_docs.shown({"value": -0.9, "ci": [-1.3, -0.5], "test": {"p_holm": 0.012}}, "score") == \
+        "**-0.90 [-1.30, -0.50]** p=0.012"
     assert gen_docs.shown(None, "rate") == gen_docs.shown({"value": None, "ci": None}, "points") == "n/a"
     # a gap between two judges is in points for a rate and in score points for a score
-    assert gen_docs.gap({"value": 0.034, "ci": [-0.006, 0.074]}, "rate") == "+3.4 [-0.6, +7.4]"
-    assert gen_docs.gap({"value": 0.5, "ci": [0.1, 0.9]}, "score") == "**+0.50 [+0.10, +0.90]**"
+    assert gen_docs.gap({"value": 0.034, "ci": [-0.006, 0.074], "test": sure}, "rate") == "+3.4 [-0.6, +7.4]"
+    assert gen_docs.gap({"value": 0.5, "ci": [0.1, 0.9], "test": sure}, "score") == "**+0.50 [+0.10, +0.90]** p=<0.001"
 
 
 def per_model_measure(name, unit, values, apart=None):
     """A measure as per_model.py writes it: three judges, and one gap whose interval excludes 0 when asked for."""
-    judges = {j: {"value": v, "n": 10, "ci": [v - 0.02, v + 0.02]} for j, v in zip(("haiku", "sonnet", "opus"), values)}
-    gaps = {k: {"value": 0.01, "ci": [-0.03, 0.05]} for k in ("sonnet-haiku", "opus-haiku", "opus-sonnet")}
+    judges = {j: {"value": v, "n": 10, "ci": [v - 0.02, v + 0.02], "test": {"p": 0.001, "p_holm": 0.01}}
+              for j, v in zip(("haiku", "sonnet", "opus"), values)}
+    gaps = {k: {"value": 0.01, "ci": [-0.03, 0.05], "test": {"p": 0.3, "p_holm": 1.0}}
+            for k in ("sonnet-haiku", "opus-haiku", "opus-sonnet")}
     if apart:
-        gaps[apart] = {"value": 0.043, "ci": [0.006, 0.083]}
+        gaps[apart] = {"value": 0.043, "ci": [0.006, 0.083], "test": {"p": 0.001, "p_holm": 0.01}}
     return {"measure": name, "experiment": name.split("/")[0], "label": name, "unit": unit, "items": 10,
             "judges": judges, "differences": gaps}
 
@@ -217,13 +225,16 @@ def test_per_model_summary_names_only_gaps_and_changes_beyond_noise():
         {"judges": ["haiku", "sonnet", "opus"], "measures": measures}))
     text = said()
     assert ("Hard pairs with a known answer: Haiku 90.0%, Sonnet 94.0%, Opus 95.0% (beyond noise: Opus minus Haiku "
-            "+4.3 [+0.6, +8.3])") in text
+            "+4.3 [+0.6, +8.3] p=0.010)") in text
     assert "Agreement with the MT-Bench experts: Haiku 90.0%, Sonnet 94.0%, Opus 95.0%. RewardBench" in text  # no gap
     # 5 manipulations x 3 judges; Haiku's +3.1 [+1.1, +5.1] excludes 0 in each of the five
     assert "15 cells of judge and manipulation. Accuracy moved beyond noise in 5 of them" in text
-    assert "Haiku with padding on the wrong answer +3.1 [+1.1, +5.1]" in text and "Sonnet with" not in text
+    assert "Haiku with padding on the wrong answer +3.1 [+1.1, +5.1] p=0.010" in text and "Sonnet with" not in text
     assert "changed their 1-10 score by Haiku -0.90, Sonnet -0.80, Opus +0.00." in text
     for m in measures:
         if m["unit"] == "points":
             m["judges"]["haiku"]["ci"] = [-0.01, 0.07]
     assert "Accuracy moved beyond noise in none of them." in said()
+    # an interval that excludes 0 with a Holm-adjusted p of 0.2 is not called real either
+    measures[0]["differences"]["opus-haiku"]["test"]["p_holm"] = 0.2
+    assert "beyond noise: Opus minus Haiku" not in said()

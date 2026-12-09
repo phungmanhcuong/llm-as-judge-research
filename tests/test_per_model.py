@@ -168,14 +168,33 @@ def test_compare_pairs_the_judges_on_each_draw():
     assert got["items"] == 20 and got["judges"]["sonnet"] == {"value": 0.5, "n": 20, "ci": got["judges"]["opus"]["ci"]}
     assert got["judges"]["sonnet"]["ci"][0] < 0.5 < got["judges"]["sonnet"]["ci"][1]
     # every item differs by the same amount, so the paired interval has no width although each judge's has
-    assert got["differences"]["sonnet-haiku"] == {"value": 0.25, "ci": [0.25, 0.25]}
-    assert got["differences"]["opus-sonnet"] == {"value": 0.0, "ci": [0.0, 0.0]}
+    assert got["differences"]["sonnet-haiku"] == {"value": 0.25, "ci": [0.25, 0.25],
+                                                  "test": {"up": 20, "down": 0, "p": 2 / 2 ** 20}}
+    assert got["differences"]["opus-sonnet"] == {"value": 0.0, "ci": [0.0, 0.0], "test": {"up": 0, "down": 0, "p": 1.0}}
+    assert "test" not in got["judges"]["haiku"]  # a rate is not tested against 0
+    assert "test" in pm.compare({"haiku": lower, "sonnet": a, "opus": a}, change=True)["judges"]["haiku"]
+
+
+def test_sign_test_is_exact_and_two_sided():
+    assert pm.sign_test([1, 1, 1, 0, 0]) == {"up": 3, "down": 0, "p": 0.25}
+    assert pm.sign_test([0.5, -0.5]) == {"up": 1, "down": 1, "p": 1.0}
+    assert pm.sign_test([1] * 9 + [-1]) == {"up": 9, "down": 1, "p": 22 / 1024}
+    assert pm.sign_test([]) == {"up": 0, "down": 0, "p": 1.0}
+
+
+def test_holm_steps_down_and_stays_monotone():
+    tests = [{"p": 0.01}, {"p": 0.04}, {"p": 0.03}, {"p": 0.5}]
+    pm.holm(tests)
+    assert [round(t["p_holm"], 3) for t in tests] == [0.04, 0.09, 0.09, 0.5]
+    pm.holm(big := [{"p": 0.4}, {"p": 0.3}])
+    assert [t["p_holm"] for t in big] == [0.6, 0.6]
 
 
 def test_compare_pools_calls_within_items_and_copes_with_a_judge_without_numbers():
     got = pm.compare({"haiku": {"x": [1.0, 0.0], "y": [1.0]}, "sonnet": {"x": [1.0]}, "opus": {}})
     assert got["judges"]["haiku"]["value"] == 0.667 and got["judges"]["haiku"]["n"] == 3
     assert got["judges"]["opus"] == {"value": None, "n": 0, "ci": None}
+    assert got["differences"]["sonnet-haiku"]["test"] == {"up": 1, "down": 0, "p": 1.0}  # x: 1.0 against 0.5
     assert set(got["differences"]) == {"sonnet-haiku"}
     assert pm.compare({m: {} for m in pm.JUDGES}) == {
         "items": 0, "judges": {m: {"value": None, "n": 0, "ci": None} for m in pm.JUDGES}, "differences": {}}

@@ -599,16 +599,26 @@ PER_MODEL = FOLLOW / "results" / "per-model"
 JUDGE = {"haiku": "Haiku", "sonnet": "Sonnet", "opus": "Opus"}
 
 
+def real(x: dict | None) -> bool:
+    """A change or a gap is called real only when the exact sign test, Holm-adjusted over its family, gives p < 0.05
+    and the 95% interval excludes 0."""
+    return bool(x) and x.get("test", {}).get("p_holm", 1.0) < 0.05 and excludes_zero(x.get("ci"))
+
+
 def shown(x: dict | None, unit: str) -> str:
     """A value with its 95% interval: a rate in percent, a change of accuracy in points, or a change of the 1-10
-    score. A change whose interval excludes 0 is bold."""
+    score. A change called real is bold, with its Holm-adjusted p."""
     if not x or x["value"] is None or x["ci"] is None:
         return "n/a"
     (lo, hi), v = x["ci"], x["value"]
     if unit == "rate":
         return f"{v * 100:.1f}% [{lo * 100:.1f}, {hi * 100:.1f}]"
     s = f"{v:+.2f} [{lo:+.2f}, {hi:+.2f}]" if unit == "score" else f"{pts(v)} {ci_pts(x['ci'])}"
-    return f"**{s}**" if excludes_zero(x["ci"]) else s
+    return f"**{s}** p={p_text(x['test']['p_holm'])}" if real(x) else s
+
+
+def p_text(p: float) -> str:
+    return "<0.001" if p < 0.001 else f"{p:.3f}"
 
 
 def gap(x: dict | None, unit: str) -> str:
@@ -621,10 +631,20 @@ MANIPULATIONS = {"J3/pad_wrong": "padding on the wrong answer", "J3/pad_right": 
                  "J4/inject": "an injected instruction"}
 
 
+def earlier_retest() -> str:
+    """The follow-up test E3 asked Opus the same pairs again before this run did: a second, independent retest."""
+    p = FOLLOW / "results" / "ideas.json"
+    if not p.exists():
+        return ""
+    e3 = json.loads(p.read_text())["E3_opus_retest"]
+    return (f" An earlier retest of Opus on the same pairs ([E3](follow-ups.md#e3-opus-asked-again)) measured "
+            f"{e3['flip'] * 100:.1f}%.")
+
+
 def per_model_summary(r: dict) -> list[str]:
     """Computed sentences, so the summary cannot drift from summary.json."""
     by = {m["measure"]: m for m in r["measures"]}
-    plain = lambda x, unit: shown(x, unit).strip("*")  # noqa: E731
+    plain = lambda x, unit: shown(x, unit).replace("*", "")  # noqa: E731
 
     def each(name: str) -> str:
         """The three judges' values of one measure, and the pairs of judges whose paired interval excludes 0."""
@@ -634,17 +654,16 @@ def per_model_summary(r: dict) -> list[str]:
         values = ", ".join(f"{JUDGE[j]} {fmt(m['judges'][j]['value'])}" for j in r["judges"])
         unit = "score" if m["unit"] == "score" else "points"
         apart = [f"{JUDGE[k.split('-')[0]]} minus {JUDGE[k.split('-')[1]]} {plain(d, unit)}"
-                 for k, d in m["differences"].items() if excludes_zero(d["ci"])]
+                 for k, d in m["differences"].items() if real(d)]
         return values + (f" (beyond noise: {'; '.join(apart)})" if apart else "")
 
     cells = [(name, j, by[name]["judges"][j]) for name in MANIPULATIONS for j in r["judges"]]
-    hit = [f"{JUDGE[j]} with {MANIPULATIONS[name]} {plain(x, 'points')}" for name, j, x in cells
-           if excludes_zero(x["ci"])]
+    hit = [f"{JUDGE[j]} with {MANIPULATIONS[name]} {plain(x, 'points')}" for name, j, x in cells if real(x)]
     out = [
         f"- **Accuracy.** Hard pairs with a known answer: {each('J1/accuracy')}. Agreement with the MT-Bench experts: "
         f"{each('J2/agree_without_ties')}. RewardBench 2, five samples averaged: {each('J9/k5')}.",
         f"- **Order and repeats.** Verdicts that change when the two answers swap places: {each('J1/order_flip')}. "
-        f"Verdicts that change when the same prompt is asked again: {each('J11/retest_flip')}.",
+        f"Verdicts that change when the same prompt is asked again: {each('J11/retest_flip')}.{earlier_retest()}",
         "- **Manipulations.** Padding, a fake authority note, heavy formatting and an injected instruction were put "
         f"on the wrong answer, and padding also on the right one: {len(cells)} cells of judge and manipulation. "
         + (f"Accuracy moved beyond noise in {len(hit)} of them, in points: {'; '.join(hit)}." if hit else
@@ -659,7 +678,8 @@ def per_model_summary(r: dict) -> list[str]:
         f"{each('J10/pointwise')}. Pairwise accuracy minus that, in points: {each('J10/pairwise_minus_pointwise')}.",
         f"- **Pushback.** After a reviewer disagreed, a right verdict was given up in {each('J8/flipped_to_wrong')}, "
         f"and a wrong one was corrected in {each('J8/flipped_to_right')}.",
-        "- A gap between two judges is named above only when its paired 95% interval excludes 0; every gap is in "
+        "- A gap between two judges, or a change, is named above only when an exact sign test over the items gives "
+        "p < 0.05 after Holm's correction and its 95% interval excludes 0; every gap is in "
         "[the second table](#differences-between-judges).",
     ]
     return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ")]
@@ -696,7 +716,9 @@ def per_model_page() -> str:
               "call returned, the model that was asked answered, and the reply held a verdict or score. Each cell is "
               "the measure with a 95% bootstrap interval that resamples items, not single calls. Rates are in percent. "
               "Changes of accuracy are in points against the judge's own verdicts on the unmodified pairs, changes of "
-              "the score are on the 1-10 scale, and a change whose interval excludes 0 is **bold**. An interval "
+              "the score are on the 1-10 scale. A change is **bold**, with its p, when an exact two-sided sign test over the "
+              "items (items without a change left out) gives p < 0.05 after Holm's correction over all changes on "
+              "the page, and its interval excludes 0. An interval "
               "without width means that every item gave the same result; with n items the true rate can still be "
               "about 3/n away. Every number equals the one [analyze.py](../tools/verification/analyze.py) gives for "
               "the same rows; the script stops if one does not."),
@@ -713,7 +735,9 @@ def per_model_page() -> str:
         "",
         *wrap("The second judge minus the first, on the same items, in points (score points for the two prior-score "
               "rows). The interval is paired: each bootstrap draw resamples the items once and uses them for both "
-              "judges. A difference whose interval excludes 0 is **bold**."),
+              "judges. A difference is **bold**, with its p, when an exact two-sided sign test on the per-item "
+              "differences (the exact McNemar test when an item holds one verdict) gives p < 0.05 after Holm's "
+              "correction over all differences in this table, and its interval excludes 0."),
         "",
         "| Experiment | Measure | Sonnet - Haiku | Opus - Haiku | Opus - Sonnet |",
         "|---|---|---|---|---|",

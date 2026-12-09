@@ -15,13 +15,17 @@ analyze, per judge: (1) the repository's analysis (analyze.py) of the judge's ca
 all three judges answered in full: every prompt of the item came back, from the model that was asked, and could be
 parsed; (3) on those items, each measure with a 95% interval, and the differences between judges with a paired
 interval. Both intervals resample items, never single calls, and use one draw for the three judges. Every measure of
-(3) must equal the number analyze.py gives in (2), or the script stops.
+(3) must equal the number analyze.py gives in (2), or the script stops. (4) An exact two-sided sign test per item for
+each difference between judges, and for each change (points, score) against 0; Holm's correction runs over all
+differences between judges as one family and over all changes as another. A difference is called real only when its
+Holm-adjusted p is below 0.05.
 """
 
 from __future__ import annotations
 
 import collections
 import json
+import math
 import random
 import subprocess
 import sys
@@ -314,10 +318,34 @@ def pooled(v: dict[str, list[float]]) -> float | None:
     return sum(sum(x) for x in v.values()) / n if n else None
 
 
-def compare(per_judge: dict[str, dict[str, list[float]]], reps: int = 2000, seed: int = 7) -> dict:
+def sign_test(d: list[float]) -> dict:
+    """Exact two-sided sign test of per-item numbers against 0; items at 0 are left out. For an item with one 0/1
+    number per judge this is the exact McNemar test."""
+    up, down = sum(1 for x in d if x > 1e-12), sum(1 for x in d if x < -1e-12)
+    n = up + down
+    p = min(1.0, 2 * sum(math.comb(n, k) for k in range(min(up, down) + 1)) / 2 ** n) if n else 1.0
+    return {"up": up, "down": down, "p": p}
+
+
+def holm(tests: list[dict]) -> None:
+    """Holm's step-down adjustment over one family of tests: sets p_holm on each."""
+    order = sorted(range(len(tests)), key=lambda i: tests[i]["p"])
+    run = 0.0
+    for rank, i in enumerate(order):
+        run = max(run, min(1.0, (len(tests) - rank) * tests[i]["p"]))
+        tests[i]["p_holm"] = run
+
+
+def item_means(v: dict[str, list[float]]) -> dict[str, float]:
+    return {i: sum(x) / len(x) for i, x in v.items() if x}
+
+
+def compare(per_judge: dict[str, dict[str, list[float]]], reps: int = 2000, seed: int = 7,
+            change: bool = False) -> dict:
     """One measure for the three judges: value and interval per judge, difference and interval per pair of judges.
     Each draw resamples the items once for all judges and takes each judge's mean over the numbers of the drawn
-    items, so the differences are paired."""
+    items, so the differences are paired. Each difference, and each judge's value when it is a change (change=True),
+    gets an exact sign test over the items."""
     items = sorted(set().union(*(set(v) for v in per_judge.values())))
     total = {m: [(sum(v.get(i, ())), len(v.get(i, ()))) for i in items] for m, v in per_judge.items()}
     rng = random.Random(seed)
@@ -334,13 +362,18 @@ def compare(per_judge: dict[str, dict[str, list[float]]], reps: int = 2000, seed
             if a in got and b in got:
                 draws[f"{b}-{a}"].append(got[b] - got[a])
     exact = {m: pooled(v) for m, v in per_judge.items()}
+    means = {m: item_means(v) for m, v in per_judge.items()}
     out = {"items": len(items), "judges": {}, "differences": {}}
     for m in per_judge:
         out["judges"][m] = {"value": None if exact[m] is None else round(exact[m], 3),
                             "n": sum(n for _, n in total[m]), "ci": interval(draws[m])}
+        if change and exact[m] is not None:
+            out["judges"][m]["test"] = sign_test(list(means[m].values()))
     for a, b in PAIRS:
         if exact.get(a) is not None and exact.get(b) is not None:
-            out["differences"][f"{b}-{a}"] = {"value": round(exact[b] - exact[a], 3), "ci": interval(draws[f"{b}-{a}"])}
+            both = sorted(set(means[a]) & set(means[b]))
+            out["differences"][f"{b}-{a}"] = {"value": round(exact[b] - exact[a], 3), "ci": interval(draws[f"{b}-{a}"]),
+                                              "test": sign_test([means[b][i] - means[a][i] for i in both])}
     return out
 
 
@@ -369,7 +402,9 @@ def analyze() -> dict:
             if (x is None) != (want is None) or (x is not None and abs(x - want) > 0.0005 + 1e-9):
                 raise SystemExit(f"{name}/{m}: {x} here, {want} in analyze.py")
         measures.append({"measure": name, "experiment": name.split("/")[0], "label": label, "unit": unit,
-                         **compare({m: vals[m].get(name, {}) for m in JUDGES})})
+                         **compare({m: vals[m].get(name, {}) for m in JUDGES}, change=unit != "rate")})
+    holm([d["test"] for m in measures for d in m["differences"].values()])
+    holm([j["test"] for m in measures for j in m["judges"].values() if "test" in j])
     return {"judges": list(JUDGES), "calls": calls(rows, new), "same_items": kept, "measures": measures,
             "analysis": all_rows, "analysis_same_items": on_same}
 
