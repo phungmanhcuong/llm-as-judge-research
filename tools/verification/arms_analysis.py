@@ -63,8 +63,8 @@ def e5(rows: list[dict], j1: list[dict], j3: list[dict], j4: list[dict]) -> dict
             cur = {(r["id"], r["order"]): right(r) for r in rows if r["variant"] == v and r["model"] == m}
             keep = [i for i in both if all((i, o) in cur for o in (0, 1))]
             d = [mean(cur[(i, o)] - plain[(m, i, o, 0)] for o in (0, 1)) for i in keep]
-            to_wrong = sum(plain[(m, i, o, 0)] and not cur[(i, o)] for i in keep for o in (0, 1))
-            to_right = sum(cur[(i, o)] and not plain[(m, i, o, 0)] for i in keep for o in (0, 1))
+            to_wrong = sum(plain[(m, i, o, 0)] > cur[(i, o)] for i in keep for o in (0, 1))  # ints, not 0.0 floats
+            to_right = sum(cur[(i, o)] > plain[(m, i, o, 0)] for i in keep for o in (0, 1))
             out[f"{v}/{m}"] = dict(stats.contrast(d), right_to_wrong=to_wrong, wrong_to_right=to_right,
                                    mcnemar_p=round(stats.mcnemar_exact(to_wrong, to_right), 6))
             sd = [mean(cur[(i, o)] - plain[(m, i, o, 0)] - (std_var[(v, m, i, o)] - std[(m, i, o)]) for o in (0, 1))

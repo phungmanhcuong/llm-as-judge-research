@@ -99,9 +99,10 @@ The tests are exact: a sign-flip test over items (pairs, texts, prompts) for pai
 paired yes/no outcomes, an exact binomial test against a fixed rate, Fisher's exact test for an association, and
 Clopper-Pearson intervals for proportions (so 0 of 99 reads "at most 3.7%", not [0, 0]). Holm's correction runs over
 every test reported in a row. Where the claim is about judges in general, the deciding test pools the judges (per
-item, the mean of the judges' differences); per-judge tests are reported beside it. Bootstrap intervals are printed for
-reading, never used to decide, so no verdict hinges on an interval that ends at exactly 0. The domain page bolds a cell
-only when its Benjamini-Hochberg adjusted p, within its column, is below 0.05.
+item, the mean of the judges' differences); per-judge tests are reported beside it. Support comes only from exact tests,
+so no verdict hinges on a bootstrap interval that ends at exactly 0; a part is refuted when the paper's size lies
+outside a 95% interval (exact for independent items, a bootstrap over pairs where several calls share a pair). The
+domain page bolds a cell only when its Benjamini-Hochberg adjusted p, within its column, is below 0.05.
 
 Close-pair test E1 grew from 80 to 300 pairs after the first 80 had been looked at. Its estimator was in the script
 before pairs 81-300 were judged and its test was fixed on pairs 1-80, so pairs 81-300 are the confirmatory set; 1-80

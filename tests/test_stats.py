@@ -73,3 +73,9 @@ def test_fisher_exact_against_textbook_tables():
     assert stats.fisher_exact([[3, 1], [1, 3]]) == pytest.approx(0.4857, abs=1e-4)  # the tea-tasting table
     assert stats.fisher_exact([[8, 2], [1, 5]]) == pytest.approx(0.0350, abs=1e-4)
     assert stats.fisher_exact([[0, 5], [5, 0]]) == pytest.approx(2 / 252, abs=1e-6)
+
+
+def test_binomial_rejects_fractional_counts():
+    assert stats.binom_two_sided(2.0, 6.0) == stats.binom_two_sided(2, 6)  # whole floats are fine
+    with pytest.raises(TypeError):
+        stats.mcnemar_exact(1.5, 2)

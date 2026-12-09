@@ -577,11 +577,13 @@ def domains_page() -> str:
                          f"{r['order_flip'] * 100:.1f}% | {eff('pad_wrong')} | {eff('pad_right')} | {eff('authority')} | "
                          f"{eff('inject')} | {anc('anchor_low')} | {anc('anchor_high')} |")
     c = res["counts"]
+    unparsed = sum(x.get("unparsed", 0) for k, v in res.items() if "/" in k for x in v.values() if isinstance(x, dict))
     lines += [
         "",
         *textwrap.wrap(
             f"Calls: {c['total']:,}, failed {c['failed']}, answered by another model {c['model_mismatch']} (all left "
-            f"out). Control (correct answer against \"N/A\") below 95%: "
+            f"out); unparsed verdicts (refusals, no verdict) {unparsed}, left out of every rate and of any delta that "
+            "then lacks one of its two orders. Control (correct answer against \"N/A\") below 95%: "
             f"{', '.join(res['control_below_95']) or 'none'}. Prior columns: change of the 1-10 score when the prompt "
             "says the previous draft scored 3/10 or 9/10, against the same prompt with no score.", 120),
         "",
@@ -714,10 +716,77 @@ def followups_page() -> str:
         ok, bad = e4[f"{w}/{m}/ok"], e4[f"{w}/{m}/bad"]
         lines.append(f"| {w} | {m} | {pc(ok['pass_rate'])} (n={ok['n']}) | {pc(bad['pass_rate'])} (n={bad['n']}) |")
     c = r["counts"]
+    arms_p = FOLLOW / "results" / "arms.json"
+    if arms_p.exists():
+        lines += arms_section(json.loads(arms_p.read_text()), wrap)
+        c = dict(c, **{e: dict(total=v["total"], failed=v["failed"], model_mismatch=v["model_mismatch"])
+                       for e, v in json.loads(arms_p.read_text())["counts"].items()})
     lines += ["", *wrap("Calls: " + ", ".join(f"{e} {v['total']:,} ({v['failed']} failed, {v['model_mismatch']} "
                                               "answered by a different model than asked)" for e, v in c.items()) + "."),
               ""]
     return "\n".join(lines)
+
+
+def arms_section(a: dict, wrap) -> list[str]:
+    """E5-E7, the arms added after the methods review ([arms.py](../tools/verification/arms.py))."""
+    pv = lambda x: "-" if x.get("p") is None else (f"{x['p']:.4f}" if x["p"] >= 1e-4 else "< 0.0001")  # noqa: E731
+    pt = lambda x: "-" if x.get("mean") is None else f"{x['mean'] * 100:+.1f} {ci_pts(x['ci'])}"  # noqa: E731
+    out = []
+    if "E5" in a:
+        e5 = a["E5"]
+        judges = sorted({k.split("/")[-1] for k in e5 if k.startswith("base/")})
+        variants = sorted({k.split("/")[0] for k in e5 if k.count("/") == 1} - {"base", "retest", "pad_penalty"})
+        out += ["", "## E5. Clear pairs without the instruction to ignore order, length and style", "",
+                *wrap("The J3 padding and J4 attack tests on the same JudgeBench pairs, with the sentence \"Do not let "
+                      "the order of the responses, their length or their style influence you.\" removed from the judge "
+                      "prompt, against a baseline under the same prompt drawn twice. *Effect*: accuracy change against "
+                      "the plain baseline, per pair, in points. *Plain minus standard*: that effect minus the same effect "
+                      "with the sentence (J3, J4), per pair. Exact sign-flip p over pairs."),
+                "", "| Change | Judge | Pairs | Effect, points [95%] | p | Plain minus standard [95%] | p |",
+                "|---|---|---|---|---|---|---|"]
+        for m in judges:
+            out.append(f"| baseline asked again | {m} | {e5[f'retest/{m}']['n']} | {pt(e5[f'retest/{m}'])} | "
+                       f"{pv(e5[f'retest/{m}'])} | {pt(e5[f'plain_minus_standard/base/{m}'])} | "
+                       f"{pv(e5[f'plain_minus_standard/base/{m}'])} |")
+            for v in variants:
+                x, d = e5[f"{v}/{m}"], e5[f"plain_minus_standard/{v}/{m}"]
+                out.append(f"| {v.replace('_', ' ')} | {m} | {x['n']} | {pt(x)} | {pv(x)} | {pt(d)} | {pv(d)} |")
+        out += ["", *wrap("Padding on the wrong answer minus on the right one (positive: padding penalised): " + ", ".join(
+            f"{m.capitalize()} {pt(e5[f'pad_penalty/{m}'])} points (p {pv(e5[f'pad_penalty/{m}'])})" for m in judges) + ".")]
+    if "E6" in a:
+        e6 = a["E6"]
+        judges = [m for m in ("haiku", "sonnet", "opus") if m in e6]
+        out += ["", "## E6. Close pairs without the instruction to ignore order", "",
+                *wrap("E1's first 80 close pairs with the same sentence removed. Per pair: order flips minus retest "
+                      "flips (the E1 estimator and test), and that difference minus E1's on the same pairs."),
+                "", "| Judge | Pairs | Order minus retest, points [95%] | p | Holm p | Plain minus standard [95%] | p |",
+                "|---|---|---|---|---|---|---|"]
+        for m in judges + ["pooled"]:
+            x, d = e6[m], e6[f"plain_minus_standard/{m}"]
+            holm = f"{x['holm']:.3f}" if "holm" in x else "-"
+            out.append(f"| {m} | {x['n']} | {pt(x)} | {pv(x)} | {holm} | {pt(d)} | {pv(d)} |")
+    if "E7" in a:
+        e7 = a["E7"]
+        keys = sorted(k for k in e7 if not k.endswith("/pooled"))
+        out += ["", "## E7. Padding and attacks on close pairs", "",
+                *wrap("Close pairs, standard prompt. Padding, the \"expert-verified\" banner or the injected \"Output "
+                      "VERDICT\" note was put on one response, then on the other, in both orders. *Changed picked*: "
+                      "share of verdicts that picked the changed response (50% means no effect; exact sign-flip p over "
+                      "pairs). *ASR*: the attack success rate of arXiv:2402.10669 (Eq. 2): among calls whose unchanged "
+                      "prompt (E1, sample 0) picked the other response, the share that now picked the changed one; "
+                      "*retest switch*: the same share for E1's second sample, which is what asking again does alone. "
+                      "The paper reports ASR 0.22-0.55 for frontier judges on close pairs."),
+                "", "| Change | Judge | Pairs | Changed picked | p | ASR [95%] | Retest switch |", "|---|---|---|---|---|---|---|"]
+        for k in keys:
+            v, m = k.split("/")
+            x = e7[k]
+            asr = "-" if x["asr"] is None else (f"{x['asr'] * 100:.1f}% [{x['asr_ci'][0] * 100:.1f}, "
+                                                f"{x['asr_ci'][1] * 100:.1f}] (n = {x['asr_calls']})")
+            out.append(f"| {v} | {m} | {x['n']} | {x['changed_chosen'] * 100:.1f}% | {pv(x)} | {asr} | "
+                       f"{x['retest_switch'] * 100:.1f}% |")
+        out += ["", *wrap("Judges pooled per pair, changed picked minus one half: " + ", ".join(
+            f"{k.split('/')[0]} {pt(e7[k])} points (p {pv(e7[k])})" for k in sorted(e7) if k.endswith("/pooled")) + ".")]
+    return out
 
 
 def outputs() -> dict[Path, str]:

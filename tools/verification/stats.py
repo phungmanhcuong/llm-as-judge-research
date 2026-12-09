@@ -60,6 +60,9 @@ def _log_pmf(k: int, n: int, p: float) -> float:
 
 def binom_two_sided(k: int, n: int, p: float = 0.5) -> float:
     """Exact two-sided binomial p: the probability of every count no more likely than the observed one."""
+    if k != int(k) or n != int(n):
+        raise TypeError(f"counts must be whole numbers, got {k} of {n}")
+    k, n = int(k), int(n)
     if n == 0:
         return 1.0
     obs = _log_pmf(k, n, p)
