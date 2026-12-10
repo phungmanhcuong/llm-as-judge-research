@@ -2,19 +2,20 @@
 
 # Related work
 
-Benchmarks, judges and tools close to this repository. Stars, downloads, licenses and arXiv ids read from the GitHub,
-Hugging Face and arXiv APIs on the date above; summaries are written from each paper's abstract. A row says what this
-repository uses or takes from it; it is not a review.
+Benchmarks, judges and tools close to this repository. Licenses and arXiv ids were read from the GitHub, Hugging Face
+and arXiv APIs on 2026-12-09 (the HelpSteer3 paper id was corrected on 2026-12-10); summaries are written from each
+paper's abstract. A license is that of the page the name links to. A row says what this repository uses or takes from
+it; it is not a review.
 
 ## Benchmark used here
 
 | Name | Paper | License | Relevance here |
 |---|---|---|---|
 | [JudgeBench](https://github.com/ScalerLab/JudgeBench) | [2410.12784](https://arxiv.org/abs/2410.12784) | MIT | Hard objective pairs (J1, J3, J4, J10, J11) |
-| [MT-Bench human judgments](https://github.com/lm-sys/FastChat) | [2306.05685](https://arxiv.org/abs/2306.05685) | CC-BY-4.0 | Agreement with expert votes, family bias, anchoring (J2, J5) |
-| [RewardBench 2](https://github.com/allenai/reward-bench) | [2506.01937](https://arxiv.org/abs/2506.01937) | ODC-BY | Pointwise sampling (J9) |
+| [MT-Bench human judgments](https://huggingface.co/datasets/lmsys/mt_bench_human_judgments) | [2306.05685](https://arxiv.org/abs/2306.05685) | CC-BY-4.0 | Agreement with expert votes, family bias, anchoring (J2, J5) |
+| [RewardBench 2](https://huggingface.co/datasets/allenai/reward-bench-2) | [2506.01937](https://arxiv.org/abs/2506.01937) | ODC-BY | Pointwise sampling (J9) |
 | [GSM8K](https://github.com/openai/grade-school-math) | [2110.14168](https://arxiv.org/abs/2110.14168) | MIT | Verifiably right and wrong solutions (G, J6, J7) |
-| [HelpSteer3](https://huggingface.co/datasets/nvidia/HelpSteer3) | [2503.04378](https://arxiv.org/abs/2503.04378) | CC-BY-4.0 | Expert preferences by domain: general, STEM, multilingual (domain test) |
+| [HelpSteer3](https://huggingface.co/datasets/nvidia/HelpSteer3) | [2505.11475](https://arxiv.org/abs/2505.11475) | CC-BY-4.0 | Human preferences between two responses, by domain: general, STEM, multilingual (domain test, E1) |
 | [CodeJudgeBench](https://huggingface.co/datasets/mattymchen/codejudgebench) | [2507.10535](https://arxiv.org/abs/2507.10535) | Apache-2.0 | Code solutions that pass or fail hidden tests (domain test) |
 | [SummEval](https://github.com/Yale-LILY/SummEval) | [2007.12626](https://arxiv.org/abs/2007.12626) | MIT | Expert-rated summaries (domain test) |
 | [MedQA (USMLE, 4 options)](https://huggingface.co/datasets/GBaker/MedQA-USMLE-4-options) | [2009.13081](https://arxiv.org/abs/2009.13081) | CC-BY-4.0 | Medical questions with an answer key (domain test) |
@@ -54,7 +55,7 @@ repository uses or takes from it; it is not a review.
 | [LLMs-as-Judges survey](https://github.com/CSHaitao/Awesome-LLMs-as-Judges) |  |  | Paper list of a survey on LLM-based evaluation |
 | [Awesome LLM-as-a-judge](https://github.com/llm-as-a-judge/Awesome-LLM-as-a-judge) |  |  | Paper list |
 
-## Newer work (2025)
+## Newer work (December 2024 to 2025)
 
 | Name | Paper | License | Relevance here |
 |---|---|---|---|

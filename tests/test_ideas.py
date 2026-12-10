@@ -292,3 +292,23 @@ def test_e1_tests_split_pairs_by_rank_and_correct_across_judges(work):
     assert t["all"]["haiku"]["mean"] == 1.0 and t["all"]["haiku"]["p"] == 0.25  # 3 of 3 up: 2 of 8 sign patterns
     assert t["all"]["haiku"]["holm"] == 0.25 and t["all"]["pooled"]["n"] == 3
     assert t["slot_first_minus_half"]["haiku"]["mean"] == 0.5  # always picked the first-shown response
+
+
+@pytest.mark.parametrize("hash_seed", ["1", "2"])
+def test_e1_tests_do_not_depend_on_the_hash_seed_and_equal_the_committed_summary(hash_seed):
+    """The pairs came out of a set of ids, in an order that changes from run to run, and the bootstrap interval of the
+    order-flip rate resampled by position: the committed interval could not be reproduced. Now the order is sorted."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    folder = root / "reports" / "2026-12-follow-up" / "results"
+    code = ("import json, sys; sys.path.insert(0, sys.argv[1]); import ideas; "
+            "rows = [json.loads(x) for x in open(sys.argv[2])]; "
+            "print(json.dumps(ideas.e1_tests([c for c in rows if ideas.usable(c)])))")
+    run = subprocess.run([sys.executable, "-c", code, str(root / "tools" / "verification"), str(folder / "E1.jsonl")],
+                         capture_output=True, text=True, env=dict(os.environ, PYTHONHASHSEED=hash_seed), cwd=root)
+    assert run.returncode == 0, run.stderr
+    assert json.loads(run.stdout) == json.loads((folder / "ideas.json").read_text())["E1_tests"]

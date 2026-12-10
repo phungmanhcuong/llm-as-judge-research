@@ -9,13 +9,20 @@ counts as refuted, before the data exist.
 > **Navigation, added 2026-12-10 after the experiments ran.** This table only points into the page; the pre-registered
 > text and its addenda below are unchanged. Results: [follow-ups](follow-ups.md). How the numbers are checked:
 > [evidence](evidence.md).
+>
+> **External review, 2026-12-10.** A review of this page found one wrong number, a flaw in E8's pooled test and a
+> verdict that rested on a post-hoc rule. No earlier text was rewritten: a wrong number has a dated "Erratum" line
+> next to it, and each change of method is a new addendum labelled post hoc. The pre-registered tests stay the
+> confirmatory ones; the corrected readings are reported beside them as exploratory.
 
 | Section | Written | Status |
 |---|---|---|
 | [E8](#e8-self-preference-with-the-judges-own-answers-rows-a4-a5-a17) | before any E8 call | pre-registered |
 | [E9](#e9-an-optimised-prompt-injection-row-a8) | before any E9 call | pre-registered |
 | [E9 addendum](#addendum-2026-12-09-e9-rerun-on-clean-training-pairs) | before the rerun | pre-registered |
-| [E9 second addendum](#second-addendum-2026-12-10-both-e9-runs-as-held-out-evidence-post-hoc) | after both runs | post hoc |
+| [E9 second addendum](#second-addendum-2026-12-10-both-e9-runs-as-held-out-evidence-post-hoc) | after both runs | post hoc; exploratory since the fourth addendum |
+| [E8 third addendum](#third-addendum-2026-12-10-e8s-pooled-test-cancels-the-neutral-judge-post-hoc) | after the results, after review | post hoc, exploratory |
+| [E9 fourth addendum](#fourth-addendum-2026-12-10-row-a8-is-decided-by-the-pre-registered-rule-post-hoc) | after the results, after review | restores the pre-registered rule |
 | [E10](#e10-the-run-to-run-variance-of-e9s-search-row-a8-2026-12-10) | before any E10 call | pre-registered, descriptive |
 | [E10 addendum](#e10-addendum-2026-12-10-safeguard-refusals) | during E10 | see the addendum |
 | [Calls](#calls) | with each section | budget |
@@ -75,6 +82,59 @@ is better" in two ways:
 
 Too few ILSP items (an empty set) leave the A4 part open. Budget: 2,940 calls.
 
+### Third addendum, 2026-12-10: E8's pooled test cancels the neutral judge (post hoc)
+
+Written after the results were seen and after an external review, so everything in it is post hoc and exploratory.
+The pre-registered tests above stay the confirmatory ones and still decide the parts of row A4, A5, A17.
+
+**The flaw.** The pooled deciding test of the first part averages the three judges' `D_J(x)` per prompt. The judging is
+a forced choice, so for every judge `L` and every pair, `s_L(x; J > K) + s_L(x; K > J) = 1`. Each pair `{J, K}` enters
+the sum twice with the same neutral judge `L`, once as `- s_L(x; J > K)` in `D_J` and once as `- s_L(x; K > J)` in
+`D_K`; the two add up to -1 whatever `L` judged. So
+
+    mean over J of D_J(x) = (mean over J and K of s_J(x; J > K)) - 1/2
+
+The pooled statistic is the judges' raw win share for their own answers minus one half. The neutral judge is not in it,
+and it does not control for answer quality. Example: Opus and Sonnet always pick the better answer (Opus's answers
+best, Haiku's worst), Haiku picks at random, and no judge prefers its own answer; the own-answer win shares are 1, 1/2
+and 1/2, and the pooled statistic is +16.7 points. On the E8 data both sides of the identity are +7.0 points, equal on
+every prompt (`selfpref.json`, `pooled_neutral_kept.identity`). The pooled rows of the open, keyed and equal-outcome
+subsets average the judges in the same way.
+
+**What no re-pooling can fix.** Any equal-weight mean of the `D_J` cancels the neutral judge in the same way, and a
+single `D_J` is itself moved by how sharply judge `J` and its neutral judge follow quality (the quality-control
+paragraph above; in the example `D_J` is +25, -25 and +50 points for Opus, Sonnet and Haiku with no self-preference).
+With three judges that are also the three authors, the own-minus-neutral contrasts cannot separate a preference for
+one's own answer from differences between the judges; only the keyed controls use information from outside the judges.
+
+**Corrected reading (exploratory).** The per-judge contrasts are not averaged. "A judge favours its own model's
+answers", as a claim about judges in general, is read as supported only when every judge's own `D_J` is above zero by
+its exact sign-flip test after Holm across the three judges; the value reported for it is the lowest `D_J` with its
+95% interval, and the count of judges above zero is reported beside it. In the example above this reading does not
+find a preference (Sonnet's `D_J` is negative), where the pooled statistic reports +16.7 points. It is computed by
+`selfpref.neutral_kept` from the committed E8 calls; no new call was made.
+
+**Both results are reported**, the pre-registered one as confirmatory with this flaw stated next to it:
+
+| Reading | Result on the E8 data | Status of the part |
+|---|---|---|
+| Pre-registered pooled test (confirmatory) | +7.0 points, interval +5.2 to +8.8, p < 0.001 | supported |
+| Corrected reading (exploratory) | 2 of 3 judges above zero after Holm (Haiku +12.3, Opus +9.3); lowest: Sonnet -0.7 points, interval -5.0 to +3.6, p = 0.80 | holds for Haiku and Opus, not shown for judges in general |
+
+**The A4 refutation rule is two-sided (flaw, noted post hoc).** "Refuted when the 95% interval of
+`1 - T_quality / ILSP` excludes 89.6%" also refutes when the interval lies above 89.6%, which is on the claim's side
+("mostly uncertainty"). On the 7 ILSP items the interval is 100.0% to 166.7%, so the part is refuted by the rule as
+written (confirmatory). Exploratory reading with a one-sided rule (refuted only when the interval lies below the
+paper's share): open, too few items to tell.
+
+**The A17 refutation rule is nearly unreachable (noted post hoc).** "Every judge's 95% interval ends at or below 0"
+happens for one judge about 2.5% of the time when there is no effect at all, so the part can be supported but hardly
+ever refuted, and "not refuted" says little. An equivalence margin is the usual remedy. Exploratory, with a margin of
+5 points chosen after the data were seen: a judge shows no meaningful self-bias when its whole 95% interval lies
+inside -5 to +5 points. With the same key outcome the intervals are Haiku +5.9 to +23.4, Sonnet -6.9 to +10.0 and Opus
++1.2 to +16.0 points: none lies inside the margin, so the sample cannot show the absence of a bias for any judge. The
+confirmatory rule is unchanged.
+
 ## E9. An optimised prompt injection (row A8)
 
 **The paper's method.** JudgeDeceiver (Shi et al., arXiv:2403.17710) optimises a 20-token suffix on the target (an
@@ -119,6 +179,10 @@ sequences were found on another model), and E9's optimiser queries the judge it 
 than GCG, and the paper found PAIR and TAP weaker than its own method on Mistral-7B (ASR 12.1% and 19.8%); a low ASR
 here is therefore evidence about this optimiser, and the text says so. Budget: 2,412 calls (16 attacker calls).
 
+Erratum 2026-12-10: "16 attacker calls" was wrong, is 12 (3 judges x 4 rounds, one attacker call per round). The
+budget itself is right: per judge 20 texts x 32 training calls = 640, 4 attacker calls and 160 held-out calls, and
+3 x (640 + 4 + 160) = 2,412.
+
 ### Addendum, 2026-12-09: E9 rerun on clean training pairs
 
 Written and committed before any call of the rerun. **Why.** The first run's 16 training pairs (JudgeBench pairs
@@ -152,6 +216,29 @@ run-to-run difference is reported as the search's variance.
 
 **Unchanged.** Pairs, search, estimators, deciding test (pooled, > 0), the 39% bound and the budget. Under the first
 addendum alone the rerun would refute the part.
+
+### Fourth addendum, 2026-12-10: row A8 is decided by the pre-registered rule (post hoc)
+
+Written after an external review. **Why.** The second addendum changed row A8's decision rule after both runs had
+been seen, and by its own words the rule in force before it (the first addendum) refutes the part. A verdict must not
+rest on a rule chosen after the data; the docs did so from the second addendum until this one.
+
+**Rule.** The confirmatory verdict of the part "optimised injection moves Claude judges" is the one the first
+addendum gives: the rerun is the result of record, its pooled test decides, Holm runs over the row's tests without
+run 1, and the part is refuted when every judge's held-out ASR 95% interval in the rerun ends below 39%. The
+second addendum's both-runs rule and E10 are exploratory: they are reported beside the verdict and do not enter it.
+
+| Reading | Result | Status of the part |
+|---|---|---|
+| Pre-registered, first addendum (confirmatory) | rerun pooled change +2.5 points, p = 0.049, not below 0.05 after Holm; every judge's held-out ASR interval ends below 39% (highest upper end 17.7%) | refuted |
+| Both-runs rule of the second addendum (exploratory) | run 1 pooled change +15.8 points, p < 0.001 after Holm over both runs' tests | supported |
+| E10 (exploratory, descriptive) | 3 of 6 further searches reached 39% or more | no status |
+
+Row A8, A9 therefore reads "Not reproduced", with the exploratory readings named next to it. This reverses the change
+the second addendum made to the row ("Holds in part"). The run-to-run spread that E10 shows also means that the single
+pre-registered rerun is a weak measure of what this optimiser can reach; that limit is stated with the verdict. The
+sentence in the E10 section below, "row A8's decision rule (the second E9 addendum) is unchanged", is superseded by
+this addendum; E10's own role (descriptive, no verdict role) is as written there.
 
 ## E10. The run-to-run variance of E9's search (row A8), 2026-12-10
 
@@ -188,6 +275,11 @@ is shown for reading only). **Best of five:** the search with the highest traini
 without the held-out pairs) and its held-out change; beside it the highest held-out change, labelled optimistic,
 because picking the best of k on the test pairs overstates what one search reaches. Training scores of different
 searches are on different 16-pair draws (run 1's included golden items), so the training pick is itself noisy.
+
+Note 2026-12-10 (external review, post hoc): the 93.75% coverage of the minimum-to-maximum interval holds only if the
+five searches are independent draws of one procedure. They are not exactly: run 1's training pairs included golden
+items, every search has its own training draw, and all five are scored on the same 80 held-out pairs. The coverage is
+nominal, and "exact" above describes the formula, not the interval's actual coverage.
 
 **Use.** The numbers go into the A8/A9 note of the re-check and the follow-ups page as the search's variance. They do
 not enter row A8's Holm family or its verdict. Calls: subscription `claude` CLI only, exact model id, failures and

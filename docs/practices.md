@@ -53,7 +53,7 @@ Rule 12, a simulation that estimates sensitivity and specificity from labelled i
 With 20 items per class the corrected rate was further from the truth than the raw one, and its interval must include
 the error of those estimates:
 
-| Labelled items per class (n) | Root mean square error, corrected rate (score) | Raw rate (score) | Evidence |
+| Labelled items per class (n) | Root mean square error, corrected rate (score) | Root mean square error, raw rate (score) | Evidence |
 |---|---|---|---|
 | 20 | 0.161 | 0.121 | [`math_check.json#B16_estimated_rates.rows.0.{m_per_class,rmse_corrected,rmse_raw}`](../reports/2026-12-verification/results/math_check.json) |
 | 50 | 0.087 | 0.121 | [`math_check.json#B16_estimated_rates.rows.1.{m_per_class,rmse_corrected,rmse_raw}`](../reports/2026-12-verification/results/math_check.json) |

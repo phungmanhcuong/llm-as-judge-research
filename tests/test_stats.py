@@ -29,7 +29,22 @@ def test_signflip_equals_full_enumeration(diffs):
 def test_signflip_edge_cases():
     assert stats.signflip_p([]) == 1.0 and stats.signflip_p([0, 0, 0]) == 1.0
     assert stats.signflip_p([1] * 6) == pytest.approx(2 / 64)  # all six moved the same way: 2 of 64 sign patterns
-    assert stats.signflip_p([0.5] * 300 + [-0.5] * 260) < 0.2  # large samples stay exact and fast
+    # a large sample stays exact: with equal steps the test is the exact binomial test of 300 of 560
+    assert stats.signflip_p([0.5] * 300 + [-0.5] * 260) == pytest.approx(stats.binom_two_sided(300, 560), abs=1e-12)
+    tails = sum(math.comb(560, i) for i in range(561) if i <= 260 or i >= 300)  # by hand: both tails, whole numbers
+    assert stats.binom_two_sided(300, 560) == tails / 2 ** 560
+
+
+def test_exact_tests_are_exact_fractions_the_same_on_every_python():
+    """The p of 2 against 6 discordant pairs is 37/128 = 0.2890625 exactly. A sum of floating-point terms gave
+    0.2890624999999995 on Python 3.9 and 0.2890625000000002 on 3.12, so its 6-decimal rounding differed."""
+    assert stats.binom_two_sided(2, 8) == 37 / 128 and stats.mcnemar_exact(2, 6) == 37 / 128
+    assert stats.binom_two_sided(3, 10) == 0.34375 and stats.binom_two_sided(3, 9) == 0.5078125
+    assert round(stats.mcnemar_exact(2, 6), 6) == 0.289062 and round(stats.binom_two_sided(3, 11), 6) == 0.226562
+    assert stats.binom_two_sided(1, 4, 0.25) == 1.0 and stats.binom_two_sided(4, 4, 0.25) == 1 / 256
+    assert stats.binom_two_sided(0, 3, 0.0) == 1.0 and stats.binom_two_sided(1, 3, 0.0) == 0.0
+    assert stats.fisher_exact([[3, 0], [0, 3]]) == 0.1 and stats.fisher_exact([[2, 2], [2, 2]]) == 1.0
+    assert stats.fisher_exact([[8, 2], [1, 5]]) == pytest.approx(0.03497, abs=5e-6)  # 280 of 8008 tables
 
 
 def test_binomial_and_mcnemar():

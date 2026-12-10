@@ -21,19 +21,22 @@ def write(folder: Path, name: str, rows: list[dict]) -> None:
     (folder / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
-def summary(tmp_path: Path, files: dict[str, list[dict]], human: list[dict] | None = None) -> dict:
-    """Run analyze.py on the given result files (and MT-Bench human votes) and return summary.json."""
+def summary(tmp_path: Path, files: dict[str, list[dict]], human: list[dict] | None = None, gpt4: list[dict] | None = None,
+            skip: bool = True) -> dict:
+    """Run analyze.py on the given result files (and MT-Bench votes) and return summary.json. skip: leave out the
+    sections whose votes file is not given instead of stopping."""
     res = tmp_path / "results"
-    res.mkdir()
+    res.mkdir(parents=True)
     for name, rows in files.items():
         write(res, name, rows)
-    if human is not None:
-        (tmp_path / "data").mkdir()
-        write(tmp_path / "data", "mtbench_human", human)
+    for name, votes in (("mtbench_human", human), ("mtbench_gpt4", gpt4)):
+        if votes is not None:
+            (tmp_path / "data").mkdir(exist_ok=True)
+            write(tmp_path / "data", name, votes)
     cwd = os.getcwd()
     os.chdir(tmp_path)  # analyze.py reads data/ from the working folder
     try:
-        got = analyze.main(res)  # in-process, so coverage records analyze.py
+        got = analyze.main(res, skip_missing_data=skip)  # in-process, so coverage records analyze.py
     finally:
         os.chdir(cwd)
     assert json.loads((res / "summary.json").read_text()) == json.loads(json.dumps(got))

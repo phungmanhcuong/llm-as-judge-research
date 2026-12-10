@@ -38,7 +38,10 @@ python3 ../../tools/verification/analyze.py /tmp/results-copy
 diff <(python3 -m json.tool results/summary.json) <(python3 -m json.tool /tmp/results-copy/summary.json)
 ```
 
-Without `data/`, the rows built from human labels (J2, A1, A5, J5, J9, B15) cannot be recomputed and differ.
+Without `data/` the script stops and names the missing file. With `--skip-missing-data` it leaves out the sections
+built from the MT-Bench votes (J2, A1, A5, B15) and lists them in `summary.json`; the bootstrap intervals of J5 and J9
+then differ from the committed ones, so only a run with the data reproduces the file. `--data DIR` reads the votes
+from another folder.
 
 ## Check the citations again
 

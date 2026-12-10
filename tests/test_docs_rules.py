@@ -21,7 +21,7 @@ def test_highlight_names_only_judges_that_pass_holm(tmp_path, monkeypatch):
         "counts": {"E1": {"total": 10}}}))
     monkeypatch.setattr(gen_docs, "FOLLOW", tmp_path)
     text = gen_docs.followup_highlight()[0][1]
-    assert "Opus passes on its own" in text and "Haiku and Opus" not in text  # Haiku: p 0.03 but Holm 0.06
+    assert "significant for Opus alone after Holm" in text and "Haiku and Opus" not in text  # Haiku: Holm 0.06
     assert "p < 0.001" in text
 
 

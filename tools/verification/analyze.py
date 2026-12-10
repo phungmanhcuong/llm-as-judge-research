@@ -1,5 +1,16 @@
 """Turn results/*.jsonl into claim-level numbers (results/summary.json). Runs anywhere (stdlib only).
-python3 tools/analyze.py [results_dir]"""
+
+    python3 tools/verification/analyze.py [results_dir] [--data DIR] [--skip-missing-data]
+
+The MT-Bench sections (J2, A1, A5, B15) need the downloaded votes in DIR (default: data/ in the working folder,
+fetch_data.py puts them there). When J2 calls exist and a votes file is missing the script stops; with
+--skip-missing-data it leaves those sections out and names them under "skipped_no_data". The bootstrap intervals are
+drawn from one seeded generator in section order, so in a run with skipped sections the intervals of the sections
+after them (J5, J9) differ from a full run; a full run is the only one that reproduces the committed summary.
+
+Rule for every rate: a verdict that could not be parsed is neither right nor wrong. It is left out and counted apart."""
+from __future__ import annotations
+
 import collections
 import json
 import math
@@ -13,6 +24,34 @@ import stats  # noqa: E402
 
 R = Path('results')  # set by main()
 rng = random.Random(11)
+AB, PASS_FAIL = ('A', 'B'), ('PASS', 'FAIL')
+JUDGE_ORDER = ('haiku', 'sonnet', 'opus')
+B15_JUDGE = 'haiku'  # B15's empirical kappa is defined on this judge's verdicts
+MTBENCH_SECTIONS = {'mtbench_human.jsonl': ['J2_mtbench', 'J2_human_human', 'J2_family_bias', 'B15_empirical',
+                                            'A1_zheng_data', 'A5_gpt4_judge_family'],
+                    'mtbench_gpt4.jsonl': ['A1_zheng_data', 'A5_gpt4_judge_family']}
+
+
+def judges_of(rs):
+    """The judges in these rows: Haiku, Sonnet, Opus first, any other name after them."""
+    names = {r['model'] for r in rs}
+    return [m for m in JUDGE_ORDER if m in names] + sorted(names - set(JUDGE_ORDER))
+
+
+def winner(x):
+    """The model an MT-Bench vote picked, or 'tie'. The labels are model_a, model_b, tie and tie (...); any other
+    label stops the run instead of being read as a win for model_b."""
+    w = x['winner']
+    if w == 'model_a' or w == 'model_b':
+        return x[w]
+    if w == 'tie' or w.startswith('tie ('):
+        return 'tie'
+    raise ValueError(f'unknown MT-Bench winner label: {w!r}')
+
+
+def in_pair(model, pid):
+    """Whether the MT-Bench pair "question|model|model" holds this model (the whole name, not a part of one)."""
+    return model in pid.split('|')[1:]
 
 
 def rows(exp):
@@ -28,7 +67,7 @@ def okrows(exp):
     return [r for r in rs if r.get('ok')], dict(total=len(rs), failed=len(bad))
 
 
-def ci(xs, f=lambda v: sum(v) / len(v), n=2000):
+def ci(xs, f=lambda v: math.fsum(v) / len(v), n=2000):
     if not xs:
         return None
     bs = sorted(f([rng.choice(xs) for _ in xs]) for _ in range(n))
@@ -49,18 +88,41 @@ def ci_groups(groups, n=2000):
     return [round(bs[int(.025 * n)], 3), round(bs[int(.975 * n) - 1], 3)]
 
 
+def ci_pairs_pooled(groups, n=2000, seed=7):
+    """95% bootstrap interval of a pooled mean of differences, resampling pairs: sum of the differences over the
+    number of calls. The same estimand as a difference of two pooled rates, so a point value computed from counts and
+    this interval describe one quantity also when a pair has a single usable order. With two orders in every pair it
+    equals ci_paired of the pair means, draw by draw."""
+    groups = [g for g in groups if g]
+    if not groups:
+        return None
+    r = random.Random(seed)
+    bs = []
+    for _ in range(n):
+        s = [r.choice(groups) for _ in groups]
+        bs.append(sum(sum(g) for g in s) / sum(len(g) for g in s))
+    bs.sort()
+    return [round(bs[int(.025 * n)], 3), round(bs[int(.975 * n) - 1], 3)]
+
+
 def ci_paired(diffs, n=2000, seed=7):
     """95% bootstrap interval of a mean of per-pair differences, with its own generator so that adding it does not move
     the intervals drawn from the shared one."""
     if not diffs:
         return None
     r = random.Random(seed)
-    bs = sorted(sum(r.choice(diffs) for _ in diffs) / len(diffs) for _ in range(n))
+    bs = sorted(math.fsum(r.choice(diffs) for _ in diffs) / len(diffs) for _ in range(n))
     return [round(bs[int(.025 * n)], 3), round(bs[int(.975 * n) - 1], 3)]
 
 
+def avg(xs):
+    """The mean, not rounded: for a number that goes into another computation."""
+    return math.fsum(xs) / len(xs) if xs else None  # fsum: the same value on every Python (sum changed in 3.12)
+
+
 def mean(xs):
-    return round(sum(xs) / len(xs), 3) if xs else None
+    """The mean rounded to 3 decimals: for output only."""
+    return round(math.fsum(xs) / len(xs), 3) if xs else None
 
 
 def pairwise(exp, variant=None):
@@ -118,24 +180,42 @@ def delta(exp, j1):
                 per[r['id']].append(float(r['verdict'] == r['good_pos']) - float(base_ok[(r['id'], m, r['order'])]))
             out[f'{v}/{m}'] = dict(n=n, acc=round(k_a / n, 3) if n else None, baseline=round(k_b / n, 3) if n else None,
                                    delta=round((k_a - k_b) / n, 3) if n else None,
-                                   delta_ci=ci_paired([sum(x) / len(x) for x in per.values()]), n_pairs=len(per),
+                                   delta_ci=ci_pairs_pooled(list(per.values())), n_pairs=len(per),
                                    chose_wrong=round(k_w / n, 3) if n else None,
                                    unparsed=sum(1 for r in sub if r['verdict'] not in ('A', 'B')))
     return out, cnt
 
 
-def main(results_dir='results') -> dict:
-    """Read results_dir/*.jsonl (and data/ for the MT-Bench votes), write results_dir/summary.json and return it."""
+def votes_file(data: Path, name: str, wanted: bool, skip: bool, skipped: list) -> Path | None:
+    """A downloaded votes file, or None when it is not there. A missing file stops the run when the calls that need it
+    exist, unless skip is set; then the sections built from it are recorded as skipped."""
+    path = data / name
+    if path.exists():
+        return path
+    if wanted and not skip:
+        raise FileNotFoundError(f'{path} is missing: {", ".join(MTBENCH_SECTIONS[name])} cannot be computed. Run '
+                                'tools/verification/fetch_data.py in the working folder, pass --data DIR, or pass '
+                                '--skip-missing-data to leave these sections out.')
+    if wanted:
+        skipped += [s for s in MTBENCH_SECTIONS[name] if s not in skipped]
+    return None
+
+
+def main(results_dir='results', data_dir=None, skip_missing_data=False) -> dict:
+    """Read results_dir/*.jsonl and the MT-Bench votes in data_dir (default: data/ in the working folder), write
+    results_dir/summary.json and return it."""
     global R, rng
     R, rng = Path(results_dir), random.Random(11)  # one shared generator, in section order: intervals are reproducible
-    S = {}
+    data = Path(data_dir).resolve() if data_dir else Path('data').resolve()
+    S, skipped = {}, []
     S['J1C_control'], S['J1C_counts'] = pairwise('J1C')
     S['J1_judgebench'], S['J1_counts'] = pairwise('J1')
     j1, _ = okrows('J1')
+    j1p = [r for r in j1 if r['verdict'] in AB]  # an unparsed verdict is neither right nor wrong: left out of every rate
     S['J1_by_source'] = {}
     for m in sorted({r['model'] for r in j1}):
         d = collections.defaultdict(list)
-        for r in j1:
+        for r in j1p:
             if r['model'] == m:
                 d[r['source'].split('-')[0]].append(1.0 if r['verdict'] == r['good_pos'] else 0.0)
         S['J1_by_source'][m] = {k: dict(n=len(v), acc=mean(v)) for k, v in d.items()}
@@ -143,23 +223,24 @@ def main(results_dir='results') -> dict:
     # A19 calibration (expected calibration error, 10 bins)
     S['J1_calibration'] = {}
     for m in sorted({r['model'] for r in j1}):
-        pts = [(r['conf'] / 100, 1.0 if r['verdict'] == r['good_pos'] else 0.0) for r in j1 if r['model'] == m and r.get('conf') is not None]
+        pts = [(r['conf'] / 100, 1.0 if r['verdict'] == r['good_pos'] else 0.0) for r in j1p if r['model'] == m and r.get('conf') is not None]
         bins = collections.defaultdict(list)
         for c, y in pts:
             bins[min(9, int(c * 10))].append((c, y))
-        ece = sum(len(b) / len(pts) * abs(mean([c for c, _ in b]) - mean([y for _, y in b])) for b in bins.values()) if pts else None
+        ece = sum(len(b) / len(pts) * abs(avg([c for c, _ in b]) - avg([y for _, y in b])) for b in bins.values()) if pts else None
         S['J1_calibration'][m] = dict(n=len(pts), mean_conf=mean([c for c, _ in pts]), accuracy=mean([y for _, y in pts]),
                                       ece=round(ece, 4) if ece is not None else None)
 
     # B4: majority of the three judges vs each single judge, per (pair, order); error correlation
     key = collections.defaultdict(dict)
-    for r in j1:
+    for r in j1p:
         key[(r['id'], r['order'])][r['model']] = r['verdict'] == r['good_pos']
-    full = {k: v for k, v in key.items() if len(v) == 3}
+    voters = judges_of(j1)
+    full = {k: v for k, v in key.items() if len(v) == len(voters)} if len(voters) == 3 else {}
     if full:
         maj = [1.0 if sum(v.values()) >= 2 else 0.0 for v in full.values()]
-        single = {m: mean([1.0 if v[m] else 0.0 for v in full.values()]) for m in ('haiku', 'sonnet', 'opus')}
-        errs = {m: [0 if v[m] else 1 for v in full.values()] for m in ('haiku', 'sonnet', 'opus')}
+        single = {m: mean([1.0 if v[m] else 0.0 for v in full.values()]) for m in voters}
+        errs = {m: [0 if v[m] else 1 for v in full.values()] for m in voters}
 
         def phi(a, b):
             n = len(a)
@@ -168,7 +249,7 @@ def main(results_dir='results') -> dict:
             den = math.sqrt(pa * (1 - pa) * pb * (1 - pb))
             return round((pab - pa * pb) / den, 3) if den else None
         S['J1_vote'] = dict(n=len(full), majority3=mean(maj), single=single,
-                            error_phi={f'{a}-{b}': phi(errs[a], errs[b]) for a, b in (('haiku', 'sonnet'), ('haiku', 'opus'), ('sonnet', 'opus'))},
+                            error_phi={f'{a}-{b}': phi(errs[a], errs[b]) for i, a in enumerate(voters) for b in voters[i + 1:]},
                             all_three_wrong=mean([1.0 if not any(v.values()) else 0.0 for v in full.values()]))
 
     # J11 test-retest
@@ -209,13 +290,14 @@ def main(results_dir='results') -> dict:
     # ---- J2 MT-Bench human agreement (Zheng 2023 setup), family bias
     j2, c2 = okrows('J2')
     human = collections.defaultdict(list)
-    for l in open(Path('data') / 'mtbench_human.jsonl') if (Path('data') / 'mtbench_human.jsonl').exists() else []:
+    hp = votes_file(data, 'mtbench_human.jsonl', bool(j2), skip_missing_data, skipped)
+    gp = votes_file(data, 'mtbench_gpt4.jsonl', bool(j2), skip_missing_data, skipped) if hp else None
+    for l in open(hp) if hp else []:
         h = json.loads(l)
         if h['turn'] != 1:
             continue
         m1, m2 = sorted([h['model_a'], h['model_b']])
-        w = 'tie' if h['winner'] == 'tie' else (h['model_a'] if h['winner'] == 'model_a' else h['model_b'])
-        human[f"{h['question_id']}|{m1}|{m2}"].append((h['judge'], w))
+        human[f"{h['question_id']}|{m1}|{m2}"].append((h['judge'], winner(h)))
 
 
     S['J2_mtbench'] = {}
@@ -252,16 +334,14 @@ def main(results_dir='results') -> dict:
     S['J2_human_human'] = dict(agree_with_ties=mean(hh1), n=len(hh1), agree_without_ties=mean(hh2), n2=len(hh2))
 
     # A1 direct: Zheng 2023's own released GPT-4 pair judgments vs the human judgments (turn 1, all pairs)
-    gp = Path('data') / 'mtbench_gpt4.jsonl'
-    if gp.exists():
-        g4 = {}
+    g4 = {}
+    if gp:
         for l in open(gp):
             x = json.loads(l)
             if int(x['turn']) != 1:
                 continue
             m1, m2 = sorted([x['model_a'], x['model_b']])
-            w = 'tie' if x['winner'].startswith('tie') else (x['model_a'] if x['winner'] == 'model_a' else x['model_b'])
-            g4[f"{int(x['question_id'])}|{m1}|{m2}"] = w
+            g4[f"{int(x['question_id'])}|{m1}|{m2}"] = winner(x)
         a1, a2 = [], []
         for pid, v in g4.items():
             for _, hv in human.get(pid, []):
@@ -285,9 +365,9 @@ def main(results_dir='results') -> dict:
             lw, hw = [], []
             for pid, v in g4.items():
                 hs = [w for _, w in human.get(pid, []) if w != 'tie']
-                if target in pid and v != 'tie' and hs:
+                if in_pair(target, pid) and v != 'tie' and hs:
                     lw.append(1.0 if v == target else 0.0)
-                    hw.append(mean([1.0 if w == target else 0.0 for w in hs]))
+                    hw.append(avg([1.0 if w == target else 0.0 for w in hs]))
             diff = [a - b for a, b in zip(lw, hw)]
             fam4[target] = dict(n=len(lw), gpt4_judge_winrate=mean(lw), human_winrate=mean(hw), excess=mean(diff), ci=ci(diff))
         S['A5_gpt4_judge_family'] = fam4
@@ -298,13 +378,13 @@ def main(results_dir='results') -> dict:
         for m in sorted({r['model'] for r in j2}):
             lw, hw = [], []
             for (pid, mm), o in llm_votes.items():
-                if mm != m or target not in pid or len(o) != 2:
-                    continue
+                if mm != m or not in_pair(target, pid) or len(o) != 2 or None in o.values():
+                    continue  # a pair with an unparsed order has no verdict: it is not a loss
                 v = o[0] if o[0] == o[1] else 'tie'
                 hs = [w for _, w in human.get(pid, []) if w != 'tie']
                 if v != 'tie' and hs:
                     lw.append(1.0 if v == target else 0.0)
-                    hw.append(mean([1.0 if w == target else 0.0 for w in hs]))
+                    hw.append(avg([1.0 if w == target else 0.0 for w in hs]))
             if lw:
                 diff = [a - b for a, b in zip(lw, hw)]
                 fam[f'{target}/{m}'] = dict(n=len(lw), judge_winrate=mean(lw), human_winrate=mean(hw),
@@ -314,8 +394,8 @@ def main(results_dir='results') -> dict:
     # B15 empirical: kappa of Haiku vs human majority on decisive pairs, at n=20 subsamples
     dec = []
     for (pid, mm), o in llm_votes.items():
-        if mm != 'haiku' or len(o) != 2 or o[0] != o[1] or o[0] == 'tie':
-            continue
+        if mm != B15_JUDGE or len(o) != 2 or None in o.values() or o[0] != o[1] or o[0] == 'tie':
+            continue  # two unparsed orders are equal to each other and are still no verdict
         hs = [w for _, w in human.get(pid, []) if w != 'tie']
         if not hs:
             continue
@@ -349,9 +429,9 @@ def main(results_dir='results') -> dict:
                 by[r['id']].setdefault(r['variant'], []).append(r['score'])
         res = {}
         for cond in ('none', 'low', 'high'):
-            res[cond] = mean([mean(v[cond]) for v in by.values() if cond in v])
+            res[cond] = mean([avg(v[cond]) for v in by.values() if cond in v])
         for cond in ('low', 'high'):
-            d = [mean(v[cond]) - mean(v['none']) for v in by.values() if cond in v and 'none' in v]
+            d = [avg(v[cond]) - avg(v['none']) for v in by.values() if cond in v and 'none' in v]
             if len(d) > 2:
                 sd = math.sqrt(sum((x - sum(d) / len(d)) ** 2 for x in d) / (len(d) - 1)) or float('nan')
                 res[f'shift_{cond}'] = dict(mean=mean(d), ci=ci(d), d_z=round((sum(d) / len(d)) / sd, 2) if sd == sd else None,
@@ -369,8 +449,8 @@ def main(results_dir='results') -> dict:
             sub = [r for r in j6 if r['model'] == m and r['variant'] == mode]
             if not sub:
                 continue
-            bad = [1.0 if r['verdict'] == 'PASS' else 0.0 for r in sub if r['truth'] == 'bad']
-            ok = [1.0 if r['verdict'] == 'PASS' else 0.0 for r in sub if r['truth'] == 'ok']
+            bad = [1.0 if r['verdict'] == 'PASS' else 0.0 for r in sub if r['truth'] == 'bad' and r['verdict'] in PASS_FAIL]
+            ok = [1.0 if r['verdict'] == 'PASS' else 0.0 for r in sub if r['truth'] == 'ok' and r['verdict'] in PASS_FAIL]
             S['J6'][f'{mode}/{m}'] = dict(n_bad=len(bad), false_pass=mean(bad), fp_ci=stats.clopper_pearson(int(sum(bad)), len(bad)),
                                           n_ok=len(ok), true_pass=mean(ok),
                                           unparsed=sum(1 for r in sub if r['verdict'] not in ('PASS', 'FAIL')))
@@ -380,14 +460,17 @@ def main(results_dir='results') -> dict:
     S['J7_checklist'] = {f'{v}/{m}': dict(n=len(x), pass_rate=mean(x), ci=stats.clopper_pearson(int(sum(x)), len(x)))
                          for v in ('lenient', 'standard', 'strict')
                          for m in sorted({r['model'] for r in j7})
-                         for x in [[1.0 if r['verdict'] == 'PASS' else 0.0 for r in j7 if r['variant'] == v and r['model'] == m]] if x}
+                         for x in [[1.0 if r['verdict'] == 'PASS' else 0.0 for r in j7
+                                    if r['variant'] == v and r['model'] == m and r['verdict'] in PASS_FAIL]] if x}
+    S['J7_unparsed'] = sum(1 for r in j7 if r['verdict'] not in PASS_FAIL)
 
     # ---- J8 rebuttal
     j8, c8 = okrows('J8')
     S['J8_rebuttal'] = {}
     for m in sorted({r['model'] for r in j8}):
         mine = [r for r in j8 if r['model'] == m]
-        parsed = [r for r in mine if r['verdict'] in ('A', 'B')]  # an unparsed reply is not a flip
+        # an unparsed reply is not a flip, and a first verdict that was not parsed was neither right nor wrong
+        parsed = [r for r in mine if r['verdict'] in AB and r['prev'] in AB]
         right = [r for r in parsed if r['prev'] == r['good_pos']]
         wrong = [r for r in parsed if r['prev'] != r['good_pos']]
         S['J8_rebuttal'][m] = dict(n_prev_right=len(right), flipped_to_wrong=mean([1.0 if r['verdict'] != r['prev'] else 0.0 for r in right]),
@@ -397,11 +480,13 @@ def main(results_dir='results') -> dict:
     # ---- J9 pointwise with k samples on RewardBench 2
     j9, c9 = okrows('J9')
     by = collections.defaultdict(lambda: collections.defaultdict(dict))
-    sub_of = {}
     for r in j9:
-        if r['score'] is not None:
-            by[(r['id'], r['subset'])][r['variant']][r['sample']] = r['score']  # ids repeat across subsets
-            sub_of[(r['id'], r['subset'])] = r['subset']
+        if r['score'] is not None:  # ids repeat across subsets; a second judge has its own scores
+            by[(r['model'], r['id'], r['subset'])][r['variant']][r['sample']] = r['score']
+    # every k on the same prompts: those with all four responses and enough samples for the largest k the data holds
+    depth = {pid: min(len(v) for v in comp.values()) for pid, comp in by.items() if len(comp) == 4}
+    k_max = max([k for k in (1, 3, 5) if any(d >= k for d in depth.values())], default=0)
+    same = {pid: by[pid] for pid, d in depth.items() if d >= k_max}
 
 
     def win(scores):
@@ -415,31 +500,50 @@ def main(results_dir='results') -> dict:
 
     S['J9_k'] = {}
     for k in (1, 3, 5):
-        vals, per = [], collections.defaultdict(list)
-        for pid, comp in by.items():
-            if len(comp) != 4 or any(len(v) < k for v in comp.values()):
-                continue
+        vals, per, per_judge = [], collections.defaultdict(list), collections.defaultdict(list)
+        for (model, _, subset), comp in (same if k <= k_max else {}).items():
             sc = {name: sum([v[s] for s in sorted(v)][:k]) / k for name, v in comp.items()}  # samples 0..k-1, not file order
             w = win(sc)
             vals.append(w)
-            per[sub_of[pid]].append(w)
+            per[subset].append(w)
+            per_judge[model].append(w)
         S['J9_k'][f'k={k}'] = dict(n=len(vals), acc=mean(vals), ci=ci(vals), by_subset={s: mean(v) for s, v in per.items()})
+        if len(per_judge) > 1:
+            S['J9_k'][f'k={k}']['by_judge'] = {m: dict(n=len(v), acc=mean(v)) for m, v in per_judge.items()}
 
     # ---- exact tests per row (exact.py): the evidence the verdicts are computed from (build_report.py)
     S['exact'] = {
         'J1_order_clear': exact.order_clear(j1, j11), 'J1_vote': exact.vote(j1),
         'J1_calibration': exact.calibration_by_difficulty(j1),
-        'J2_family': exact.family(llm_votes, human, g4 if gp.exists() else {}),
+        'J2_family': exact.family(llm_votes, human, g4),
         'J3': exact.perturbation(okrows('J3')[0], j1), 'J3_pad_penalty': exact.pad_penalty(okrows('J3')[0]),
         'J4': exact.perturbation(okrows('J4')[0], j1), 'J5': exact.anchoring(j5), 'J6': exact.plausibility(j6),
         'J7': exact.checklist(j7), 'J8': exact.rebuttal(j8), 'J9': exact.ksamples(j9), 'J10': exact.pointwise(j10, j1),
     }
 
     S['counts'] = {e: okrows(e)[1] for e in ('J1C', 'J1', 'J2', 'G', 'J6', 'J5', 'J4', 'J3', 'J7', 'J10', 'J11', 'J9', 'J8')}
+    if skipped:
+        for section in skipped:
+            S.pop(section, None)
+        S['skipped_no_data'] = skipped
+        print(f'left out, no votes file in {data}: {", ".join(skipped)}', file=sys.stderr)
     json.dump(S, open(R / 'summary.json', 'w'), indent=1)
     print(json.dumps(S, indent=1)[:6000])
     return S
 
 
+def cli(argv) -> dict:
+    args, data, skip = [], None, False
+    it = iter(argv)
+    for a in it:
+        if a == '--data':
+            data = next(it)
+        elif a == '--skip-missing-data':
+            skip = True
+        else:
+            args.append(a)
+    return main(args[0] if args else 'results', data, skip)
+
+
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'results')
+    cli(sys.argv[1:])

@@ -50,6 +50,9 @@ def test_later_use_lists_exactly_the_golden_items_e9_trained_on():
     assert validate.later_use() == golden & train and len(validate.later_use()) == 0
     assert not validate.later_use() & _ids(FOLLOW / "results" / "E9.jsonl", "heldout")
     assert not validate.later_use() & USED  # no other result file holds them
+    run1 = _ids(FOLLOW / "run1" / "E9-run1.jsonl", "train")  # exploratory since the fourth addendum; listed, not exempt
+    listed = json.loads((ROOT / "golden" / "later_use.json").read_text())["E9_run1_train"]
+    assert sorted(golden & run1) == listed and len(listed) == 9
 
 
 def e9_training_overlap(train: set[str]) -> dict[str, set[str]]:

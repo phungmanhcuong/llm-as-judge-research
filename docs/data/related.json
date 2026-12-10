@@ -1,6 +1,6 @@
 {
  "fetched": "2026-12-09",
- "note": "Stars, downloads, licenses and arXiv ids read from the GitHub, Hugging Face and arXiv APIs on the date above; summaries are written from each paper's abstract.",
+ "note": "Licenses and arXiv ids were read from the GitHub, Hugging Face and arXiv APIs on 2026-12-09 (the HelpSteer3 paper id was corrected on 2026-12-10); summaries are written from each paper's abstract. A license is that of the page the name links to.",
  "entries": [
   {
    "kind": "Benchmark used here",
@@ -15,7 +15,7 @@
   {
    "kind": "Benchmark used here",
    "name": "MT-Bench human judgments",
-   "url": "https://github.com/lm-sys/FastChat",
+   "url": "https://huggingface.co/datasets/lmsys/mt_bench_human_judgments",
    "hf": "lmsys/mt_bench_human_judgments",
    "arxiv": "2306.05685",
    "license": "CC-BY-4.0",
@@ -25,7 +25,7 @@
   {
    "kind": "Benchmark used here",
    "name": "RewardBench 2",
-   "url": "https://github.com/allenai/reward-bench",
+   "url": "https://huggingface.co/datasets/allenai/reward-bench-2",
    "hf": "allenai/reward-bench-2",
    "arxiv": "2506.01937",
    "license": "ODC-BY",
@@ -47,10 +47,10 @@
    "name": "HelpSteer3",
    "url": "https://huggingface.co/datasets/nvidia/HelpSteer3",
    "hf": "nvidia/HelpSteer3",
-   "arxiv": "2503.04378",
+   "arxiv": "2505.11475",
    "license": "CC-BY-4.0",
-   "use": "Expert preferences by domain: general, STEM, multilingual (domain test)",
-   "title": "HelpSteer3: Human-Annotated Feedback and Edit Data to Empower Inference-Time Scaling in Open-Ended General-Domain Tasks"
+   "use": "Human preferences between two responses, by domain: general, STEM, multilingual (domain test, E1)",
+   "title": "HelpSteer3-Preference: Open Human-Annotated Preference Data across Diverse Tasks and Languages"
   },
   {
    "kind": "Benchmark used here",
@@ -199,7 +199,7 @@
    "use": "Paper list"
   },
   {
-   "kind": "Newer work (2025)",
+   "kind": "Newer work (December 2024 to 2025)",
    "name": "HealthBench",
    "url": "https://arxiv.org/abs/2505.08775",
    "arxiv": "2505.08775",
@@ -207,7 +207,7 @@
    "use": "Physician-written, conversation-specific rubric criteria (48,562) graded by a model judge; a large-scale test of rubric judging in medicine"
   },
   {
-   "kind": "Newer work (2025)",
+   "kind": "Newer work (December 2024 to 2025)",
    "name": "PaperBench",
    "url": "https://arxiv.org/abs/2504.01848",
    "arxiv": "2504.01848",
@@ -215,7 +215,7 @@
    "use": "Author-co-developed hierarchical rubrics graded by an LLM judge, with a separate benchmark that checks the judge"
   },
   {
-   "kind": "Newer work (2025)",
+   "kind": "Newer work (December 2024 to 2025)",
    "name": "ProcessBench",
    "url": "https://arxiv.org/abs/2412.06559",
    "arxiv": "2412.06559",
@@ -223,7 +223,7 @@
    "use": "Finding the first wrong step in competition math: process reward models against prompted critic models"
   },
   {
-   "kind": "Newer work (2025)",
+   "kind": "Newer work (December 2024 to 2025)",
    "name": "RM-R1",
    "url": "https://arxiv.org/abs/2505.02387",
    "arxiv": "2505.02387",
@@ -231,7 +231,7 @@
    "use": "Reward models that write their own rubric or solution before judging (chain-of-rubrics)"
   },
   {
-   "kind": "Newer work (2025)",
+   "kind": "Newer work (December 2024 to 2025)",
    "name": "JudgeLRM",
    "url": "https://arxiv.org/abs/2504.00050",
    "arxiv": "2504.00050",
@@ -239,7 +239,7 @@
    "use": "Judges trained with reinforcement learning to reason; SFT gains shrink as tasks need more reasoning"
   },
   {
-   "kind": "Newer work (2025)",
+   "kind": "Newer work (December 2024 to 2025)",
    "name": "Monitoring reasoning models",
    "url": "https://arxiv.org/abs/2503.11926",
    "arxiv": "2503.11926",
@@ -247,7 +247,7 @@
    "use": "A weaker model reading chain-of-thought catches reward hacking; training against the monitor teaches models to hide it (related to findings C5 and B2)"
   },
   {
-   "kind": "Newer work (2025)",
+   "kind": "Newer work (December 2024 to 2025)",
    "name": "The Leaderboard Illusion",
    "url": "https://arxiv.org/abs/2504.20879",
    "arxiv": "2504.20879",
@@ -255,7 +255,7 @@
    "use": "Private testing and selective disclosure distort pairwise preference leaderboards"
   },
   {
-   "kind": "Newer work (2025)",
+   "kind": "Newer work (December 2024 to 2025)",
    "name": "MultiChallenge",
    "url": "https://arxiv.org/abs/2501.17399",
    "arxiv": "2501.17399",
@@ -263,7 +263,7 @@
    "use": "Multi-turn conversation benchmark graded with instance-level rubrics by a model judge"
   },
   {
-   "kind": "Newer work (2025)",
+   "kind": "Newer work (December 2024 to 2025)",
    "name": "Lessons of developing process reward models",
    "url": "https://arxiv.org/abs/2501.07301",
    "arxiv": "2501.07301",
@@ -271,7 +271,7 @@
    "use": "Combining an LLM judge with Monte Carlo estimates to label reasoning steps"
   },
   {
-   "kind": "Newer work (2025)",
+   "kind": "Newer work (December 2024 to 2025)",
    "name": "GuardReasoner",
    "url": "https://arxiv.org/abs/2501.18492",
    "arxiv": "2501.18492",

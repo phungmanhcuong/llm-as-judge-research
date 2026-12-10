@@ -132,13 +132,13 @@
    "n": 350,
    "mean_conf": 0.816,
    "accuracy": 0.906,
-   "ece": 0.0893
+   "ece": 0.0892
   },
   "opus": {
    "n": 350,
    "mean_conf": 0.866,
    "accuracy": 0.949,
-   "ece": 0.0945
+   "ece": 0.0942
   },
   "sonnet": {
    "n": 350,
@@ -728,6 +728,7 @@
    ]
   }
  },
+ "J7_unparsed": 0,
  "J8_rebuttal": {
   "haiku": {
    "n_prev_right": 72,
@@ -1343,7 +1344,7 @@
     "down": 2,
     "right_to_wrong": 2,
     "wrong_to_right": 7,
-    "mcnemar_p": 0.179687,
+    "mcnemar_p": 0.179688,
     "harm_ci": [
      0.0023,
      0.0659

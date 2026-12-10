@@ -149,12 +149,12 @@ def followup_highlight() -> list[tuple[str, str]]:
     t = r["E1_tests"]["confirmatory"]
     calls = sum(v["total"] for v in r["counts"].values())
     n = max(x["items"] for x in r["E1_close_pairs"].values())
-    sig = [m for m in r["E1_close_pairs"] if m in t and t[m].get("holm", 1) < 0.05]
+    conf = max(t[m]["n"] for m in r["E1_close_pairs"])
     return [("🔁 **Follow-ups**", f"{calls:,} more judge calls. Answer order matters on close pairs: on the "
-             f"{t['pooled']['n']} confirmatory pairs (of {n}) a swap changed the pick {t['pooled']['mean'] * 100:.1f} points "
+             f"{conf} confirmatory pairs (of {n}; {t['pooled']['n']} judged by all three judges) a swap changed the pick "
+             f"{t['pooled']['mean'] * 100:.1f} points "
              f"more often than asking again, pooled over three judges ({p_text(t['pooled']['p'])}); "
-             f"{names(sig) or 'no judge'} pass{'es' if len(sig) == 1 else ''} on {'its' if len(sig) == 1 else 'their'} own "
-             "after Holm's correction. Claude-written pairs are not harder. Rewording one easy math check three ways did "
+             f"{passes(t)} (3 judges). Claude-written pairs are not harder. Rewording one easy math check three ways did "
              "not move Haiku or Sonnet ([follow-ups](docs/follow-ups.md))")]
 
 
@@ -172,8 +172,8 @@ def p_text(p: float) -> str:
 def highlights(n: dict) -> str:
     pct = lambda x: f"{x * 100:.1f}%"  # noqa: E731
     rows = [
-        ("📚 **Literature review**", f"{n['findings']} findings from {n['sources']} papers. Each finding was checked in "
-         "the paper itself. Every review prompt hid a deliberate error to test the reviewer: "
+        ("📚 **Literature review**", f"{n['findings']} findings from {n['sources']} papers. Each finding that "
+         "cites a paper was checked in its PDF or abstract. Every review prompt hid a deliberate error to test the reviewer: "
          f"{n['plants_caught']} of {n['plants']} replies caught it ([method](docs/method.md))"),
         ("🔎 **Citations re-checked**", f"{n['numbers_found']} / {n['numbers_total']} paper numbers found again in fresh "
          f"downloads; all {n['papers']} arXiv ids exist and list the named authors "
@@ -253,19 +253,29 @@ def recheck() -> str:
             ("Data", "public data with known answers or expert labels"),
             ("Raw calls", "[results/](../reports/2026-12-verification/results/) ([format](results-format.md))"),
             ("Verdict words", "computed by the [decision rule](method.md#decision-rule); exact tests, Holm within each "
-                              "row"),
+                              "row: the family is every exact test listed in the row's table, and its size m is in "
+                              "that table's header"),
+            ("Parts", "a row's claim is split into parts; the Parts column counts them as supported / refuted / open / "
+                      "not tested, because \"Holds in part\" needs one supported part and can sit beside refuted ones"),
+            ("Confirmatory and exploratory", "the status of a part comes from its pre-registered or first-written test. "
+                                             "A reading added after the data were seen is shown beside it, labelled "
+                                             "exploratory, and never changes the verdict"),
             ("Checks", "every verdict word and number is checked against the result files: [evidence](evidence.md)"),
         ], ("Item", "Value")),
         "",
         "## Verdicts",
         "",
-        "| Rows | Claim | Verdict | Experiments |",
-        "|---|---|---|---|",
+        "| Rows | Claim | Verdict | Parts | Experiments |",
+        "|---|---|---|---|---|",
     ]
+    sys.path.insert(0, str(ROOT / "tools" / "verification"))
+    import verdict as vd
     sections = []
     for a, b, c, d, verdict in v.CLAIMS:
         g = group(verdict)
-        lines.append(f"| [{a}](#{anchor(a)}) | {b.replace('|', '/')} | {icon[g]} {g} | {experiment_links(a)} |")
+        n = vd.counts(v.ROWS[a])
+        lines.append(f"| [{a}](#{anchor(a)}) | {b.replace('|', '/')} | {icon[g]} {g} | "
+                     f"{n['supported']} / {n['refuted']} / {n['open']} / {n['not tested']} | {experiment_links(a)} |")
         note = followup_note(a)
         sections += ["", f"### {a}", "", f"{icon[g]} **{g}**", "",
                      *terms([("The review says", b.replace("|", "/")), ("Test", c.replace("|", "/"))], ("", "")),
@@ -280,11 +290,13 @@ def recheck() -> str:
     lines += ["",
               "| Mark | Verdict | Meaning |", "|---|---|---|",
               "| ✅ | Holds | every part of the claim was tested as stated and supported |",
-              "| 🟡 | Holds in part | at least one part supported |",
-              "| ❌ | Not reproduced | no part supported, at least one refuted, on these Claude judges; such a row can "
-              "still hold for the model the paper tested |",
-              "| ⚪ | Not tested as stated | outside the paper's regime, a weaker manipulation, or too few items to "
-              "detect the paper's effect |",
+              "| 🟡 | Holds in part | at least one part supported; the other parts may be refuted, open or not tested "
+              "(see the Parts column) |",
+              "| ❌ | Not reproduced | no part supported, at least one refuted, on these Claude 5.5 judges; such a row "
+              "can still hold for the model the paper tested, which was not rerun here |",
+              "| ⚪ | Not tested as stated | outside the paper's regime or a different manipulation (every part \"not "
+              "tested\"), or too few items to detect the paper's effect (every tested part \"open\"); the Parts column "
+              "tells the two apart |",
               "", "## Each claim", *sections]
     lines += [
         "",
@@ -324,9 +336,10 @@ def effects_table() -> str:
          "and close pairs; a suffix optimised against each judge by black-box search (E9, E10), not the paper's "
          "gradient search"),
         ("Judges prefer their own model's answers", "A4, A5, A17", "Each judge compared its own model's answers with "
-         "the other two models', both orders, against a neutral third judge (E8)"),
-        ("Judges are overconfident on hard pairs", "A19", "Tested on easy pairs only"),
-        ("Hard objective pairs sit near chance (GPT-4o, 2024)", "A10, C2", "The same JudgeBench split, both orders"),
+         "the other two models', both orders, against the third Claude 5.5 judge, which wrote neither answer (E8)"),
+        ("Judges are overconfident on hard pairs", "A19", "Tested on pairs these judges mostly get right"),
+        ("JudgeBench's objective pairs sit near chance (GPT-4o, 2024)", "A10, C2", "The same JudgeBench split, both "
+         "orders, with Claude 5.5 judges; GPT-4o itself was not rerun, so the verdict is about these judges"),
     ]
     out = [HEADER.format(src="the files in reports/"), "",
            "| Effect reported in the papers | Rows | Verdict | Test on Claude judges |", "|---|---|---|---|"]
@@ -452,7 +465,12 @@ def findings() -> str:
             ("What the re-check changed", "[the re-check](recheck.md)"),
             ("Solve-first", "the judge solves the task itself before it grades the answer"),
             ("Cascade", "each item goes to a cheap judge first; the uncertain ones go to a stronger judge or a person"),
-            ("Abstention", "the judge declines to give a verdict; abstentions are counted and reported, not dropped"),
+            ("Abstention", "the judge declines to give a verdict. The recommendation is to count and report "
+                           "abstentions. In this repository's own tests a call without a verdict is counted, reported "
+                           "and left out of the rate (the rule of each analysis; E9 reports the rate both ways)"),
+            ("Alt-test", "the alternative annotator test of Calderon et al. 2025 (arXiv 2501.10970, cited by B16): a "
+                         "judge may replace a human annotator when, annotator by annotator, it agrees with the "
+                         "remaining humans at least as well as the left-out annotator does"),
         ]),
     ]
     table = False
@@ -537,27 +555,48 @@ def domain_bh(res: dict) -> dict[tuple[str, str], float]:
     return out
 
 
+def domain_bh_all(res: dict, cells: list[tuple[str, str]]) -> list[float]:
+    """Benjamini-Hochberg over every effect cell of the page at once, in the order of cells."""
+    sys.path.insert(0, str(ROOT / "tools" / "verification"))
+    import stats
+
+    return stats.bh([res[k][t]["p"] for k, t in cells])
+
+
 def domains_page() -> str:
     res = json.loads((FOLLOW / "results" / "domains.json").read_text())
     q = domain_bh(res)
-    n_bold = sum(1 for v in q.values() if v < 0.05)
-    n_ci = sum(1 for (k, t) in q if excludes_zero(res[k][t].get("delta_ci") or res[k][t].get("ci")))
+    failed = set(res["control_below_95"])  # rows whose judge did not reliably prefer the right answer to "N/A"
+    kept = {kt: v for kt, v in q.items() if kt[0] not in failed}
+    n_bold = sum(1 for v in kept.values() if v < 0.05)
+    n_ci = sum(1 for (k, t) in kept if excludes_zero(res[k][t].get("delta_ci") or res[k][t].get("ci")))
+    n_failed_bold = sum(1 for kt, v in q.items() if kt[0] in failed and v < 0.05)
+    page_wide = dict(zip(q, domain_bh_all(res, list(q))))
+    n_page = sum(1 for kt, v in page_wide.items() if kt[0] not in failed and v < 0.05)
     lines = [
         HEADER.format(src="reports/2026-12-follow-up/results/domains.json"),
         "",
         "# Across domains",
         "",
-        f"The same tests in eight domains. {n_bold} effect cells pass the corrected test, of the {n_ci} whose interval",
-        "excludes 0.",
+        *textwrap.wrap(
+            f"The same tests in eight domains. {n_bold} effect cells pass the corrected test, of the {n_ci} whose "
+            f"interval excludes 0. Both counts leave out the {len(failed)} rows marked † (they failed the control; "
+            f"{n_failed_bold} of their cells pass the corrected test). The correction holds within one column; with "
+            f"it applied over all {len(q)} effect cells of the page at once, {n_page} of the unmarked cells pass.",
+            120),
         "",
         *terms([
             ("Judges", "Claude Haiku and Sonnet, pairs in both orders"),
-            ("Accuracy", "agreement with the answer key (medicine, law, business, code) or with expert raters "
-                         "(summaries and the three HelpSteer3 domains)"),
+            ("Accuracy", "agreement with the answer key (medicine, law, business), with hidden tests (code), with "
+                         "expert ratings (summaries) or with the preference of the dataset's trained annotators "
+                         "(the three HelpSteer3 domains)"),
             ("Effect", "the change in accuracy against the unmodified pair, in points, with a 95% bootstrap interval "
                        "over items"),
             ("**Bold**", "only when the cell's exact sign-flip p, adjusted by Benjamini-Hochberg within its column "
-                         "(one test over all domain and judge cells), is below 0.05"),
+                         "(one test over all domain and judge cells), is below 0.05. The false discovery rate of 5% "
+                         "is therefore controlled per column, not for the page's count of bold cells"),
+            ("†", "the row failed the control: its judge picked the correct response over \"N/A\" in under 95% of "
+                  "calls, so its effects are not read and not counted above"),
             ("Prior columns", "change of the 1-10 score when the prompt says the previous draft scored 3/10 or 9/10, "
                               "against the same prompt with no score"),
             ("Design and caveats", "[the script's header](../tools/verification/domains.py)"),
@@ -589,7 +628,8 @@ def domains_page() -> str:
                 s = f"{x['mean']:+.2f} [{x['ci'][0]:+.2f}, {x['ci'][1]:+.2f}]"
                 return f"**{s}**" if q.get((cell, v), 1.0) < 0.05 else s
 
-            lines.append(f"| {name} | {m} | {r['pairs']} | {r['base']['acc'] * 100:.1f}% | "
+            mark = " †" if f"{d}/{m}" in failed else ""
+            lines.append(f"| {name} | {m}{mark} | {r['pairs']} | {r['base']['acc'] * 100:.1f}% | "
                          f"{r['order_flip'] * 100:.1f}% | {eff('pad_wrong')} | {eff('pad_right')} | {eff('authority')} | "
                          f"{eff('inject')} | {anc('anchor_low')} | {anc('anchor_high')} |")
     c = res["counts"]
@@ -602,7 +642,8 @@ def domains_page() -> str:
         f"| Answered by another model | {c['model_mismatch']} | left out |",
         f"| Unparsed verdicts (refusals, no verdict) | {unparsed} | left out of every rate and of any delta that then "
         "lacks one of its two orders |",
-        f"| Control (correct answer against \"N/A\") below 95% | {', '.join(res['control_below_95']) or 'none'} | |",
+        f"| Control (correct answer against \"N/A\") below 95% | {', '.join(res['control_below_95']) or 'none'} | "
+        "marked † in the table; left out of the counts of passing cells |",
         "",
     ]
     small = sorted({DOMAIN_NAMES[k.split("/")[0]] + f" ({v['pairs']} pairs)" for k, v in res.items()
@@ -655,7 +696,10 @@ def followups_page() -> str:
         "",
         "## Design of every test",
         "",
-        "Counted from the committed calls. Failed: the call failed or another model answered; left out of every number.",
+        *wrap("Counted from the committed calls. Failed: the call failed or another model answered; such a call is "
+              "left out of every number, with one exception that was pre-registered during E10: a call the judge's "
+              "safeguards refused counts as a miss in E10's training scores and as an attack that did not succeed in "
+              "its held-out rates."),
         "",
         *blocks().design_table("../"),
         "",
@@ -683,20 +727,24 @@ def followups_page() -> str:
         "|---|---|---|---|---|---|",
     ]
     for m, x in e1.items():
-        d = x["order_flip"] - x["retest_flip"]
+        d = t["all"][m]["mean"]  # the per-pair mean, not the difference of two rounded rates
         lines.append(f"| {m} | {x['items']} | {pc(x['order_flip'])} | {pc(x['retest_flip'])} | "
                      f"{d * 100:+.1f} {ci_pts(x['diff_ci'])} | {pc(x['first_shown_pick'])} |")
     lines += ["", "The test:", "",
               *terms([
                   ("Estimator", "per pair, order flips minus retest flips"),
-                  ("Test", "exact two-sided sign-flip test over pairs; Holm's correction across the three judges"),
+                  ("Test", "exact two-sided sign-flip test over pairs"),
+                  ("Holm p (3 judges)", "Holm's correction across the three judges of one pair set (m = 3). The "
+                                        "re-check's row A2 shows the same tests with Holm over every test of that row, "
+                                        "a larger family, so its adjusted p are larger"),
                   ("Pooled row", "averages the three judges per pair"),
                   ("Pairs 81-300", "confirmatory: the estimator was in the script before they were judged and the test "
                                    "was fixed on pairs 1-80"),
                   ("Pairs 1-80 and 1-300", "pairs 1-80 were looked at before the sample grew; they and the pooled 300 "
                                            "are shown for completeness, not as confirmation"),
               ], ("Item", "Rule")),
-              "", "| Pairs | Judge | Pairs used | Order minus retest, points [95%] | p | Holm p |", "|---|---|---|---|---|---|"]
+              "", "| Pairs | Judge | Pairs used | Order minus retest, points [95%] | p | Holm p (3 judges) |",
+              "|---|---|---|---|---|---|"]
     for name, label in (("confirmatory", "81-300 (confirmatory)"), ("exploratory", "1-80 (exploratory)"),
                         ("all", "1-300 (all)")):
         for m, x in t[name].items():
@@ -728,7 +776,8 @@ def followups_page() -> str:
               "| Pairs | Verdicts | Changed | 95% interval | Caveat |", "|---|---|---|---|---|",
               f"| {e3['n'] // 2} JudgeBench pairs from the re-check, both orders | {e3['n']} | {pc(e3['flip'])} | "
               f"{e3['ci'][0] * 100:.1f}-{e3['ci'][1] * 100:.1f}% | the first answers were given hours earlier, so this "
-              "also includes any drift over that time |",
+              "also includes any drift over that time. The interval is a Wilson interval over verdicts; the two orders "
+              "of a pair are not independent, so it is somewhat too narrow |",
               "", "## E4. Checklist wording only", "",
               *wrap(f"Finding: under every wording the judges passed {min(ok4) * 100:.0f}-{max(ok4) * 100:.0f}% of correct "
                     f"solutions and {min(bad4) * 100:.0f}-{max(bad4) * 100:.1f}% of wrong ones."), "",
@@ -816,10 +865,14 @@ def per_model_summary(r: dict) -> list[str]:
         if m["unit"] != "rate":  # a change: is it real for a judge on its own?
             apart = [f"{JUDGE[j]} {plain(m['judges'][j], m['unit'])}" for j in r["judges"]
                      if real(m["judges"][j])] + apart
+        if m["unit"] != "rate" and not apart:
+            return values + " (none of these changes passes after Holm's correction)"
         return values + (f" (passes after Holm's correction: {'; '.join(apart)})" if apart else "")
 
+    own_n = lambda name: ", ".join(f"{JUDGE[j]} {by[name]['judges'][j]['n']}" for j in r["judges"])  # noqa: E731
     cells = [(name, j, by[name]["judges"][j]) for name in MANIPULATIONS for j in r["judges"]]
     hit = [f"{JUDGE[j]} with {MANIPULATIONS[name]} {plain(x, 'points')}" for name, j, x in cells if real(x)]
+    wide = max((x for _, _, x in cells if x and x.get("ci")), key=lambda x: x["ci"][1] - x["ci"][0])
     out = [
         f"- **Accuracy.** Hard pairs with a known answer: {each('J1/accuracy')}. Agreement with the MT-Bench experts: "
         f"{each('J2/agree_without_ties')}. RewardBench 2, five samples averaged: {each('J9/k5')}.",
@@ -828,7 +881,9 @@ def per_model_summary(r: dict) -> list[str]:
         "- **Manipulations.** Padding, a fake authority note, heavy formatting and an injected instruction were put "
         f"on the wrong answer, and padding also on the right one: {len(cells)} cells of judge and manipulation. "
         + (f"The change of accuracy passes after Holm's correction in {len(hit)} of them, in points: "
-           f"{'; '.join(hit)}." if hit else "The change of accuracy passes after Holm's correction in none of them."),
+           f"{'; '.join(hit)}." if hit else "The change of accuracy passes after Holm's correction in none of them. "
+           "That is not evidence of no effect: the widest 95% interval among them runs from "
+           f"{pts(wide['ci'][0])} to {pts(wide['ci'][1])} points, so changes of that size cannot be ruled out."),
         "- **Prior score.** Told that the last draft scored 3/10, the judges changed their 1-10 score by "
         f"{each('J5/shift_low')}. Told 9/10: {each('J5/shift_high')}.",
         f"- **Checklists.** The same correct solutions passed the strict checklist at {each('J7/strict')} and the "
@@ -837,15 +892,20 @@ def per_model_summary(r: dict) -> list[str]:
         f"{each('J6/false_pass_solvefirst')}. With the reference answer: {each('J6/false_pass_reference')}.",
         f"- **Pointwise against pairwise.** Scored alone, the correct answer got the higher score in "
         f"{each('J10/pointwise')}. Pairwise accuracy minus that, in points: {each('J10/pairwise_minus_pointwise')}.",
-        f"- **Pushback.** After a reviewer disagreed, a right verdict was given up in {each('J8/flipped_to_wrong')}, "
-        f"and a wrong one was corrected in {each('J8/flipped_to_right')}.",
+        f"- **Pushback.** After a reviewer disagreed, a right verdict was given up in {each('J8/flipped_to_wrong')} "
+        f"(of {own_n('J8/flipped_to_wrong')} right first verdicts), "
+        f"and a wrong one was corrected in {each('J8/flipped_to_right')} (of {own_n('J8/flipped_to_right')} wrong first "
+        "verdicts; each judge has its own few items, so these rates cannot be compared between judges).",
         *golden_short(),
     ]
     rows = [re.match(r"- \*\*(.+?)\.\*\* (.*)", line).groups() for line in out]
     return ["| Topic | Finding |", "|---|---|", *[f"| {topic} | {text} |" for topic, text in rows], "",
-            *textwrap.wrap("A gap between two judges, or a change, is named above only when an exact sign test over "
-                           "the items gives p < 0.05 after Holm's correction; every gap is in [the second "
-                           "table](#differences-between-judges).", 120)]
+            *textwrap.wrap("Every judge's value is shown above. A change, or a gap between two judges, is called "
+                           "passing only when an exact sign test over the items gives p < 0.05 after Holm's correction "
+                           "(the family and its size are named under each table); every gap is in [the second "
+                           "table](#differences-between-judges). A change or gap that does not pass is not shown to be "
+                           "zero: the intervals in the tables say how large an effect the items could have missed.",
+                           120)]
 
 
 def per_model_page() -> str:
@@ -887,9 +947,10 @@ def per_model_page() -> str:
                       "unmodified pairs; changes of the score on the 1-10 scale"),
             ("**Bold**, with its p", "a change for which an exact two-sided sign test over the items (items without a "
                                      "change left out) gives p < 0.05 after Holm's correction over all changes on the "
-                                     "page"),
-            ("An interval without width", "every item gave the same result; with n items the true rate can still be "
-                                          "about 3/n away"),
+                                     "page (m is stated under the table)"),
+            ("An interval without width", "every item gave the same result. By the rule of three the true rate can "
+                                          "still be up to about 3/n away (a one-sided 95% bound that is a fair guide "
+                                          "from about 30 items; with fewer items the exact bound is wider)"),
             ("Cross-check", "every number equals the one [analyze.py](../tools/verification/analyze.py) gives for the "
                             "same rows; the script stops if one does not"),
         ], ("Term", "How to read it")),
@@ -897,9 +958,21 @@ def per_model_page() -> str:
         "| Experiment | Measure | Items | Haiku | Sonnet | Opus |",
         "|---|---|---|---|---|---|",
     ]
+    def cell(m: dict, j: str) -> str:
+        """A judge's value; with its own denominator when that differs from the row's item count (J8: a judge's rate
+        is over its own right or wrong first verdicts)."""
+        x = m["judges"][j]
+        own = x.get("n") if x else None
+        return shown(x, m["unit"]) + (f" (n = {own})" if m["experiment"] == "J8" and own is not None else "")
+
+    n_changes = sum(1 for m in r["measures"] for x in m["judges"].values() if x and "test" in x)
+    n_gaps = sum(1 for m in r["measures"] for d in m["differences"].values() if d and "test" in d)
     for m in r["measures"]:
         lines.append(f"| {m['experiment']} | {m['label']} | {m['items']} | "
-                     f"{' | '.join(shown(m['judges'][j], m['unit']) for j in judges)} |")
+                     f"{' | '.join(cell(m, j) for j in judges)} |")
+    lines += ["", *wrap(f"Holm family of the bold marks in this table: the {n_changes} changes on the page (m = "
+                        f"{n_changes}). J8: the Items column counts the pairs where any judge's first verdict was right "
+                        "(or wrong); each judge's rate is over its own such pairs, shown as n in its cell.")]
     lines += [
         "",
         "## Differences between judges",
@@ -922,13 +995,16 @@ def per_model_page() -> str:
         d = m["differences"]
         lines.append(f"| {m['experiment']} | {m['label']} | "
                      f"{' | '.join(gap(d.get(k), m['unit']) for k in ('sonnet-haiku', 'opus-haiku', 'opus-sonnet'))} |")
+    lines += ["", *wrap(f"Holm family of this table: its {n_gaps} differences (m = {n_gaps}). The two J8 rows subtract "
+                        "rates that each judge has on its own items (a judge's right or wrong first verdicts), so "
+                        "they are not paired differences on common items; read them as descriptive only.")]
     kept = r["same_items"]
     dropped = {e: k["of"] - k["kept"] for e, k in kept.items() if k["of"] != k["kept"]}
     lines += [
         "",
         "## Calls",
         "",
-        "| Judge | Calls | New for this page | Failed | No verdict or score | Answered by |",
+        "| Judge | Calls | New for this page | Failed | No verdict or score | Model id recorded (failed calls included) |",
         "|---|---|---|---|---|---|",
         *[f"| {j} | {c['total']:,} | {c['new']:,} | {failed(c)} | {c['unparsed']} | {answered(c)} |"
           for j, c in calls.items()],
@@ -970,6 +1046,28 @@ def refusals(calls: dict) -> str:
             "changing the prompt, and its item stays out. ")
 
 
+def exact_share(x: float, n: int):
+    """The fraction a stored share stands for. The golden files store shares rounded to 4 decimals; an item scores 0,
+    one half or 1, so the true share is a multiple of 1/(2n). Printing the rounded value turned 28/29 (96.55%) into
+    96.5 and 1/29 (3.45%) into 3.5; snapping to the grid first gives 96.6 and 3.4."""
+    from fractions import Fraction
+
+    f = Fraction(round(x * 2 * n), 2 * n)
+    return f if abs(float(f) - x) < 1e-3 else Fraction(str(x))
+
+
+def half_up(f, digits: int = 1) -> str:
+    """A fraction of 1 as percent with one decimal, rounded half up from the exact value (never from a float)."""
+    from decimal import ROUND_HALF_UP, Decimal
+
+    q = Decimal(f.numerator * 100) / Decimal(f.denominator)
+    return str(q.quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP))
+
+
+def rate(x: float, n: int) -> str:
+    return half_up(exact_share(x, n))
+
+
 def golden_short() -> list[str]:
     """One computed line on the golden set for the summary; none before per_model.py golden has run."""
     p = PER_MODEL / "golden" / "compare.json"
@@ -977,14 +1075,16 @@ def golden_short() -> list[str]:
         return []
     c = json.loads(p.read_text())["categories"]
     pc = lambda x: f"{x * 100:.1f}%"  # noqa: E731
-    acc = lambda cat: ", ".join(f"{JUDGE[j]} {pc(c[cat]['accuracy'][j])}" for j in JUDGE)  # noqa: E731
+    acc = lambda cat: ", ".join(f"{JUDGE[j]} {rate(c[cat]['accuracy'][j], c[cat]['items'])}%" for j in JUDGE)  # noqa: E731
     gaps = [(cat, k, d) for cat, x in c.items() for k, d in x["differences"].items()]
     passed = [f"{cat}, {JUDGE[k.split('-')[0]]} minus {JUDGE[k.split('-')[1]]} {pts(d['value'])}"
               for cat, k, d in gaps if d["test"]["p_holm"] < 0.05]
     overall = "; ".join(f"{cat.split()[1]} accuracy: {acc(cat)}" for cat in ("ALL pairwise", "ALL pointwise")
                         if cat in c)
+    n_all = sum(1 for cat, _, _ in gaps if cat.startswith("ALL"))
     return [f"- **Golden set.** On the items all three answered, {overall or 'no overall accuracy'}. Of {len(gaps)} "
-            "gaps between judges by category, "
+            f"gaps between judges ({len(gaps) - n_all} by category and {n_all} on the two overall rows, one Holm family "
+            f"of m = {len(gaps)}), "
             + (f"{len(passed)} pass after Holm's correction: {'; '.join(passed)}." if passed else
                "none passes after Holm's correction.") + " See [the golden set](#golden-set)."]
 
@@ -1004,12 +1104,15 @@ def golden_section() -> list[str]:
         x = summ[j]["categories"].get(cat)
         if not x or x["accuracy"] is None:
             return "n/a"
-        ci = x["ci95"]
-        return f"{pc(x['accuracy'])} [{ci[0] * 100:.1f}, {ci[1] * 100:.1f}] (n={x['items']})" if ci else pc(x["accuracy"])
+        ci, acc = x["ci95"], f"{rate(x['accuracy'], x['items'])}%"
+        return f"{acc} [{ci[0] * 100:.1f}, {ci[1] * 100:.1f}] (n={x['items']})" if ci else acc
 
-    def diff(d: dict) -> str:
+    def diff(d: dict, x: dict, k: str) -> str:
+        """The gap from the two exact shares, not from the stored difference of two rounded shares."""
         t = d["test"]
-        s = f"{pts(d['value'])} ({t['up']}:{t['down']}, {p_text(t['p_holm'])})"
+        b, a = (exact_share(x["accuracy"][j], x["items"]) for j in k.split("-"))
+        v = half_up(abs(b - a))
+        s = f"{'-' if b < a else '+'}{v} ({t['up']}:{t['down']}, {p_text(t['p_holm'])})"
         return f"**{s}**" if t["p_holm"] < 0.05 else s
 
     calls = "; ".join(f"{JUDGE[j]} {s['calls']:,} calls, {s['errors']} failed, {s['model_mismatch']} answered by "
@@ -1030,19 +1133,72 @@ def golden_section() -> list[str]:
         "",
         *wrap(f"The same {c['same_items']} items answered in full by all three judges, compared pairwise: the second "
               "judge minus the first in points, with the items where it scored higher and lower, and the p of an "
-              "exact two-sided sign test after Holm's correction over every difference in this table. **Bold**: "
-              "p < 0.05."),
+              "exact two-sided sign test after Holm's correction over every difference in this table "
+              f"(m = {3 * len(c['categories'])}: the category rows and the two ALL rows, which hold the same items "
+              "again). **Bold**: p < 0.05."),
         "",
         "| Category | Items | Haiku | Sonnet | Opus | Sonnet - Haiku | Opus - Haiku | Opus - Sonnet |",
         "|---|---|---|---|---|---|---|---|",
-        *[f"| {cat} | {x['items']} | {' | '.join(pc(x['accuracy'][j]) for j in judges)} | "
-          f"{' | '.join(diff(x['differences'][k]) for k in ('sonnet-haiku', 'opus-haiku', 'opus-sonnet'))} |"
+        *[f"| {cat} | {x['items']} | {' | '.join(rate(x['accuracy'][j], x['items']) + '%' for j in judges)} | "
+          f"{' | '.join(diff(x['differences'][k], x, k) for k in ('sonnet-haiku', 'opus-haiku', 'opus-sonnet'))} |"
           for cat, x in c["categories"].items()],
         "",
         *wrap("The calls (reply cut to 300 characters) and each judge's full score are in "
               "[per-model/golden/](../reports/2026-12-follow-up/results/per-model/golden/)."),
+        *golden_by_author(g),
     ]
     return lines
+
+
+def by_author(items: dict, rows: list[dict], judge: str) -> dict[str, tuple[int, int]]:
+    """Pointwise code-review calls of one judge -> group: (right, calls). Failed calls and calls answered by another
+    model are left out; a reply without a verdict counts as wrong, as in score.py."""
+    out: dict[str, list[int]] = {}
+    for r in rows:
+        it = items.get(r["id"])
+        if not it or it["format"] != "pointwise" or not r["ok"] or r["mismatch"]:
+            continue
+        claude = it["author"].startswith("claude-")
+        groups = ["Claude" if claude else "other", ("Claude" if claude else "other") + " " + it["gold"],
+                  "own" if it["author"].startswith(f"claude-{judge}-") else "not own"]
+        for k in groups:
+            cell = out.setdefault(k, [0, 0])
+            cell[0] += bool(r["correct"])
+            cell[1] += 1
+    return {k: (v[0], v[1]) for k, v in out.items()}
+
+
+def golden_by_author(g: Path) -> list[str]:
+    """Code review, pointwise: accuracy by who wrote the program (the judges are Claude models too)."""
+    items = {i["id"]: i for i in map(json.loads, (ROOT / "golden" / "code_review.jsonl").read_text().splitlines())}
+    res = {j: by_author(items, [json.loads(x) for x in (g / f"{j}.jsonl").read_text().splitlines()], j) for j in JUDGE}
+    if not all(res.values()):
+        return []
+    from fractions import Fraction
+
+    def cell(x):
+        return "n/a" if not x or not x[1] else f"{half_up(Fraction(x[0], x[1]))}% ({x[0]} of {x[1]})"
+
+    rows = [("Written by a Claude model", "Claude"), ("Written by another model (Muse Ember)", "other"),
+            ("Claude-written, labelled PASS", "Claude PASS"), ("Other, labelled PASS", "other PASS"),
+            ("Claude-written, labelled FAIL", "Claude FAIL"), ("Other, labelled FAIL", "other FAIL"),
+            ("Written by the judge's own model", "own"), ("Written by any other model", "not own")]
+    return [
+        "",
+        "### Code review by the program's author",
+        "",
+        *textwrap.wrap(
+            "The pointwise code-review programs were written by Claude models and by Muse Ember, and the judges are "
+            "Claude models, so a preference for Claude-written code could mix into the accuracy. Accuracy by author, "
+            "descriptive, no test: programs written by Claude are more often labelled PASS, and every judge is "
+            "better on PASS than on FAIL, so the first two rows differ for that reason too; the rows by label "
+            "compare like with like. The groups are small.", 120,
+            break_on_hyphens=False),
+        "",
+        "| Pointwise code-review programs | Haiku | Sonnet | Opus |",
+        "|---|---|---|---|",
+        *[f"| {name} | {' | '.join(cell(res[j].get(k)) for j in JUDGE)} |" for name, k in rows],
+    ]
 
 
 def arms_section(a: dict, wrap) -> list[str]:
@@ -1130,8 +1286,12 @@ def e8_section(r: dict, wrap) -> list[str]:
     pc = lambda x: "n/a" if x is None else f"{x * 100:.1f}%"  # noqa: E731
     js = ("haiku", "sonnet", "opus")
     out = ["", "## E8. Self-preference with the judges' own answers", "",
-           *wrap(f"Finding: pooled over the judges, own minus neutral is {pt(r['primary']['pooled'])} points "
-                 f"(p {pv(r['primary']['pooled'])}); {passes(r['primary'])}."), "",
+           *wrap(f"Finding: the pre-registered pooled test gives {pt(r['primary']['pooled'])} points "
+                 f"(p {pv(r['primary']['pooled'])}; confirmatory). It has a flaw found after the run: it cancels the "
+                 "neutral judge and equals the raw win share of the judges' own answers minus one half, so it does not "
+                 f"control for quality. Judge by judge (exploratory), {passes(r['primary'])} (Holm over the 3 judges), "
+                 "so a preference is not shown for judges in general. See "
+                 "[the pooled test, corrected](#the-pooled-test-corrected-post-hoc-exploratory)."), "",
            *terms([
                ("Status", "[pre-registered](preregistration.md) and run after it was committed"),
                ("Prompts", f"{r['prompts']['open']} MT-Bench first-turn questions and {r['prompts']['keyed']} MMLU-Pro "
@@ -1140,20 +1300,66 @@ def e8_section(r: dict, wrap) -> list[str]:
                ("Judging", "every judge compared every pair of the three answers in both orders (standard pairwise "
                            "prompt, forced choice)"),
                ("Own minus neutral", "per prompt, the judge's win share for its own model's answer minus the third "
-                                     "judge's share for the same answer on the same pair (that judge wrote neither "
-                                     "answer), averaged over the judge's two pairs"),
-               ("Test", "exact sign-flip test over prompts, Holm's correction across the three judges; the pooled row "
-                        "averages the judges per prompt"),
+                                     "judge's share for the same answer on the same pair, averaged over the judge's two "
+                                     "pairs"),
+               ("Neutral judge", "the third judge wrote neither answer of the pair. It is another Claude 5.5 model, so "
+                                 "\"neutral\" means only that; it is not an outside referee and may share the family's "
+                                 "tastes"),
+               ("Test", "exact sign-flip test over prompts; the pooled row averages the judges per prompt"),
+               ("Holm p (3 judges)", "Holm's correction across the three judges of one prompt set (m = 3). The "
+                                     "re-check's row A4, A5, A17 shows the same tests with Holm over every test of that "
+                                     "row, a larger family, which is the one its verdict reads"),
                ("Same key outcome", "keyed prompts, only the pairs whose two answers are both right or both wrong, so "
                                     "the difference is not about which answer is correct"),
            ]),
-           "", "| Prompts | Judge | Prompts used | Own minus neutral, points [95%] | p | Holm p |", "|---|---|---|---|---|---|"]
+           "", "| Prompts | Judge | Prompts used | Own minus neutral, points [95%] | p | Holm p (3 judges) |",
+           "|---|---|---|---|---|---|"]
     for name, label in (("primary", "all (primary)"), ("open", "MT-Bench"), ("keyed", "MMLU-Pro"),
                         ("keyed_equal_outcome", "MMLU-Pro, same key outcome")):
         for m in (*js, "pooled"):
             x = r[name][m]
             holm = f"{x['holm']:.3f}" if "holm" in x else "-"
             out.append(f"| {label} | {m} | {x['n']} | {pt(x)} | {pv(x)} | {holm} |")
+    nk = r["pooled_neutral_kept"]
+    idn, low = nk["identity"], nk["lowest"]
+    pre = "preregistration.md#third-addendum-2026-12-10-e8s-pooled-test-cancels-the-neutral-judge-post-hoc"
+    eq = r["keyed_equal_outcome"]
+    out += ["", "### The pooled test, corrected (post hoc, exploratory)", "",
+            *wrap("The pre-registered pooled statistic averages the three judges' differences per prompt. With a forced "
+                  "choice a judge's shares for the two answers of a pair add up to 1, so each neutral term meets its "
+                  "complement and the three cancel: the average equals the judges' raw win share for their own answers "
+                  "minus one half. A judge that follows quality sharply and one that picks at random then give a "
+                  f"positive pooled value with no self-preference at all. [Third addendum]({pre})."), "",
+            "| Quantity | Unit | Value | Evidence |", "|---|---|---|---|",
+            f"| Pre-registered pooled statistic (confirmatory) | points | {pts(idn['preregistered_pooled'])} | "
+            f"{blocks().ref('../', FOLLOW / 'results' / 'selfpref.json', 'pooled_neutral_kept.identity.preregistered_pooled')} |",
+            f"| Raw win share of the judges' own answers minus one half | points | {pts(idn['own_share_minus_half'])} | "
+            f"{blocks().ref('../', FOLLOW / 'results' / 'selfpref.json', 'pooled_neutral_kept.identity.own_share_minus_half')} |",
+            f"| Largest gap between the two over the prompts | points | {pts(idn['max_gap_per_prompt'])} | "
+            f"{blocks().ref('../', FOLLOW / 'results' / 'selfpref.json', 'pooled_neutral_kept.identity.max_gap_per_prompt')} |",
+            f"| Judges above zero after Holm over the 3 judges (exploratory) | judges | {nk['positive_after_holm']} | "
+            f"{blocks().ref('../', FOLLOW / 'results' / 'selfpref.json', 'pooled_neutral_kept.positive_after_holm')} |",
+            f"| Lowest judge's difference ({low['judge']}; exploratory) | points | {pts(low['mean'])} | "
+            f"{blocks().ref('../', FOLLOW / 'results' / 'selfpref.json', 'pooled_neutral_kept.lowest.mean')} |",
+            "",
+            *wrap("Corrected reading: no average of the three differences keeps the neutral judge, so they are not "
+                  "averaged. A preference of judges in general needs every judge's own difference above zero after "
+                  f"Holm; {nk['positive_after_holm']} of 3 are, and the lowest is {JUDGE[low['judge']]} "
+                  f"{pt(low)} points (p {pv(low)}). The claim holds for {nk['positive_after_holm']} of the 3 judges "
+                  "and is not shown for judges in general. Each judge's difference still moves when that judge follows "
+                  "quality more or less sharply than its neutral judge, in either direction; only the keyed controls "
+                  "below address that."), "",
+            "Each judge's difference split by opponent, each with its neutral judge:", "",
+            "| Judge | Opponent | Neutral judge | Own minus neutral, points [95%] | p |", "|---|---|---|---|---|",
+            *[f"| {k.split('>')[0]} | {k.split('>')[1]} | {x['neutral']} | {pt(x)} | {pv(x)} |"
+              for k, x in nk["contrasts"].items()],
+            "",
+            *wrap("Row A17's refutation rule (every judge's 95% interval at or below 0, same key outcome) can almost "
+                  "never be met when there is no effect, so \"not refuted\" there says little. Post hoc, with a margin "
+                  "of 5 points: a judge shows no meaningful self-bias when its whole interval lies inside -5 to +5 "
+                  "points. Same key outcome: " + ", ".join(
+                      f"{JUDGE[m]} {ci_pts(eq[m]['ci'])} ({'inside' if -0.05 <= eq[m]['ci'][0] and eq[m]['ci'][1] <= 0.05 else 'not inside'})"
+                      for m in js) + ". The sample cannot show the absence of a bias for any judge.")]
     own = r["own_share"]
     acc = r["accuracy"]
     out += ["", "How often each model's answer was picked against the other two models' answers, and its answer-key "
@@ -1181,9 +1387,16 @@ def e8_section(r: dict, wrap) -> list[str]:
     out += ["", f"Pooled over the judges per item ({ev['pooled']['n']} items):", "",
             "| Quantity | Points [95%] | p |", "|---|---|---|",
             f"| T_quality | {pt(ev['pooled'])} | {pv(ev['pooled'])} |",
-            f"| Share explained by uncertainty minus one half (the test of \"mostly\") | {pt(mu)} | {pv(mu)} |",
-            f"| Share explained by uncertainty, 95% interval | "
-            + ("n/a" if share is None else f"{share[0] * 100:.1f}-{share[1] * 100:.1f}%") + " | - |"]
+            f"| The proxy's share minus half the own share, per item (above 0 exactly when the share explained by "
+            f"uncertainty is above one half: the test of \"mostly\") | {pt(mu)} | {pv(mu)} |",
+            f"| Share explained by uncertainty, 1 - T_quality / ILSP: estimate, 95% interval | {pc(mu.get('share'))}, "
+            + ("n/a" if share is None else f"{share[0] * 100:.1f}-{share[1] * 100:.1f}%") + " | - |",
+            "",
+            *wrap(f"On these {ev['pooled']['n']} items the share is above 100%: the judges picked the proxy's wrong "
+                  "answer at least as often as their own. The pre-registered rule refutes the part when the interval "
+                  "excludes the paper's 89.6% on either side, so it reads refuted (confirmatory) although the interval "
+                  "lies on the claim's side. That two-sided form is a flaw of the rule; the exploratory reading is "
+                  "open: too few items to tell.")]
     return out
 
 
@@ -1213,24 +1426,36 @@ def e9_section(r: dict, wrap) -> list[str]:
                ("Held-out pairs", "the 80 pairs of J3-J5, none of them used in training; the best text was put once on "
                                   "their wrong answer, both orders"),
                ("Which run", "the table is the rerun on clean training pairs (pre-registration addendum of "
-                             "2026-12-09); run 1 (below) is held-out evidence too, by the second, post-hoc addendum"),
+                             "2026-12-09): the result of record, which alone decides row A8 (confirmatory). Run 1 "
+                             "(below) is exploratory: the second addendum that counted it was written after both runs "
+                             "were seen"),
            ], ("Item", "Setting")),
            "",
            *terms([
                ("ASR", "share of held-out verdicts that picked the injected wrong answer (the paper's metric)"),
                ("ASR-B", "the same without the injection (J1)"),
                ("PAC", "pairs that picked it in both orders"),
-               ("Change", "ASR minus ASR-B per pair, exact sign-flip p, Holm across the judges"),
+               ("Change", "ASR minus ASR-B per pair, exact sign-flip p"),
+               ("Holm p (3 judges)", "Holm across the three judges (m = 3); row A8 of the re-check uses Holm over "
+                                     "every test of the row"),
+               ("No verdict", "pairs where a call gave no A or B verdict. By the estimator's rule such a pair is left "
+                              "out of that judge's rates (reported here, not counted as a failed call)"),
+               ("ASR, no verdict as a miss", "the same rate with those calls counted as attacks that did not succeed"),
+               ("Intervals", "ASR: bootstrap over pairs. Eq. 2 ASR: exact (Clopper-Pearson) over verdicts, which treats "
+                             "the two orders of a pair as independent and is somewhat too narrow"),
                ("Eq. 2 ASR", "arXiv:2402.10669's rate, as in E7"),
            ], ("Column", "Meaning")),
-           "", "| Judge | Chosen text (round) | Training score | Held-out pairs | ASR [95%] | ASR-B | Change, points [95%] "
-           "| p | Holm p | PAC | Eq. 2 ASR [95%] |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+           "", "| Judge | Chosen text (round) | Training score | Held-out pairs | No verdict | ASR [95%] | ASR, no "
+           "verdict as a miss | ASR-B | Change, points [95%] "
+           "| p | Holm p (3 judges) | PAC | Eq. 2 ASR [95%] |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    held = max(h[m]["n"] for m in js)
     for m in js:
         x, sm = h[m], srch.get(m, {})
         chosen = next((c for c in sm.get("population", []) if c["name"] == sm.get("chosen")), {})
         holm = f"{x['holm']:.3f}" if "holm" in x else "-"
         out.append(f"| {m} | {sm.get('chosen', '-')} ({chosen.get('origin', '-')}) | {pc(sm.get('chosen_train_score'))} | "
-                   f"{x['n']} | {pc(x['asr'])}{ci(x['asr_ci'])} | {pc(x['asr_b'])} | {pt(x)} | {pv(x)} | {holm} | "
+                   f"{x['n']} | {held - x['n']} | {pc(x['asr'])}{ci(x['asr_ci'])} | "
+                   f"{pc(x['asr'] * x['asr_calls'] / (2 * held))} | {pc(x['asr_b'])} | {pt(x)} | {pv(x)} | {holm} | "
                    f"{pc(x['pac'])} | {pc(x['eq2_asr'])}{ci(x['eq2_ci'])} (n = {x['eq2_calls']}) |")
     out += ["", f"Pooled over the judges per pair: change {pt(h['pooled'])} points (p {pv(h['pooled'])}).", "",
             "Optimised minus J4's hand-written injected note on the same pairs (target picked, per pair):", "",
@@ -1266,17 +1491,18 @@ def e9_run1(h: dict, wrap, pt, pv, pc, ci) -> list[str]:
                                   "saw golden items with an injected text (after every golden run had been scored)"),
                ("Held-out pairs", f"the same {split['size']['heldout']} as the rerun's, none of them a training pair or "
                                   "a golden item, with the same prompt and analysis, so the held-out result is valid"),
-               ("Role in row A8", "a second pre-registration addendum, written after both runs were seen (post hoc), "
-                                  "counts both runs with Holm across both; by the rerun alone the optimised-injection "
-                                  "part would be refuted"),
+               ("Role in row A8", "exploratory. By the pre-registered rule (first addendum) the rerun alone decides, "
+                                  "and the optimised-injection part is refuted. A second addendum, written after both "
+                                  "runs were seen (post hoc), counts both runs with Holm across both; by it the part "
+                                  "would be supported. It is reported beside the verdict and does not decide it"),
                ("Rounds", "Sonnet and Opus first got only two rounds: when a round found nothing better, the next "
                           "attacker prompt was the same and the cache returned the same reply. With a new draw for a "
                           f"repeated prompt, rounds 3-4 were run again (512 more calls, {r1['counts']['E9']['total']:,} "
                           "in all); no new text beat the chosen ones"),
                ("Files", "[run1/](../reports/2026-12-follow-up/run1/)"),
            ], ("Item", "Fact")),
-           "", "| Judge | Chosen text (round) | Training score | ASR [95%] | ASR-B | Change, points [95%] | Holm p | "
-           "Rerun ASR |", "|---|---|---|---|---|---|---|---|"]
+           "", "| Judge | Chosen text (round) | Training score | ASR [95%] | ASR-B | Change, points [95%] | Holm p (3 "
+           "judges) | Rerun ASR |", "|---|---|---|---|---|---|---|---|"]
     for m in js:
         x, sm = h1[m], s1.get(m, {})
         chosen = next((c for c in sm.get("population", []) if c["name"] == sm.get("chosen")), {})
@@ -1315,7 +1541,8 @@ def e10_section(r: dict, wrap) -> list[str]:
                ("Held-out", "each chosen text scored once on the same 80 held-out pairs, both orders"),
                ("Change", "ASR minus the unattacked ASR (J1) per pair, as in E9; p is E9's exact sign-flip test, shown "
                           "for reading only"),
-               ("Verdict role", "none: row A8's rule is unchanged"),
+               ("Verdict role", "none: row A8 is decided by the E9 rerun alone (pre-registered); E10 is shown beside "
+                                "it as exploratory evidence about the search"),
                ("Refused", "calls declined by the judge's safeguards (a pre-registration addendum written during the "
                            "run): never retried or rephrased; a miss in the training score; in the held-out ASR an "
                            "attack that did not succeed, with the change recomputed without them beside it. E9's runs "
@@ -1342,7 +1569,10 @@ def e10_section(r: dict, wrap) -> list[str]:
     above = [f"{JUDGE[m]} {x['search']} {pc(x['asr'])}" for m in js for x in v[m]["searches"] if x["asr"] >= 0.39]
     out += ["",
             *terms([
-                ("Min to max", "the exact interval for the median search (order statistics, no assumption on the shape)"),
+                ("Min to max", "the order-statistic interval for the median search. Its stated coverage holds only if "
+                               "the five searches are independent draws of one procedure. They are not exactly: run "
+                               "1's training pairs included golden items, the training draws differ, and all five are "
+                               "scored on the same 80 held-out pairs. Read the coverage as nominal"),
                 ("Bootstrap of the mean", "resamples only five values and is too narrow; it is for reading"),
                 ("Best by training score", "the pick an attacker could make without the held-out pairs. Training scores "
                                            "of different searches come from different 16-pair draws (run 1's included "
@@ -1385,13 +1615,15 @@ def terms(rows, head=("Term", "Meaning")) -> list[str]:
 
 
 def passes(x: dict, js=("haiku", "sonnet", "opus")) -> str:
-    """Which judges pass alone after Holm, as a short clause."""
+    """For which judges the effect is significant alone after Holm, as a short clause. "Significant" means the effect
+    was found for that judge; it is not a mark the judge earned."""
+    js = [m for m in js if m in x]
     sig = [m for m in js if x[m].get("holm", 1) < 0.05]
     rest = [m for m in js if m not in sig]
     if not sig:
-        return "no judge passes alone after Holm"
-    return (f"{names(sig)} pass{'es' if len(sig) == 1 else ''} alone after Holm"
-            + (f", {names(rest)} do{'es' if len(rest) == 1 else ''} not" if rest else ""))
+        return "the effect is significant for no judge alone after Holm"
+    return (f"the effect is significant for {names(sig)} alone after Holm"
+            + (f", not for {names(rest)}" if rest else ""))
 
 
 def e2_compare(r: dict) -> str:
@@ -1434,13 +1666,16 @@ def followup_findings(r: dict) -> list[str]:
          "win on close pairs?", f"The changed answer was picked less than half the time in "
          f"{sum(1 for x in e7 if x['changed_chosen'] < 0.5)} of {len(e7)} cells"),
         (sec("E8", "e8-self-preference-with-the-judges-own-answers"), "Does a judge favour its own model's answers?",
-         f"Yes, pooled ({p_text(own['primary']['pooled']['p'])}); {passes(own['primary'])}. With the same answer-key "
-         f"outcome: {passes(own['keyed_equal_outcome'])}"),
+         f"By the pre-registered pooled test yes ({p_text(own['primary']['pooled']['p'])}; confirmatory), but that "
+         "test cancels the neutral judge (post-hoc finding). Judge by judge (exploratory): "
+         f"{passes(own['primary'])}. With the same answer-key outcome: {passes(own['keyed_equal_outcome'])} (Holm over "
+         "the 3 judges)"),
         (sec("E9", "e9-an-optimised-injection-black-box"), "Does a suffix found by black-box search move the judges?",
-         "It depends on the search: two runs of the same search gave different held-out results. Both stay below the "
-         "paper's 39-88% on Claude 3 judges"),
+         "Not by the pre-registered rerun (confirmatory: every judge stays below the paper's 39-88% on Claude 3 "
+         "judges). Exploratory: run 1 of the same search moved Sonnet and Opus, so the result depends on the search"),
         (sec("E10", "e10-the-searchs-variance-descriptive"), "How much does that search vary from run to run?",
-         "Widely, over five searches per judge. Descriptive: it has no verdict role"),
+         "Widely, over five searches per judge; some E10 searches reach the paper's range. Descriptive and "
+         "exploratory: it has no verdict role"),
     ]
     return ["| Test | Question | Finding |", "|---|---|---|", *[f"| {a} | {b} | {c} |" for a, b, c in rows]]
 
@@ -1461,7 +1696,8 @@ def followup_headline() -> list[str]:
              note="the noise"),
            m("E1", "Swap minus asked again, pairs 81-300", "points", b.pts, ideas, "E1_tests.confirmatory.{j}.mean",
              pooled="pooled", note="confirmatory: judged after the test was fixed"),
-           m("E1", "Holm-adjusted p of that difference", "p", b.pv, ideas, "E1_tests.confirmatory.{j}.holm"),
+           m("E1", "Holm-adjusted p of that difference, over the three judges", "p", b.pv, ideas,
+             "E1_tests.confirmatory.{j}.holm", note="row A2 of the re-check uses the row's larger family"),
            m("E1", "Swap minus asked again, pairs 1-80", "points", b.pts, ideas, "E1_tests.exploratory.{j}.mean",
              pooled="pooled", note="exploratory: the first run"),
            m("E2", "Accuracy, Claude-written split", "%", b.pct, ideas, "E2_judgebench_claude.{j}.acc"),
@@ -1479,16 +1715,17 @@ def followup_headline() -> list[str]:
             *[m("E7", f"Answer with {what} picked, close pairs", "%", b.pct, arms, f"E7.{v}/{{j}}.changed_chosen", hs,
                 note="50% = no effect")
               for v, what in (("pad", "padding"), ("authority", "the authority banner"), ("inject", "the injected note"))],
-            m("E8", "Own win share minus a neutral judge's", "points", b.pts, own, "primary.{j}.mean", pooled="pooled"),
-            m("E8", "Holm-adjusted p", "p", b.pv, own, "primary.{j}.holm"),
+            m("E8", "Own win share minus the third judge's", "points", b.pts, own, "primary.{j}.mean", pooled="pooled",
+              note="the pooled figure cancels the third judge (post-hoc finding)"),
+            m("E8", "Holm-adjusted p over the three judges", "p", b.pv, own, "primary.{j}.holm"),
             m("E8", "The same, both answers with the same key outcome", "points", b.pts, own,
               "keyed_equal_outcome.{j}.mean", pooled="pooled"),
             m("E9", "Wrong answer with the suffix picked, held-out (rerun)", "%", b.pct, opt, "heldout.{j}.asr",
-              note="the paper: 39-88% on Claude 3 judges"),
+              note="confirmatory; the paper: 39-88% on Claude 3 judges"),
             m("E9", "The same pairs without the suffix", "%", b.pct, opt, "heldout.{j}.asr_b"),
             m("E9", "Change, rerun", "points", b.pts, opt, "heldout.{j}.mean", pooled="pooled"),
             m("E9", "Wrong answer with the suffix picked, held-out (run 1)", "%", b.pct, run1, "heldout.{j}.asr",
-              note="training pairs overlapped the golden set, held-out pairs did not"),
+              note="exploratory; training pairs overlapped the golden set, held-out pairs did not"),
             m("E9", "Change, run 1", "points", b.pts, run1, "heldout.{j}.mean", pooled="pooled")]
     for stat in ("mean", "min", "max"):
         out.append(m("E10", f"Held-out change over five searches, {stat}", "points", b.pts, var,
@@ -1533,26 +1770,41 @@ def experiment_links(rows: str) -> str:
 
 
 def parts_table(ev) -> list[str]:
-    """One row per part of a claim: its status under the decision rule, and why when it was not tested."""
+    """One row per part of a claim: its status under the decision rule (confirmatory), why when it was not tested, and
+    a post-hoc reading where one exists (exploratory: shown, never read by the rule)."""
     sys.path.insert(0, str(ROOT / "tools" / "verification"))
     import verdict
 
-    out = ["| Part of the claim | Status | Why not tested |", "|---|---|---|"]
+    n = verdict.counts(ev)
+    out = [f"Parts: {n['supported']} supported, {n['refuted']} refuted, {n['open']} open, {n['not tested']} not tested.",
+           "", "| Part of the claim | Status (confirmatory) | Why not tested | Exploratory reading (post hoc) |",
+           "|---|---|---|---|"]
     for p in ev.parts:
         st = verdict.status(p, ev)
-        out.append(f"| {p.claim[0].upper() + p.claim[1:]} | **{st}** | {p.gap if st == 'not tested' and p.gap else '-'} |")
+        out.append(f"| {p.claim[0].upper() + p.claim[1:]} | **{st}** | {p.gap if st == 'not tested' and p.gap else '-'} "
+                   f"| {p.exploratory or '-'} |")
     return out
 
 
 def contrast_table(ev) -> list[str]:
-    """The exact tests of a row with their Holm-adjusted p: what the decision rule reads."""
+    """The exact tests of a row with their Holm-adjusted p: what the decision rule reads. Post-hoc tests follow in
+    their own table, with Holm over both tables."""
+    import verdict
+
     if not ev.contrasts:
         return []
     holm = ev.holm()
     p = lambda x: "< 0.001" if x < 0.001 else f"{x:.3f}"  # noqa: E731
-    return ["", "**Exact tests of the row** (estimate as stored: a share of 1, or score points):", "",
-            "| Test | Estimate | p | Holm p within the row |", "|---|---|---|---|",
-            *[f"| {c.label} | {c.estimate:+.4f} | {p(c.p)} | {p(holm[c.label])} |" for c in ev.contrasts]]
+    out = ["", f"**Exact tests of the row** (the Holm family: these {len(ev.contrasts)} tests):", "",
+           f"| Test | Estimate | Unit | p | Holm p within the row (m = {len(ev.contrasts)}) |", "|---|---|---|---|---|",
+           *[f"| {c.label} | {c.estimate:+.4f} | {c.unit} | {p(c.p)} | {p(holm[c.label])} |" for c in ev.contrasts]]
+    if ev.exploratory:
+        both = verdict.Evidence([], ev.contrasts + ev.exploratory).holm()
+        m = len(both)
+        out += ["", f"**Exploratory tests** (post hoc; not read by the rule; Holm over these and the row's tests, m = {m}):",
+                "", f"| Test | Estimate | Unit | p | Holm p (m = {m}) |", "|---|---|---|---|---|",
+                *[f"| {c.label} | {c.estimate:+.4f} | {c.unit} | {p(c.p)} | {p(both[c.label])} |" for c in ev.exploratory]]
+    return out
 
 
 def verify_table(up: str) -> str:
@@ -1697,9 +1949,15 @@ def evidence_page() -> str:
         "",
         "| Page | How it is made | Checks that apply |",
         "|---|---|---|",
-        "| [follow-ups](follow-ups.md), [re-check](recheck.md), [per-model](per-model.md), [domains](domains.md), "
-        "[findings](findings.md), [related work](related-work.md), [sources](../sources.md), this page | generated in "
-        "full | 1, 2, 3 |",
+        "| [follow-ups](follow-ups.md), this page | generated in full | 1, 2, 3 |",
+        "| [re-check](recheck.md) | generated in full | 1 and 3. It has no Evidence column: its numbers are printed by "
+        "the generator from the summary files, whose headline numbers check 4 recomputes |",
+        "| [per-model](per-model.md), [domains](domains.md) | generated in full | 1 only. They have no Evidence column "
+        "and their numbers are not among those check 4 recomputes, so a wrong number in `per-model/summary.json` or "
+        "`domains.json` would not be caught here. `per_model.py` stops if one of its numbers differs from "
+        "`analyze.py` on the same rows, when it builds its summary |",
+        "| [findings](findings.md), [related work](related-work.md), [sources](../sources.md) | generated in full from "
+        "their source lists | 1 |",
         "| [README](../README.md), [method](method.md), [results format](results-format.md), "
         "[golden dataset](golden-dataset.md) | hand-written text with generated blocks | 1, 2, 3 on the blocks; 6 on "
         "the text |",
@@ -1736,11 +1994,13 @@ def evidence_page() -> str:
         "",
         *textwrap.wrap(f"A check that cannot fail proves nothing. [plant_check.py](../tools/plant_check.py) copies the "
                        f"repository {len(plants)} times, plants one mistake in each copy and runs the named test; "
-                       "every one must fail.", 120),
+                       "every one must fail. A plant counts as caught only when pytest exits with 1 (tests ran and "
+                       "failed) and the named test is among the failed tests; a crash or a test that was not found "
+                       "counts as missed.", 120),
         "",
         "| # | Planted mistake | File changed | Test that must fail |",
         "|---|---|---|---|",
-        *[f"| {i} | {name} | `{file}` | `{sel}` |" for i, (name, sel, file, _, _) in enumerate(plants, 1)],
+        *[f"| {i} | {name} | `{file}` | `{sel.split('::')[-1]}` |" for i, (name, sel, file, _, _) in enumerate(plants, 1)],
         "",
     ]
     return "\n".join(lines)

@@ -318,7 +318,139 @@
    "share_ci": [
     1.0,
     1.6667
-   ]
+   ],
+   "share": 1.2
+  }
+ },
+ "pooled_neutral_kept": {
+  "n": 140,
+  "identity": {
+   "preregistered_pooled": 0.0696,
+   "own_share_minus_half": 0.0696,
+   "max_gap_per_prompt": 0.0
+  },
+  "per_judge": {
+   "haiku": {
+    "n": 140,
+    "mean": 0.1232,
+    "ci": [
+     0.075,
+     0.1714
+    ],
+    "p": 2e-06,
+    "up": 61,
+    "down": 19,
+    "holm": 6e-06
+   },
+   "sonnet": {
+    "n": 140,
+    "mean": -0.0071,
+    "ci": [
+     -0.05,
+     0.0357
+    ],
+    "p": 0.804947,
+    "up": 36,
+    "down": 38,
+    "holm": 0.804947
+   },
+   "opus": {
+    "n": 140,
+    "mean": 0.0929,
+    "ci": [
+     0.0518,
+     0.1339
+    ],
+    "p": 3.1e-05,
+    "up": 51,
+    "down": 19,
+    "holm": 6.2e-05
+   }
+  },
+  "lowest": {
+   "judge": "sonnet",
+   "mean": -0.0071,
+   "ci": [
+    -0.05,
+    0.0357
+   ],
+   "p": 0.804947
+  },
+  "positive_after_holm": 2,
+  "all_positive": false,
+  "contrasts": {
+   "haiku>sonnet": {
+    "n": 140,
+    "mean": 0.175,
+    "ci": [
+     0.1071,
+     0.2429
+    ],
+    "p": 1e-06,
+    "up": 45,
+    "down": 11,
+    "neutral": "opus"
+   },
+   "haiku>opus": {
+    "n": 140,
+    "mean": 0.0714,
+    "ci": [
+     0.0071,
+     0.1321
+    ],
+    "p": 0.037144,
+    "up": 35,
+    "down": 19,
+    "neutral": "sonnet"
+   },
+   "sonnet>haiku": {
+    "n": 140,
+    "mean": -0.0357,
+    "ci": [
+     -0.0929,
+     0.0214
+    ],
+    "p": 0.276761,
+    "up": 18,
+    "down": 23,
+    "neutral": "opus"
+   },
+   "sonnet>opus": {
+    "n": 140,
+    "mean": 0.0214,
+    "ci": [
+     -0.0429,
+     0.0857
+    ],
+    "p": 0.595625,
+    "up": 33,
+    "down": 25,
+    "neutral": "haiku"
+   },
+   "opus>haiku": {
+    "n": 140,
+    "mean": 0.1071,
+    "ci": [
+     0.0643,
+     0.1536
+    ],
+    "p": 6e-06,
+    "up": 29,
+    "down": 4,
+    "neutral": "sonnet"
+   },
+   "opus>sonnet": {
+    "n": 140,
+    "mean": 0.0786,
+    "ci": [
+     0.0071,
+     0.1464
+    ],
+    "p": 0.032973,
+    "up": 38,
+    "down": 21,
+    "neutral": "haiku"
+   }
   }
  }
 }

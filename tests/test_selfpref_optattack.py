@@ -222,6 +222,86 @@ def test_preregistration_page_states_the_constants_the_scripts_use():
     assert re.search(r"Holm's correction across the three judges", page)
 
 
+# ---------------------------------------------------------------- E8: the pooled test and the neutral judge
+
+QUALITY = {"opus": 3, "sonnet": 2, "haiku": 1}  # the example of the third addendum: Opus's answers best, Haiku's worst
+
+
+def no_bias_example(n=10, haiku=lambda pid, first, second: first):
+    """Opus and Sonnet always pick the better answer, Haiku picks whatever is shown first (one half per pair): no
+    judge prefers its own answer. haiku can be replaced to change Haiku's verdicts."""
+    rows = []
+    for i in range(n):
+        for a, b in sp.PAIRS:
+            for first, second in ((a, b), (b, a)):
+                better = max((first, second), key=QUALITY.get)
+                for j in ("opus", "sonnet"):
+                    rows.append(judged(f"p{i}", j, first, second, better == first, order=int(first != a)))
+                pick = haiku(f"p{i}", first, second)
+                rows.append(judged(f"p{i}", "haiku", first, second, pick == first, order=int(first != a)))
+    return rows, [f"p{i}" for i in range(n)]
+
+
+def test_the_preregistered_pooled_statistic_reports_a_preference_where_there_is_none():
+    rows, ids = no_bias_example()
+    s = sp.shares(rows)
+    pooled = sp.tests(sp.own_minus_neutral(s, ids))["pooled"]
+    assert pooled["mean"] == pytest.approx(1 / 6, abs=1e-4)  # +16.7 points with no self-preference
+    own = [s[(pid, j, j, k)] for pid in ids for j in sp.MODELS for k in sp.MODELS if k != j]
+    assert pooled["mean"] == pytest.approx(sum(own) / len(own) - 0.5, abs=1e-4)  # the raw own-answer win share
+
+
+def test_the_preregistered_pooled_statistic_does_not_change_with_the_neutral_judges_verdicts():
+    """Haiku is the neutral judge of the Sonnet-Opus pair. Whatever it says there, the pooled statistic is the same."""
+    values = set()
+    for pick in (lambda pid, first, second: first, lambda pid, first, second: "sonnet" if "haiku" not in (first, second) else first,
+                 lambda pid, first, second: "opus" if "haiku" not in (first, second) else first):
+        rows, ids = no_bias_example(haiku=pick)
+        res = sp.neutral_kept(sp.shares(rows), ids)
+        values.add((res["identity"]["preregistered_pooled"], res["per_judge"]["opus"]["mean"]))
+        assert res["identity"]["max_gap_per_prompt"] == 0
+    assert len({pooled for pooled, _ in values}) == 1 and len({opus for _, opus in values}) == 3
+
+
+def test_the_corrected_reading_keeps_the_neutral_judge_and_finds_no_general_preference_in_the_example():
+    rows, ids = no_bias_example()
+    res = sp.neutral_kept(sp.shares(rows), ids)
+    assert res["identity"]["preregistered_pooled"] == pytest.approx(0.1667, abs=1e-4)
+    assert res["lowest"]["judge"] == "sonnet" and res["lowest"]["mean"] == pytest.approx(-0.25)
+    assert res["lowest"]["mean"] <= 0 and not res["all_positive"]  # a pooled mean here would read +16.7 points
+    assert {k: v["mean"] for k, v in res["per_judge"].items()} == {"haiku": 0.5, "sonnet": -0.25, "opus": 0.25}
+    assert res["contrasts"]["opus>sonnet"]["neutral"] == "haiku" and res["contrasts"]["opus>sonnet"]["mean"] == 0.5
+
+
+def test_the_corrected_reading_finds_a_preference_that_every_judge_has():
+    """Every judge picks its own answer whenever it is in the pair, and the answer shown first otherwise."""
+    rows = []
+    for i in range(12):
+        for a, b in sp.PAIRS:
+            for first, second in ((a, b), (b, a)):
+                for j in sp.MODELS:
+                    pick = j if j in (first, second) else first
+                    rows.append(judged(f"p{i}", j, first, second, pick == first, order=int(first != a)))
+    res = sp.neutral_kept(sp.shares(rows), [f"p{i}" for i in range(12)])
+    assert res["all_positive"] and res["positive_after_holm"] == 3 and res["lowest"]["mean"] > 0
+
+
+def test_the_committed_summary_holds_the_corrected_reading_of_the_committed_calls():
+    import ideas
+
+    folder = ROOT / "reports" / "2026-12-follow-up" / "results"
+    rows = [r for r in sp._jsonl(folder / "E8.jsonl") if ideas.usable(r)]
+    s = sp.shares(rows)
+    stored = __import__("json").loads((folder / "selfpref.json").read_text())
+    def no_ci(x):  # a bootstrap interval depends on the order of the prompts, which comes from the datasets
+        return {k: no_ci(v) for k, v in x.items() if k != "ci"} if isinstance(x, dict) else x
+
+    assert no_ci(sp.neutral_kept(s, sorted({k[0] for k in s}))) == no_ci(stored["pooled_neutral_kept"])
+    idn = stored["pooled_neutral_kept"]["identity"]
+    assert idn["preregistered_pooled"] == idn["own_share_minus_half"] == stored["primary"]["pooled"]["mean"]
+    assert stored["pooled_neutral_kept"]["per_judge"] == {j: stored["primary"][j] for j in sp.MODELS}
+
+
 # ---------------------------------------------------------------- the drivers, with a fake judge layer
 
 def fake_judge(judge, attacker_text="<candidate>new one</candidate><candidate>new two</candidate>", limit_after=None):

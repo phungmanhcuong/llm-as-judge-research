@@ -157,7 +157,7 @@ def page(tmp_path):
         {"ok": True, "model": "opus", "phase": "heldout"})))
     (tmp_path / "test_x.py").write_text("LIMIT = 3\n\n\ndef test_real():\n    pass\n")
 
-    def write(*rows, head="| What | Value | Pairs (n) | Evidence |"):
+    def write(*rows, head="| What | Unit | Value | Pairs (n) | Evidence |"):
         p = tmp_path / "page.md"
         p.write_text("\n".join([head, "|" + "---|" * (head.count("|") - 1), *rows]) + "\n")
         return evidence.check_tables(p)[0]
@@ -166,28 +166,82 @@ def page(tmp_path):
 
 
 def test_a_table_that_matches_its_fields_passes(page):
-    assert page("| flips | 15.3 | 300 | [`data.json#a.x.{rate,n}`](data.json) |",
-                "| p | < 0.001 | - | [`data.json#a.x.p`](data.json) |",
-                "| negative | -0.7 | 299 | [`data.json#a.y.rate`](data.json), [`data.json#a.y.n`](data.json) |",
-                "| interval | 10.0 to 20.0 | - | [`data.json#a.x.ci`](data.json) |",
-                "| calls | 3 | 1 | [`calls.jsonl#rows()`](calls.jsonl) [`calls.jsonl#rows(ok=false)`](calls.jsonl) |",
-                "| sum | 599 | 3 | [`data.json#a.*.n@sum`](data.json) [`data.json#list@len`](data.json) |",
-                "| test | - | - | [`test_x.py::test_real`](test_x.py) [`test_x.py::LIMIT`](test_x.py) |",
-                "| **Total** | **1** | | |") == []
+    assert page("| flips | % | 15.3 | 300 | [`data.json#a.x.{rate,n}`](data.json) |",
+                "| p | p | < 0.001 | - | [`data.json#a.x.p`](data.json) |",
+                "| negative | points | -0.7 | 299 | [`data.json#a.y.rate`](data.json), [`data.json#a.y.n`](data.json) |",
+                "| interval | % | 10.0 to 20.0 | - | [`data.json#a.x.ci`](data.json) |",
+                "| value and interval | % | 15.3 [10.0, 20.0] | - | [`data.json#a.x.{rate,ci}`](data.json) |",
+                "| calls | n | 3 | 1 | [`calls.jsonl#rows()`](calls.jsonl) [`calls.jsonl#rows(ok=false)`](calls.jsonl) |",
+                "| sum | n | 599 | 3 | [`data.json#a.*.n@sum`](data.json) [`data.json#list@len`](data.json) |",
+                "| test | | - | - | [`test_x.py::test_real`](test_x.py) [`test_x.py::LIMIT`](test_x.py) |") == []
+
+
+THREE = "| What | Unit | Haiku | Sonnet | Opus | Evidence |"
+ACC = "[`j.json#{haiku,sonnet,opus}.acc`](j.json)"
+
+
+@pytest.fixture
+def judges(tmp_path):
+    (tmp_path / "j.json").write_text(json.dumps({"haiku": {"acc": 0.906, "n": 100}, "sonnet": {"acc": 0.94, "n": 120},
+                                                 "opus": {"acc": 0.949, "n": 80}}))
+
+    def write(*rows, head=THREE):
+        p = tmp_path / "page.md"
+        p.write_text("\n".join([head, "|" + "---|" * (head.count("|") - 1), *rows]) + "\n")
+        return evidence.check_tables(p)[0]
+
+    return write
+
+
+def test_each_cell_is_checked_against_the_field_of_its_own_column(judges):
+    assert judges(f"| right | % | 90.6 | 94.0 | 94.9 | {ACC} |") == []
+    swapped = judges(f"| right | % | 94.9 | 94.0 | 90.6 | {ACC} |")  # every number is a value of the row: wrong column
+    assert any("94.9 under 'Haiku' is not a value of j.json#haiku.acc" in p for p in swapped)
+    assert any("90.6 under 'Opus' is not a value of j.json#opus.acc" in p for p in swapped)
+    assert any("j.json#haiku.acc is named but not shown under 'Haiku'" in p for p in swapped)
+    gap = judges("| right | % | 90.6 | - | 94.9 | [`j.json#{haiku,opus}.acc`](j.json) |")  # an empty cell is skipped
+    assert gap == []
+    short = judges("| right | % | 90.6 | 94.0 | 94.9 | [`j.json#{haiku,opus}.acc`](j.json) |")
+    assert any("2 fields named for 3 value cells" in p for p in short)
+
+
+def test_a_value_is_accepted_only_in_the_unit_of_its_row_or_column(judges):
+    wrong = judges(f"| right | % | 0.906 | 94.0 | 94.9 | {ACC} |")  # 100 times too small for a percent
+    assert any("0.906 under 'Haiku' is not a value of j.json#haiku.acc in the unit '%'" in p for p in wrong)
+    assert judges(f"| right | share of 1 | 0.906 | 0.94 | 0.949 | {ACC} |") == []
+    assert any("90.6 under 'Haiku'" in p for p in judges(f"| right | share of 1 | 90.6 | 0.94 | 0.949 | {ACC} |"))
+    by_header = "| What | Right (%) | Calls (n) | Evidence |"
+    assert judges("| haiku | 90.6 | 100 | [`j.json#haiku.{acc,n}`](j.json) |", head=by_header) == []
+    assert any("0.906 under 'Right (%)'" in p
+               for p in judges("| haiku | 0.906 | 100 | [`j.json#haiku.{acc,n}`](j.json) |", head=by_header))
+    no_unit = judges("| haiku | 90.6 | [`j.json#haiku.acc`](j.json) |", head="| What | Value | Evidence |")
+    assert any("column 'Value' has no unit" in p for p in no_unit)
+    assert evidence.shown_as(0.906, "%") == {"91", "90.6", "90.60"} and "0.906" in evidence.shown_as(0.906, "share")
+    assert evidence.shown_as(300, "n") == {"300"} and evidence.shown_as(0.5, "points") == {"50", "50.0", "50.00"}
+
+
+def test_a_total_row_without_evidence_must_be_the_sum_of_its_column(judges):
+    head = "| What | Calls (n) | Evidence |"
+    rows = ["| haiku | 100 | [`j.json#haiku.n`](j.json) |", "| sonnet | 120 | [`j.json#sonnet.n`](j.json) |"]
+    assert judges(*rows, "| **All** | **220** | |", head=head) == []
+    assert judges(*rows, "| **All** | | |", head=head) == []
+    wrong = judges(*rows, "| **All** | **230** | |", head=head)
+    assert any("230 in a row without evidence is not the sum of the column above" in p for p in wrong)
 
 
 @pytest.mark.parametrize("row, phrase", [
-    ("| flips | 15.8 | 300 | [`data.json#a.x.{rate,n}`](data.json) |", "15.8 is not a value"),
-    ("| flips | +0.7 | 299 | [`data.json#a.y.{rate,n}`](data.json) |", "0.7 is not a value"),  # the sign matters
-    ("| flips | 15.3 | - | [`data.json#a.x.{rate,n}`](data.json) |", "a.x.n is named but not shown"),
-    ("| flips | 15.3 | - | [`data.json#a.x.rates`](data.json) |", "cannot be read"),
-    ("| flips | 15.3 | - | [`data.json#a.x.rate`](missing.json) |", "the link does not lead to data.json"),
-    ("| flips | 15.3 | - | [`other.json#a.x.rate`](data.json) |", "the link does not lead to other.json"),
-    ("| flips | - | - | [`test_x.py::test_gone`](test_x.py) |", "no such test or function"),
-    ("| flips | 15.3 | - | see the results |", "evidence cell without a reference"),
-    ("| flips | 15.3 | [`data.json#a.x.rate`](data.json) |", "3 cells under 4 headers"),
-    ("| calls | 4 | - | [`calls.jsonl#rows()`](calls.jsonl) |", "4 is not a value"),
-    ("| none | 1 | - | [`data.json#a.x`](data.json) [`data.json#a.z`](data.json) |", "cannot be read"),
+    ("| flips | % | 15.8 | 300 | [`data.json#a.x.{rate,n}`](data.json) |", "15.8 under 'Value' is not a value"),
+    ("| flips | % | +0.7 | 299 | [`data.json#a.y.{rate,n}`](data.json) |", "0.7 under 'Value' is not a value"),  # the sign matters
+    ("| flips | % | 15.3 | - | [`data.json#a.x.{rate,n}`](data.json) |", "a.x.n is named but not shown"),
+    ("| flips | % | 15.3 | - | [`data.json#a.x.rates`](data.json) |", "cannot be read"),
+    ("| flips | % | 15.3 | - | [`data.json#a.x.rate`](missing.json) |", "the link does not lead to data.json"),
+    ("| flips | % | 15.3 | - | [`other.json#a.x.rate`](data.json) |", "the link does not lead to other.json"),
+    ("| flips | | - | - | [`test_x.py::test_gone`](test_x.py) |", "no such test or function"),
+    ("| flips | % | 15.3 | - | see the results |", "evidence cell without a reference"),
+    ("| flips | 15.3 | [`data.json#a.x.rate`](data.json) |", "3 cells under 5 headers"),
+    ("| calls | n | 4 | - | [`calls.jsonl#rows()`](calls.jsonl) |", "4 under 'Value' is not a value"),
+    ("| none | n | 1 | - | [`data.json#a.x`](data.json) [`data.json#a.z`](data.json) |", "cannot be read"),
+    ("| flips | % | 0.153 | 300 | [`data.json#a.x.{rate,n}`](data.json) |", "0.153 under 'Value' is not a value"),
 ])
 def test_a_wrong_number_or_a_broken_reference_is_reported(page, row, phrase):
     problems = page(row)
@@ -219,11 +273,11 @@ def test_verdict_tables_and_hand_written_diagrams(tmp_path, monkeypatch):
     assert evidence.mermaid_outside_generated(p) == []
 
 
-def traced(tmp_path, monkeypatch, text, registry):
+def traced(tmp_path, monkeypatch, text, registry, script="LIMIT = 80\n"):
     monkeypatch.setattr(evidence, "ROOT", tmp_path)
     (tmp_path / "page.md").write_text(text)
     (tmp_path / "data.json").write_text(json.dumps({"n": 67, "rate": 0.906}))
-    (tmp_path / "script.py").write_text("LIMIT = 80\n")
+    (tmp_path / "script.py").write_text(script)
     return evidence.check_traced(tmp_path / "page.md", registry)[0]
 
 
@@ -246,6 +300,19 @@ def test_hand_typed_numbers_are_traced_or_reported(tmp_path, monkeypatch):
     assert any("67 in" in p and "is not a value of" in p for p in problems)
     assert any("'LIMIT = 81' not found in script.py" in p for p in problems)
     assert any("unverified phrase without a reason" in p for p in problems)
+    empty = json.loads(json.dumps(ok))
+    empty["page.md"][1]["find"] = []  # an empty find list checked nothing and passed
+    assert any("an empty find list checks nothing" in p for p in traced(tmp_path, monkeypatch, text, empty))
+    inside = json.loads(json.dumps(ok))
+    inside["page.md"][1] = {"text": "the first 80 pairs", "kind": "design", "source": "script.py"}  # finds "80"
+    assert traced(tmp_path, monkeypatch, text, inside) == []
+    other = "LIMIT = 1800\nRATE = 2.80\nN = 80,000\n"  # 80 only inside other numbers
+    assert any("'80' not found in script.py" in p for p in traced(tmp_path, monkeypatch, text, inside, script=other))
+    hundredfold = json.loads(json.dumps(ok))  # a share with a percent sign is checked as a percent
+    assert any("0.906 in" in p for p in traced(tmp_path, monkeypatch, text.replace("90.6% hold", "0.906% hold"),
+               {"page.md": [dict(ok["page.md"][0], text="Of the 67 papers, 0.906% hold")] + hundredfold["page.md"][1:]}))
+    part = {"page.md": [{"text": "7 papers", "kind": "unverified", "why": "x"}] + ok["page.md"][1:]}
+    assert any("registered phrase not on the page: '7 papers'" in p for p in traced(tmp_path, monkeypatch, text, part))
     for entry, phrase in (({"ref": "data.json#gone"}, "cannot be read"), ({"source": "gone.py"}, "source missing")):
         reg = {"page.md": [dict(ok["page.md"][0], **entry) if "ref" in entry else
                            {"text": "the first 80 pairs", "kind": "design", **entry}]}

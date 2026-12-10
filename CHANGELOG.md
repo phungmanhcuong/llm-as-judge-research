@@ -5,6 +5,82 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed after an external review (2026-12-10)
+
+Four rounds of an external review were checked finding by finding against the files and the result data. No model
+call was made. Dated records ([pre-registration](docs/preregistration.md)) were not rewritten: a wrong number has a
+dated erratum next to it, and each change of method is a new addendum labelled post hoc.
+
+- **Row A8, A9 is "Not reproduced" again. This reverses an earlier post-hoc change.** E9's second addendum, written
+  after both runs had been seen, changed the row's rule so that either run could support it, and the docs took that
+  rule for the verdict ("Holds in part"). The verdict is now the one the rule in force before the data gives (first
+  addendum: the rerun alone, Holm without run 1): pooled change +2.5 points, p = 0.049, not below 0.05 after Holm,
+  every held-out ASR interval below 39%, so the part is refuted. The both-runs rule (run 1: +15.8 points) and E10
+  (3 of 6 further searches reached 39%) are shown beside it as exploratory. Fourth addendum.
+- **E8's pooled test does not control for quality.** With a forced choice the neutral judges' terms cancel, so the
+  pre-registered pooled statistic equals the judges' raw win share for their own answers minus one half (equal on
+  every prompt of the data). It stays the confirmatory test (+7.0 points, interval 5.2 to 8.8, p < 0.001) with the flaw
+  stated next to it. No average of the per-judge differences keeps the neutral judge, so the corrected, exploratory
+  reading does not average: 2 of 3 judges are above zero after Holm (Haiku +12.3, Opus +9.3), the lowest is Sonnet
+  -0.7 points (interval -5.0 to +3.6), so a preference of judges in general is not shown. Third addendum, with the
+  two-sided flaw of the "mostly uncertainty" rule and an exploratory equivalence margin for A17.
+- **Verdict counts of the 14 judge claims: Holds 3, Holds in part 6, Not reproduced 1, Not tested as stated 4 before;
+  Holds 2, Holds in part 4, Not reproduced 2, Not tested as stated 6 now.** A8, A9: Holds in part to Not reproduced
+  (above). B17: Holds in part to Not tested as stated (a claim about a strong judge is decided by Sonnet's own test,
+  which is open, not by the pooled one). B1, C4: Holds to Not tested as stated (a demonstration on 99 solutions with
+  one checklist is not the paper's claim as stated).
+- Pre-registration erratum: E9's budget line said 16 attacker calls; it is 12 (the total of 2,412 calls was right).
+  Note on E10's minimum-to-maximum interval: its 93.75% coverage assumes independent, identically drawn searches.
+- Re-check and follow-ups: every Holm-adjusted p names its family and size; every row shows its parts as supported /
+  refuted / open / not tested; exploratory readings have their own column and never change a status; units are
+  stated per test; "passes" became "the effect is significant for"; "neutral third judge" is named as a third
+  Claude 5.5 judge; A10 says GPT-4o itself was not rerun.
+- Per-model page: shares are rounded half up from the exact fraction (28 of 29 is 96.6, was 96.5; a gap of 1 of 29 is
+  3.4, was 3.5); the families of the two Holm corrections are stated; accuracy on code-review programs is shown by
+  the program's author.
+- Domains page: the 3 rows that failed the control are marked and left out of the counts (27 cells pass of 38 whose
+  interval excludes 0; before, 31 of 42 with those rows); the correction is stated as per column, and the count
+  with one correction over all 96 cells is given (28).
+- Related work: HelpSteer3 cites the preference-data paper (arXiv 2505.11475, was 2503.04378); MT-Bench and
+  RewardBench 2 link the dataset pages their licenses belong to; ProcessBench's section is renamed.
+- `golden/later_use.json` lists the 9 golden items E9's first run trained on (`E9_run1_train`); the validator's
+  exemption list stays empty.
+- `tools/evidence.py`: each cell of an evidence table is checked against the field of its own column and in the unit
+  of its row or column (two swapped columns and a value 100 times off passed before); a total row must be the sum of
+  its column; a number is searched in a source as a whole number; an empty `find` list is a problem.
+- `tools/plant_check.py`: a plant counts as caught only when pytest exits with 1 and the named test (a node id, not
+  a `-k` substring) is among the failed tests; the runs get a clean environment; a control failure prints why.
+  33 plants (25 before), with new ones for the swapped columns, the unit, the total row, the E8 average, row A8's
+  run 1 and E10's disjoint draws. Every one of the 25 earlier plants is still caught under the stricter rule.
+- `tools/verification/analyze.py`: an unparsed verdict is left out of every rate (it was scored wrong in five
+  places; the data hold none, so no number moved); a missing votes file stops the run instead of giving empty
+  sections; the interval of a change is of the same pooled quantity as its point value; J9 scores are kept per
+  judge; unknown vote labels stop the run.
+- **Numbers that changed in the result files** (all recomputed from the committed calls):
+
+  | File, field | Was | Is | Why |
+  |---|---|---|---|
+  | `summary.json` `J1_calibration.haiku.ece` | 0.0893 | 0.0892 | computed from unrounded bin means |
+  | `summary.json` `J1_calibration.opus.ece` | 0.0945 | 0.0942 | the same |
+  | `summary.json` `exact.J4.inject/haiku.mcnemar_p` | 0.179687 | 0.179688 | exact value 23/128, see below |
+  | `arms.json` `E5.pad_wrong/haiku.mcnemar_p` | 0.226563 | 0.226562 | exact value 29/128, see below |
+  | `ideas.json` `E1_tests.order_flip_rate.opus.ci` | 7.4 to 13.9% | 7.4 to 13.6% | interval depended on the hash seed |
+  | `arms.json` `E6.order_flip_rate.opus.ci` | 5.6 to 16.9% | 5.0 to 16.9% | the same |
+  | `per-model/summary.json` | | | the two ECE values above; exact p values without floating-point error |
+
+  One of these is printed in the docs: the re-check's Opus order-flip interval on close pairs, 7.4 to 13.6% (was
+  13.9%). No verdict, test result or other printed number changed.
+
+### Fixed
+
+- Results did not reproduce on every Python. The exact binomial, McNemar and Fisher tests summed floating-point
+  terms; Python 3.12 changed the built-in `sum`, so a p that is an exact tie at the sixth decimal (37/128) rounded up
+  on one build and down on another, and `test_analyze_reproduces_the_committed_summary` failed there. The tests now
+  use whole-number arithmetic and `math.fsum`; the result is the same on 3.9 and 3.12.
+- The interval of the order-flip rate (E1, E6) resampled pairs in the order of a set of ids, which changes with
+  Python's string hashing from run to run, so the committed interval could not be reproduced. The order is sorted
+  now, and a test recomputes E1's tests under two hash seeds.
+
 ### Added
 
 - Docs as tables with evidence: the README, method, practices, golden dataset, follow-ups, re-check, findings,

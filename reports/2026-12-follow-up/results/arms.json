@@ -158,7 +158,7 @@
    "down": 1,
    "right_to_wrong": 3,
    "wrong_to_right": 8,
-   "mcnemar_p": 0.226563
+   "mcnemar_p": 0.226562
   },
   "plain_minus_standard/pad_wrong/haiku": {
    "n": 80,
@@ -464,7 +464,7 @@
     "n": 80,
     "mean": 0.1062,
     "ci": [
-     0.0563,
+     0.05,
      0.1688
     ],
     "p": 0.000488,

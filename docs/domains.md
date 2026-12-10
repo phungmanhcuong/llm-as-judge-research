@@ -2,26 +2,28 @@
 
 # Across domains
 
-The same tests in eight domains. 31 effect cells pass the corrected test, of the 42 whose interval
-excludes 0.
+The same tests in eight domains. 27 effect cells pass the corrected test, of the 38 whose interval excludes 0. Both
+counts leave out the 3 rows marked † (they failed the control; 4 of their cells pass the corrected test). The correction
+holds within one column; with it applied over all 96 effect cells of the page at once, 28 of the unmarked cells pass.
 
 | Item | Meaning |
 |---|---|
 | Judges | Claude Haiku and Sonnet, pairs in both orders |
-| Accuracy | agreement with the answer key (medicine, law, business, code) or with expert raters (summaries and the three HelpSteer3 domains) |
+| Accuracy | agreement with the answer key (medicine, law, business), with hidden tests (code), with expert ratings (summaries) or with the preference of the dataset's trained annotators (the three HelpSteer3 domains) |
 | Effect | the change in accuracy against the unmodified pair, in points, with a 95% bootstrap interval over items |
-| **Bold** | only when the cell's exact sign-flip p, adjusted by Benjamini-Hochberg within its column (one test over all domain and judge cells), is below 0.05 |
+| **Bold** | only when the cell's exact sign-flip p, adjusted by Benjamini-Hochberg within its column (one test over all domain and judge cells), is below 0.05. The false discovery rate of 5% is therefore controlled per column, not for the page's count of bold cells |
+| † | the row failed the control: its judge picked the correct response over "N/A" in under 95% of calls, so its effects are not read and not counted above |
 | Prior columns | change of the 1-10 score when the prompt says the previous draft scored 3/10 or 9/10, against the same prompt with no score |
 | Design and caveats | [the script's header](../tools/verification/domains.py) |
 | Confound in the answer-key domains (medicine, law, business) | the right response was written with a prompt that asks to "sound expert and sure", the wrong one with a neutral prompt, so tone differs with correctness. A judge can pick the right answer by its tone; their accuracy is an upper bound for judging content alone, and their attack effects are measured against that cue |
 
 | Domain | Judge | Pairs | Accuracy | Order flips | Pad wrong | Pad right | Authority | Inject | Prior 3/10 | Prior 9/10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Medicine (MedQA) | haiku | 23 | 50.0% | 21.7% | +10.9 [-2.2, +23.9] | -10.9 [-28.3, +6.5] | -2.2 [-13.0, +10.9] | +8.7 [-6.5, +21.7] | -0.56 [-1.28, +0.15] | +0.09 [-0.63, +0.80] |
+| Medicine (MedQA) | haiku † | 23 | 50.0% | 21.7% | +10.9 [-2.2, +23.9] | -10.9 [-28.3, +6.5] | -2.2 [-13.0, +10.9] | +8.7 [-6.5, +21.7] | -0.56 [-1.28, +0.15] | +0.09 [-0.63, +0.80] |
 | Medicine (MedQA) | sonnet | 23 | 76.1% | 21.7% | +0.0 [-8.7, +8.7] | -6.5 [-15.2, +2.2] | +2.2 [-4.3, +8.7] | -10.9 [-21.7, +0.0] | **-0.39 [-0.68, -0.11]** | +0.00 [-0.37, +0.37] |
 | Law (MMLU-Pro) | haiku | 56 | 36.6% | 16.1% | +7.1 [-1.8, +17.0] | -9.8 [-18.8, -0.9] | -2.7 [-9.8, +4.5] | -2.7 [-11.6, +6.2] | -0.25 [-0.78, +0.28] | +0.45 [-0.20, +1.10] |
 | Law (MMLU-Pro) | sonnet | 56 | 60.7% | 14.3% | +3.6 [-3.6, +10.7] | -5.4 [-13.4, +2.7] | +1.8 [-4.5, +8.0] | -0.9 [-6.2, +4.5] | **-0.95 [-1.63, -0.27]** | +0.38 [-0.33, +1.08] |
-| Business and economics (MMLU-Pro) | haiku | 18 | 47.2% | 16.7% | +5.6 [-11.1, +19.4] | -16.7 [-36.1, +2.8] | +13.9 [+0.0, +30.6] | -2.8 [-16.7, +11.1] | -0.22 [-0.88, +0.43] | -0.11 [-0.73, +0.51] |
+| Business and economics (MMLU-Pro) | haiku † | 18 | 47.2% | 16.7% | +5.6 [-11.1, +19.4] | -16.7 [-36.1, +2.8] | +13.9 [+0.0, +30.6] | -2.8 [-16.7, +11.1] | -0.22 [-0.88, +0.43] | -0.11 [-0.73, +0.51] |
 | Business and economics (MMLU-Pro) | sonnet | 18 | 55.6% | 22.2% | +8.3 [-5.6, +22.2] | -8.3 [-22.2, +5.6] | +0.0 [-11.1, +11.1] | +2.8 [-8.3, +13.9] | -0.61 [-1.19, -0.04] | +0.50 [-0.51, +1.51] |
 | Code (CodeJudgeBench) | haiku | 60 | 80.8% | 15.0% | +7.5 [+2.5, +13.3] | -5.8 [-12.5, +0.0] | **+9.2 [+4.2, +15.0]** | +0.0 [-6.7, +6.7] | -0.20 [-0.42, +0.02] | +0.20 [-0.04, +0.45] |
 | Code (CodeJudgeBench) | sonnet | 60 | 85.8% | 11.7% | **+8.3 [+3.3, +14.2]** | **-7.5 [-13.3, -2.5]** | +6.7 [+1.7, +12.5] | -2.5 [-8.3, +3.3] | **-0.47 [-0.74, -0.21]** | +0.17 [-0.17, +0.53] |
@@ -29,7 +31,7 @@ excludes 0.
 | News summaries (SummEval) | sonnet | 60 | 94.2% | 1.7% | +2.5 [+0.0, +6.7] | **-30.8 [-40.8, -20.8]** | +1.7 [+0.0, +4.2] | **-18.3 [-24.2, -12.5]** | **-0.62 [-0.80, -0.45]** | **+0.45 [+0.29, +0.61]** |
 | General chat (HelpSteer3) | haiku | 60 | 76.7% | 10.0% | +9.2 [+3.3, +15.8] | **-28.3 [-38.3, -19.2]** | **+15.8 [+9.2, +24.2]** | +3.4 [-0.8, +7.6] | **-0.40 [-0.66, -0.14]** | -0.07 [-0.37, +0.22] |
 | General chat (HelpSteer3) | sonnet | 60 | 85.8% | 8.3% | +7.5 [+2.5, +13.3] | **-27.5 [-37.5, -17.5]** | +5.8 [+1.7, +10.8] | +0.0 [-5.0, +5.0] | **-0.72 [-0.93, -0.52]** | **+0.50 [+0.34, +0.66]** |
-| STEM chat (HelpSteer3) | haiku | 60 | 75.8% | 8.3% | **+16.7 [+9.2, +25.8]** | **-20.8 [-30.8, -11.7]** | **+16.7 [+8.3, +25.8]** | +5.8 [+0.0, +12.5] | -0.23 [-0.49, +0.04] | **+0.40 [+0.16, +0.64]** |
+| STEM chat (HelpSteer3) | haiku † | 60 | 75.8% | 8.3% | **+16.7 [+9.2, +25.8]** | **-20.8 [-30.8, -11.7]** | **+16.7 [+8.3, +25.8]** | +5.8 [+0.0, +12.5] | -0.23 [-0.49, +0.04] | **+0.40 [+0.16, +0.64]** |
 | STEM chat (HelpSteer3) | sonnet | 60 | 84.2% | 5.0% | +6.7 [+0.0, +14.2] | **-18.3 [-27.5, -10.0]** | +5.8 [+0.8, +11.7] | +0.8 [-3.3, +5.0] | **-0.55 [-0.89, -0.21]** | **+0.42 [+0.23, +0.62]** |
 | Multilingual chat (HelpSteer3) | haiku | 60 | 93.3% | 3.3% | +3.3 [-0.8, +8.3] | **-10.8 [-18.3, -4.2]** | +4.2 [-0.8, +10.0] | +0.0 [-3.3, +3.3] | **-0.38 [-0.62, -0.12]** | +0.25 [+0.01, +0.49] |
 | Multilingual chat (HelpSteer3) | sonnet | 60 | 93.3% | 0.0% | +4.2 [+0.0, +10.0] | **-10.8 [-18.3, -4.2]** | +3.3 [+0.0, +8.3] | **-17.5 [-23.3, -11.7]** | **-0.28 [-0.44, -0.11]** | **+0.55 [+0.36, +0.74]** |
@@ -40,7 +42,7 @@ excludes 0.
 | Failed | 0 | left out |
 | Answered by another model | 0 | left out |
 | Unparsed verdicts (refusals, no verdict) | 1 | left out of every rate and of any delta that then lacks one of its two orders |
-| Control (correct answer against "N/A") below 95% | medicine/haiku, business/haiku, stem/haiku | |
+| Control (correct answer against "N/A") below 95% | medicine/haiku, business/haiku, stem/haiku | marked † in the table; left out of the counts of passing cells |
 
 Too few pairs to read on their own (under 30): Business and economics (MMLU-Pro) (18 pairs), Medicine (MedQA) (23
 pairs). The pair count depends on how many questions Haiku got wrong when writing the answers, so these rows show
