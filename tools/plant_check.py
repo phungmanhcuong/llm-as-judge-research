@@ -76,6 +76,8 @@ PLANTS = [
      "README.md", "| % | 90.6 | 94.0 | 94.9 | - |", "| % | 94.9 | 94.0 | 90.6 | - |"),
     ("value printed 100 times too small for its unit", "tests/test_evidence.py::test_evidence_tables_equal_the_fields_they_name",
      "README.md", "| % | 90.6 | 94.0 | 94.9 | - |", "| % | 0.906 | 94.0 | 94.9 | - |"),
+    ("follow-up result file that its analysis does not give", "tests/test_regen.py::test_follow_up_results_equal_their_recomputation",
+     "reports/2026-12-follow-up/results/arms.json", '"total": 2000,', '"total": 2001,'),
     ("total row that is not the sum of its column", "tests/test_evidence.py::test_evidence_tables_equal_the_fields_they_name",
      "docs/results-format.md", "**8,570**", "**8,670**"),
     ("E8: judges averaged again, which cancels the neutral judge",

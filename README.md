@@ -35,7 +35,7 @@ run offline.
 | 1 | `pip install pytest && python3 -m pytest -q` | Every test passes: the estimators and exact tests on known cases, the decision rule, the docs against the result files, the disjoint training and held-out pairs | `N passed`, no failure | 3 min |
 | 2 | `python3 tools/gen_docs.py --check` | Every generated page, table, chart and diagram equals what the committed result files give now | `up to date` | 5 s |
 | 3 | `python3 tools/evidence.py` | Every number in an evidence table equals the field it names; every hand-typed number has a source or is marked unverified ([evidence](docs/evidence.md)) | `0 problems` | 5 s |
-| 4 | `python3 tools/plant_check.py` | The checks can fail: 33 mistakes are planted one at a time (a changed number, a verdict off the rule, a diagram off the data, a broken evidence link) and each must be caught | `33 / 33 planted mistakes caught` | 10 min |
+| 4 | `python3 tools/plant_check.py` | The checks can fail: 34 mistakes are planted one at a time (a changed number, a verdict off the rule, a diagram off the data, a broken evidence link) and each must be caught | `34 / 34 planted mistakes caught` | 10 min |
 | 5 | the `analyze.py` commands in [reproduce](docs/reproduce.md) | `summary.json` is what the committed calls give when analysed again (needs the public datasets) | empty `diff` | 1 min |
 <!-- verify:end -->
 

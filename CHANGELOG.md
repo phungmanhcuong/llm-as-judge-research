@@ -5,6 +5,13 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `tools/verification/regen.py` recomputes the six follow-up result files from the committed calls and names every
+  field that differs; all six equal the committed copies. A test runs the four that need no datasets, with a plant.
+- `reports/2026-12-follow-up/results/E9_search.json`, the E9 rerun's search record, so `optattack.json`'s `search`
+  can be rebuilt from the repository (it is the same record).
+
 ### Changed after an external review (2026-12-10)
 
 Five rounds of an external review were checked finding by finding against the files and the result data. No model
