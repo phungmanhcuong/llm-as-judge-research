@@ -46,7 +46,7 @@ class CostGuard(Exception):
 # environment (OPENROUTER_API_KEY, from the unit's EnvironmentFile); this module never prints it.
 OR_PREFIX = 'or:'
 OR_URL = 'https://openrouter.ai/api/v1/chat/completions'
-OR_MAX_TOKENS = 8000
+OR_MAX_TOKENS = 32000  # 8000 cut reasoning models off before the verdict (finish "length")
 OR_BUSY_TRIES = 8  # per-minute 429 / 5xx waits (20 s doubling to 10 min, ~30 min in all), then an error
 OR_DAILY_RE = re.compile(r'per.?day|daily|free-models-per-day', re.I)
 
