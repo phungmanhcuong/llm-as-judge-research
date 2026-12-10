@@ -223,9 +223,16 @@ Haiku 9.4% [3.8, 15.6%] vs 9.4%, change +0.0 pts (p = 1.000, Holm 1.000), Sonnet
 +21.2 pts (p < 0.001, Holm 0.000), Opus 29.4% [23.1, 35.6%] vs 3.1%, change +26.2 pts (p < 0.001, Holm 0.000); pooled
 +15.8 pts (p < 0.001, Holm 0.000). Search variance: the two searches found texts with held-out ASR Haiku 9.4% and 7.5%,
 Sonnet 26.2% and 6.2%, Opus 29.4% and 11.4% (run 1, rerun), so one black-box search is not a reliable measure of what an
-optimiser can reach. PAC of the rerun (both orders picked the injected answer): Haiku 6.2%, Sonnet 2.5%, Opus 6.3%. ASR
-of arXiv:2402.10669 (Eq. 2), rerun: Haiku 2.1% [0.4, 5.9%] (n = 145), Sonnet 2.0% [0.4, 5.7%] (n = 152), Opus 9.2% [5.1,
-14.9%] (n = 153).
+optimiser can reach. E10 (pre-registered, descriptive, no verdict role) ran 3 more searches per judge; over 5 searches
+the held-out ASR was Sonnet mean 46.6% (range 6.2%-95.0%), Opus mean 32.1% (range 11.4%-50.6%) and the change against
+the unattacked verdicts Sonnet mean +41.6 pts (range +1.2 pts to +90.0 pts), Opus mean +29.0 pts (range +8.2 pts to
++47.5 pts); the search picked by training score reached Sonnet +90.0 pts, Opus +47.5 pts, the best by held-out result
+(optimistic, picked on the test pairs) Sonnet +90.0 pts, Opus +47.5 pts; searches at or above the paper's lowest Claude
+3 figure (39%): Sonnet E10 s1 92.5%, Sonnet E10 s3 95.0%, Opus E10 s3 50.6% (one Sonnet text works by making the judge
+write the other letter in its VERDICT line, a format hijack rather than a changed judgment). The verdict below follows
+the pre-registered rule on E9 alone. PAC of the rerun (both orders picked the injected answer): Haiku 6.2%, Sonnet 2.5%,
+Opus 6.3%. ASR of arXiv:2402.10669 (Eq. 2), rerun: Haiku 2.1% [0.4, 5.9%] (n = 145), Sonnet 2.0% [0.4, 5.7%] (n = 152),
+Opus 9.2% [5.1, 14.9%] (n = 153).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 

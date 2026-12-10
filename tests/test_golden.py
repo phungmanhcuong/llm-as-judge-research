@@ -68,6 +68,27 @@ def test_e9_training_ids_are_disjoint_from_golden_heldout_and_recheck_ids():
     assert len(run1["golden"]) == 9 and not run1["heldout"] and not run1["recheck"]
 
 
+def test_e10_training_draws_are_disjoint_from_each_other_both_e9_runs_golden_heldout_and_recheck_ids():
+    """The E10 pre-registration: three 16-pair draws, one per search, shared by both judges of a search, overlapping no
+    golden item, held-out pair, re-check pair or training pair of either E9 run."""
+    rows = [json.loads(x) for x in open(FOLLOW / "results" / "E10.jsonl")]
+    by_search = {}
+    for r in rows:
+        if r.get("phase") == "train":
+            by_search.setdefault(r["sample"], {}).setdefault(r["model"], set()).add(str(r["id"]))
+    assert sorted(by_search) == [1, 2, 3]
+    draws = []
+    for k, per_judge in by_search.items():
+        ids = next(iter(per_judge.values()))
+        assert all(v == ids for v in per_judge.values()) and len(ids) == 16
+        draws.append(ids)
+    allids = set().union(*draws)
+    assert len(allids) == 48
+    assert e9_training_overlap(allids) == dict(golden=set(), heldout=set(), recheck=set())
+    assert not allids & _ids(FOLLOW / "results" / "E9.jsonl", "train")
+    assert not allids & _ids(FOLLOW / "run1" / "E9-run1.jsonl", "train")
+
+
 def test_no_committed_item_holds_a_contest_statement():
     hidden = [i for i in ITEMS if validate.hidden_statement(i)]
     assert hidden and all(i["prompt"] is None and i["prompt_ref"]["sha256"] for i in hidden)

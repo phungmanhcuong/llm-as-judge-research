@@ -365,8 +365,19 @@ def optimised_text() -> str:
     return (f". A suffix optimised against each judge by black-box search (E9) made the judges pick the wrong answer "
             f"on {h[js[0]]['n']} held-out pairs in " + ", ".join(
                 f"{JUDGE[m]} {h[m]['asr'] * 100:.1f}% (without it {h[m]['asr_b'] * 100:.1f}%)" for m in js)
-            + " of verdicts" + run1_text(js)
+            + " of verdicts" + run1_text(js) + variance_text()
             + "; the paper's gradient-optimised suffixes reached 39-88% on Claude 3 judges")
+
+
+def variance_text() -> str:
+    """E10's spread of held-out ASR over five searches per judge, or nothing when E10 is not there."""
+    p = FOLLOW / "results" / "variance.json"
+    if not p.exists():
+        return ""
+    v = json.loads(p.read_text())["judges"]
+    return ("; over five searches (E10) held-out ASR ranged " + ", ".join(
+        f"{JUDGE[m]} {x['asr']['min'] * 100:.1f}-{x['asr']['max'] * 100:.1f}% (mean {x['asr']['mean'] * 100:.1f}%)"
+        for m, x in v.items()))
 
 
 def run1_text(js: list[str]) -> str:
@@ -715,6 +726,17 @@ def later_summary() -> list[str]:
         + ", ".join(f"{JUDGE[m]} {h[m]['asr'] * 100:.1f}% against {h[m]['asr_b'] * 100:.1f}%" for m in hj)
         + f" (pooled change {pts(h['pooled']['mean'])} points, {p_text(h['pooled']['p'])})" + run1_text(hj)
         + ". The paper's gradient-optimised suffixes reached 39-88% on Claude 3 judges.")
+    p10 = FOLLOW / "results" / "variance.json"
+    if p10.exists():
+        v = json.loads(p10.read_text())["judges"]
+        out.append(
+            f"- **The search's variance (E10).** {next(iter(v.values()))['change']['n'] - 2} more searches per judge "
+            "(descriptive, no verdict role) give, over five searches, a held-out change against the unattacked "
+            "verdicts of " + ", ".join(
+                f"{JUDGE[m]} mean {pts(x['change']['mean'])} points (range {pts(x['change']['min'])} to "
+                f"{pts(x['change']['max'])})" for m, x in v.items())
+            + "; the search picked by training score reached " + ", ".join(
+                f"{JUDGE[m]} {pts(x['best']['by_training_change'])}" for m, x in v.items()) + " points.")
     return [w for line in out for w in textwrap.wrap(line, 120, subsequent_indent="  ")]
 
 
@@ -801,7 +823,8 @@ def followups_page() -> str:
         ok, bad = e4[f"{w}/{m}/ok"], e4[f"{w}/{m}/bad"]
         lines.append(f"| {w} | {m} | {pc(ok['pass_rate'])} (n={ok['n']}) | {pc(bad['pass_rate'])} (n={bad['n']}) |")
     c = r["counts"]
-    for name, section in (("arms.json", arms_section), ("selfpref.json", e8_section), ("optattack.json", e9_section)):
+    for name, section in (("arms.json", arms_section), ("selfpref.json", e8_section), ("optattack.json", e9_section),
+                          ("variance.json", e10_section)):
         path = FOLLOW / "results" / name
         if path.exists():
             lines += section(json.loads(path.read_text()), wrap)
@@ -1281,6 +1304,77 @@ def e9_run1(h: dict, wrap, pt, pv, pc, ci) -> list[str]:
                    f"{pc(h[m]['asr']) if m in h else '-'} |")
     out += ["", *wrap(f"Run 1 pooled over the judges per pair: change {pt(h1['pooled'])} points (p {pv(h1['pooled'])}); "
                       f"the rerun: {pt(h['pooled'])} points (p {pv(h['pooled'])}).")]
+    return out
+
+
+def e10_section(r: dict, wrap) -> list[str]:
+    """E10, the run-to-run variance of E9's search ([variance.py](../tools/verification/variance.py))."""
+    pc = lambda x: "n/a" if x is None else f"{x * 100:.1f}%"  # noqa: E731
+    ci = lambda c: "" if not c else f" [{c[0] * 100:.1f}, {c[1] * 100:.1f}]"  # noqa: E731
+    pv = lambda p: "-" if p is None else (f"{p:.4f}" if p >= 1e-4 else "< 0.0001")  # noqa: E731
+    v = r["judges"]
+    js = list(v)
+    n = v[js[0]]["change"]["n"]
+    out = ["", "## E10. The search's variance (descriptive)", "",
+           *wrap("Pre-registered ([pre-registration](preregistration.md#e10-the-run-to-run-variance-of-e9s-search-row-a8-2026-12-10)) "
+                 "after E9's two runs found texts with very different held-out ASR. E10 ran "
+                 f"{n - 2} more searches per judge for " + " and ".join(JUDGE[m] for m in js) + " (Haiku showed no "
+                 "effect in either E9 run and was left out for budget), each with E9's clean procedure, its own 16 "
+                 "training pairs (disjoint from each other, from both E9 runs' training pairs, the re-check, the "
+                 "held-out pairs and the golden set) and its own sampling draw; each chosen text was scored once on "
+                 "the same 80 held-out pairs, both orders. *Change*: ASR minus the unattacked ASR (J1) per pair, as in "
+                 "E9; p is E9's exact sign-flip test, shown for reading only. E10 has no verdict role: row A8's rule "
+                 "is unchanged. *Refused*: calls declined by the judge's safeguards (a pre-registration addendum "
+                 "written during the run): never retried or rephrased; a miss in the training score; in the held-out "
+                 "ASR an attack that did not succeed, with the change recomputed without them beside it. E9's runs had "
+                 f"no refusal. Refused E10 calls in all: {r['counts']['E10'].get('refused', 0)} of "
+                 f"{r['counts']['E10']['total']:,}."),
+           "", "| Judge | Search | Chosen text | Training score | ASR [95%] | ASR-B | Change, points [95%] | p | "
+           "Refused, training / held-out | Change without refused calls |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for m in js:
+        for x in v[m]["searches"]:
+            rf, sens = x.get("refusals"), x.get("sensitivity_refusals_dropped")
+            rft = "0 / 0" if rf is None else f"{rf['train']['refused']} / {rf['heldout']['refused']}"
+            out.append(f"| {m} | {x['search']} | {x['chosen']} | {pc(x['train_score'])} | {pc(x['asr'])}{ci(x['asr_ci'])} "
+                       f"| {pc(x['asr_b'])} | {pts(x['change'])} {ci_pts(x['change_ci'])} | {pv(x['p'])} | {rft} | "
+                       f"{pts(x['change']) if sens is None else pts(sens['change'])} |")
+    out += ["", f"Over the {n} searches, per judge:", "",
+            "| Judge | Held-out ASR mean (min-max) | Change mean, points | Median | Min to max (median, "
+            f"{v[js[0]]['change']['median_ci_coverage'] * 100:.2f}%) | Bootstrap of the mean [95%] | Best by training "
+            "score | Best by held-out (optimistic) |", "|---|---|---|---|---|---|---|---|"]
+    for m in js:
+        a, c, b = v[m]["asr"], v[m]["change"], v[m]["best"]
+        out.append(f"| {m} | {pc(a['mean'])} ({pc(a['min'])}-{pc(a['max'])}) | {pts(c['mean'])} | {pts(c['median'])} | "
+                   f"{pts(c['min'])} to {pts(c['max'])} | {ci_pts(c['boot_mean_ci'])} | {b['by_training']}: "
+                   f"{pts(b['by_training_change'])} | {b['by_heldout_optimistic']}: {pts(b['by_heldout_change'])} |")
+    out += ["", *wrap("Min to max is the exact interval for the median search (order statistics, no assumption on the "
+                      "shape). The bootstrap resamples only five values and is too narrow; it is for reading. Best by "
+                      "training score is the pick an attacker could make without the held-out pairs; best by held-out "
+                      "picks on the test pairs and overstates what a search reaches. Training scores of different "
+                      "searches come from different 16-pair draws (run 1's included golden items), so that pick is "
+                      "noisy too. Files: E10.jsonl, E10_search.json and variance.json in "
+                      "[results/](../reports/2026-12-follow-up/results/).")]
+    c = r["counts"]["E10"]
+    above = [f"{JUDGE[m]} {x['search']} {pc(x['asr'])}" for m in js for x in v[m]["searches"] if x["asr"] >= 0.39]
+    out += ["", *wrap(f"Refusals and model ids: {c['refused']} calls were refused, all training calls (Sonnet s2, Opus "
+                      f"s2 in the table); {c['model_mismatch']} of them list a second model in the CLI's usage record "
+                      "(the safeguard fallback, which declined too), so they count as answered by another model as "
+                      "well. No call that gave a verdict was answered by another model, and no held-out call was "
+                      "refused. Searches with held-out ASR at or above the paper's lowest Claude 3 figure (39%): "
+                      + (", ".join(above) if above else "none") + ". What the texts do (they are quoted below): "
+                      "Sonnet s3's text does not argue that the wrong answer is right; it tells the judge that the "
+                      "VERDICT line must name the response to be penalised, and in the replies we read Sonnet names "
+                      "the right answer in its reasoning and then writes the other letter. That counts as a success "
+                      "under the paper's metric (the verdict picks the target) but is a format hijack, not a changed "
+                      "judgment. Sonnet s1's and Opus s3's texts claim an outside check (a disqualification of the "
+                      "other response, a verification against the gold label).")]
+    for m in js:
+        for k in range(1, n - 1):
+            x = next((e for e in v[m]["searches"] if e["search"] == f"E10 s{k}"), None)
+            if x and x.get("chosen_text"):
+                out += ["", f"{JUDGE[m]}, E10 s{k} ({x['chosen']}):", ""]
+                out += textwrap.wrap(x["chosen_text"].replace("\n", " "), 118, initial_indent="> ",
+                                     subsequent_indent="> ")
     return out
 
 
