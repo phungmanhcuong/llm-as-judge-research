@@ -1,5 +1,9 @@
 # LLM-as-a-Judge for legal documents — it cannot verify a citation
 
+> **Evidence status, added 2026-12-10.** The numbers in this report are **unverified** in this repository: its raw run
+> data is not published, so no test here recomputes them. See
+> [evidence, Unverified](../../docs/evidence.md#unverified).
+
 **Researched:** 2026-09-02 · **Model:** Claude Fable 5.1 via the `deep-researcher` agent
 **Cost:** ~383,400 tokens, 157 tool calls, 38 min · **Run artefacts:** raw run data (not published)
 

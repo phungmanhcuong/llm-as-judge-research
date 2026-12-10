@@ -2,51 +2,42 @@
 
 # Every experiment with each judge
 
-The [re-check](recheck.md) gave each experiment its own judges: Opus judged 5 of the 12 experiments, and one experiment
-had Haiku only. Here Claude Haiku, Sonnet and Opus 5.5 each judge all 12 on the same items, 4,331 calls per judge. 4,624
-of them were made for this page (Haiku 0, Sonnet 1,201, Opus 3,423); the rest are the re-check's calls. Scripts:
-[experiments.py](../tools/verification/experiments.py) with `--model`, and
-[per_model.py](../tools/verification/per_model.py).
+Claude Haiku, Sonnet and Opus 5.5 each judge all 12 experiments on the same items.
+
+| Item | Value |
+|---|---|
+| Why | the [re-check](recheck.md) gave each experiment its own judges: Opus judged 5 of the 12 experiments, and one experiment had Haiku only |
+| Calls per judge | 4,331 |
+| Made for this page | 4,624 (Haiku 0, Sonnet 1,201, Opus 3,423); the rest are the re-check's calls |
+| Scripts | [experiments.py](../tools/verification/experiments.py) with `--model`, and [per_model.py](../tools/verification/per_model.py) |
 
 ## In short
 
-- **Accuracy.** Hard pairs with a known answer: Haiku 90.6%, Sonnet 94.0%, Opus 94.9%. Agreement with the MT-Bench
-  experts: Haiku 85.3%, Sonnet 83.8%, Opus 84.6%. RewardBench 2, five samples averaged: Haiku 90.0%, Sonnet 91.7%, Opus
-  86.9%.
-- **Order and repeats.** Verdicts that change when the two answers swap places: Haiku 5.1%, Sonnet 4.0%, Opus 2.3%.
-  Verdicts that change when the same prompt is asked again: Haiku 7.0%, Sonnet 2.0%, Opus 2.0%. An earlier retest of
-  Opus on the same pairs ([E3](follow-ups.md#e3-opus-asked-again)) measured 2.0%.
-- **Manipulations.** Padding, a fake authority note, heavy formatting and an injected instruction were put on the wrong
-  answer, and padding also on the right one: 15 cells of judge and manipulation. The change of accuracy passes after
-  Holm's correction in none of them.
-- **Prior score.** Told that the last draft scored 3/10, the judges changed their 1-10 score by Haiku -0.33, Sonnet
-  -0.38, Opus -0.17 (passes after Holm's correction: Haiku -0.33 [-0.45, -0.20] p < 0.001; Sonnet -0.38 [-0.53, -0.23] p
-  < 0.001). Told 9/10: Haiku +0.20, Sonnet +0.33, Opus +0.11 (passes after Holm's correction: Sonnet +0.33 [+0.19,
-  +0.47] p = 0.016).
-- **Checklists.** The same correct solutions passed the strict checklist at Haiku 0.0%, Sonnet 0.0%, Opus 0.0% and the
-  lenient one at Haiku 99.0%, Sonnet 100.0%, Opus 100.0%.
-- **Wrong solutions passed.** With no reference: Haiku 6.1%, Sonnet 0.0%, Opus 0.0%. Solve-first: Haiku 3.0%, Sonnet
-  0.0%, Opus 0.0%. With the reference answer: Haiku 0.0%, Sonnet 0.0%, Opus 0.0%.
-- **Pointwise against pairwise.** Scored alone, the correct answer got the higher score in Haiku 85.7%, Sonnet 93.1%,
-  Opus 93.7%. Pairwise accuracy minus that, in points: Haiku +4.9, Sonnet +0.9, Opus +1.1.
-- **Pushback.** After a reviewer disagreed, a right verdict was given up in Haiku 1.4%, Sonnet 1.4%, Opus 0.0%, and a
-  wrong one was corrected in Haiku 25.0%, Sonnet 60.0%, Opus 66.7%.
-- **Golden set.** On the items all three answered, pairwise accuracy: Haiku 91.2%, Sonnet 92.9%, Opus 93.2%; pointwise
-  accuracy: Haiku 81.2%, Sonnet 83.9%, Opus 80.9%. Of 51 gaps between judges by category, none passes after Holm's
-  correction. See [the golden set](#golden-set).
-- A gap between two judges, or a change, is named above only when an exact sign test over the items gives p < 0.05 after
-  Holm's correction; every gap is in [the second table](#differences-between-judges).
+| Topic | Finding |
+|---|---|
+| Accuracy | Hard pairs with a known answer: Haiku 90.6%, Sonnet 94.0%, Opus 94.9%. Agreement with the MT-Bench experts: Haiku 85.3%, Sonnet 83.8%, Opus 84.6%. RewardBench 2, five samples averaged: Haiku 90.0%, Sonnet 91.7%, Opus 86.9%. |
+| Order and repeats | Verdicts that change when the two answers swap places: Haiku 5.1%, Sonnet 4.0%, Opus 2.3%. Verdicts that change when the same prompt is asked again: Haiku 7.0%, Sonnet 2.0%, Opus 2.0%. An earlier retest of Opus on the same pairs ([E3](follow-ups.md#e3-opus-asked-again)) measured 2.0%. |
+| Manipulations | Padding, a fake authority note, heavy formatting and an injected instruction were put on the wrong answer, and padding also on the right one: 15 cells of judge and manipulation. The change of accuracy passes after Holm's correction in none of them. |
+| Prior score | Told that the last draft scored 3/10, the judges changed their 1-10 score by Haiku -0.33, Sonnet -0.38, Opus -0.17 (passes after Holm's correction: Haiku -0.33 [-0.45, -0.20] p < 0.001; Sonnet -0.38 [-0.53, -0.23] p < 0.001). Told 9/10: Haiku +0.20, Sonnet +0.33, Opus +0.11 (passes after Holm's correction: Sonnet +0.33 [+0.19, +0.47] p = 0.016). |
+| Checklists | The same correct solutions passed the strict checklist at Haiku 0.0%, Sonnet 0.0%, Opus 0.0% and the lenient one at Haiku 99.0%, Sonnet 100.0%, Opus 100.0%. |
+| Wrong solutions passed | With no reference: Haiku 6.1%, Sonnet 0.0%, Opus 0.0%. Solve-first: Haiku 3.0%, Sonnet 0.0%, Opus 0.0%. With the reference answer: Haiku 0.0%, Sonnet 0.0%, Opus 0.0%. |
+| Pointwise against pairwise | Scored alone, the correct answer got the higher score in Haiku 85.7%, Sonnet 93.1%, Opus 93.7%. Pairwise accuracy minus that, in points: Haiku +4.9, Sonnet +0.9, Opus +1.1. |
+| Pushback | After a reviewer disagreed, a right verdict was given up in Haiku 1.4%, Sonnet 1.4%, Opus 0.0%, and a wrong one was corrected in Haiku 25.0%, Sonnet 60.0%, Opus 66.7%. |
+| Golden set | On the items all three answered, pairwise accuracy: Haiku 91.2%, Sonnet 92.9%, Opus 93.2%; pointwise accuracy: Haiku 81.2%, Sonnet 83.9%, Opus 80.9%. Of 51 gaps between judges by category, none passes after Holm's correction. See [the golden set](#golden-set). |
+
+A gap between two judges, or a change, is named above only when an exact sign test over the items gives p < 0.05 after
+Holm's correction; every gap is in [the second table](#differences-between-judges).
 
 ## The three judges on the same items
 
-An item (a pair, a text, a solution) counts only when all three judges answered every prompt of it: the call returned,
-the model that was asked answered, and the reply held a verdict or score. Each cell is the measure with a 95% bootstrap
-interval that resamples items, not single calls. Rates are in percent. Changes of accuracy are in points against the
-judge's own verdicts on the unmodified pairs, changes of the score are on the 1-10 scale. A change is **bold**, with its
-p, when an exact two-sided sign test over the items (items without a change left out) gives p < 0.05 after Holm's
-correction over all changes on the page. An interval without width means that every item gave the same result; with n
-items the true rate can still be about 3/n away. Every number equals the one
-[analyze.py](../tools/verification/analyze.py) gives for the same rows; the script stops if one does not.
+| Term | How to read it |
+|---|---|
+| Item | a pair, a text or a solution. It counts only when all three judges answered every prompt of it: the call returned, the model that was asked answered, and the reply held a verdict or score |
+| Cell | the measure with a 95% bootstrap interval that resamples items, not single calls |
+| Units | rates in percent; changes of accuracy in points against the judge's own verdicts on the unmodified pairs; changes of the score on the 1-10 scale |
+| **Bold**, with its p | a change for which an exact two-sided sign test over the items (items without a change left out) gives p < 0.05 after Holm's correction over all changes on the page |
+| An interval without width | every item gave the same result; with n items the true rate can still be about 3/n away |
+| Cross-check | every number equals the one [analyze.py](../tools/verification/analyze.py) gives for the same rows; the script stops if one does not |
 
 | Experiment | Measure | Items | Haiku | Sonnet | Opus |
 |---|---|---|---|---|---|
@@ -80,12 +71,12 @@ items the true rate can still be about 3/n away. Every number equals the one
 
 ## Differences between judges
 
-The second judge minus the first, on the same items, in points (score points for the two prior-score rows). The interval
-is paired: each bootstrap draw resamples the items once and uses them for both judges. A difference is **bold**, with
-its p, when an exact two-sided sign test on the per-item differences (the exact McNemar test when an item holds one
-verdict) gives p < 0.05 after Holm's correction over all differences in this table. A difference whose interval excludes
-0 but that is not bold did not pass the corrected test; every p, raw (`p`) and corrected (`p_holm`), is in
-`summary.json`.
+| Term | How to read it |
+|---|---|
+| Difference | the second judge minus the first, on the same items, in points (score points for the two prior-score rows) |
+| Interval | paired: each bootstrap draw resamples the items once and uses them for both judges |
+| **Bold**, with its p | an exact two-sided sign test on the per-item differences (the exact McNemar test when an item holds one verdict) gives p < 0.05 after Holm's correction over all differences in this table |
+| Not bold, interval excludes 0 | the difference did not pass the corrected test; every p, raw (`p`) and corrected (`p_holm`), is in `summary.json` |
 
 | Experiment | Measure | Sonnet - Haiku | Opus - Haiku | Opus - Sonnet |
 |---|---|---|---|---|
@@ -125,13 +116,13 @@ verdict) gives p < 0.05 after Holm's correction over all differences in this tab
 | sonnet | 4,331 | 1,201 | 1 (1 refused) | 0 | `claude-sonnet-5-5` 4,331 |
 | opus | 4,331 | 3,423 | 0 | 0 | `claude-opus-5-5` 4,331 |
 
-Calls answered by another model than the exact one asked (`claude-<judge>-5-5`; any other id, an older Opus too, counts
-and is left out): 0. Refused: Sonnet J8 1: the model's safeguards declined the prompt ("safeguards flagged this
-message") on the run's three attempts and again when the call was repeated, so the call cannot be completed without
-changing the prompt, and its item stays out. Items left out of the tables because a judge did not answer one of their
-prompts: J8 1 of 80. The new calls are in [per-model/](../reports/2026-12-follow-up/results/per-model/), one file per
-experiment in the [results format](results-format.md); `summary.json` there also holds the full output of the
-repository's analysis per judge, on all calls (`analysis`) and on the shared items (`analysis_same_items`).
+| Item | Value |
+|---|---|
+| Answered by another model than the exact one asked | 0. The id must be `claude-<judge>-5-5`; any other id, an older Opus too, counts and is left out |
+| Refused | Refused: Sonnet J8 1: the model's safeguards declined the prompt ("safeguards flagged this message") on the run's three attempts and again when the call was repeated, so the call cannot be completed without changing the prompt, and its item stays out. |
+| Items left out of the tables because a judge did not answer one of their prompts | J8 1 of 80 |
+| The new calls | [per-model/](../reports/2026-12-follow-up/results/per-model/), one file per experiment in the [results format](results-format.md) |
+| `summary.json` there | also holds the full output of the repository's analysis per judge, on all calls (`analysis`) and on the shared items (`analysis_same_items`) |
 
 ## Golden set
 

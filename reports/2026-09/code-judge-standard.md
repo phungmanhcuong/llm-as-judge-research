@@ -1,5 +1,9 @@
 # 08 — LLM-as-a-Judge for code: a standard
 
+> **Evidence status, added 2026-12-10.** The numbers in this report are **unverified** in this repository: its raw run
+> data is not published, so no test here recomputes them. See
+> [evidence, Unverified](../../docs/evidence.md#unverified).
+
 **Status:** MANDATORY when using an LLM to grade code · **Established:** 2026-09-02
 **Backed by:** 210 scored judge decisions against dual test suites. Raw data
 raw run data (not published)

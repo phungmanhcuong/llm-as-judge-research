@@ -1,5 +1,9 @@
 # LAGER — reading the judge's hidden layers: the paper, its code and its data, verified
 
+> **Evidence status, added 2026-12-10.** The numbers in this report are **unverified** in this repository: its raw run
+> data is not published, so no test here recomputes them. See
+> [evidence, Unverified](../../docs/evidence.md#unverified).
+
 **Date:** 2026-09-03 · **Method:** `/deep-research` on Fable 5.1, all phases incl. Phase 0 derivation and Phase 3.5
 instrument control
 **Under test:** a five-bullet summary of *Beyond the Surface: Enhancing LLM-as-a-Judge Alignment with Human via Internal

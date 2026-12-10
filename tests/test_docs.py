@@ -1,5 +1,5 @@
-"""The docs must not drift from the data: links resolve, generated pages equal what tools/gen_docs.py builds now, the
-numbers typed by hand in the README equal the result files, prose stays readable, and nothing private is published."""
+"""The docs must not drift from the data: links resolve, generated pages equal what tools/gen_docs.py builds now,
+prose stays readable, and nothing private is published. The numbers themselves are checked in test_evidence.py."""
 
 import json
 import re
@@ -15,7 +15,6 @@ import gen_docs  # noqa: E402
 GUIDES = [ROOT / p for p in ("README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "sources.md")]
 GUIDES += sorted((ROOT / "docs").glob("*.md"))
 PAGES = GUIDES + sorted((ROOT / "reports").rglob("*.md"))
-SUMMARY = json.loads((ROOT / "reports/2026-12-verification/results/summary.json").read_text())
 
 
 def anchors(page: Path) -> set[str]:
@@ -52,39 +51,6 @@ def test_links_and_images_resolve(page):
 @pytest.mark.parametrize("path", list(gen_docs.outputs()), ids=lambda p: p.relative_to(ROOT).as_posix())
 def test_generated_docs_are_up_to_date(path):
     assert path.read_text() == gen_docs.outputs()[path], f"run: python3 tools/gen_docs.py ({path.name})"
-
-
-def test_readme_numbers_equal_the_result_files():
-    """The README's short answer is typed by hand (its effects table is generated); each number must match the
-    result files."""
-    readme = (ROOT / "README.md").read_text()
-    checklist = sorted(v["pass_rate"] for v in SUMMARY["J7_checklist"].values())
-    tops = sorted(max(v["pass_rate"] for k, v in SUMMARY["J7_checklist"].items() if k.endswith(m))
-                  for m in ("/haiku", "/sonnet"))
-    expected = [*close_pair_phrases(), f"from {checklist[0]:.0%} to {round(tops[0] * 100)}-{tops[-1]:.0%}"]
-    flat = " ".join(readme.split())
-    for s in expected:
-        assert s in flat, f"README should say: {s}"
-    j5 = SUMMARY["exact"]["J5"]
-    assert all(j5[m]["low"]["mean"] < 0 for m in ("haiku", "sonnet", "opus")), "lowered on all three"
-    assert j5["haiku"]["low"]["p"] < 0.001 and j5["sonnet"]["low"]["p"] < 0.001
-    assert f"not for Opus (p = {j5['opus']['low']['p']:.3f})" in flat
-
-
-def close_pair_phrases() -> list[str]:
-    """The README's close-pair numbers, from the follow-up results: rates on all pairs, the test on pairs 81-300."""
-    r = json.loads((ROOT / "reports/2026-12-follow-up/results/ideas.json").read_text())
-    e1, conf = r["E1_close_pairs"], r["E1_tests"]["confirmatory"]
-    pc = lambda x: f"{x * 100:.1f}%"  # noqa: E731
-    flips = sorted(x["order_flip"] for x in e1.values())
-    noise = sorted(x["retest_flip"] for x in e1.values())
-    sig = [m for m in ("haiku", "sonnet", "opus") if conf[m]["holm"] < 0.05]
-    assert sig == ["haiku", "opus"] and conf["sonnet"]["holm"] >= 0.05 and conf["pooled"]["p"] < 0.001, conf
-    assert {m: x["items"] for m, x in e1.items()} == {"haiku": 300, "sonnet": 300, "opus": 299}
-    return [f"changed their pick after a swap on {pc(flips[0])[:-1]}-{pc(flips[-1])} of pairs",
-            f"{pc(noise[0])[:-1]}-{pc(noise[-1])} when asked again", "On 300 close pairs (299 for Opus)",
-            f"the swap added {conf['pooled']['mean'] * 100:.1f} points pooled over the three judges (p < 0.001)",
-            "Haiku and Opus pass alone after Holm's correction, Sonnet does not"]
 
 
 @pytest.mark.parametrize("page", GUIDES, ids=lambda p: p.relative_to(ROOT).as_posix())

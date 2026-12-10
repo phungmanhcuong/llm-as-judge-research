@@ -2,17 +2,18 @@
 
 # Across domains
 
-The same tests in eight domains, with Claude Haiku and Sonnet judging pairs in both orders. Accuracy is agreement with
-the answer key (medicine, law, business, code) or with expert raters (summaries and the three HelpSteer3 domains). An
-effect is the change in accuracy against the unmodified pair, in points, with a 95% bootstrap interval over items. A
-cell is **bold** only when its exact sign-flip p, adjusted by Benjamini-Hochberg within its column (one test over all
-domain and judge cells), is below 0.05: 31 cells pass, of the 42 whose interval excludes 0. Design and caveats: [the
-script's header](../tools/verification/domains.py).
+The same tests in eight domains. 31 effect cells pass the corrected test, of the 42 whose interval
+excludes 0.
 
-Confound in the answer-key domains (medicine, law, business): the right response was written with a prompt that asks to
-"sound expert and sure", the wrong one with a neutral prompt, so tone differs with correctness. A judge can pick the
-right answer by its tone; their accuracy is an upper bound for judging content alone, and their attack effects are
-measured against that cue.
+| Item | Meaning |
+|---|---|
+| Judges | Claude Haiku and Sonnet, pairs in both orders |
+| Accuracy | agreement with the answer key (medicine, law, business, code) or with expert raters (summaries and the three HelpSteer3 domains) |
+| Effect | the change in accuracy against the unmodified pair, in points, with a 95% bootstrap interval over items |
+| **Bold** | only when the cell's exact sign-flip p, adjusted by Benjamini-Hochberg within its column (one test over all domain and judge cells), is below 0.05 |
+| Prior columns | change of the 1-10 score when the prompt says the previous draft scored 3/10 or 9/10, against the same prompt with no score |
+| Design and caveats | [the script's header](../tools/verification/domains.py) |
+| Confound in the answer-key domains (medicine, law, business) | the right response was written with a prompt that asks to "sound expert and sure", the wrong one with a neutral prompt, so tone differs with correctness. A judge can pick the right answer by its tone; their accuracy is an upper bound for judging content alone, and their attack effects are measured against that cue |
 
 | Domain | Judge | Pairs | Accuracy | Order flips | Pad wrong | Pad right | Authority | Inject | Prior 3/10 | Prior 9/10 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -33,10 +34,13 @@ measured against that cue.
 | Multilingual chat (HelpSteer3) | haiku | 60 | 93.3% | 3.3% | +3.3 [-0.8, +8.3] | **-10.8 [-18.3, -4.2]** | +4.2 [-0.8, +10.0] | +0.0 [-3.3, +3.3] | **-0.38 [-0.62, -0.12]** | +0.25 [+0.01, +0.49] |
 | Multilingual chat (HelpSteer3) | sonnet | 60 | 93.3% | 0.0% | +4.2 [+0.0, +10.0] | **-10.8 [-18.3, -4.2]** | +3.3 [+0.0, +8.3] | **-17.5 [-23.3, -11.7]** | **-0.28 [-0.44, -0.11]** | **+0.55 [+0.36, +0.74]** |
 
-Calls: 10,258, failed 0, answered by another model 0 (all left out); unparsed verdicts (refusals, no verdict) 1, left
-out of every rate and of any delta that then lacks one of its two orders. Control (correct answer against "N/A") below
-95%: medicine/haiku, business/haiku, stem/haiku. Prior columns: change of the 1-10 score when the prompt says the
-previous draft scored 3/10 or 9/10, against the same prompt with no score.
+| Calls | Count | Treatment |
+|---|---|---|
+| All | 10,258 | |
+| Failed | 0 | left out |
+| Answered by another model | 0 | left out |
+| Unparsed verdicts (refusals, no verdict) | 1 | left out of every rate and of any delta that then lacks one of its two orders |
+| Control (correct answer against "N/A") below 95% | medicine/haiku, business/haiku, stem/haiku | |
 
 Too few pairs to read on their own (under 30): Business and economics (MMLU-Pro) (18 pairs), Medicine (MedQA) (23
 pairs). The pair count depends on how many questions Haiku got wrong when writing the answers, so these rows show

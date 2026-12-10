@@ -6,6 +6,20 @@ their analysis functions compute exactly the estimators below. Every verdict wor
 [decision rule](method.md#decision-rule); this page fixes which test decides which part of a row, and when a part
 counts as refuted, before the data exist.
 
+> **Navigation, added 2026-12-10 after the experiments ran.** This table only points into the page; the pre-registered
+> text and its addenda below are unchanged. Results: [follow-ups](follow-ups.md). How the numbers are checked:
+> [evidence](evidence.md).
+
+| Section | Written | Status |
+|---|---|---|
+| [E8](#e8-self-preference-with-the-judges-own-answers-rows-a4-a5-a17) | before any E8 call | pre-registered |
+| [E9](#e9-an-optimised-prompt-injection-row-a8) | before any E9 call | pre-registered |
+| [E9 addendum](#addendum-2026-12-09-e9-rerun-on-clean-training-pairs) | before the rerun | pre-registered |
+| [E9 second addendum](#second-addendum-2026-12-10-both-e9-runs-as-held-out-evidence-post-hoc) | after both runs | post hoc |
+| [E10](#e10-the-run-to-run-variance-of-e9s-search-row-a8-2026-12-10) | before any E10 call | pre-registered, descriptive |
+| [E10 addendum](#e10-addendum-2026-12-10-safeguard-refusals) | during E10 | see the addendum |
+| [Calls](#calls) | with each section | budget |
+
 ## E8. Self-preference with the judges' own answers (rows A4, A5, A17)
 
 **Why.** The re-check could not test these rows as stated: its data held no answer written by a Claude 5.5 model, so
