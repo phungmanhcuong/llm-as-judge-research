@@ -29,7 +29,7 @@
    "paper": "Balaguer 2024 RAG vs FT agriculture",
    "arxiv": "2401.08406",
    "domain": "Agriculture",
-   "result": "GPT-4: base 75 -> +RAG 80; FT 81 -> FT+RAG 86 (FT +6, RAG +5, cumulative). Separate knowledge-discovery test: 'similar' answers 47% base, 72% FT, 74% FT+RAG",
+   "result": "GPT-4: base 75 -> +RAG 80; FT 81 -> FT+RAG 86 (FT +6, RAG +5, cumulative). Separate knowledge-discovery test: 'similar' answers 47% base; 72% and 74% for fine-tuning with and without RAG (the paper does not say which is which)",
    "where": "Abstract, Table 18, Table 22",
    "verdict": "PARTLY",
    "caveat": "Gemini merged two experiments; second metric is answer similarity, not accuracy"
@@ -364,7 +364,7 @@
    "result": "Skywork-Reward-Llama-3.1-8B: Easy 89.0, Normal 74.7, Hard 46.6 (style-substance conflict), average 70.1",
    "where": "Table 3",
    "verdict": "CONTRADICTED (as Gemini stated)",
-   "caveat": "Gemini's 94.72/79.96/33.88 not in the paper; corrected Hard 46.6 is still below chance (50)",
+   "caveat": "Gemini's 94.72/79.96/33.88 not in the paper; Hard 46.6 is below the 50% chance level, as the paper says ('falls short of random-level accuracy')",
    "values": {
     "hard": 0.466,
     "easy": 0.89
@@ -644,10 +644,10 @@
    "paper": "Liu 2026 PhysicianBench",
    "arxiv": "2605.02240",
    "domain": "Medicine (EHR agents)",
-   "result": "100 long-horizon FHIR tasks authored and reviewed by 11 physicians; ~20 minutes per task per review session (summary)",
+   "result": "100 long-horizon FHIR tasks authored and reviewed by 11 physicians; approximately 20 minutes per task",
    "where": "Sec 1, Sec 4.3",
    "verdict": "PARTLY",
-   "caveat": "20-minute figure seen only in tool summary"
+   "caveat": ""
   },
   "C16": {
    "paper": "Colelough 2026 hallucinations on medical textbooks",
