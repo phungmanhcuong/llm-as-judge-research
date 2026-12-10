@@ -200,6 +200,7 @@ The measurements, one per row (rates in percent, differences in points; a dash: 
 | [Pre-registration](docs/preregistration.md) | E8, E9 and E10: estimators, tests and refutation rules, committed before the calls; dated errata and post-hoc addenda after an external review |
 | [Reproduce](docs/reproduce.md) | Commands to rerun the analysis, the citation check and the judge experiments |
 | [Results format](docs/results-format.md) | The fields of every result file |
+| [Judge or fine-tune, for one domain](docs/judge-vs-finetune.md) | When to prompt a general model with a judge in the loop, fine-tune the generator, or fine-tune or calibrate a domain judge; from checked papers |
 | [Golden dataset](docs/golden-dataset.md) | Judge test items whose labels come from tests, answer keys, expert votes or construction; runner and scorer |
 | [Sources](sources.md) | The papers, with the findings that cite each one |
 | [Related work](docs/related-work.md) | Benchmarks, judge models and statistics tools close to this repository, and what is used from each |
