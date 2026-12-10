@@ -18,6 +18,17 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   design of each follow-up, the training and held-out pairs of E9 and E10, the golden set and the claim map.
 - Planted mistakes for the new checks: a changed number, a verdict word that is not the rule's, a diagram number, a
   broken evidence link, an unsourced number and a summary file that disagrees with the raw calls.
+- Golden set, code-review programs: the second run was repeated on 2026-12-10 and its log is now in the repository
+  (`golden/code_review_rerun.jsonl`, one line per program, with `golden/code_review_rerun.summary.json`). The log of
+  the second run made when the items were built was not committed, so its counts were listed as unverified. The
+  repeat ran the same 206 programs in the same order with `tools/golden/rerun_log.py`: one transient systemd unit per
+  program, no network, no home folders, a read-only file system, memory, CPU and time caps, no model call. It gives
+  the counts the page already stated (104 the stored label, 0 the opposite label, 102 no definite label: 76 samples
+  only, 23 a missing module, 1 the stack limit, 2 times inside the margin), and the same outcome and reason as the
+  first log for every program. The table in [docs/golden-dataset.md](docs/golden-dataset.md) is now an evidence table
+  counted from the log, the five entries left the unverified list, and two mistakes are planted for it. The ladder
+  gained runs after the items were built: selecting again today gives 59 problems where the build had 43, so the
+  repeat used the selection of the build.
 
 - Follow-up E8, [pre-registered](docs/preregistration.md) before its first call: Haiku, Sonnet and Opus each answered
   140 prompts (70 MT-Bench, 70 MMLU-Pro with an answer key), and every judge compared every pair of answers in both

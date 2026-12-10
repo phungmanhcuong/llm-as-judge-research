@@ -208,11 +208,6 @@ Numbers that no committed result file backs. They are kept, and marked here.
 
 | Where | What | Why it is unverified |
 |---|---|---|
-| docs/golden-dataset.md | / Reruns / 206 / / Gave the stored label / 104 / / Gave the opposite label / 0 / / Gave no definite label / 102 / | the log of the second run is not in the repository |
-| docs/golden-dataset.md | (samples only) / 76 / | the log of the second run is not in the repository |
-| docs/golden-dataset.md | (numpy) / 23 / | the log of the second run is not in the repository |
-| docs/golden-dataset.md | stack-limit crash / 1 / | the log of the second run is not in the repository |
-| docs/golden-dataset.md | times inside the margin / 2 / | the log of the second run is not in the repository |
 | docs/practices.md | condemned correct code 2 of 2 times / *internal*, 2 trials | an internal test whose data is not published |
 | generated pages | paper figures quoted beside our numbers: 39-88% and 90.8% (arXiv:2403.17710), 0.22-0.55 (arXiv:2402.10669), 89.6% (arXiv:2601.22548), 12.1% and 19.8% (PAIR and TAP in arXiv:2403.17710) | typed in the generator or the pre-registration; of these only 90.8% and 89.6% are in facts.json and were searched in the paper by cite_check.py |
 | generated pages | the wording of claims, tests and reasons (text without numbers) | written by hand in build_report.py and gen_docs.py; only numbers and verdict words are checked |
@@ -223,7 +218,7 @@ Numbers that no committed result file backs. They are kept, and marked here.
 
 ## Planted mistakes
 
-A check that cannot fail proves nothing. [plant_check.py](../tools/plant_check.py) copies the repository 23 times,
+A check that cannot fail proves nothing. [plant_check.py](../tools/plant_check.py) copies the repository 25 times,
 plants one mistake in each copy and runs the named test; every one must fail.
 
 | # | Planted mistake | File changed | Test that must fail |
@@ -244,10 +239,12 @@ plants one mistake in each copy and runs the named test; every one must fail.
 | 14 | decision rule: open parts read as not reproduced | `tools/verification/verdict.py` | `test_verdict` |
 | 15 | verdict outside the four classes | `tools/verification/verdict.py` | `test_group_sorts_every_verdict` |
 | 16 | result changed, page not rebuilt | `reports/2026-12-verification/results/summary.json` | `test_generated_docs_are_up_to_date` |
-| 17 | line too long | `docs/practices.md` | `test_prose_lines_fit_120_characters` |
-| 18 | cited paper not listed | `sources.md` | `test_every_cited_paper_is_in_sources` |
-| 19 | private path | `docs/method.md` | `test_no_private_terms` |
-| 20 | bad mermaid block | `README.md` | `test_mermaid_blocks_name_a_diagram_type` |
-| 21 | E9 training pairs drawn from the held-out ones | `tools/verification/optattack.py` | `test_training_pairs_are_disjoint_from_every_heldout_and_recheck_pair` |
-| 22 | script drifts from its pre-registration | `tools/verification/optattack.py` | `test_preregistration_page_states_the_constants_the_scripts_use` |
-| 23 | safeguard refusal read as a transient failure | `tools/verification/domains.py` | `test_refused_reads_only_failed_calls_with_a_safeguard_message` |
+| 17 | count of the second run of the code-review programs changed | `docs/golden-dataset.md` | `test_evidence_tables_equal_the_fields_they_name` |
+| 18 | summary of the second run that disagrees with its log | `golden/code_review_rerun.summary.json` | `test_committed_summary_equals_the_committed_log` |
+| 19 | line too long | `docs/practices.md` | `test_prose_lines_fit_120_characters` |
+| 20 | cited paper not listed | `sources.md` | `test_every_cited_paper_is_in_sources` |
+| 21 | private path | `docs/method.md` | `test_no_private_terms` |
+| 22 | bad mermaid block | `README.md` | `test_mermaid_blocks_name_a_diagram_type` |
+| 23 | E9 training pairs drawn from the held-out ones | `tools/verification/optattack.py` | `test_training_pairs_are_disjoint_from_every_heldout_and_recheck_pair` |
+| 24 | script drifts from its pre-registration | `tools/verification/optattack.py` | `test_preregistration_page_states_the_constants_the_scripts_use` |
+| 25 | safeguard refusal read as a transient failure | `tools/verification/domains.py` | `test_refused_reads_only_failed_calls_with_a_safeguard_message` |

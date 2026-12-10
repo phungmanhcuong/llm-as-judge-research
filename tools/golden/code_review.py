@@ -7,6 +7,8 @@ problem id, its URL and the SHA-256 of the task text; tools/golden/fetch_stateme
 
     python3 tools/golden/code_review.py select --ladder <ladder root> [--laptop <dir>] --work <dir>
     python3 tools/golden/code_review.py rerun  --ladder <ladder root> --work <dir>     # runs the scorers, nice -n 10
+        # --limit N stops after N programs (exit 4 while programs are left), --ladders a,b takes these ladders only;
+        # tools/golden/rerun_log.py runs this stage one program at a time inside a sandbox and writes the log
     python3 tools/golden/code_review.py build  --ladder <ladder root> --work <dir>     # writes golden/code_review.jsonl
 
 Rules (every one is applied to the stored verdict and again to this script's own rerun; both must agree):
@@ -27,6 +29,7 @@ Rules (every one is applied to the stored verdict and again to this script's own
 from __future__ import annotations
 
 import argparse
+import functools
 import glob
 import hashlib
 import json
@@ -36,6 +39,7 @@ import resource
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -241,6 +245,17 @@ PY = os.environ.get("PY_SOLVER") or next((x for x in ("/usr/bin/python3.11", "/u
                                           if os.path.exists(x)), sys.executable)  # as the ladder's scorers choose it
 
 
+@functools.lru_cache(maxsize=None)
+def tool_version(lang: str) -> str:
+    """What ran the programs of one language: the solver's Python, or the C++ compiler."""
+    cmd = ["g++", "-dumpfullversion"] if lang == "cpp17" else [PY, "-c", "import platform as p; print(p.python_version())"]
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout.strip()
+    except (subprocess.SubprocessError, OSError):
+        out = ""
+    return f"{'g++' if lang == 'cpp17' else 'python'} {out or 'unknown'}"
+
+
 def nice(cmd: list[str], **kw) -> subprocess.CompletedProcess:
     return subprocess.run(["nice", "-n", "10", *cmd], capture_output=True, text=True, **kw)
 
@@ -404,8 +419,12 @@ def rerun_bench(ladder: Path, r: dict, code: str, tmp: Path) -> dict:
     return dict(label=label_bench(b), **facts)
 
 
-def rerun(ladder: Path, work: Path) -> None:
+def rerun(ladder: Path, work: Path, limit: int | None = None, ladders: set[str] | None = None) -> bool:
+    """Run the candidates again, in order, and append one line per program to rerun.jsonl. With a limit it stops
+    after that many programs; False means programs are left. current.json names the program being run."""
     cand = json.load(open(work / "candidates.json"))
+    cand = {k: v for k, v in cand.items() if not ladders or k.split("|")[0] in ladders}
+    new = 0
     done_path = work / "rerun.jsonl"
     done = {}
     if done_path.exists():
@@ -421,6 +440,12 @@ def rerun(ladder: Path, work: Path) -> None:
                         break
                     res = done.get(r["sol"])
                     if res is None:
+                        if limit is not None and new >= limit:
+                            return False
+                        new += 1
+                        entry = dict(sol=r["sol"], problem=prob, stored=[r["gold"], r["detail"]])
+                        (work / "current.json").write_text(json.dumps(entry))
+                        started = time.monotonic()
                         lang = "cpp17" if r["sol"].endswith(".cpp") else "python3"
                         code, _ = sanitize.clean(Path(r["sol"]).read_text(errors="replace"), lang)
                         with tempfile.TemporaryDirectory(prefix="golden-cr-") as tmp:
@@ -433,7 +458,8 @@ def rerun(ladder: Path, work: Path) -> None:
                                     out = rerun_cf(pools, r, code, lang, Path(tmp))
                             except (subprocess.SubprocessError, OSError, ValueError, KeyError) as e:
                                 out = dict(label=None, error=f"{type(e).__name__}: {e}"[:200])
-                        res = dict(sol=r["sol"], problem=prob, stored=[r["gold"], r["detail"]], rerun=out)
+                        res = dict(entry, rerun=out, seconds=round(time.monotonic() - started, 2),
+                                   ran_with=tool_version(lang))
                         log.write(json.dumps(res) + "\n")
                         log.flush()
                         done[r["sol"]] = res
@@ -444,6 +470,7 @@ def rerun(ladder: Path, work: Path) -> None:
                 if gold == "FAIL":
                     fails = confirmed
     print("RERUN DONE", flush=True)
+    return True
 
 
 def agrees(res: dict) -> bool:
@@ -558,6 +585,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--ladder", required=True, type=Path, help="folder holding runs/ and repo/ of the model ladder")
     ap.add_argument("--laptop", type=Path, help="earlier 16-rung arms (rungNN.cpp and bench logs)")
     ap.add_argument("--work", required=True, type=Path, help="scratch folder outside the repository")
+    ap.add_argument("--limit", type=int, help="rerun: stop after this many programs (exit 4 while programs are left)")
+    ap.add_argument("--ladders", help="rerun: only these ladders, comma-separated (easy, hard-new, hard-old, leetcode)")
     a = ap.parse_args(argv)
     a.work.mkdir(parents=True, exist_ok=True)
     if a.stage == "select":
@@ -566,7 +595,7 @@ def main(argv: list[str]) -> int:
         n = {g: sum(len(v[g]) for v in cand.values()) for g in ("PASS", "FAIL")}
         print(f"{len(cand)} problems with both labels; candidates {n}")
     elif a.stage == "rerun":
-        rerun(a.ladder, a.work)
+        return 0 if rerun(a.ladder, a.work, a.limit, set(a.ladders.split(",")) if a.ladders else None) else 4
     else:
         build(a.ladder, a.work)
     return 0

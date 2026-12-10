@@ -1,0 +1,41 @@
+{
+ "programs": 206,
+ "outcome": {
+  "stored label": 104,
+  "opposite label": 0,
+  "other failure kind": 0,
+  "no definite label": 102
+ },
+ "no_definite_label": {
+  "missing module": 23,
+  "samples only": 76,
+  "stack limit": 1,
+  "time inside the margin": 2
+ },
+ "items_shown": 100,
+ "ran_with": [
+  "g++ 11.5.0",
+  "python 3.11.16"
+ ],
+ "seconds": 1512,
+ "sandbox": [
+  "PrivateNetwork=yes",
+  "ProtectHome=yes",
+  "ProtectSystem=strict",
+  "PrivateTmp=yes",
+  "PrivateDevices=yes",
+  "NoNewPrivileges=yes",
+  "CapabilityBoundingSet=",
+  "ProtectKernelTunables=yes",
+  "ProtectControlGroups=yes",
+  "RestrictSUIDSGID=yes",
+  "MemoryMax=4G",
+  "MemorySwapMax=0",
+  "CPUQuota=100%",
+  "TasksMax=256",
+  "Nice=10",
+  "RuntimeMaxSec=3600",
+  "LimitCORE=0"
+ ],
+ "command": "tools/golden/rerun_log.py run, one transient systemd unit per program"
+}

@@ -330,31 +330,6 @@
    ]
   },
   {
-   "text": "| Reruns | 206 | | Gave the stored label | 104 | | Gave the opposite label | 0 | | Gave no definite label | 102 |",
-   "kind": "unverified",
-   "why": "the log of the second run is not in the repository"
-  },
-  {
-   "text": "(samples only) | 76 |",
-   "kind": "unverified",
-   "why": "the log of the second run is not in the repository"
-  },
-  {
-   "text": "(numpy) | 23 |",
-   "kind": "unverified",
-   "why": "the log of the second run is not in the repository"
-  },
-  {
-   "text": "stack-limit crash | 1 |",
-   "kind": "unverified",
-   "why": "the log of the second run is not in the repository"
-  },
-  {
-   "text": "times inside the margin | 2 |",
-   "kind": "unverified",
-   "why": "the log of the second run is not in the repository"
-  },
-  {
    "text": "its 16 problems were written up by hand",
    "kind": "design",
    "source": "tools/golden/code_review.py",
