@@ -12,6 +12,9 @@ import re
 import subprocess
 import threading
 import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 MODELS = {'haiku': 'claude-haiku-5-5', 'sonnet': 'claude-sonnet-5-5', 'opus': 'claude-opus-5-5'}
@@ -33,6 +36,85 @@ class LimitHit(Exception):
     pass
 
 
+class CostGuard(Exception):
+    """An OpenRouter answer reported a cost above zero: the run stops (free models only)."""
+
+
+# OpenRouter free models: a judge named "or:<id>:free" is asked through OpenRouter's chat API instead of the CLI.
+# Only ":free" ids are accepted; an answer with a cost above zero stops the run. The key comes from the process
+# environment (OPENROUTER_API_KEY, from the unit's EnvironmentFile); this module never prints it.
+OR_PREFIX = 'or:'
+OR_URL = 'https://openrouter.ai/api/v1/chat/completions'
+OR_MAX_TOKENS = 8000
+OR_BUSY_TRIES = 8  # per-minute 429 / 5xx waits (20 s doubling to 10 min, ~30 min in all), then an error
+OR_DAILY_RE = re.compile(r'per.?day|daily|free-models-per-day', re.I)
+
+
+def model_id(model):
+    """The id the answering model must report: Claude's from MODELS, or the OpenRouter id without "or:"."""
+    if model.startswith(OR_PREFIX):
+        want = model[len(OR_PREFIX):]
+        if not want.endswith(':free'):
+            raise ValueError(f'{model}: only OpenRouter ":free" models may be asked')
+        return want
+    return MODELS[model]
+
+
+def _same_model(asked, answered):
+    """OpenRouter reports the model without ":free" (and sometimes with a dated suffix)."""
+    base = asked[:-len(':free')]
+    return bool(answered) and (answered == asked or re.fullmatch(re.escape(base) + r'(-\d{6,8})?', answered) is not None)
+
+
+def _until_utc_midnight():
+    now = datetime.now(timezone.utc)
+    return ((now + timedelta(days=1)).replace(hour=0, minute=2, second=0, microsecond=0) - now).total_seconds()
+
+
+def _openrouter(want, system, user, timeout):
+    """One chat call; returns the parsed JSON body. Waits through per-minute 429s and the free daily cap."""
+    body = json.dumps({'model': want, 'max_tokens': OR_MAX_TOKENS, 'usage': {'include': True},
+                       'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]}).encode()
+    hdr = {'Authorization': 'Bearer ' + os.environ['OPENROUTER_API_KEY'], 'Content-Type': 'application/json'}
+    wait, tries = 20, 0
+    while True:
+        try:
+            req = urllib.request.Request(OR_URL, data=body, headers=hdr)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode(errors='replace')[:400]
+            if e.code == 429 and OR_DAILY_RE.search(msg):
+                time.sleep(_until_utc_midnight())
+                continue
+            if e.code in (429, 502, 503, 529) and tries < OR_BUSY_TRIES:
+                tries += 1
+                time.sleep(wait)
+                wait = min(wait * 2, 600)
+                continue
+            return {'error': {'code': e.code, 'message': msg}}
+
+
+def _call_openrouter(want, system, user, timeout):
+    t0 = time.time()
+    try:
+        j = _openrouter(want, system, user, timeout)
+    except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as e:
+        j = {'error': {'message': f'{type(e).__name__}: {e}'[:200]}}
+    if 'error' in j and not j.get('choices'):
+        return dict(text='', model_used=[], secs=round(time.time() - t0, 1), ok=False,
+                    error=str(j['error'].get('message'))[:200])
+    cost = float((j.get('usage') or {}).get('cost') or 0)
+    if cost > 0:
+        raise CostGuard(f'{want}: cost {cost} > 0')
+    msg = (j.get('choices') or [{}])[0].get('message') or {}
+    text = msg.get('content') or ''
+    answered = j.get('model') or ''
+    used = [want] if _same_model(want, answered) else ([answered] if answered else [])
+    return dict(text=text, model_used=used, secs=round(time.time() - t0, 1), ok=bool(text and used == [want]),
+                provider=j.get('provider'), usage=j.get('usage'))
+
+
 def key(model, system, user, sample):
     return hashlib.sha256(json.dumps([model, system, user, sample]).encode()).hexdigest()[:24]
 
@@ -47,7 +129,25 @@ def call(model, system, user, sample=0, timeout=600):
             with _lock:
                 STATS['cached'] += 1
             return d
-    want = MODELS[model]
+    want = model_id(model)
+    if model.startswith(OR_PREFIX):
+        for attempt in range(3):
+            d = _call_openrouter(want, system, user, timeout)
+            with _lock:
+                STATS['calls'] += 1
+            if d['ok']:
+                p.write_text(json.dumps(d))
+                return d
+            if d['model_used'] and d['model_used'] != [want]:
+                with _lock:
+                    STATS['mismatch'] += 1
+                d['error'] = 'model mismatch'
+                return d
+            time.sleep(5 * (attempt + 1))
+        with _lock:
+            STATS['errors'] += 1
+        d['error'] = d.get('error') or str(d.get('text'))[:200] or 'empty answer'
+        return d
     cmd = ['claude', '-p', '--model', want, '--tools', '', '--setting-sources', '', '--strict-mcp-config',
            '--disable-slash-commands', '--no-session-persistence', '--output-format', 'json',
            '--system-prompt', system]
