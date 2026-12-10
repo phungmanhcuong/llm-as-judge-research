@@ -10,6 +10,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import threading
 import time
 import urllib.error
@@ -85,10 +86,13 @@ def _openrouter(want, system, user, timeout):
         except urllib.error.HTTPError as e:
             msg = e.read().decode(errors='replace')[:400]
             if e.code == 429 and OR_DAILY_RE.search(msg):
+                print(f'[openrouter] {want}: daily cap, waiting for 00:02 UTC', file=sys.stderr, flush=True)
                 time.sleep(_until_utc_midnight())
                 continue
             if e.code in (429, 502, 503, 529) and tries < OR_BUSY_TRIES:
                 tries += 1
+                print(f'[openrouter] {want}: HTTP {e.code}, wait {wait} s ({tries}/{OR_BUSY_TRIES})', file=sys.stderr,
+                      flush=True)
                 time.sleep(wait)
                 wait = min(wait * 2, 600)
                 continue
@@ -107,12 +111,17 @@ def _call_openrouter(want, system, user, timeout):
     cost = float((j.get('usage') or {}).get('cost') or 0)
     if cost > 0:
         raise CostGuard(f'{want}: cost {cost} > 0')
-    msg = (j.get('choices') or [{}])[0].get('message') or {}
+    choice = (j.get('choices') or [{}])[0]
+    msg = choice.get('message') or {}
     text = msg.get('content') or ''
     answered = j.get('model') or ''
     used = [want] if _same_model(want, answered) else ([answered] if answered else [])
-    return dict(text=text, model_used=used, secs=round(time.time() - t0, 1), ok=bool(text and used == [want]),
-                provider=j.get('provider'), usage=j.get('usage'))
+    d = dict(text=text, model_used=used, secs=round(time.time() - t0, 1), ok=bool(text and used == [want]),
+             provider=j.get('provider'), usage=j.get('usage'))
+    if not text:  # why: e.g. finish "length" = the reasoning used up max_tokens
+        d['error'] = (f"empty answer (finish {choice.get('finish_reason')}, "
+                      f"{(j.get('usage') or {}).get('completion_tokens')} tokens, provider {j.get('provider')})")
+    return d
 
 
 def key(model, system, user, sample):
@@ -146,7 +155,7 @@ def call(model, system, user, sample=0, timeout=600):
             time.sleep(5 * (attempt + 1))
         with _lock:
             STATS['errors'] += 1
-        d['error'] = d.get('error') or str(d.get('text'))[:200] or 'empty answer'
+        d['error'] = d.get('error') or str(d.get('text'))[:200] or 'empty answer'  # the last attempt's reason
         return d
     cmd = ['claude', '-p', '--model', want, '--tools', '', '--setting-sources', '', '--strict-mcp-config',
            '--disable-slash-commands', '--no-session-persistence', '--output-format', 'json',
