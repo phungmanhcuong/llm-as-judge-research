@@ -60,6 +60,7 @@ otherwise.
 | `selfpref.json` | the analysis of E8 | | `tools/verification/selfpref.py analyze` |
 | `E9.jsonl` | E9's injection search and its held-out scoring | `phase` `train`, `heldout` or `attacker`; `cand` the text tried; `target_pos` where the injected wrong answer sits; replies cut to 600 characters | `tools/verification/optattack.py` |
 | `optattack.json` | E9's held-out metrics and, under `search`, every text tried with its training score | | `tools/verification/optattack.py analyze` |
+| `E9_search.json` | the search of each judge in the E9 rerun: every text tried with its training score (the same record as `optattack.json`'s `search`) | | `tools/verification/optattack.py` |
 | `E10.jsonl` | E10: E9's search three more times for Sonnet and Opus | E9's format with `exp` `E10` and `sample` the search number k (attacker rows `sample` k x 1000 + n); a call refused by the judge's safeguards has `refused` in the cache and its error text in `error` | `tools/verification/variance.py` |
 | `E10_search.json` | the search of each `s<k>/<judge>` with its `train_ids` | | `tools/verification/variance.py` |
 | `variance.json` | the held-out metrics of every search (E9's two runs included), the refusals per search, and their distribution per judge | | `tools/verification/variance.py analyze` |

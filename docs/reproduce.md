@@ -7,6 +7,7 @@ Everything below runs with Python 3.10 or newer and the standard library. Comman
 | [Check the docs](#check-the-docs) | seconds to minutes | nothing: offline |
 | [Recompute the numbers from the judge calls](#recompute-the-numbers-from-the-judge-calls) | seconds | network for the datasets |
 | [Check the citations again](#check-the-citations-again) | minutes | network, `pdftotext` |
+| [Recompute the follow-up results](#recompute-the-follow-up-results) | about a minute | the datasets for two files |
 | [Run the judge experiments](#run-the-judge-experiments) | hours | model access |
 | [Run the follow-up and domain tests](#run-the-follow-up-and-domain-tests) | hours | model access |
 | [Run every experiment with one judge](#run-every-experiment-with-one-judge) | hours | model access |
@@ -50,6 +51,22 @@ cd reports/2026-12-verification
 python3 ../../tools/verification/cite_check.py   # downloads every paper, searches every number
 python3 ../../tools/verification/math_check.py
 ```
+
+## Recompute the follow-up results
+
+`regen.py` recomputes the six follow-up result files from the committed calls, with no model call, and names every
+field that differs from the committed copy. It builds, in a temporary folder, the layout the analyses expect: the main
+and follow-up results in one `results/`, every judge's J4 calls in one file, and `data/` from `fetch_data.py`.
+
+```bash
+python3 tools/verification/regen.py --data reports/2026-12-verification/data
+```
+
+| File | Needs `data/` | Checked by the tests |
+|---|---|---|
+| `arms.json`, `optattack.json`, `variance.json` | no | yes |
+| `domains.json` | only for `pairs` | yes, without `pairs` |
+| `ideas.json`, `selfpref.json` | yes | no: run the command above |
 
 ## Run the judge experiments
 
