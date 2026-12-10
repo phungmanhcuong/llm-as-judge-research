@@ -94,8 +94,12 @@ def run(a: argparse.Namespace) -> int:
     out_path = work / "changes.jsonl"
     done = {json.loads(l)["base_item"] for l in open(out_path)} if out_path.exists() else set()
     verify = []
-    for it in items():
-        task = cr.task_text(a.ladder, it["ladder"], it["prompt_ref"]["tag"])
+    if a.source:   # more base programs: the PASS items of a verify.jsonl (bigset), less those already in the golden set
+        golden = {it["answer"] for it in items()}
+        source = [dict(v, answer=v["program"]) for v in map(json.loads, open(a.source))
+                  if v["program"] not in golden and v["ladder"] != "hard-old"]
+    for it in (source if a.source else items()):
+        task = it["task"] if a.source else cr.task_text(a.ladder, it["ladder"], it["prompt_ref"]["tag"])
         verify.append(dict(id=it["id"], gold=it["gold"], language=it["language"], ladder=it["ladder"], pid=it["pid"],
                            task=task, program=it["answer"]))
         if it["gold"] != "PASS" or it["id"] in done:
@@ -232,7 +236,8 @@ def sandbox(a: argparse.Namespace) -> int:
     cmd = ["sudo", "-n", "systemd-run", "--wait", "--collect", "--pipe", f"--unit={a.unit}",
            "--setenv=PATH=/usr/bin:/bin", "--setenv=HOME=/tmp", "--setenv=PYTHONDONTWRITEBYTECODE=1",
            *[f"--property={p}" for p in props], a.python, "-I", str(Path(__file__).resolve()), a.inner,
-           "--ladder", str(a.ladder.resolve()), "--work", str(a.work.resolve())]
+           "--ladder", str(a.ladder.resolve()), "--work", str(a.work.resolve()),
+           *(["--source", str(a.source.resolve())] if a.source else [])]
     return subprocess.run(cmd).returncode
 
 
@@ -244,6 +249,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--work", required=True, type=Path)
     ap.add_argument("--python", default="/usr/bin/python3.11")
     ap.add_argument("--unit", default="crv-build")
+    ap.add_argument("--source", type=Path, help="run: base programs from this verify.jsonl instead of the golden set")
     a = ap.parse_args(argv)
     a.work.mkdir(parents=True, exist_ok=True)
     return {"run": run, "verify2": verify2, "sandbox": sandbox, "bigset": bigset}[a.stage](a)

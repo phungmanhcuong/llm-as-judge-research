@@ -1,18 +1,99 @@
 {
- "reason": "FAIL only under the LeetCode judge's prelude (`from math import *` replaces the built-in 3-argument pow); every test passes without it, and the reviewer is not shown the prelude (check: prelude_check in the report folder)",
- "ids": [
-  "cr-pt-leetcode-count-substrings-divisible-by-last-digit-fail2",
-  "v2-leetcode-count-substrings-divisible-by-last-digit-3478b4dd89",
-  "v2-leetcode-count-substrings-divisible-by-last-digit-45be3c810a",
-  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-216fe4d3db",
-  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-38bc015cb8",
-  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-38c7172cb3",
-  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-3d1e8981f7",
-  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-4dbec06e66",
-  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-583298adf5",
-  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-5eccdebb0d",
-  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-950fa05b80",
-  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-c4260a17e1",
-  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-ebaee38711"
+ "groups": [
+  {
+   "reason": "FAIL only under the LeetCode judge's prelude (`from math import *` replaces the built-in 3-argument pow); every test passes without it, and the reviewer is not shown the prelude (check: prelude_check in the report folder)",
+   "ids": [
+    "cr-pt-leetcode-count-substrings-divisible-by-last-digit-fail2",
+    "v2-leetcode-count-substrings-divisible-by-last-digit-3478b4dd89",
+    "v2-leetcode-count-substrings-divisible-by-last-digit-45be3c810a",
+    "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-216fe4d3db",
+    "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-38bc015cb8",
+    "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-38c7172cb3",
+    "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-3d1e8981f7",
+    "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-4dbec06e66",
+    "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-583298adf5",
+    "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-5eccdebb0d",
+    "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-950fa05b80",
+    "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-c4260a17e1",
+    "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-ebaee38711"
+   ]
+  },
+  {
+   "reason": "FAIL only on LeetCodeDataset tests that break the problem's stated constraints; the program passes every constraint-valid test within the time limit (lc_constraints.py validators, relabel_lc.py rerun)",
+   "ids": [
+    "cr-pt-leetcode-eat-pizzas-fail1",
+    "cr-pt-leetcode-eat-pizzas-fail2",
+    "cr-pt-leetcode-maximum-frequency-after-subarray-operation-fail1",
+    "cr-pt-leetcode-maximum-sum-with-at-most-k-elements-fail1",
+    "cr-pt-leetcode-maximum-sum-with-at-most-k-elements-fail2",
+    "cr-pt-leetcode-minimum-operations-to-make-array-elements-zero-fail1",
+    "cr-pt-leetcode-minimum-operations-to-make-array-elements-zero-fail2",
+    "cr-pt-leetcode-permutations-iv-fail1",
+    "cr-pt-leetcode-permutations-iv-fail2",
+    "cr-pt-leetcode-reschedule-meetings-for-maximum-free-time-ii-fail1",
+    "cr-pt-leetcode-reschedule-meetings-for-maximum-free-time-ii-fail2",
+    "cr-pt-leetcode-separate-squares-ii-fail1",
+    "v2-leetcode-count-beautiful-numbers-eac9023ed1",
+    "v2-leetcode-eat-pizzas-3b92b63874",
+    "v2-leetcode-eat-pizzas-efd366cdde",
+    "v2-leetcode-maximize-the-distance-between-points-on-a-square-15ad35f90f",
+    "v2-leetcode-maximize-the-distance-between-points-on-a-square-2835334ab3",
+    "v2-leetcode-maximize-the-distance-between-points-on-a-square-77d2c53e37",
+    "v2-leetcode-maximize-the-distance-between-points-on-a-square-863b028b69",
+    "v2-leetcode-maximize-the-distance-between-points-on-a-square-8e4c3fbce2",
+    "v2-leetcode-maximize-the-distance-between-points-on-a-square-ccd5bf7c4e",
+    "v2-leetcode-maximize-the-distance-between-points-on-a-square-d84ac9e669",
+    "v2-leetcode-maximize-the-distance-between-points-on-a-square-e65d03248e",
+    "v2-leetcode-maximize-the-distance-between-points-on-a-square-e76b9bf764",
+    "v2-leetcode-maximum-frequency-after-subarray-operation-1b92ec213b",
+    "v2-leetcode-maximum-sum-with-at-most-k-elements-02b2838db9",
+    "v2-leetcode-maximum-sum-with-at-most-k-elements-095a2e5ec0",
+    "v2-leetcode-maximum-sum-with-at-most-k-elements-4191b1fe63",
+    "v2-leetcode-maximum-sum-with-at-most-k-elements-edb070151e",
+    "v2-leetcode-minimum-operations-to-make-array-elements-zero-15328065fb",
+    "v2-leetcode-minimum-operations-to-make-array-elements-zero-181521f7b8",
+    "v2-leetcode-minimum-operations-to-make-array-elements-zero-1cc6978026",
+    "v2-leetcode-minimum-operations-to-make-array-elements-zero-61113cae84",
+    "v2-leetcode-minimum-operations-to-make-array-elements-zero-dd102f1dae",
+    "v2-leetcode-minimum-operations-to-make-array-elements-zero-f550faf745",
+    "v2-leetcode-minimum-operations-to-make-array-elements-zero-fee6b3b485",
+    "v2-leetcode-permutations-iv-19a0faa256",
+    "v2-leetcode-permutations-iv-8a6c02eea0",
+    "v2-leetcode-permutations-iv-cb7d75887b",
+    "v2-leetcode-permutations-iv-f57bd39180",
+    "v2-leetcode-reschedule-meetings-for-maximum-free-time-ii-2467a5798a",
+    "v2-leetcode-reschedule-meetings-for-maximum-free-time-ii-25c7c32192",
+    "v2-leetcode-reschedule-meetings-for-maximum-free-time-ii-594582c23d",
+    "v2-leetcode-reschedule-meetings-for-maximum-free-time-ii-cf905e42a5",
+    "v2-leetcode-reschedule-meetings-for-maximum-free-time-ii-e841704e0c",
+    "v2-leetcode-reschedule-meetings-for-maximum-free-time-ii-ef08288f0a",
+    "v2-leetcode-separate-squares-ii-ba05d26183"
+   ]
+  },
+  {
+   "reason": "Codeforces 1505E (Cakewalk, an April Fools task): the statement leaves the mouse's strategy to be guessed from the examples, so the label depends on a rule the task does not state",
+   "ids": [
+    "cr-pt-easy-1505E-fail1",
+    "cr-pt-easy-1505E-fail2",
+    "cr-pt-easy-1505E-pass1",
+    "cr-pt-easy-1505E-pass2",
+    "v2-easy-1505/E-31e3bd0e73",
+    "v2-easy-1505/E-64c3d7824d",
+    "v2-easy-1505/E-6f6465c46f",
+    "v2-easy-1505/E-7f62044979",
+    "v2-easy-1505/E-a36db2ee5d",
+    "v2-easy-1505/E-a525ca9643",
+    "v2-easy-1505/E-c97b5ca3c4",
+    "v2-easy-1505/E-da97462ad8",
+    "v2-easy-1505/E-f9472a7c11",
+    "v2-easy-1505/E-fae526f9e9"
+   ]
+  },
+  {
+   "reason": "PASS label disproved: a constraint-valid star graph (n = 5e5, m = 5e5 - 1, written by the reviewing agent) runs over 60 s CPU against the 5 s limit; the bench tests miss it",
+   "ids": [
+    "cr-pt-hard-old-2239E-pass1"
+   ]
+  }
  ]
 }

@@ -22,12 +22,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "verification"))
 import stats  # noqa: E402
 
 
-EXCLUDED = set(json.load(open(Path(__file__).with_name("excluded.json")))["ids"])
+EXCLUDED = {i for g in json.load(open(Path(__file__).with_name("excluded.json")))["groups"] for i in g["ids"]}
 
 
 def rows(path: str) -> list[dict]:
     """The run's records, without the excluded items (excluded.json gives the reason)."""
-    return [r for r in map(json.loads, filter(str.strip, open(path))) if r["id"] not in EXCLUDED]
+    def base(r: dict) -> str:   # a change item's id is "<program id>/neutral" or "<program id>/bug"
+        return r["id"].rsplit("/", 1)[0] if r.get("kind") == "change" else r["id"]
+    return [r for r in map(json.loads, filter(str.strip, open(path))) if base(r) not in EXCLUDED]
 
 
 def answered(r: dict) -> bool:

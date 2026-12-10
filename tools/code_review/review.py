@@ -54,7 +54,7 @@ def load(work: Path) -> list[dict]:
     """Every review task: verify items and the two changes of each confirmed program."""
     tasks = []
     task_text = {}
-    excluded = set(json.load(open(Path(__file__).with_name("excluded.json")))["ids"])
+    excluded = {i for g in json.load(open(Path(__file__).with_name("excluded.json")))["groups"] for i in g["ids"]}
     for v in map(json.loads, open(work / "verify.jsonl")):
         task_text[(v["ladder"], v["pid"])] = v["task"]
         if v["id"] in excluded:   # label rests on something the reviewer is not shown (excluded.json)
@@ -63,7 +63,7 @@ def load(work: Path) -> list[dict]:
                           program=v["program"], split=split_of(f"{v['ladder']}|{v['pid']}"),
                           group=f"{v['ladder']}|{v['pid']}"))
     for c in map(json.loads, open(work / "changes.jsonl")):
-        if not c.get("ok"):
+        if not c.get("ok") or c["base_item"] in excluded:   # a change of an excluded program is excluded too
             continue
         common = dict(language=c["language"], task=task_text[(c["ladder"], c["pid"])], base=c["base"],
                       split=split_of(f"{c['ladder']}|{c['pid']}"), group=f"{c['ladder']}|{c['pid']}")
@@ -204,6 +204,25 @@ def sh_quote(s: str) -> str:
     return "'" + s.replace("'", "'\\''") + "'"
 
 
+MODEL_IDS = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
+
+
+def repair(path: Path, work: Path) -> int:
+    """Re-score records whose only error was an alias failing the model check (asked 'sonnet', answered
+    'claude-sonnet-5-5'): the verdict is parsed again from the stored reply. Other records are left as they are."""
+    tasks = {t["id"]: t for t in load(work)}
+    out, n = [], 0
+    for r in map(json.loads, open(path)):
+        err = r.get("error") or ""
+        if err.startswith("model mismatch: asked ") and r.get("answered_model") == MODEL_IDS.get(r["model"]):
+            p = parse(r.get("reply") or "")
+            r.update(p, **score_one(tasks[r["id"]], p), error=None, model=MODEL_IDS[r["model"]])
+            n += 1
+        out.append(json.dumps(r) + "\n")
+    path.write_text("".join(out))
+    return n
+
+
 def score_one(t: dict, p: dict) -> dict:
     """correct: the verdict matches gold; located: for a BUG item, the reported line is within 3 of the bug line."""
     v = p["verdict"]
@@ -236,6 +255,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--scratch", default="/mnt/data/code-review-ai/scratch")
     ap.add_argument("--stub", choices=["PASS", "FAIL"], help="control: answer this verdict without calling a model")
     a = ap.parse_args(argv)
+    a.model = MODEL_IDS.get(a.model, a.model)   # an alias would fail the per-call model check
     a.trace_dir = a.out.with_suffix(".traces")
     a.trace_dir.mkdir(parents=True, exist_ok=True)
     Path(a.scratch).mkdir(parents=True, exist_ok=True)
