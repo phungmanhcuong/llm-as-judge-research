@@ -104,3 +104,25 @@ def test_follow_ups_page_renders_every_arm(ex):
     assert "## E5." in text and "## E6." in text and "## E7." in text
     assert "| pad | haiku | 1 | 100.0% |" in text  # the changed response was always picked
     assert "| pad wrong | haiku | 1 | +0.0" in text and "| pooled | 1 | +100.0" in text
+
+
+def test_e5_effect_p_values_carry_holm_over_the_e5_family():
+    """Every E5 effect p the follow-ups page prints has its Holm p over all of E5's effect tests beside it."""
+    import json
+    import re
+
+    import stats
+
+    e5 = json.loads((ROOT / "reports/2026-12-follow-up/results/arms.json").read_text())["E5"]
+    eff = [k for k in e5 if k.count("/") == 1 and not k.startswith("base/")]
+    holm = dict(zip(eff, stats.holm([e5[k]["p"] for k in eff])))
+    sys.path.insert(0, str(ROOT / "tools"))
+    import gen_docs
+
+    arms_all = json.loads((ROOT / "reports/2026-12-follow-up/results/arms.json").read_text())
+    page = "\n".join(gen_docs.arms_section(arms_all, lambda t: [t]))
+    sec = page[page.index("## E5."):page.index("## E6.")]
+    assert f"over E5's {len(eff)} effect tests" in sec
+    for m in ("haiku", "sonnet"):
+        row = re.search(rf"^\| {m} \| [^|]+\| [^|]+\| ([0-9.]+) \|$", sec, re.M)
+        assert row and float(row.group(1)) == round(holm[f"pad_penalty/{m}"], 4)

@@ -12,6 +12,17 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `reports/2026-12-follow-up/results/E9_search.json`, the E9 rerun's search record, so `optattack.json`'s `search`
   can be rebuilt from the repository (it is the same record).
 
+### Fixed (held review items, round 2)
+
+- Per-model golden comparison: the 962 items are those with a usable call from all three judges; Opus's 10 calls
+  without a verdict are inside and scored wrong (the text said "answered in full"). An item with a failed call drops
+  out, which is why Haiku's instruction pairwise row has 50 items in the first table and 49 in the second.
+- E5: the 14 effect p values now carry Holm's correction over E5's effect tests. Haiku's padding penalty stays below
+  0.05 (Holm 0.038); Haiku's authority (0.258) and padding-on-the-right-answer (0.102) effects do not. No verdict
+  changes: no row is decided by E5.
+- B3 (J9): the exploratory reading states that with ties shared k=5 minus k=1 is +4.8 points and does not pass Holm
+  (0.094), so part of the gain under the paper's tie rule is fewer ties. The confirmatory status is unchanged.
+
 ### Changed after an external review (2026-12-10)
 
 Five rounds of an external review were checked finding by finding against the files and the result data. No model

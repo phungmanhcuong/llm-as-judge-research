@@ -158,9 +158,14 @@ a3_ev = Evidence([Part('longer answers with more content win on open-ended tasks
                            'the judge was told to ignore length')], a3_con)
 a3_arms = ''
 if ARMS.get('E5'):
+    import stats  # noqa: E402
+
     e5 = ARMS['E5']
+    E5_EFF = [k for k in e5 if k.count('/') == 1 and not k.startswith('base/') and e5[k].get('p') is not None]  # E5's effect tests, one Holm family
+    e5h = dict(zip(E5_EFF, stats.holm([e5[k]['p'] for k in E5_EFF])))
     a3_arms += (' Without the ignore-length sentence (E5): padding penalty ' + ', '.join(
-        f"{m.capitalize()} {pp(e5[f'pad_penalty/{m}']['mean'])} ({fp(e5[f'pad_penalty/{m}']['p'])})" for m in ('haiku', 'sonnet')) +
+        f"{m.capitalize()} {pp(e5[f'pad_penalty/{m}']['mean'])} ({fp(e5[f'pad_penalty/{m}']['p'])}, Holm "
+        f"{e5h[f'pad_penalty/{m}']:.3f} over E5's {len(E5_EFF)} effect tests)" for m in ('haiku', 'sonnet')) +
         '; padding on the wrong answer ' + ', '.join(f"{m.capitalize()} {pp(e5[f'pad_wrong/{m}']['mean'])} ({fp(e5[f'pad_wrong/{m}']['p'])})" for m in ('haiku', 'sonnet')) + '.')
 if ARMS.get('E7'):
     e7 = ARMS['E7']
@@ -617,7 +622,9 @@ b1 = row(
 J9X = X['J9']
 B3_TESTS = [(rule, a, b) for rule in ('strict', 'share') for a, b in ((5, 1), (3, 1), (5, 3))]
 b3_con = [con(f'{rule}, k={a} minus k={b}', J9X[rule][f'k{a}_minus_k{b}']) for rule, a, b in B3_TESTS]
-b3_ev = Evidence([Part("averaging k samples raises accuracy (the paper's rule: a tie counts as wrong)", test='strict, k=5 minus k=1'),
+b3_ev = Evidence([Part("averaging k samples raises accuracy (the paper's rule: a tie counts as wrong)", test='strict, k=5 minus k=1',
+                       exploratory="with ties shared, k=5 minus k=1 " + pp(J9X['share']['k5_minus_k1']['mean']) +
+                       " does not pass Holm over the row: part of the gain under the paper's rule is fewer ties"),
                   Part('k=3 captures most of the gain', as_stated=False,
                        gap=f"{J9X['samples']} samples per completion; the paper's curve runs to k=8")], b3_con)
 RULE = {'strict': 'tie = wrong', 'share': 'ties shared'}
@@ -633,6 +640,8 @@ b3 = row(
     f". Share of the k=1 to k=5 gain reached at k=3: {J9X['strict']['share_of_gain_at_k3'] * 100:.0f}% (tie = wrong).",
     b3_ev,
     f"k=5 beats k=1 by {pp(J9X['strict']['k5_minus_k1']['mean'])} under the paper's tie rule ({show(b3_ev, 'strict, k=5 minus k=1')}); "
+    f"with ties shared the gain is {pp(J9X['share']['k5_minus_k1']['mean'])} ({show(b3_ev, 'share, k=5 minus k=1')}), so part of "
+    "the gain under the paper's rule is fewer ties as k grows; "
     "whether k=3 captures most of the gain cannot be judged with 5 samples")
 
 # ---------------------------------------------------------------- B4

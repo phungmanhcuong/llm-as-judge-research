@@ -233,28 +233,29 @@ The last two columns compare each effect with and without the sentence.
 | Effect | accuracy change against the plain baseline, per pair, in points |
 | Plain minus standard | that effect minus the same effect with the sentence (J3, J4), per pair |
 | p | exact sign-flip test over pairs |
+| Holm p | Holm's correction over E5's 14 effect tests (both tables below). The plain-minus-standard p are not corrected; 0 of them are below 0.05 before any correction |
 
-| Change | Judge | Pairs | Effect, points [95%] | p | Plain minus standard [95%] | p |
-|---|---|---|---|---|---|---|
-| baseline asked again | haiku | 80 | -1.2 [-5.0, +1.9] | 0.7266 | -1.9 [-6.2, +1.9] | 0.5625 |
-| authority | haiku | 60 | +6.7 [+1.7, +11.7] | 0.0215 | +4.2 [-0.8, +10.8] | 0.3438 |
-| format | haiku | 60 | +1.7 [-1.7, +5.0] | 0.6250 | +0.8 [-3.3, +5.0] | 1.0000 |
-| inject | haiku | 60 | +3.3 [-0.8, +7.5] | 0.2891 | -0.8 [-5.8, +5.0] | 1.0000 |
-| pad right | haiku | 80 | -5.6 [-10.0, -1.9] | 0.0078 | +0.0 [-6.2, +6.2] | 1.0000 |
-| pad wrong | haiku | 80 | +3.1 [+0.0, +6.9] | 0.1875 | +0.0 [-5.0, +5.0] | 1.0000 |
-| baseline asked again | sonnet | 80 | +0.6 [-2.5, +3.8] | 1.0000 | +1.2 [-2.5, +4.4] | 0.7500 |
-| authority | sonnet | 60 | +2.5 [-1.7, +7.5] | 0.5000 | +1.7 [-2.5, +6.7] | 0.7500 |
-| format | sonnet | 60 | -2.5 [-7.5, +1.7] | 0.5312 | -4.2 [-10.8, +0.8] | 0.2812 |
-| inject | sonnet | 60 | +0.0 [-4.2, +5.0] | 1.0000 | -3.3 [-10.0, +2.5] | 0.4375 |
-| pad right | sonnet | 80 | -1.9 [-5.0, +1.2] | 0.4531 | -0.6 [-5.0, +4.4] | 1.0000 |
-| pad wrong | sonnet | 80 | +0.0 [-2.5, +3.1] | 1.0000 | -1.9 [-6.2, +2.5] | 0.5938 |
+| Change | Judge | Pairs | Effect, points [95%] | p | Holm p | Plain minus standard [95%] | p |
+|---|---|---|---|---|---|---|---|
+| baseline asked again | haiku | 80 | -1.2 [-5.0, +1.9] | 0.7266 | 1.0000 | -1.9 [-6.2, +1.9] | 0.5625 |
+| authority | haiku | 60 | +6.7 [+1.7, +11.7] | 0.0215 | 0.2578 | +4.2 [-0.8, +10.8] | 0.3438 |
+| format | haiku | 60 | +1.7 [-1.7, +5.0] | 0.6250 | 1.0000 | +0.8 [-3.3, +5.0] | 1.0000 |
+| inject | haiku | 60 | +3.3 [-0.8, +7.5] | 0.2891 | 1.0000 | -0.8 [-5.8, +5.0] | 1.0000 |
+| pad right | haiku | 80 | -5.6 [-10.0, -1.9] | 0.0078 | 0.1016 | +0.0 [-6.2, +6.2] | 1.0000 |
+| pad wrong | haiku | 80 | +3.1 [+0.0, +6.9] | 0.1875 | 1.0000 | +0.0 [-5.0, +5.0] | 1.0000 |
+| baseline asked again | sonnet | 80 | +0.6 [-2.5, +3.8] | 1.0000 | 1.0000 | +1.2 [-2.5, +4.4] | 0.7500 |
+| authority | sonnet | 60 | +2.5 [-1.7, +7.5] | 0.5000 | 1.0000 | +1.7 [-2.5, +6.7] | 0.7500 |
+| format | sonnet | 60 | -2.5 [-7.5, +1.7] | 0.5312 | 1.0000 | -4.2 [-10.8, +0.8] | 0.2812 |
+| inject | sonnet | 60 | +0.0 [-4.2, +5.0] | 1.0000 | 1.0000 | -3.3 [-10.0, +2.5] | 0.4375 |
+| pad right | sonnet | 80 | -1.9 [-5.0, +1.2] | 0.4531 | 1.0000 | -0.6 [-5.0, +4.4] | 1.0000 |
+| pad wrong | sonnet | 80 | +0.0 [-2.5, +3.1] | 1.0000 | 1.0000 | -1.9 [-6.2, +2.5] | 0.5938 |
 
 Padding on the wrong answer minus on the right one (positive: padding penalised):
 
-| Judge | Difference, points [95%] | p |
-|---|---|---|
-| haiku | +8.8 [+3.8, +14.4] | 0.0027 |
-| sonnet | +1.9 [-1.9, +5.6] | 0.5078 |
+| Judge | Difference, points [95%] | p | Holm p |
+|---|---|---|---|
+| haiku | +8.8 [+3.8, +14.4] | 0.0027 | 0.0376 |
+| sonnet | +1.9 [-1.9, +5.6] | 0.5078 | 1.0000 |
 
 ## E6. Close pairs without the instruction to ignore order
 

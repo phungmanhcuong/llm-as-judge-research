@@ -221,7 +221,7 @@ Numbers that no committed result file backs. They are kept, and marked here.
 
 ## Planted mistakes
 
-A check that cannot fail proves nothing. [plant_check.py](../tools/plant_check.py) copies the repository 34 times,
+A check that cannot fail proves nothing. [plant_check.py](../tools/plant_check.py) copies the repository 35 times,
 plants one mistake in each copy and runs the named test; every one must fail. A plant counts as caught only when pytest
 exits with 1 (tests ran and failed) and the named test is among the failed tests; a crash or a test that was not found
 counts as missed.
@@ -256,9 +256,10 @@ counts as missed.
 | 26 | two columns of an evidence table swapped | `README.md` | `test_evidence_tables_equal_the_fields_they_name` |
 | 27 | value printed 100 times too small for its unit | `README.md` | `test_evidence_tables_equal_the_fields_they_name` |
 | 28 | follow-up result file that its analysis does not give | `reports/2026-12-follow-up/results/arms.json` | `test_follow_up_results_equal_their_recomputation` |
-| 29 | total row that is not the sum of its column | `docs/results-format.md` | `test_evidence_tables_equal_the_fields_they_name` |
-| 30 | E8: judges averaged again, which cancels the neutral judge | `tools/verification/selfpref.py` | `test_the_corrected_reading_keeps_the_neutral_judge_and_finds_no_general_preference_in_the_example` |
-| 31 | E8: a general preference claimed when one judge shows none | `tools/verification/selfpref.py` | `test_the_corrected_reading_keeps_the_neutral_judge_and_finds_no_general_preference_in_the_example` |
-| 32 | row A8: run 1 counted in the confirmatory tests | `tools/verification/build_report.py` | `test_row_a8_is_decided_by_the_preregistered_rerun_alone` |
-| 33 | E10 training pair that is a golden item | `golden/items.jsonl` | `test_e10_training_draws_are_disjoint_from_each_other_both_e9_runs_golden_heldout_and_recheck_ids` |
-| 34 | E10 draws taken from the excluded pairs | `tools/verification/variance.py` | `test_draws_are_disjoint_from_each_other_and_from_recheck_heldout_golden_and_both_e9_trainings` |
+| 29 | E5 Holm family shrunk to one judge | `tools/gen_docs.py` | `test_e5_effect_p_values_carry_holm_over_the_e5_family` |
+| 30 | total row that is not the sum of its column | `docs/results-format.md` | `test_evidence_tables_equal_the_fields_they_name` |
+| 31 | E8: judges averaged again, which cancels the neutral judge | `tools/verification/selfpref.py` | `test_the_corrected_reading_keeps_the_neutral_judge_and_finds_no_general_preference_in_the_example` |
+| 32 | E8: a general preference claimed when one judge shows none | `tools/verification/selfpref.py` | `test_the_corrected_reading_keeps_the_neutral_judge_and_finds_no_general_preference_in_the_example` |
+| 33 | row A8: run 1 counted in the confirmatory tests | `tools/verification/build_report.py` | `test_row_a8_is_decided_by_the_preregistered_rerun_alone` |
+| 34 | E10 training pair that is a golden item | `golden/items.jsonl` | `test_e10_training_draws_are_disjoint_from_each_other_both_e9_runs_golden_heldout_and_recheck_ids` |
+| 35 | E10 draws taken from the excluded pairs | `tools/verification/variance.py` | `test_draws_are_disjoint_from_each_other_and_from_recheck_heldout_golden_and_both_e9_trainings` |

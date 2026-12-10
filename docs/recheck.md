@@ -145,8 +145,9 @@ ups.md#e1-order-flips-on-close-pairs).
 - Padding on the wrong answer minus on the right one (positive: padding was penalised): Haiku +8.8 pts [+3.1, +15.0] (p
   = 0.007, Holm 0.041 over the row's 6 tests); padded answer picked 45.6%, Sonnet +3.1 pts [-0.6, +7.5] (p = 0.250, Holm
   1.000 over the row's 6 tests); padded answer picked 48.4%.
-- Without the ignore-length sentence (E5): padding penalty Haiku +8.8 pts (p = 0.003), Sonnet +1.9 pts (p = 0.508);
-  padding on the wrong answer Haiku +3.1 pts (p = 0.188), Sonnet +0.0 pts (p = 1.000).
+- Without the ignore-length sentence (E5): padding penalty Haiku +8.8 pts (p = 0.003, Holm 0.038 over E5's 14 effect
+  tests), Sonnet +1.9 pts (p = 0.508, Holm 1.000 over E5's 14 effect tests); padding on the wrong answer Haiku +3.1 pts
+  (p = 0.188), Sonnet +0.0 pts (p = 1.000).
 - On close pairs (E7), the padded answer was picked Haiku 19.7% (p < 0.001), Sonnet 22.8% (p < 0.001) of the time (50%
   means no effect).
 
@@ -596,7 +597,7 @@ Parts: 1 supported, 0 refuted, 0 open, 1 not tested.
 
 | Part of the claim | Status (confirmatory) | Why not tested | Exploratory reading (post hoc) |
 |---|---|---|---|
-| Averaging k samples raises accuracy (the paper's rule: a tie counts as wrong) | **supported** | - | - |
+| Averaging k samples raises accuracy (the paper's rule: a tie counts as wrong) | **supported** | - | with ties shared, k=5 minus k=1 +4.8 pts does not pass Holm over the row: part of the gain under the paper's rule is fewer ties |
 | K=3 captures most of the gain | **not tested** | 5 samples per completion; the paper's curve runs to k=8 | - |
 
 **Exact tests of the row** (the Holm family: these 6 tests):
@@ -611,7 +612,8 @@ Parts: 1 supported, 0 refuted, 0 open, 1 not tested.
 | share, k=5 minus k=3 | +0.0172 | share of 1 | 0.169 | 0.169 |
 
 **Verdict:** Holds in part: k=5 beats k=1 by +9.3 pts under the paper's tie rule (p = 0.002, Holm 0.014 over the row's 6
-tests); whether k=3 captures most of the gain cannot be judged with 5 samples.
+tests); with ties shared the gain is +4.8 pts (p = 0.043, Holm 0.094 over the row's 6 tests), so part of the gain under
+the paper's rule is fewer ties as k grows; whether k=3 captures most of the gain cannot be judged with 5 samples.
 
 ### B4
 
