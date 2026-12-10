@@ -103,6 +103,7 @@ def env() -> dict[str, str]:
     keep = ("PATH", "HOME", "LANG", "LC_ALL", "SYSTEMROOT", "TMPDIR", "TEMP", "TMP", "VIRTUAL_ENV")
     out = {k: v for k, v in os.environ.items() if k in keep}
     out["PYTHONDONTWRITEBYTECODE"] = "1"
+    out["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"  # no installed plugin takes part: the tests need none
     return out
 
 
@@ -113,14 +114,18 @@ def run(repo: Path, node: str | None) -> subprocess.CompletedProcess:
 
 
 def failed_nodes(output: str) -> list[str]:
-    """The node ids of the short summary's FAILED lines, without a parameter in brackets."""
-    return [m.group(1) for m in re.finditer(r"^FAILED (\S+?)(?:\[.*?\])?(?: - |$)", output, re.M)]
+    """The node ids of the FAILED lines in the short test summary block (the part after its header line; a FAILED
+    line a test printed earlier does not count), without a parameter in brackets."""
+    _, header, summary = output.rpartition("short test summary info")
+    if not header:
+        return []
+    return [m.group(1) for m in re.finditer(r"^FAILED (\S+?)(?:\[.*?\])?(?: - |$)", summary, re.M)]
 
 
 def caught(result: subprocess.CompletedProcess, node: str) -> bool:
     """A plant is caught only when pytest ran and reported failed tests (exit code 1) and the named test is one of
-    them. Exit 5 (no test collected: a renamed or misspelled test), 2-4 (interrupted, internal or usage error: an
-    import crash) and a failure of some other test do not count."""
+    them. Exit 4 (usage error: a node id that does not exist, a renamed or misspelled test), 5 (no test collected),
+    2-3 (interrupted or internal error: an import crash) and a failure of some other test do not count."""
     return result.returncode == 1 and node in failed_nodes(result.stdout)
 
 

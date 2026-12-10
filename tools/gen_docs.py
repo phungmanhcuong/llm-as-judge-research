@@ -1345,10 +1345,14 @@ def e8_section(r: dict, wrap) -> list[str]:
             *wrap("Corrected reading: no average of the three differences keeps the neutral judge, so they are not "
                   "averaged. A preference of judges in general needs every judge's own difference above zero after "
                   f"Holm; {nk['positive_after_holm']} of 3 are, and the lowest is {JUDGE[low['judge']]} "
-                  f"{pt(low)} points (p {pv(low)}). The claim holds for {nk['positive_after_holm']} of the 3 judges "
-                  "and is not shown for judges in general. Each judge's difference still moves when that judge follows "
-                  "quality more or less sharply than its neutral judge, in either direction; only the keyed controls "
-                  "below address that."), "",
+                  f"{pt(low)} points (p {pv(low)}). A preference is not shown for judges in general. The differences "
+                  f"above zero ({names([JUDGE[j] for j in js if nk['per_judge'][j]['mean'] > 0 and nk['per_judge'][j]['holm'] < 0.05])}) "
+                  "are not evidence that those judges prefer their own answers: a judge's difference also moves when "
+                  "it follows quality more or less sharply than its neutral judge, in either direction, so quality "
+                  "differences alone can produce them. A self-preference reading rests only on the keyed rows with "
+                  "the same answer-key outcome below. \"Every judge above zero\" is an intersection-union test and "
+                  "needs no Holm correction; Holm over the 3 judges makes it stricter, and the result is the same "
+                  "without it."), "",
             "Each judge's difference split by opponent, each with its neutral judge:", "",
             "| Judge | Opponent | Neutral judge | Own minus neutral, points [95%] | p |", "|---|---|---|---|---|",
             *[f"| {k.split('>')[0]} | {k.split('>')[1]} | {x['neutral']} | {pt(x)} | {pv(x)} |"
@@ -1356,8 +1360,9 @@ def e8_section(r: dict, wrap) -> list[str]:
             "",
             *wrap("Row A17's refutation rule (every judge's 95% interval at or below 0, same key outcome) can almost "
                   "never be met when there is no effect, so \"not refuted\" there says little. Post hoc, with a margin "
-                  "of 5 points: a judge shows no meaningful self-bias when its whole interval lies inside -5 to +5 "
-                  "points. Same key outcome: " + ", ".join(
+                  "of 5 points: a judge shows no meaningful self-bias when its whole 95% interval lies inside -5 to "
+                  "+5 points (two one-sided tests at 0.025 each, stricter than the usual 90% interval). Same key "
+                  "outcome: " + ", ".join(
                       f"{JUDGE[m]} {ci_pts(eq[m]['ci'])} ({'inside' if -0.05 <= eq[m]['ci'][0] and eq[m]['ci'][1] <= 0.05 else 'not inside'})"
                       for m in js) + ". The sample cannot show the absence of a bias for any judge.")]
     own = r["own_share"]

@@ -11,6 +11,7 @@ after them (J5, J9) differ from a full run; a full run is the only one that repr
 Rule for every rate: a verdict that could not be parsed is neither right nor wrong. It is left out and counted apart."""
 from __future__ import annotations
 
+import argparse
 import collections
 import json
 import math
@@ -100,7 +101,7 @@ def ci_pairs_pooled(groups, n=2000, seed=7):
     bs = []
     for _ in range(n):
         s = [r.choice(groups) for _ in groups]
-        bs.append(sum(sum(g) for g in s) / sum(len(g) for g in s))
+        bs.append(math.fsum(x for g in s for x in g) / sum(len(g) for g in s))
     bs.sort()
     return [round(bs[int(.025 * n)], 3), round(bs[int(.975 * n) - 1], 3)]
 
@@ -227,7 +228,7 @@ def main(results_dir='results', data_dir=None, skip_missing_data=False) -> dict:
         bins = collections.defaultdict(list)
         for c, y in pts:
             bins[min(9, int(c * 10))].append((c, y))
-        ece = sum(len(b) / len(pts) * abs(avg([c for c, _ in b]) - avg([y for _, y in b])) for b in bins.values()) if pts else None
+        ece = math.fsum(len(b) / len(pts) * abs(avg([c for c, _ in b]) - avg([y for _, y in b])) for b in bins.values()) if pts else None
         S['J1_calibration'][m] = dict(n=len(pts), mean_conf=mean([c for c, _ in pts]), accuracy=mean([y for _, y in pts]),
                                       ece=round(ece, 4) if ece is not None else None)
 
@@ -501,13 +502,17 @@ def main(results_dir='results', data_dir=None, skip_missing_data=False) -> dict:
     S['J9_k'] = {}
     for k in (1, 3, 5):
         vals, per, per_judge = [], collections.defaultdict(list), collections.defaultdict(list)
-        for (model, _, subset), comp in (same if k <= k_max else {}).items():
+        per_prompt = collections.defaultdict(list)
+        for (model, pid, subset), comp in (same if k <= k_max else {}).items():
             sc = {name: sum([v[s] for s in sorted(v)][:k]) / k for name, v in comp.items()}  # samples 0..k-1, not file order
             w = win(sc)
             vals.append(w)
             per[subset].append(w)
             per_judge[model].append(w)
-        S['J9_k'][f'k={k}'] = dict(n=len(vals), acc=mean(vals), ci=ci(vals), by_subset={s: mean(v) for s, v in per.items()})
+            per_prompt[(pid, subset)].append(w)
+        # one judge: one value per prompt. Several judges score the same prompts, so the interval resamples prompts
+        interval = ci(vals) if len(per_judge) <= 1 else ci_groups(list(per_prompt.values()))
+        S['J9_k'][f'k={k}'] = dict(n=len(vals), acc=mean(vals), ci=interval, by_subset={s: mean(v) for s, v in per.items()})
         if len(per_judge) > 1:
             S['J9_k'][f'k={k}']['by_judge'] = {m: dict(n=len(v), acc=mean(v)) for m, v in per_judge.items()}
 
@@ -525,6 +530,7 @@ def main(results_dir='results', data_dir=None, skip_missing_data=False) -> dict:
     if skipped:
         for section in skipped:
             S.pop(section, None)
+        S['exact'].pop('J2_family', None)  # built from the same votes: without them it would rest on a part of them
         S['skipped_no_data'] = skipped
         print(f'left out, no votes file in {data}: {", ".join(skipped)}', file=sys.stderr)
     json.dump(S, open(R / 'summary.json', 'w'), indent=1)
@@ -533,16 +539,13 @@ def main(results_dir='results', data_dir=None, skip_missing_data=False) -> dict:
 
 
 def cli(argv) -> dict:
-    args, data, skip = [], None, False
-    it = iter(argv)
-    for a in it:
-        if a == '--data':
-            data = next(it)
-        elif a == '--skip-missing-data':
-            skip = True
-        else:
-            args.append(a)
-    return main(args[0] if args else 'results', data, skip)
+    ap = argparse.ArgumentParser(description='results/*.jsonl -> results/summary.json')
+    ap.add_argument('results_dir', nargs='?', default='results')
+    ap.add_argument('--data', metavar='DIR', help='folder with the MT-Bench votes (default: data/ in the working folder)')
+    ap.add_argument('--skip-missing-data', action='store_true',
+                    help='leave out the sections whose votes file is missing instead of stopping')
+    a = ap.parse_args(argv)
+    return main(a.results_dir, a.data, a.skip_missing_data)
 
 
 if __name__ == '__main__':

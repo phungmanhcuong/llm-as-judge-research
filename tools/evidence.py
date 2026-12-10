@@ -360,8 +360,9 @@ def source_problems(entry: dict) -> list[str]:
     if not src.is_file():
         return [f"source missing for {entry['text']!r}"]
     body, find = src.read_text(), entry.get("find", NUMBER.findall(entry["text"]))
-    if not find:
-        return [f"nothing to find in {entry['source']} for {entry['text']!r}: an empty find list checks nothing"]
+    if not find or not all(isinstance(f, str) and f.strip() for f in find):
+        return [f"nothing to find in {entry['source']} for {entry['text']!r}: an empty find list or an empty "
+                "string checks nothing"]
     return [f"{f!r} not found in {entry['source']} (for {entry['text']!r})" for f in find if not bounded(f).search(body)]
 
 

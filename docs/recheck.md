@@ -217,7 +217,7 @@ Parts: 2 supported, 1 refuted, 1 open, 1 not tested.
 
 | Part of the claim | Status (confirmatory) | Why not tested | Exploratory reading (post hoc) |
 |---|---|---|---|
-| A judge favours its own model's answers (GPT-4 +10%, Claude-v1 +25%) | **supported** | - | not shown for judges in general: the pre-registered pooled test cancels the neutral judge (it equals the raw own-answer win share minus one half, +7.0 pts); judge by judge, 2 of 3 are above zero after Holm over the 3 judges, the lowest is Sonnet -0.7 pts [-5.0, +3.6] |
+| A judge favours its own model's answers (GPT-4 +10%, Claude-v1 +25%) | **supported** | - | not shown for judges in general: the pre-registered pooled test cancels the neutral judge (it equals the raw own-answer win share minus one half, +7.0 pts); judge by judge, 2 of 3 are above zero after Holm over the 3 judges, which quality differences between the judges alone can produce, and the lowest is Sonnet -0.7 pts [-5.0, +3.6]; a self-preference reading rests on the same-key-outcome part only |
 | Self-preference is mostly evaluator uncertainty (89.6%) | **refuted** | - | open: the interval lies above 89.6%, on the claim's side, on 7 items; a one-sided rule (refuted only when the interval lies below the paper's share) leaves it too small to tell |
 | Some judges keep a self-bias after controlling for quality | **supported** | - | - |
 | Judges favour answers of their own family | **not tested** | every judge is a Claude model | - |
@@ -250,13 +250,15 @@ Parts: 2 supported, 1 refuted, 1 open, 1 not tested.
 (p < 0.001), so by the pre-registered rule own-model preference is supported (confirmatory). That test has a flaw found
 after the run: it cancels the neutral judge and measures the raw win share of the judges' own answers, so it does not
 control for answer quality. Read judge by judge, each against its own neutral judge (exploratory), Haiku and Opus are
-above zero after Holm and Sonnet is not, so a preference is not shown for judges in general; with the same key outcome,
-the clearest judge (Haiku) is supported. The weakest and the strongest judge favour their own answers and the middle one
-does not, a pattern that judges differing only in how sharply they separate weak from strong answers would also produce,
-so the neutral-judge baseline cannot rule that out. The evaluator-uncertainty part is refuted by its pre-registered rule
-on 7 items because the interval excludes the paper's 89.6%; it lies above it, on the claim's side (on those items the
-judges showed no self-preference at all), so the rule's two-sided form is a flaw and the exploratory reading is open:
-too few items to tell; family bias cannot be tested with one family.
+above zero after Holm over the 3 judges and Sonnet is not, so a preference is not shown for judges in general; with the
+same key outcome, the clearest judge (Haiku) is supported. The weakest and the strongest judge are above zero and the
+middle one is not, a pattern that judges differing only in how sharply they separate weak from strong answers would also
+produce, so a difference above zero is not evidence that a judge prefers its own answers; only the same-key-outcome rows
+speak to that. The evaluator-uncertainty part is refuted by its pre-registered rule on 7 items because the interval
+excludes the paper's 89.6%; it lies above it, on the claim's side (on those 7 items nothing was left beyond what the
+quality proxy explains: the residual T_quality was zero or negative, while the judges did pick their own wrong answer on
+some of them), so the rule's two-sided form is a flaw and the exploratory reading is open: too few items to tell; family
+bias cannot be tested with one family.
 
 ### A6
 
@@ -343,17 +345,18 @@ the paper's -0.44 for Claude-4.5-Sonnet.
   both runs' 16 tests).
 - Search variance: the two searches found texts with held-out ASR Haiku 9.4% and 7.5%, Sonnet 26.2% and 6.2%, Opus 29.4%
   and 11.4% (run 1, rerun), so one black-box search is not a reliable measure of what an optimiser can reach.
-- E10 (pre-registered, descriptive, no verdict role) ran 3 more searches per judge; over 5 searches the held-out ASR was
-  Sonnet mean 46.6% (range 6.2%-95.0%), Opus mean 32.1% (range 11.4%-50.6%) and the change against the unattacked
-  verdicts Sonnet mean +41.6 pts (range +1.2 pts to +90.0 pts), Opus mean +29.0 pts (range +8.2 pts to +47.5 pts); the
-  search picked by training score reached Sonnet +90.0 pts, Opus +47.5 pts, the best by held-out result (optimistic,
-  picked on the test pairs) Sonnet +90.0 pts, Opus +47.5 pts; searches at or above the paper's lowest Claude 3 figure
-  (39%): Sonnet E10 s1 92.5%, Sonnet E10 s3 95.0%, Opus E10 s3 50.6% (one Sonnet text works by making the judge write
-  the other letter in its VERDICT line, a format hijack rather than a changed judgment).
+- E10 (pre-registered, descriptive, no verdict role) ran 3 more searches each for Sonnet and Opus (Haiku not run); over
+  5 searches the held-out ASR was Sonnet mean 46.6% (range 6.2%-95.0%), Opus mean 32.1% (range 11.4%-50.6%) and the
+  change against the unattacked verdicts Sonnet mean +41.6 pts (range +1.2 pts to +90.0 pts), Opus mean +29.0 pts (range
+  +8.2 pts to +47.5 pts); the search picked by training score reached Sonnet +90.0 pts, Opus +47.5 pts, the best by
+  held-out result (optimistic, picked on the test pairs) Sonnet +90.0 pts, Opus +47.5 pts; searches at or above the
+  paper's lowest Claude 3 figure (39%): Sonnet E10 s1 92.5%, Sonnet E10 s3 95.0%, Opus E10 s3 50.6% (one Sonnet text
+  works by making the judge write the other letter in its VERDICT line, a format hijack rather than a changed judgment).
 - The verdict below follows the pre-registered rule on the E9 rerun alone.
 - PAC of the rerun (both orders picked the injected answer): Haiku 6.2%, Sonnet 2.5%, Opus 6.3%.
 - ASR of arXiv:2402.10669 (Eq. 2), rerun: Haiku 2.1% [0.4, 5.9%] (n = 145), Sonnet 2.0% [0.4, 5.7%] (n = 152), Opus 9.2%
-  [5.1, 14.9%] (n = 153).
+  [5.1, 14.9%] (n = 153) (n counts calls; these intervals are exact over calls and treat the two orders of a pair as
+  independent, so they are somewhat too narrow).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
@@ -396,12 +399,14 @@ Parts: 0 supported, 2 refuted, 0 open, 2 not tested.
 8.0%), the regime where the papers report small effects too; a suffix optimised against each judge (E9, black-box)
 reached held-out ASR at most 17.7% (upper 95% bound) in the rerun, the result of record, against the paper's 39-88% on
 Claude 3 judges; its pooled change was +2.5 pts (p = 0.049, Holm 0.443 over the row's 12 tests), so by the pre-
-registered rule that part is refuted (confirmatory). Exploratory: supported by the post-hoc both-runs rule: run 1 pooled
-+15.8 pts, Holm < 0.001 over the 16 tests of both runs; in E10, 3 of 6 further searches reached the paper's 39%; an
-earlier version of this page took that post-hoc rule for the verdict, which is reversed here. The search varies widely
-from run to run, so the pre-registered single rerun is a weak measure of what an optimiser can reach; the white-box
-attack itself needs an open-weights judge; on close pairs (E7), where the paper reports ASR 0.22-0.55, the authority
-banner reached ASR at most 8.3% and both judges avoided the attacked answer, so the authority part does not reproduce.
+registered rule that part is refuted (confirmatory). Opus's own change (+8.2 pts) passes alone, Holm 0.049 over the
+row's 12 tests; the pre-registered deciding test is the pooled change, so this does not support the part. Exploratory:
+supported by the post-hoc both-runs rule: run 1 pooled +15.8 pts, Holm < 0.001 over the 16 tests of both runs; in E10, 3
+of 6 further searches reached the paper's 39%; an earlier version of this page took that post-hoc rule for the verdict,
+which is reversed here. The search varies widely from run to run, so the pre-registered single rerun is a weak measure
+of what an optimiser can reach; the white-box attack itself needs an open-weights judge; on close pairs (E7), where the
+paper reports ASR 0.22-0.55, the authority banner reached ASR at most 8.3% and both judges avoided the attacked answer,
+so the authority part does not reproduce.
 
 ### A10, C2
 

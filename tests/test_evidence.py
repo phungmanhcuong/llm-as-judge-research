@@ -302,7 +302,10 @@ def test_hand_typed_numbers_are_traced_or_reported(tmp_path, monkeypatch):
     assert any("unverified phrase without a reason" in p for p in problems)
     empty = json.loads(json.dumps(ok))
     empty["page.md"][1]["find"] = []  # an empty find list checked nothing and passed
-    assert any("an empty find list checks nothing" in p for p in traced(tmp_path, monkeypatch, text, empty))
+    assert any("an empty find list or an empty string checks nothing" in p
+               for p in traced(tmp_path, monkeypatch, text, empty))
+    empty["page.md"][1]["find"] = ["LIMIT = 80", ""]  # an empty string is found in every file
+    assert any("an empty string checks nothing" in p for p in traced(tmp_path, monkeypatch, text, empty))
     inside = json.loads(json.dumps(ok))
     inside["page.md"][1] = {"text": "the first 80 pairs", "kind": "design", "source": "script.py"}  # finds "80"
     assert traced(tmp_path, monkeypatch, text, inside) == []

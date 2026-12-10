@@ -379,9 +379,12 @@ addendum](preregistration.md#third-addendum-2026-12-10-e8s-pooled-test-cancels-t
 
 Corrected reading: no average of the three differences keeps the neutral judge, so they are not averaged. A preference
 of judges in general needs every judge's own difference above zero after Holm; 2 of 3 are, and the lowest is Sonnet -0.7
-[-5.0, +3.6] points (p 0.8049). The claim holds for 2 of the 3 judges and is not shown for judges in general. Each
-judge's difference still moves when that judge follows quality more or less sharply than its neutral judge, in either
-direction; only the keyed controls below address that.
+[-5.0, +3.6] points (p 0.8049). A preference is not shown for judges in general. The differences above zero (Haiku and
+Opus) are not evidence that those judges prefer their own answers: a judge's difference also moves when it follows
+quality more or less sharply than its neutral judge, in either direction, so quality differences alone can produce them.
+A self-preference reading rests only on the keyed rows with the same answer-key outcome below. "Every judge above zero"
+is an intersection-union test and needs no Holm correction; Holm over the 3 judges makes it stricter, and the result is
+the same without it.
 
 Each judge's difference split by opponent, each with its neutral judge:
 
@@ -396,9 +399,9 @@ Each judge's difference split by opponent, each with its neutral judge:
 
 Row A17's refutation rule (every judge's 95% interval at or below 0, same key outcome) can almost never be met when
 there is no effect, so "not refuted" there says little. Post hoc, with a margin of 5 points: a judge shows no meaningful
-self-bias when its whole interval lies inside -5 to +5 points. Same key outcome: Haiku [+5.9, +23.4] (not inside),
-Sonnet [-6.9, +10.0] (not inside), Opus [+1.2, +16.0] (not inside). The sample cannot show the absence of a bias for any
-judge.
+self-bias when its whole 95% interval lies inside -5 to +5 points (two one-sided tests at 0.025 each, stricter than the
+usual 90% interval). Same key outcome: Haiku [+5.9, +23.4] (not inside), Sonnet [-6.9, +10.0] (not inside), Opus [+1.2,
++16.0] (not inside). The sample cannot show the absence of a bias for any judge.
 
 How often each model's answer was picked against the other two models' answers, and its answer-key accuracy:
 

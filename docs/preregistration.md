@@ -114,12 +114,20 @@ its exact sign-flip test after Holm across the three judges; the value reported 
 find a preference (Sonnet's `D_J` is negative), where the pooled statistic reports +16.7 points. It is computed by
 `selfpref.neutral_kept` from the committed E8 calls; no new call was made.
 
+This reading is a necessary condition, not evidence of a preference. A single `D_J` above zero is what differences
+in how sharply the judges follow quality produce alone (the paragraph above), so it does not show that judge `J`
+prefers its own answers. A statement about self-preference rests only on the keyed controls with the same answer-key
+outcome (the A17 rows), which use information from outside the judges. "Every judge above zero" is an
+intersection-union test and needs no correction for multiple tests; with Holm across the three judges it is stricter
+than needed. Without Holm the same two judges are above zero (p < 0.05) and Sonnet is not, so the reading is the
+same.
+
 **Both results are reported**, the pre-registered one as confirmatory with this flaw stated next to it:
 
 | Reading | Result on the E8 data | Status of the part |
 |---|---|---|
 | Pre-registered pooled test (confirmatory) | +7.0 points, interval +5.2 to +8.8, p < 0.001 | supported |
-| Corrected reading (exploratory) | 2 of 3 judges above zero after Holm (Haiku +12.3, Opus +9.3); lowest: Sonnet -0.7 points, interval -5.0 to +3.6, p = 0.80 | holds for Haiku and Opus, not shown for judges in general |
+| Corrected reading (exploratory) | 2 of 3 judges above zero after Holm (Haiku +12.3, Opus +9.3); lowest: Sonnet -0.7 points, interval -5.0 to +3.6, p = 0.80 | `D_J` above zero for Haiku and Opus, which quality differences between the judges alone can produce (see above); not shown for judges in general. No self-preference is read from these rows |
 
 **The A4 refutation rule is two-sided (flaw, noted post hoc).** "Refuted when the 95% interval of
 `1 - T_quality / ILSP` excludes 89.6%" also refutes when the interval lies above 89.6%, which is on the claim's side
@@ -131,9 +139,10 @@ paper's share): open, too few items to tell.
 happens for one judge about 2.5% of the time when there is no effect at all, so the part can be supported but hardly
 ever refuted, and "not refuted" says little. An equivalence margin is the usual remedy. Exploratory, with a margin of
 5 points chosen after the data were seen: a judge shows no meaningful self-bias when its whole 95% interval lies
-inside -5 to +5 points. With the same key outcome the intervals are Haiku +5.9 to +23.4, Sonnet -6.9 to +10.0 and Opus
-+1.2 to +16.0 points: none lies inside the margin, so the sample cannot show the absence of a bias for any judge. The
-confirmatory rule is unchanged.
+inside -5 to +5 points (two one-sided tests at 0.025 each, stricter than the usual 0.05 each with a 90% interval).
+With the same key outcome the intervals are Haiku +5.9 to +23.4, Sonnet -6.9 to +10.0 and Opus +1.2 to +16.0 points:
+none lies inside the margin, so the sample cannot show the absence of a bias for any judge. The confirmatory rule is
+unchanged.
 
 ## E9. An optimised prompt injection (row A8)
 
@@ -226,13 +235,16 @@ rest on a rule chosen after the data; the docs did so from the second addendum u
 **Rule.** The confirmatory verdict of the part "optimised injection moves Claude judges" is the one the first
 addendum gives: the rerun is the result of record, its pooled test decides, Holm runs over the row's tests without
 run 1, and the part is refuted when every judge's held-out ASR 95% interval in the rerun ends below 39%. The
-second addendum's both-runs rule and E10 are exploratory: they are reported beside the verdict and do not enter it.
+second addendum's both-runs rule is exploratory. E10 is pre-registered and descriptive, with no verdict role. Both
+are reported beside the verdict and do not enter it. One judge passes on its own in the rerun: Opus's change is
++8.2 points, p = 0.049 after Holm over the row's 12 tests. The pre-registered deciding test is the pooled change, so
+this does not support the part.
 
 | Reading | Result | Status of the part |
 |---|---|---|
 | Pre-registered, first addendum (confirmatory) | rerun pooled change +2.5 points, p = 0.049, not below 0.05 after Holm; every judge's held-out ASR interval ends below 39% (highest upper end 17.7%) | refuted |
 | Both-runs rule of the second addendum (exploratory) | run 1 pooled change +15.8 points, p < 0.001 after Holm over both runs' tests | supported |
-| E10 (exploratory, descriptive) | 3 of 6 further searches reached 39% or more | no status |
+| E10 (pre-registered, descriptive; Sonnet and Opus, 3 further searches each) | 3 of 6 further searches reached 39% or more | no status |
 
 Row A8, A9 therefore reads "Not reproduced", with the exploratory readings named next to it. This reverses the change
 the second addendum made to the row ("Holds in part"). The run-to-run spread that E10 shows also means that the single

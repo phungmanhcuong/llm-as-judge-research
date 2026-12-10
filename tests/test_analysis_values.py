@@ -251,6 +251,7 @@ def test_j9_keeps_two_judges_apart_and_uses_the_same_prompts_for_every_k(tmp_pat
     k = summary(tmp_path, {"J9": deep + shallow})["J9_k"]
     assert [k[f"k={n}"]["n"] for n in (1, 3, 5)] == [2, 2, 2]  # before: Sonnet's scores overwrote Haiku's
     assert k["k=1"]["acc"] == 0.5 and k["k=1"]["by_judge"] == {"haiku": dict(n=1, acc=1.0), "sonnet": dict(n=1, acc=0.0)}
+    assert k["k=1"]["ci"] == [0.5, 0.5]  # one prompt, two judges: resampling the prompt always gives one half
 
 
 # ---------------------------------------------------------------- missing votes stop the run
@@ -264,6 +265,7 @@ def test_missing_votes_stop_the_run_unless_told_to_skip(tmp_path):
         summary(tmp_path / "h", {"J2": j2}, human, skip=False)
     s = summary(tmp_path / "s", {"J2": j2}, human)
     assert s["skipped_no_data"] == ["A1_zheng_data", "A5_gpt4_judge_family"] and "A1_zheng_data" not in s
+    assert "J2_family" not in s["exact"]  # it needs the GPT-4 votes too: not left in on a part of the votes
     assert s["J2_mtbench"]["haiku"]["n_with_ties"] == 1
     assert "skipped_no_data" not in summary(tmp_path / "n", {"J1": [pair_call("p", 0, "A")]}, skip=False)  # no J2: no need
 

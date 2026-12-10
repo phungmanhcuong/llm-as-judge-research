@@ -233,7 +233,7 @@ and a bootstrap over pairs or items otherwise; a refutation reads an interval, s
 | Case | Rule | Caveat |
 |---|---|---|
 | E9, two runs of one pre-registered test (row A8) | the pre-registered rule decides: the rerun is the result of record and its pooled test, with Holm over the row's tests, gives the part's status (refuted). A second [pre-registration addendum](preregistration.md), written after both runs were seen, counted both runs; it is exploratory and shown beside the verdict | the docs used that post-hoc rule for the verdict until the fourth addendum reversed it |
-| E10 | ran the same search three more times for Sonnet and Opus to measure its run-to-run spread | descriptive and exploratory; it does not enter the verdict |
+| E10 | ran the same search three more times for Sonnet and Opus to measure its run-to-run spread | pre-registered and descriptive; it does not enter the verdict |
 | Confirmatory and exploratory | a part's status comes from the test written before the data (pre-registered for E8 and E9). A reading added afterwards is shown in its own column of the re-check and never changes a verdict | three parts carry such a reading: E8's pooled test, E8's evaluator-uncertainty rule, E9's two runs |
 | E1, grown from 80 to 300 pairs | the estimator was in the script before pairs 81-300 were judged and the test was fixed on pairs 1-80, so pairs 81-300 are the confirmatory set | the first 80 had been looked at; 1-80 (exploratory) and all 300 are reported beside it, labelled |
 | E8, E9 | pre-registered: estimators, tests, the part of a row each test decides, and when a part counts as refuted were committed in [preregistration.md](preregistration.md) before their first call | - |

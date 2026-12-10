@@ -31,6 +31,7 @@ def test_analyze_reproduces_the_committed_summary(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)  # no data/: the MT-Bench sections are skipped, and the summary says which
     got = json.loads(json.dumps(analyze.main(out, skip_missing_data=True)))
     assert set(got["skipped_no_data"]) == NEEDS_MTBENCH and not NEEDS_MTBENCH & set(got)
+    assert "J2_family" not in got["exact"]  # built from the same votes
     want = json.loads((RES / "summary.json").read_text())
     for key in sorted(set(want) - NEEDS_MTBENCH):
         if key == "exact":  # J2_family is built from the MT-Bench votes

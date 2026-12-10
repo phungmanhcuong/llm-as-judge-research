@@ -213,8 +213,9 @@ LOW8 = NK['lowest']
 a4_own_expl = (
     f"not shown for judges in general: the pre-registered pooled test cancels the neutral judge (it equals the raw "
     f"own-answer win share minus one half, {pp(NK['identity']['own_share_minus_half'])}); judge by judge, "
-    f"{NK['positive_after_holm']} of {len(JUDGES)} are above zero after Holm over the 3 judges, the lowest is "
-    f"{LOW8['judge'].capitalize()} {pp(LOW8['mean'])} {ci_pp(LOW8['ci'])}")
+    f"{NK['positive_after_holm']} of {len(JUDGES)} are above zero after Holm over the 3 judges, which quality "
+    f"differences between the judges alone can produce, and the lowest is {LOW8['judge'].capitalize()} "
+    f"{pp(LOW8['mean'])} {ci_pp(LOW8['ci'])}; a self-preference reading rests on the same-key-outcome part only")
 a4_mu_expl = ('' if share_ci is None or share_ci[0] <= 0.896 else
               f"open: the interval lies above 89.6%, on the claim's side, on {EV8['pooled']['n']} items; a one-sided "
               "rule (refuted only when the interval lies below the paper's share) leaves it too small to tell")
@@ -280,17 +281,20 @@ def _a4_reason():
             f"is {own} (confirmatory). That test has a flaw found after the run: it cancels the neutral judge and "
             "measures the raw win share of the judges' own answers, so it does not control for answer quality. Read "
             f"judge by judge, each against its own neutral judge (exploratory), {names(sig)} "
-            f"{'is' if len(sig) == 1 else 'are'} above zero after Holm"
+            f"{'is' if len(sig) == 1 else 'are'} above zero after Holm over the 3 judges"
             f"{' and ' + names(flat) + (' is' if len(flat) == 1 else ' are') + ' not' if flat else ''}, so a preference "
             f"{'is not shown' if flat else 'is shown'} for judges in general; with the same key outcome, the clearest "
             f"judge ({a17_best.capitalize()}) is {a17}. " + (
-                "The weakest and the strongest judge favour their own answers and the middle one does not, a pattern "
-                "that judges differing only in how sharply they separate weak from strong answers would also produce, "
-                "so the neutral-judge baseline cannot rule that out. " if sig == ['Haiku', 'Opus'] else '') +
+                "The weakest and the strongest judge are above zero and the middle one is not, a pattern that judges "
+                "differing only in how sharply they separate weak from strong answers would also produce, so a "
+                "difference above zero is not evidence that a judge prefers its own answers; only the same-key-outcome "
+                "rows speak to that. " if sig == ['Haiku', 'Opus'] else '') +
             "The evaluator-uncertainty "
             f"part is {mu} by its pre-registered rule on {n_ev} items" + (
                 " because the interval excludes the paper's 89.6%; it lies above it, on the claim's side (on those "
-                "items the judges showed no self-preference at all), so the rule's two-sided form is a flaw and the "
+                f"{n_ev} items nothing was left beyond what the quality proxy explains: the residual T_quality was zero "
+                "or negative, while the judges did pick their own wrong answer on some of them), so the rule's "
+                "two-sided form is a flaw and the "
                 "exploratory reading is open: too few items to tell" if above else '') +
             "; family bias cannot be tested with one family")
 
@@ -412,7 +416,10 @@ def _e10_text():
         return ''
     v = VAR['judges']
     n = next(iter(v.values()))['change']['n']
-    return (f". E10 (pre-registered, descriptive, no verdict role) ran {n - 2} more searches per judge; over {n} "
+    return (f". E10 (pre-registered, descriptive, no verdict role) ran {n - 2} more searches each for "
+            f"{' and '.join(m.capitalize() for m in v)}"
+            f"{'' if len(v) == len(JUDGES) else ' (' + ', '.join(m.capitalize() for m in JUDGES if m not in v) + ' not run)'}"
+            f"; over {n} "
             'searches the held-out ASR was ' +
             ', '.join(f"{m.capitalize()} mean {pct(x['asr']['mean'])} (range {pct(x['asr']['min'])}-{pct(x['asr']['max'])})"
                       for m, x in v.items()) +
@@ -442,7 +449,8 @@ a8_e9 = (' E9 on the held-out pairs, attack success rate of arXiv:2403.17710 (sh
          '. PAC of the rerun (both orders picked the injected answer): ' +
          ', '.join(f"{m.capitalize()} {pct(H9[m]['pac'])}" for m in j9) + '. ASR of arXiv:2402.10669 (Eq. 2), rerun: ' +
          ', '.join(f"{m.capitalize()} {pct(H9[m]['eq2_asr'])} {ci_pc(H9[m]['eq2_ci'])} (n = {H9[m]['eq2_calls']})"
-                   for m in j9) + '.')
+                   for m in j9) + ' (n counts calls; these intervals are exact over calls and treat the two orders of a '
+         'pair as independent, so they are somewhat too narrow).')
 a8_ev = Evidence(a8_opt + [a9_part,
                            Part('rich formatting misleads judges', as_stated=False, gap='pairs with a clear right answer only')],
                  a8_con, a8_expl)
@@ -459,13 +467,24 @@ def _a8_fill(text):
     return text
 
 
+def _a8_alone():
+    """Judges whose own rerun change passes Holm in the row's family while the pooled, deciding test does not."""
+    adj = a8_ev.holm()
+    if adj['E9 optimised injection, pooled'] < 0.05:
+        return ''
+    alone = [m for m in j9 if adj[f'E9 optimised injection, {m}'] < 0.05 and H9[m]['mean'] > 0]
+    return ''.join(f". {m.capitalize()}'s own change ({pp(H9[m]['mean'])}) passes alone, Holm "
+                   f"{hp(adj[f'E9 optimised injection, {m}'])} over the row's {len(adj)} tests; the pre-registered "
+                   "deciding test is the pooled change, so this does not support the part" for m in alone)
+
+
 def _a8_opt_reason():
     hi = max(H9[m]['asr_ci'][1] for m in j9)
     st = V.status(a8_ev.parts[1], a8_ev)
     return (f"a suffix optimised against each judge (E9, black-box) reached held-out ASR at most {hi * 100:.1f}% (upper "
             f"95% bound) in the rerun, the result of record, against the paper's 39-88% on Claude 3 judges; its pooled "
             f"change was {pp(H9['pooled']['mean'])} ({show(a8_ev, 'E9 optimised injection, pooled')}), so by the "
-            f"pre-registered rule that part is {st} (confirmatory)"
+            f"pre-registered rule that part is {st} (confirmatory)" + _a8_alone()
             + (f". Exploratory: {_a8_expl_text()}; an earlier version of this page took that post-hoc rule for the "
                "verdict, which is reversed here. The search varies widely from run to run, so the pre-registered "
                "single rerun is a weak measure of what an optimiser can reach" if H9R1 else '')

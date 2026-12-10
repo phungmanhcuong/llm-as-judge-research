@@ -7,7 +7,7 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed after an external review (2026-12-10)
 
-Four rounds of an external review were checked finding by finding against the files and the result data. No model
+Five rounds of an external review were checked finding by finding against the files and the result data. No model
 call was made. Dated records ([pre-registration](docs/preregistration.md)) were not rewritten: a wrong number has a
 dated erratum next to it, and each change of method is a new addendum labelled post hoc.
 
@@ -20,10 +20,13 @@ dated erratum next to it, and each change of method is a new addendum labelled p
 - **E8's pooled test does not control for quality.** With a forced choice the neutral judges' terms cancel, so the
   pre-registered pooled statistic equals the judges' raw win share for their own answers minus one half (equal on
   every prompt of the data). It stays the confirmatory test (+7.0 points, interval 5.2 to 8.8, p < 0.001) with the flaw
-  stated next to it. No average of the per-judge differences keeps the neutral judge, so the corrected, exploratory
-  reading does not average: 2 of 3 judges are above zero after Holm (Haiku +12.3, Opus +9.3), the lowest is Sonnet
-  -0.7 points (interval -5.0 to +3.6), so a preference of judges in general is not shown. Third addendum, with the
-  two-sided flaw of the "mostly uncertainty" rule and an exploratory equivalence margin for A17.
+  stated next to it. The fix the review first suggested, averaging the per-judge contrasts, would not have worked:
+  any equal-weight average cancels the neutral term in the same way. The corrected, exploratory reading therefore
+  does not average: 2 of 3 judges are above zero after Holm (Haiku +12.3, Opus +9.3), the lowest is Sonnet -0.7
+  points (interval -5.0 to +3.6), so a preference of judges in general is not shown. A difference above zero is not
+  evidence that a judge prefers its own answers either, because quality differences between the judges alone can
+  produce it; a self-preference reading rests only on the rows with the same answer-key outcome. Third addendum, with
+  the two-sided flaw of the "mostly uncertainty" rule and an exploratory equivalence margin for A17.
 - **Verdict counts of the 14 judge claims: Holds 3, Holds in part 6, Not reproduced 1, Not tested as stated 4 before;
   Holds 2, Holds in part 4, Not reproduced 2, Not tested as stated 6 now.** A8, A9: Holds in part to Not reproduced
   (above). B17: Holds in part to Not tested as stated (a claim about a strong judge is decided by Sonnet's own test,
@@ -56,6 +59,11 @@ dated erratum next to it, and each change of method is a new addendum labelled p
   places; the data hold none, so no number moved); a missing votes file stops the run instead of giving empty
   sections; the interval of a change is of the same pooled quantity as its point value; J9 scores are kept per
   judge; unknown vote labels stop the run.
+- Round 5 (on the pull request itself): the row A8 text names the judge whose own change passes Holm (Opus, 0.049
+  over the row's 12 tests) beside the deciding pooled test; E10 is called pre-registered and descriptive everywhere;
+  the Eq. 2 attack-rate intervals carry their caveat; `--skip-missing-data` also leaves out `exact.J2_family`; an
+  empty `find` string is rejected; the plant check keeps installed pytest plugins out and reads only the summary
+  block; `analyze.py` uses argparse; J9's interval resamples prompts when several judges are present. No number moved.
 - **Numbers that changed in the result files** (all recomputed from the committed calls):
 
   | File, field | Was | Is | Why |
@@ -67,6 +75,10 @@ dated erratum next to it, and each change of method is a new addendum labelled p
   | `ideas.json` `E1_tests.order_flip_rate.opus.ci` | 7.4 to 13.9% | 7.4 to 13.6% | interval depended on the hash seed |
   | `arms.json` `E6.order_flip_rate.opus.ci` | 5.6 to 16.9% | 5.0 to 16.9% | the same |
   | `per-model/summary.json` | | | the two ECE values above; exact p values without floating-point error |
+
+  Rounding, as it is: a stored p is Python's `round` (half to even) of the exact value, so 29/128 = 0.2265625 is
+  stored as 0.226562 and 23/128 = 0.1796875 as 0.179688; the shares printed on the per-model page are rounded half
+  up from the exact fraction. Neither rule was changed to match the other, because that would move committed numbers.
 
   One of these is printed in the docs: the re-check's Opus order-flip interval on close pairs, 7.4 to 13.6% (was
   13.9%). No verdict, test result or other printed number changed.

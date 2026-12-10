@@ -253,7 +253,7 @@ def lowest_row(up: str, own: Path) -> str:
     return ("| Own answers | Lowest judge's difference, with its 95% interval (E8, exploratory) | points | "
             + " | ".join(cell if j == low["judge"] else "-" for j in JS)
             + " | - | post hoc: the reading that keeps the third judge; a preference of judges in general needs every "
-              f"judge above zero | {ref(up, own, 'pooled_neutral_kept.lowest.{mean,ci}')} |")
+              f"judge above zero, and a difference above zero can come from quality differences alone | {ref(up, own, 'pooled_neutral_kept.lowest.{mean,ci}')} |")
 
 
 # ---------------------------------------------------------------- diagrams

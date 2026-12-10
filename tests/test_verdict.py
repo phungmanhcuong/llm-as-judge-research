@@ -95,3 +95,11 @@ def test_an_exploratory_reading_or_test_never_changes_a_status():
                      [Contrast("t1", 0.02, 0.2)], exploratory=[Contrast("post hoc", 0.3, 0.0001)])
     assert status(noted.parts[0], noted) == status(plain.parts[0], plain) == "refuted"
     assert decide(noted) == decide(plain) == NOT and noted.holm() == plain.holm()
+
+
+def test_counts_refuse_a_status_they_do_not_know(monkeypatch):
+    import verdict
+
+    monkeypatch.setattr(verdict, "status", lambda part, ev: "pending")
+    with pytest.raises(ValueError, match="unknown part status"):
+        counts(ev([Part("a", check=True)]))

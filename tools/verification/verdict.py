@@ -104,8 +104,11 @@ def decide(ev: Evidence) -> str:
 def counts(ev: Evidence) -> dict[str, int]:
     """How many parts of a row have each status. "Holds in part" needs one supported part and says nothing about the
     others, so the pages show these counts beside every verdict."""
+    known = ("supported", "refuted", "open", "not tested")
     st = [status(p, ev) for p in ev.parts]
-    return {s: st.count(s) for s in ("supported", "refuted", "open", "not tested")}
+    if set(st) - set(known):
+        raise ValueError(f"unknown part status: {sorted(set(st) - set(known))}")
+    return {s: st.count(s) for s in known}
 
 
 def group(verdict: str) -> str:
