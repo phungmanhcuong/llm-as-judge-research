@@ -1,5 +1,9 @@
 # Learning from a golden dataset: can a strong LLM extract the business logic, and is that standard practice? — verified
 
+> **Evidence status, added 2026-12-10.** The numbers in this report are **unverified** in this repository: its raw run
+> data is not published, so no test here recomputes them. See
+> [evidence, Unverified](../../docs/evidence.md#unverified).
+
 **Date:** 2026-09-03 · **Method:** `/deep-research` on Fable 5.1, all phases incl. Phase 0 derivation, Phase 3.5
 instrument control and Phase 6 measurement
 **Under test:** a seven-claim answer given earlier in this session (the answer's author flagged it as unmeasured); every

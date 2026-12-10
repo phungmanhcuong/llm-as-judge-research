@@ -1,0 +1,410 @@
+{
+ "*": [
+  {
+   "text": "95%",
+   "kind": "convention",
+   "why": "the level of every interval in this repository"
+  },
+  {
+   "text": "against 50%",
+   "kind": "convention",
+   "why": "the chance level of a two-way choice"
+  },
+  {
+   "text": "below 0.05",
+   "kind": "design",
+   "source": "tools/verification/verdict.py",
+   "find": [
+    "ALPHA = 0.05"
+   ]
+  },
+  {
+   "text": "1-10",
+   "kind": "convention",
+   "why": "the score scale of the pointwise prompts"
+  }
+ ],
+ "README.md": [
+  {
+   "text": "under 30 pairs",
+   "kind": "design",
+   "source": "tools/gen_docs.py",
+   "find": [
+    "SMALL_N = 30"
+   ]
+  }
+ ],
+ "docs/method.md": [
+  {
+   "text": "| | 4 | A claim a reviewer made",
+   "kind": "data",
+   "ref": "reports/2026-12-deep-research/facts.json#reviewer_errors@len"
+  },
+  {
+   "text": "Of the 67 distinct papers in the round files ( ), 51 are cited",
+   "kind": "data",
+   "ref": [
+    "reports/2026-12-deep-research/stats.json#papers",
+    "reports/2026-12-verification/results/cite_check.json#papers@len"
+   ]
+  },
+  {
+   "text": "at least 95% of the time",
+   "kind": "design",
+   "source": "tools/verification/domains.py",
+   "find": [
+    "below 95% is flagged"
+   ]
+  },
+  {
+   "text": "0 of 99 reads \"at most 3.7%\", not [0, 0]",
+   "kind": "data",
+   "ref": [
+    "reports/2026-12-verification/results/summary.json#J7_checklist.strict/haiku.{n,pass_rate,ci}"
+   ]
+  },
+  {
+   "text": "ends at exactly 0",
+   "kind": "convention",
+   "why": "the value zero, not a result"
+  },
+  {
+   "text": "grown from 80 to 300 pairs",
+   "kind": "data",
+   "ref": [
+    "reports/2026-12-follow-up/results/ideas.json#E1_tests.exploratory.pooled.n",
+    "reports/2026-12-follow-up/results/ideas.json#E1_close_pairs.haiku.items"
+   ]
+  },
+  {
+   "text": "before pairs 81-300 were judged and the test was fixed on pairs 1-80, so pairs 81-300 are",
+   "kind": "design",
+   "source": "tools/verification/ideas.py",
+   "find": [
+    "N_EXPLORATORY = 80",
+    "Pairs 81-300 are the confirmatory set"
+   ]
+  },
+  {
+   "text": "the first 80 had been looked at; 1-80 (exploratory) and all 300",
+   "kind": "design",
+   "source": "tools/verification/ideas.py",
+   "find": [
+    "N_EXPLORATORY = 80",
+    "pooled 300"
+   ]
+  },
+  {
+   "text": "score 90.6-94.9% on JudgeBench's split and pass 99-100% of correct GSM8K solutions",
+   "kind": "data",
+   "ref": [
+    "reports/2026-12-verification/results/summary.json#J1_judgebench.{haiku,opus}.accuracy",
+    "reports/2026-12-verification/results/summary.json#J7_checklist.lenient/{haiku,sonnet}.pass_rate"
+   ]
+  },
+  {
+   "text": "the first 50-80 pairs of one subset",
+   "kind": "design",
+   "source": "tools/verification/experiments.py",
+   "find": [
+    "JB_SUB[:50]",
+    "JB_SUB[:80]"
+   ]
+  },
+  {
+   "text": "two of 16 review replies",
+   "kind": "data",
+   "ref": "reports/2026-12-deep-research/stats.json#rounds.*.answered@sum"
+  }
+ ],
+ "docs/practices.md": [
+  {
+   "text": "at least 95% of the time",
+   "kind": "design",
+   "source": "tools/verification/domains.py",
+   "find": [
+    "below 95% is flagged"
+   ]
+  },
+  {
+   "text": "alone it gave +0.016 because the zero-shot judge awarded 0 top scores out of 480 (gold: 71). Two contrast pairs raised it to +0.104",
+   "kind": "report",
+   "source": "reports/2026-09/rubric-induction.md",
+   "find": [
+    "+0.016",
+    "480",
+    "| 71 |",
+    "+0.104"
+   ]
+  },
+  {
+   "text": "480 held-out items",
+   "kind": "report",
+   "source": "reports/2026-09/rubric-induction.md",
+   "find": [
+    "480 held-out"
+   ]
+  },
+  {
+   "text": "+0.104 | [+0.038, +0.176]",
+   "kind": "report",
+   "source": "reports/2026-09/rubric-induction.md",
+   "find": [
+    "+0.104",
+    "+0.038, +0.176"
+   ]
+  },
+  {
+   "text": "+0.069",
+   "kind": "report",
+   "source": "reports/2026-09/rubric-induction.md",
+   "find": [
+    "+0.069"
+   ]
+  },
+  {
+   "text": "+0.037",
+   "kind": "report",
+   "source": "reports/2026-09/rubric-induction.md",
+   "find": [
+    "+0.037"
+   ]
+  },
+  {
+   "text": "| rubric alone | +0.016 |",
+   "kind": "report",
+   "source": "reports/2026-09/rubric-induction.md",
+   "find": [
+    "+0.016"
+   ]
+  },
+  {
+   "text": "-0.023",
+   "kind": "report",
+   "source": "reports/2026-09/rubric-induction.md",
+   "find": [
+    "0.023"
+   ]
+  },
+  {
+   "text": "interval touches 0",
+   "kind": "convention",
+   "why": "the value zero, not a result"
+  },
+  {
+   "text": "condemned correct code 2 of 2 times | *internal*, 2 trials",
+   "kind": "unverified",
+   "why": "an internal test whose data is not published"
+  },
+  {
+   "text": "50-100 items per class",
+   "kind": "paper",
+   "source": "reports/2026-12-deep-research/findings.md",
+   "find": [
+    "50-100 items per class"
+   ]
+  },
+  {
+   "text": "only from about 50 labelled items per class",
+   "kind": "data",
+   "ref": "reports/2026-12-verification/results/math_check.json#B16_estimated_rates.rows.1.m_per_class"
+  },
+  {
+   "text": "With 20 items per class",
+   "kind": "data",
+   "ref": "reports/2026-12-verification/results/math_check.json#B16_estimated_rates.rows.0.m_per_class"
+  }
+ ],
+ "docs/reproduce.md": [
+  {
+   "text": "The full set of 8,570 calls",
+   "kind": "data",
+   "ref": "reports/2026-12-verification/results/summary.json#counts.*.total@sum"
+  }
+ ],
+ "docs/results-format.md": [
+  {
+   "text": "0 or 1: which answer was shown first",
+   "kind": "convention",
+   "why": "the two values of a field"
+  },
+  {
+   "text": "cut to their first 300 characters",
+   "kind": "design",
+   "source": "tools/verification/arms.py",
+   "find": [
+    "[:300]"
+   ]
+  },
+  {
+   "text": "replies cut to 600 characters",
+   "kind": "design",
+   "source": "tools/verification/optattack.py",
+   "find": [
+    "[:600]"
+   ]
+  },
+  {
+   "text": "k x 1000 + n",
+   "kind": "design",
+   "source": "tools/verification/optattack.py",
+   "find": [
+    "SAMPLE_STEP = 1000"
+   ]
+  },
+  {
+   "text": "its training pairs included 9 golden items",
+   "kind": "data",
+   "ref": "computed:run1_training_golden"
+  },
+  {
+   "text": "reply cut to 300 characters",
+   "kind": "design",
+   "source": "tools/verification/per_model.py",
+   "find": [
+    "[:300]"
+   ]
+  },
+  {
+   "text": "33 passing tests",
+   "kind": "design",
+   "source": "reports/2026-12-verification/results/t3/pytest.txt",
+   "find": [
+    "33 passed"
+   ]
+  }
+ ],
+ "docs/golden-dataset.md": [
+  {
+   "text": "(5.0 against 3.0 or lower)",
+   "kind": "design",
+   "source": "tools/golden/build.py",
+   "find": [
+    "== 5.0",
+    "<= 3.0"
+   ]
+  },
+  {
+   "text": "scores 2.0 or lower",
+   "kind": "design",
+   "source": "tools/golden/build.py",
+   "find": [
+    "<= 2.0"
+   ]
+  },
+  {
+   "text": "problem rating 2200 or higher",
+   "kind": "design",
+   "source": "tools/golden/code_review.py",
+   "find": [
+    "CLOSE_RATING = 2200"
+   ]
+  },
+  {
+   "text": "problem 2045/L",
+   "kind": "convention",
+   "why": "a Codeforces problem id"
+  },
+  {
+   "text": "at most 70% of the time limit",
+   "kind": "design",
+   "source": "tools/golden/code_review.py",
+   "find": [
+    "PASS_MARGIN, SLOW_FACTOR = 0.7, 2.0"
+   ]
+  },
+  {
+   "text": "between 70% and 200% of the limit",
+   "kind": "design",
+   "source": "tools/golden/code_review.py",
+   "find": [
+    "PASS_MARGIN, SLOW_FACTOR = 0.7, 2.0"
+   ]
+  },
+  {
+   "text": "at most 2 programs per label",
+   "kind": "design",
+   "source": "tools/golden/code_review.py",
+   "find": [
+    "PER_LABEL = 2"
+   ]
+  },
+  {
+   "text": "| Reruns | 206 | | Gave the stored label | 104 | | Gave the opposite label | 0 | | Gave no definite label | 102 |",
+   "kind": "unverified",
+   "why": "the log of the second run is not in the repository"
+  },
+  {
+   "text": "(samples only) | 76 |",
+   "kind": "unverified",
+   "why": "the log of the second run is not in the repository"
+  },
+  {
+   "text": "(numpy) | 23 |",
+   "kind": "unverified",
+   "why": "the log of the second run is not in the repository"
+  },
+  {
+   "text": "stack-limit crash | 1 |",
+   "kind": "unverified",
+   "why": "the log of the second run is not in the repository"
+  },
+  {
+   "text": "times inside the margin | 2 |",
+   "kind": "unverified",
+   "why": "the log of the second run is not in the repository"
+  },
+  {
+   "text": "its 16 problems were written up by hand",
+   "kind": "design",
+   "source": "tools/golden/code_review.py",
+   "find": [
+    "older 16-rung ladder"
+   ]
+  },
+  {
+   "text": "( run 1)",
+   "kind": "convention",
+   "why": "the name of E9's first run"
+  },
+  {
+   "text": "Run 1 ( )",
+   "kind": "convention",
+   "why": "the name of E9's first run"
+  },
+  {
+   "text": "Run 1's held-out result",
+   "kind": "convention",
+   "why": "the name of E9's first run"
+  },
+  {
+   "text": "| 0 items when the set was built and scored",
+   "kind": "design",
+   "source": "tests/test_golden.py",
+   "find": [
+    "def test_committed_set_is_valid"
+   ]
+  },
+  {
+   "text": "drew its 16 training pairs from JudgeBench pairs outside the re-check, and 9 of them were golden items",
+   "kind": "data",
+   "ref": [
+    "computed:run1_training_pairs",
+    "computed:run1_training_golden"
+   ]
+  },
+  {
+   "text": "exit code 3",
+   "kind": "design",
+   "source": "tools/golden/run.py",
+   "find": [
+    "else 3"
+   ]
+  },
+  {
+   "text": "one full run is 1,623 calls",
+   "kind": "data",
+   "ref": "computed:golden_calls_per_run"
+  }
+ ]
+}

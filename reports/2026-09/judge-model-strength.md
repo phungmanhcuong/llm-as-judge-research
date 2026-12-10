@@ -1,5 +1,9 @@
 # Does the judge have to be stronger than the generator? — verified, and measured
 
+> **Evidence status, added 2026-12-10.** The numbers in this report are **unverified** in this repository: its raw run
+> data is not published, so no test here recomputes them. See
+> [evidence, Unverified](../../docs/evidence.md#unverified).
+
 **Date:** 2026-09-03 · **Method:** a deep-research skill, all phases, on Fable 5.1 · **Time box:** 90 min · **Spend:**
 USD 0.80 (capped OpenRouter account, exhausted at $70.08 / $70.00 before the two frontier conditions finished — see
 Unknowns)

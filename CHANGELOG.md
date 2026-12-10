@@ -7,6 +7,18 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Docs as tables with evidence: the README, method, practices, golden dataset, follow-ups, re-check, findings,
+  per-model and domain pages now state results in tables, one measure per row, and name the result file and field of
+  every number in an Evidence column. New page [docs/evidence.md](docs/evidence.md): the checks, the claim-to-evidence
+  map and the list of numbers that stay unverified.
+- `tools/evidence.py`: compares every number in an evidence table and every verdict word with the result files and the
+  decision rule, recomputes the headline numbers of the summary files from the raw calls, and requires a source for
+  every hand-typed number (`docs/data/traced.json`). Run by `tests/test_evidence.py`.
+- Generated Mermaid diagrams whose numbers are counted from the result files: the pipeline, the decision rule, the
+  design of each follow-up, the training and held-out pairs of E9 and E10, the golden set and the claim map.
+- Planted mistakes for the new checks: a changed number, a verdict word that is not the rule's, a diagram number, a
+  broken evidence link, an unsourced number and a summary file that disagrees with the raw calls.
+
 - Follow-up E8, [pre-registered](docs/preregistration.md) before its first call: Haiku, Sonnet and Opus each answered
   140 prompts (70 MT-Bench, 70 MMLU-Pro with an answer key), and every judge compared every pair of answers in both
   orders (2,940 calls, 0 failed, 0 answered by another model). A judge's win share for its own model's answer minus a
@@ -35,6 +47,11 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- README: the E9 rerun was described as scored "on 80 held-out pairs" for every judge. Opus has 79: its two calls
+  on one pair (both orders) gave no verdict, so that pair is left out. The rate (11.4%) was already computed on
+  79 pairs and does not change; the tables now show the pairs per judge.
+- README and follow-ups: "Claude-written pairs are not harder" (E2) is now stated per judge; Sonnet scored 92.0% on
+  them against 94.0% on the GPT-4o pairs.
 - E9 search (run 1): a repeated attacker prompt now gets a new draw; the first run had returned the cached reply, so
   Sonnet and Opus got two rounds instead of four. Rounds 3-4 were rerun (no new text beat the chosen ones). The test
   fails on the old code.

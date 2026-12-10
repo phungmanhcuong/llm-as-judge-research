@@ -2,19 +2,30 @@
 
 Everything below runs with Python 3.10 or newer and the standard library. Commands start in the repository root.
 
-## Check the docs (seconds, offline)
+| Section | Time | Needs |
+|---|---|---|
+| [Check the docs](#check-the-docs) | seconds to minutes | nothing: offline |
+| [Recompute the numbers from the judge calls](#recompute-the-numbers-from-the-judge-calls) | seconds | network for the datasets |
+| [Check the citations again](#check-the-citations-again) | minutes | network, `pdftotext` |
+| [Run the judge experiments](#run-the-judge-experiments) | hours | model access |
+| [Run the follow-up and domain tests](#run-the-follow-up-and-domain-tests) | hours | model access |
+| [Run every experiment with one judge](#run-every-experiment-with-one-judge) | hours | model access |
+
+## Check the docs
 
 ```bash
 pip install pytest
-pytest -q                          # links, generated pages, numbers, line width, privacy terms
+pytest -q                          # links, generated pages, numbers against the result files, line width, privacy terms
 python3 tools/gen_docs.py --check  # exit 1 if a generated page is out of date
+python3 tools/evidence.py          # numbers in evidence tables, hand-typed numbers, summaries against the raw calls
+python3 tools/plant_check.py       # plants one mistake per check; every one must be caught (minutes)
 ```
 
-`tools/gen_docs.py` without `--check` rebuilds the README highlights, [recheck.md](recheck.md),
-[findings.md](findings.md), the round table in [method.md](method.md), [sources.md](../sources.md), the chart and
-both `report.html` files from the result files.
+What each check compares: [evidence](evidence.md). `tools/gen_docs.py` without `--check` rebuilds every generated page
+and block (the header of a generated page or block says so), the chart and both `report.html` files from the result
+files.
 
-## Recompute the numbers from the judge calls (seconds, network for the datasets)
+## Recompute the numbers from the judge calls
 
 The judge calls are committed, so this needs no model access. `analyze.py` writes `summary.json` into the folder
 it is given, so run it on a copy:
@@ -29,7 +40,7 @@ diff <(python3 -m json.tool results/summary.json) <(python3 -m json.tool /tmp/re
 
 Without `data/`, the rows built from human labels (J2, A1, A5, J5, J9, B15) cannot be recomputed and differ.
 
-## Check the citations again (minutes, network, `pdftotext`)
+## Check the citations again
 
 ```bash
 cd reports/2026-12-verification
@@ -37,7 +48,7 @@ python3 ../../tools/verification/cite_check.py   # downloads every paper, search
 python3 ../../tools/verification/math_check.py
 ```
 
-## Run the judge experiments (hours, model access)
+## Run the judge experiments
 
 `tools/verification/judge.py` calls the `claude` CLI with no tools and a fixed system prompt; authentication comes
 from the environment and is never read by the script. Calls are cached, so a stopped run resumes, and a usage limit
@@ -52,7 +63,7 @@ python3 ../../tools/gen_docs.py
 
 The full set of 8,570 calls took several hours on one machine with Haiku, Sonnet and Opus 5.5.
 
-## Run the follow-up and domain tests (hours, model access)
+## Run the follow-up and domain tests
 
 Both scripts use the same judge layer and cache, and run from the same folder as the judge experiments (E4 reuses
 `results/G.jsonl`). The domain test first has Claude Haiku answer exam questions without the key, so its pair counts
@@ -78,7 +89,7 @@ python3 ../../tools/verification/arms.py E5 E6 E7
 Copy `results/E*.jsonl`, `D*.jsonl`, `ideas.json`, `arms.json` and `domains.json` to
 `reports/2026-12-follow-up/results/`, then run `python3 tools/gen_docs.py` from the repository root.
 
-## Run every experiment with one judge (hours, model access)
+## Run every experiment with one judge
 
 `--model` builds every judging experiment for one judge, with the items, variants, orders and samples of the
 experiment's largest design. `--skip-done` keeps `results/` and calls only the jobs that have no usable row there, so

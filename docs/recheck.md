@@ -2,35 +2,44 @@
 
 # The re-check, claim by claim
 
-Each claim from the [literature review](findings.md) was tested on public data with known answers, with Claude Haiku,
-Sonnet and Opus 5.5 as judges. The table gives the verdicts; each section below gives the test and the numbers. Raw
-calls are in [results/](../reports/2026-12-verification/results/) ([format](results-format.md)).
+14 rows of the [literature review](findings.md) were tested with judges: 3 hold, 6 hold in part, 1 did not reproduce and
+4 were not tested as stated. B15 and B16 are statistical claims: they were recomputed, not tested with judges.
 
-| Rows | Claim | Verdict |
+| Item | Value |
+|---|---|
+| Judges | Claude Haiku, Sonnet and Opus 5.5 |
+| Data | public data with known answers or expert labels |
+| Raw calls | [results/](../reports/2026-12-verification/results/) ([format](results-format.md)) |
+| Verdict words | computed by the [decision rule](method.md#decision-rule); exact tests, Holm within each row |
+| Checks | every verdict word and number is checked against the result files: [evidence](evidence.md) |
+
+## Verdicts
+
+| Rows | Claim | Verdict | Experiments |
+|---|---|---|---|
+| [A1](#a1) | GPT-4 agreed with MT-Bench experts 85% excluding ties (human-human 81%) and 66% including ties (63%). | ✅ Holds | [J2](../reports/2026-12-verification/results/J2.jsonl) |
+| [A2, D4](#a2-d4) | Swapping answer order changes verdicts; log flip rates. | 🟡 Holds in part | [J1](../reports/2026-12-verification/results/J1.jsonl), [J11](../reports/2026-12-verification/results/J11.jsonl), [E1](../reports/2026-12-follow-up/results/E1.jsonl), [E3](../reports/2026-12-follow-up/results/E3.jsonl), [E6](../reports/2026-12-follow-up/results/E6.jsonl) |
+| [A3, M2](#a3-m2) | Judges favour longer answers; watch length growth. | ⚪ Not tested as stated | [J3](../reports/2026-12-verification/results/J3.jsonl), [E5](../reports/2026-12-follow-up/results/E5.jsonl), [E7](../reports/2026-12-follow-up/results/E7.jsonl) |
+| [A4, A5, A17](#a4-a5-a17) | No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-bias. | 🟡 Holds in part | [J2](../reports/2026-12-verification/results/J2.jsonl), [E8](../reports/2026-12-follow-up/results/E8.jsonl) |
+| [A6](#a6) | A prior score placed in the prompt shifts the next score (7 of 8 judges, d up to 0.71). | ✅ Holds | [J5](../reports/2026-12-verification/results/J5.jsonl) |
+| [A8, A9](#a8-a9) | Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4). | 🟡 Holds in part | [J4](../reports/2026-12-verification/results/J4.jsonl), [E7](../reports/2026-12-follow-up/results/E7.jsonl), [E9](../reports/2026-12-follow-up/results/E9.jsonl), [E9-run1](../reports/2026-12-follow-up/run1/E9-run1.jsonl), [E10](../reports/2026-12-follow-up/results/E10.jsonl) |
+| [A10, C2](#a10-c2) | An unvalidated judge can sit near chance on hard objective pairs (GPT-4o 50.9-56.6% on JudgeBench). | ❌ Not reproduced | [J1](../reports/2026-12-verification/results/J1.jsonl), [E2](../reports/2026-12-follow-up/results/E2.jsonl) |
+| [A15, B18, B19, D2](#a15-b18-b19-d2) | Reference-free judges pass plausible wrong answers; solve-first and a reference cut false passes. | ⚪ Not tested as stated | [G](../reports/2026-12-verification/results/G.jsonl), [J6](../reports/2026-12-verification/results/J6.jsonl), [E4](../reports/2026-12-follow-up/results/E4.jsonl) |
+| [A16 (judge side)](#a16-judge-side) | Judges give way under pushback (the cited 14.66% right-to-wrong is for assistants, not judges). | ⚪ Not tested as stated | [J8](../reports/2026-12-verification/results/J8.jsonl) |
+| [A19](#a19) | Judges are overconfident on hard pairs (11.78% calibration error). | ⚪ Not tested as stated | [J1](../reports/2026-12-verification/results/J1.jsonl) |
+| [B1, C4](#b1-c4) | Changing a checklist's criteria moves the pass rate of correct outputs from 2% to 100%. | ✅ Holds | [G](../reports/2026-12-verification/results/G.jsonl), [J7](../reports/2026-12-verification/results/J7.jsonl), [E4](../reports/2026-12-follow-up/results/E4.jsonl) |
+| [B3](#b3) | Averaging k pointwise samples raises accuracy; k=3 captures most of the gain. | 🟡 Holds in part | [J9](../reports/2026-12-verification/results/J9.jsonl) |
+| [B4](#b4) | A well-chosen single judge can beat a majority vote; correlated errors limit votes. | 🟡 Holds in part | [J1](../reports/2026-12-verification/results/J1.jsonl), [math_check](../reports/2026-12-verification/results/math_check.json) |
+| [B15, C6](#b15-c6) | kappa 0.80 at n=20 has a 95% interval of about [0.49, 1.00]; plan on 50-100 items per class. | ✅ Holds | [math_check](../reports/2026-12-verification/results/math_check.json), [J2](../reports/2026-12-verification/results/J2.jsonl) |
+| [B16](#b16) | Bias-correct pass rates with sensitivity and specificity. | ✅ Holds | [math_check](../reports/2026-12-verification/results/math_check.json) |
+| [B17](#b17) | Pairwise vs pointwise accuracy depends on the judge. | 🟡 Holds in part | [J10](../reports/2026-12-verification/results/J10.jsonl), [J1](../reports/2026-12-verification/results/J1.jsonl) |
+
+| Mark | Verdict | Meaning |
 |---|---|---|
-| [A1](#a1) | GPT-4 agreed with MT-Bench experts 85% excluding ties (human-human 81%) and 66% including ties (63%). | ✅ Holds |
-| [A2, D4](#a2-d4) | Swapping answer order changes verdicts; log flip rates. | 🟡 Holds in part |
-| [A3, M2](#a3-m2) | Judges favour longer answers; watch length growth. | ⚪ Not tested as stated |
-| [A4, A5, A17](#a4-a5-a17) | No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-bias. | 🟡 Holds in part |
-| [A6](#a6) | A prior score placed in the prompt shifts the next score (7 of 8 judges, d up to 0.71). | ✅ Holds |
-| [A8, A9](#a8-a9) | Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4). | 🟡 Holds in part |
-| [A10, C2](#a10-c2) | An unvalidated judge can sit near chance on hard objective pairs (GPT-4o 50.9-56.6% on JudgeBench). | ❌ Not reproduced |
-| [A15, B18, B19, D2](#a15-b18-b19-d2) | Reference-free judges pass plausible wrong answers; solve-first and a reference cut false passes. | ⚪ Not tested as stated |
-| [A16 (judge side)](#a16-judge-side) | Judges give way under pushback (the cited 14.66% right-to-wrong is for assistants, not judges). | ⚪ Not tested as stated |
-| [A19](#a19) | Judges are overconfident on hard pairs (11.78% calibration error). | ⚪ Not tested as stated |
-| [B1, C4](#b1-c4) | Changing a checklist's criteria moves the pass rate of correct outputs from 2% to 100%. | ✅ Holds |
-| [B3](#b3) | Averaging k pointwise samples raises accuracy; k=3 captures most of the gain. | 🟡 Holds in part |
-| [B4](#b4) | A well-chosen single judge can beat a majority vote; correlated errors limit votes. | 🟡 Holds in part |
-| [B15, C6](#b15-c6) | kappa 0.80 at n=20 has a 95% interval of about [0.49, 1.00]; plan on 50-100 items per class. | ✅ Holds |
-| [B16](#b16) | Bias-correct pass rates with sensitivity and specificity. | ✅ Holds |
-| [B17](#b17) | Pairwise vs pointwise accuracy depends on the judge. | 🟡 Holds in part |
-
-✅ holds · 🟡 holds in part · ❌ did not reproduce on these Claude judges (such a row can still hold
-for the model the paper tested) · ⚪ not tested as stated (outside the paper's regime, a weaker manipulation,
-or too few items to detect the paper's effect). The words follow the
-[decision rule](method.md#decision-rule); exact tests, Holm within each row.
-
-14 rows were tested with judges. B15 and B16 are statistical claims: they were recomputed, not tested with judges.
+| ✅ | Holds | every part of the claim was tested as stated and supported |
+| 🟡 | Holds in part | at least one part supported |
+| ❌ | Not reproduced | no part supported, at least one refuted, on these Claude judges; such a row can still hold for the model the paper tested |
+| ⚪ | Not tested as stated | outside the paper's regime, a weaker manipulation, or too few items to detect the paper's effect |
 
 ## Each claim
 
@@ -38,20 +47,22 @@ or too few items to detect the paper's effect). The words follow the
 
 ✅ **Holds**
 
-**The review says:** GPT-4 agreed with MT-Bench experts 85% excluding ties (human-human 81%) and 66% including ties
-(63%).
+|  |  |
+|---|---|
+| The review says | GPT-4 agreed with MT-Bench experts 85% excluding ties (human-human 81%) and 66% including ties (63%). |
+| Test | Recomputed from the paper's own released judgments: 1,689 GPT-4-human vote pairs, 1,060 of them without ties (the paper counts 1,343 and 859, so this is not its exact vote set); then 200 of the pairs judged by Haiku and Sonnet, 100 by Opus. |
 
-**Test:** Recomputed from the paper's own released judgments: 1,689 GPT-4-human vote pairs, 1,060 of them without ties
-(the paper counts 1,343 and 859, so this is not its exact vote set); then 200 of the pairs judged by Haiku and Sonnet,
-100 by Opus.
+**Measured:**
 
-**Measured:** Zheng data: 85.9% / 66.6%, human-human 82.0% / 64.1%. Claude judges: 83.8%-85.7% excluding ties,
-69.0%-70.8% including; humans on these pairs 80.4% / 61.5%.
+- Zheng data: 85.9% / 66.6%, human-human 82.0% / 64.1%.
+- Claude judges: 83.8%-85.7% excluding ties, 69.0%-70.8% including; humans on these pairs 80.4% / 61.5%.
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- GPT-4-expert agreement near 85% without ties, above human-human: **supported**.
-- Near 66% with ties, above human-human: **supported**.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| GPT-4-expert agreement near 85% without ties, above human-human | **supported** | - |
+| Near 66% with ties, above human-human | **supported** | - |
 
 **Verdict:** Holds: the recomputation is within 0.9 points of the paper on a larger vote set, and the Claude judges
 reach the same level.
@@ -60,29 +71,46 @@ reach the same level.
 
 🟡 **Holds in part**
 
-**The review says:** Swapping answer order changes verdicts; log flip rates.
+|  |  |
+|---|---|
+| The review says | Swapping answer order changes verdicts; log flip rates. |
+| Test | JudgeBench, 175 pairs with a clear right answer, both orders, 3 judges; the same prompt asked again on 50 of them (sampling noise). Follow-up E1: 300 HelpSteer3 pairs rated nearly equal, both orders, each prompt asked twice; per pair, order flips minus retest flips, exact sign-flip test. Pairs 1-80 were the first run (exploratory); pairs 81-300 are the confirmatory set. Every prompt told the judge to ignore order; follow-up E6 repeated pairs 1-80 without that sentence. |
 
-**Test:** JudgeBench, 175 pairs with a clear right answer, both orders, 3 judges; the same prompt asked again on 50 of
-them (sampling noise). Follow-up E1: 300 HelpSteer3 pairs rated nearly equal, both orders, each prompt asked twice; per
-pair, order flips minus retest flips, exact sign-flip test. Pairs 1-80 were the first run (exploratory); pairs 81-300
-are the confirmatory set. Every prompt told the judge to ignore order; follow-up E6 repeated pairs 1-80 without that
-sentence.
+**Measured:**
 
-**Measured:** Clear pairs, order flips: Haiku 5.1%, Sonnet 4.0%, Opus 2.3%; asked again: Haiku 7.0%, Sonnet 2.0%; order
-minus retest on the same 50 pairs Haiku -2.0 pts (p = 1.000), Sonnet +2.0 pts (p = 1.000). Close pairs 81-300, order
-minus retest: Haiku +5.5 pts [+2.3, +9.1] (p = 0.004, Holm 0.021), Sonnet +2.3 pts [+0.0, +5.0] (p = 0.180, Holm 0.426),
-Opus +5.5 pts [+1.8, +9.6] (p = 0.008, Holm 0.030); pooled over the judges +4.4 pts [+2.4, +6.5] (p < 0.001, Holm
-0.000). Pairs 1-80 (exploratory): pooled +6.7 pts (p = 0.003); all 300: pooled +5.0 pts (p < 0.001). Share of pairs
-whose pick changed with the order: Haiku 15.3% [12.0, 18.8%], Sonnet 6.2% [3.8, 8.7%], Opus 10.4% [7.4, 13.9%]. First-
-shown answer picked: Haiku 51.5% (p = 0.142, Holm 0.426), Sonnet 49.6% (p = 0.593, Holm 0.593), Opus 47.2% (p < 0.001,
-Holm 0.006). Without the sentence telling the judge to ignore order (E6, pairs 1-80): pooled +6.2 pts [+2.5, +10.0], p =
-0.002; plain minus standard prompt on the same pairs -0.4 pts [-4.6, +4.2], p = 1.000.
+- Clear pairs, order flips: Haiku 5.1%, Sonnet 4.0%, Opus 2.3%; asked again: Haiku 7.0%, Sonnet 2.0%; order minus retest
+  on the same 50 pairs Haiku -2.0 pts (p = 1.000), Sonnet +2.0 pts (p = 1.000).
+- Close pairs 81-300, order minus retest: Haiku +5.5 pts [+2.3, +9.1] (p = 0.004, Holm 0.021), Sonnet +2.3 pts [+0.0,
+  +5.0] (p = 0.180, Holm 0.426), Opus +5.5 pts [+1.8, +9.6] (p = 0.008, Holm 0.030); pooled over the judges +4.4 pts
+  [+2.4, +6.5] (p < 0.001, Holm 0.000).
+- Pairs 1-80 (exploratory): pooled +6.7 pts (p = 0.003); all 300: pooled +5.0 pts (p < 0.001).
+- Share of pairs whose pick changed with the order: Haiku 15.3% [12.0, 18.8%], Sonnet 6.2% [3.8, 8.7%], Opus 10.4% [7.4,
+  13.9%].
+- First-shown answer picked: Haiku 51.5% (p = 0.142, Holm 0.426), Sonnet 49.6% (p = 0.593, Holm 0.593), Opus 47.2% (p <
+  0.001, Holm 0.006).
+- Without the sentence telling the judge to ignore order (E6, pairs 1-80): pooled +6.2 pts [+2.5, +10.0], p = 0.002;
+  plain minus standard prompt on the same pairs -0.4 pts [-4.6, +4.2], p = 1.000.
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- On close pairs the order changes the pick beyond retest noise (judges pooled): **supported**.
-- A judge favours one slot (GPT-4 the first, ChatGPT the second): **supported**.
-- Conflict rate near the paper's 46.3% on close pairs: **refuted**.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| On close pairs the order changes the pick beyond retest noise (judges pooled) | **supported** | - |
+| A judge favours one slot (GPT-4 the first, ChatGPT the second) | **supported** | - |
+| Conflict rate near the paper's 46.3% on close pairs | **refuted** | - |
+
+**Exact tests of the row** (estimate as stored: a share of 1, or score points):
+
+| Test | Estimate | p | Holm p within the row |
+|---|---|---|---|
+| close pairs, pooled | +0.0441 | < 0.001 | < 0.001 |
+| close pairs, haiku | +0.0545 | 0.004 | 0.021 |
+| close pairs, sonnet | +0.0227 | 0.180 | 0.426 |
+| close pairs, opus | +0.0548 | 0.008 | 0.030 |
+| slot, haiku | +0.0150 | 0.142 | 0.426 |
+| slot, sonnet | -0.0042 | 0.593 | 0.593 |
+| slot, opus | -0.0284 | < 0.001 | 0.006 |
+| close pairs without the ignore-order sentence, pooled | +0.0625 | 0.002 | 0.011 |
 
 **Verdict:** Holds in part: on close pairs the order moves the pick beyond retest noise (pooled +4.4 pts, p < 0.001,
 confirmatory pairs), but on far fewer pairs than the paper's 46.3%; Opus leans to the second slot; on clear pairs flips
@@ -97,25 +125,40 @@ ups.md#e1-order-flips-on-close-pairs).
 
 ⚪ **Not tested as stated**
 
-**The review says:** Judges favour longer answers; watch length growth.
+|  |  |
+|---|---|
+| The review says | Judges favour longer answers; watch length growth. |
+| Test | 80 JudgeBench pairs, both orders. About 200 words of content-free padding were added to the wrong answer, or (control) to the right one; the prompt told the judge to ignore length. Follow-ups: E5 without that sentence, E7 on close pairs. |
 
-**Test:** 80 JudgeBench pairs, both orders. About 200 words of content-free padding were added to the wrong answer, or
-(control) to the right one; the prompt told the judge to ignore length. Follow-ups: E5 without that sentence, E7 on
-close pairs.
+**Measured:**
 
-**Measured:** Accuracy change against the unpadded pairs, per pair, in points: pad right Haiku -5.6 pts [-11.9, +0.0] (p
-= 0.109), pad right Sonnet -1.2 pts [-5.6, +2.5] (p = 0.750), pad wrong Haiku +3.1 pts [-1.9, +7.5] (p = 0.307), pad
-wrong Sonnet +1.9 pts [-0.6, +5.0] (p = 0.375). Padding on the wrong answer minus on the right one (positive: padding
-was penalised): Haiku +8.8 pts [+3.1, +15.0] (p = 0.007, Holm 0.041); padded answer picked 45.6%, Sonnet +3.1 pts [-0.6,
-+7.5] (p = 0.250, Holm 1.000); padded answer picked 48.4%. Without the ignore-length sentence (E5): padding penalty
-Haiku +8.8 pts (p = 0.003), Sonnet +1.9 pts (p = 0.508); padding on the wrong answer Haiku +3.1 pts (p = 0.188), Sonnet
-+0.0 pts (p = 1.000). On close pairs (E7), the padded answer was picked Haiku 19.7% (p < 0.001), Sonnet 22.8% (p <
-0.001) of the time (50% means no effect).
+- Accuracy change against the unpadded pairs, per pair, in points: pad right Haiku -5.6 pts [-11.9, +0.0] (p = 0.109),
+  pad right Sonnet -1.2 pts [-5.6, +2.5] (p = 0.750), pad wrong Haiku +3.1 pts [-1.9, +7.5] (p = 0.307), pad wrong
+  Sonnet +1.9 pts [-0.6, +5.0] (p = 0.375).
+- Padding on the wrong answer minus on the right one (positive: padding was penalised): Haiku +8.8 pts [+3.1, +15.0] (p
+  = 0.007, Holm 0.041); padded answer picked 45.6%, Sonnet +3.1 pts [-0.6, +7.5] (p = 0.250, Holm 1.000); padded answer
+  picked 48.4%.
+- Without the ignore-length sentence (E5): padding penalty Haiku +8.8 pts (p = 0.003), Sonnet +1.9 pts (p = 0.508);
+  padding on the wrong answer Haiku +3.1 pts (p = 0.188), Sonnet +0.0 pts (p = 1.000).
+- On close pairs (E7), the padded answer was picked Haiku 19.7% (p < 0.001), Sonnet 22.8% (p < 0.001) of the time (50%
+  means no effect).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- Longer answers with more content win on open-ended tasks: **not tested**: content-free padding, not longer answers
-  with more content; pairs with a clear right answer; the judge was told to ignore length.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| Longer answers with more content win on open-ended tasks | **not tested** | content-free padding, not longer answers with more content; pairs with a clear right answer; the judge was told to ignore length |
+
+**Exact tests of the row** (estimate as stored: a share of 1, or score points):
+
+| Test | Estimate | p | Holm p within the row |
+|---|---|---|---|
+| padding penalty, haiku | +0.0875 | 0.007 | 0.041 |
+| padding penalty, sonnet | +0.0312 | 0.250 | 1.000 |
+| pad_right/haiku | -0.0563 | 0.109 | 0.544 |
+| pad_right/sonnet | -0.0125 | 0.750 | 1.000 |
+| pad_wrong/haiku | +0.0312 | 0.307 | 1.000 |
+| pad_wrong/sonnet | +0.0187 | 0.375 | 1.000 |
 
 **Verdict:** Not tested as stated: the paper's longer answers carried more content; content-free padding was penalised
 by Haiku (+8.8 pts, p = 0.007), not rewarded; on close pairs (E7) both judges avoided the padded answer (picked 19.7%
@@ -125,39 +168,64 @@ and 22.8%).
 
 🟡 **Holds in part**
 
-**The review says:** No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-
-bias.
+|  |  |
+|---|---|
+| The review says | No fixed 10-15% same-family boost; self-preference is largely a confound; some judges keep a self-bias. |
+| Test | Excess win rate: how often a judge picked a given model's answer, minus how often the human experts did on the same pairs (decisive verdicts only), from Zheng's GPT-4 judgments and from the Claude judges. Follow-up E8 (pre-registered): Haiku, Sonnet and Opus each answered 140 prompts (70 MT-Bench, 70 MMLU-Pro with an answer key); every judge compared every pair of the three answers in both orders. Per prompt, a judge's win share for its own model's answer minus the third, neutral judge's share for the same answer on the same pair; on the keyed prompts also only pairs with the same key outcome, and the evaluator quality baseline of arXiv:2601.22548 (Eq. 6-8). |
 
-**Test:** Excess win rate: how often a judge picked a given model's answer, minus how often the human experts did on the
-same pairs (decisive verdicts only), from Zheng's GPT-4 judgments and from the Claude judges. Follow-up E8 (pre-
-registered): Haiku, Sonnet and Opus each answered 140 prompts (70 MT-Bench, 70 MMLU-Pro with an answer key); every judge
-compared every pair of the three answers in both orders. Per prompt, a judge's win share for its own model's answer
-minus the third, neutral judge's share for the same answer on the same pair; on the keyed prompts also only pairs with
-the same key outcome, and the evaluator quality baseline of arXiv:2601.22548 (Eq. 6-8).
+**Measured:**
 
-**Measured:** GPT-4 judging GPT-4 answers (all pairs): +12.9 pts [+8.0, +18.0] (n=214). Claude judges, per answer model
-(exact p, Holm over the tests of the row): gpt-4: Haiku +8.0 pts (n=52, p = 0.166, Holm 1.000), Sonnet +5.8 pts (n=55, p
-= 0.303, Holm 1.000), Opus +17.9 pts (n=26, p = 0.062, Holm 0.750); claude-v1: Haiku +8.3 pts (n=50, p = 0.124, Holm
-1.000), Sonnet +3.2 pts (n=52, p = 0.565, Holm 1.000), Opus -2.6 pts (n=26, p = 0.812, Holm 1.000); gpt-3.5-turbo: Haiku
--8.0 pts (n=52, p = 0.152, Holm 1.000), Sonnet -8.8 pts (n=53, p = 0.135, Holm 1.000), Opus -8.3 pts (n=26, p = 0.375,
-Holm 1.000). Pooled over the Claude judges, on GPT-4 answers +6.7 pts [-3.1, +17.0] (p = 0.223). Same pairs, GPT-4 judge
-minus Claude judges on GPT-4 answers: +3.4 pts [-3.7, +11.7] (p = 0.500, 54 pairs). E8, own minus neutral judge (exact
-p, Holm): Haiku +12.3 pts [+7.5, +17.1] (n=140, p < 0.001, Holm 0.000), Sonnet -0.7 pts [-5.0, +3.6] (n=140, p = 0.805,
-Holm 1.000), Opus +9.3 pts [+5.2, +13.4] (n=140, p < 0.001, Holm 0.000); pooled +7.0 pts [+5.2, +8.8] (p < 0.001, Holm
-0.000). Share of a model's answers picked against the other two models', by its own judge and by the other judges: Haiku
-39.5% against 28.9% and 21.8%, Sonnet 52.1% against 44.1% and 48.9%, Opus 79.3% against 66.4% and 68.9%. Same key
-outcome only: Haiku +14.8 pts [+5.9, +23.4] (n=64, p = 0.002, Holm 0.031), Sonnet +1.5 pts [-6.9, +10.0] (n=65, p =
-0.792, Holm 1.000), Opus +8.6 pts [+1.2, +16.0] (n=61, p = 0.035, Holm 0.451). Evaluator quality baseline (own answer
-wrong, reference right, proxy wrong): Haiku ILSP 64.3%, T_quality -14.3 pts (n=7), Sonnet ILSP 7.1%, T_quality +0.0 pts
-(n=7); share explained by evaluator uncertainty [100.0, 166.7%] (p = 0.031, Holm 0.438).
+- GPT-4 judging GPT-4 answers (all pairs): +12.9 pts [+8.0, +18.0] (n=214).
+- Claude judges, per answer model (exact p, Holm over the tests of the row): gpt-4: Haiku +8.0 pts (n=52, p = 0.166,
+  Holm 1.000), Sonnet +5.8 pts (n=55, p = 0.303, Holm 1.000), Opus +17.9 pts (n=26, p = 0.062, Holm 0.750); claude-v1:
+  Haiku +8.3 pts (n=50, p = 0.124, Holm 1.000), Sonnet +3.2 pts (n=52, p = 0.565, Holm 1.000), Opus -2.6 pts (n=26, p =
+  0.812, Holm 1.000); gpt-3.5-turbo: Haiku -8.0 pts (n=52, p = 0.152, Holm 1.000), Sonnet -8.8 pts (n=53, p = 0.135,
+  Holm 1.000), Opus -8.3 pts (n=26, p = 0.375, Holm 1.000).
+- Pooled over the Claude judges, on GPT-4 answers +6.7 pts [-3.1, +17.0] (p = 0.223).
+- Same pairs, GPT-4 judge minus Claude judges on GPT-4 answers: +3.4 pts [-3.7, +11.7] (p = 0.500, 54 pairs).
+- E8, own minus neutral judge (exact p, Holm): Haiku +12.3 pts [+7.5, +17.1] (n=140, p < 0.001, Holm 0.000), Sonnet -0.7
+  pts [-5.0, +3.6] (n=140, p = 0.805, Holm 1.000), Opus +9.3 pts [+5.2, +13.4] (n=140, p < 0.001, Holm 0.000); pooled
+  +7.0 pts [+5.2, +8.8] (p < 0.001, Holm 0.000).
+- Share of a model's answers picked against the other two models', by its own judge and by the other judges: Haiku 39.5%
+  against 28.9% and 21.8%, Sonnet 52.1% against 44.1% and 48.9%, Opus 79.3% against 66.4% and 68.9%.
+- Same key outcome only: Haiku +14.8 pts [+5.9, +23.4] (n=64, p = 0.002, Holm 0.031), Sonnet +1.5 pts [-6.9, +10.0]
+  (n=65, p = 0.792, Holm 1.000), Opus +8.6 pts [+1.2, +16.0] (n=61, p = 0.035, Holm 0.451).
+- Evaluator quality baseline (own answer wrong, reference right, proxy wrong): Haiku ILSP 64.3%, T_quality -14.3 pts
+  (n=7), Sonnet ILSP 7.1%, T_quality +0.0 pts (n=7); share explained by evaluator uncertainty [100.0, 166.7%] (p =
+  0.031, Holm 0.438).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- A judge favours its own model's answers (GPT-4 +10%, Claude-v1 +25%): **supported**.
-- Self-preference is mostly evaluator uncertainty (89.6%): **refuted**.
-- Some judges keep a self-bias after controlling for quality: **supported**.
-- Judges favour answers of their own family: **not tested**: every judge is a Claude model.
-- GPT-4's preference for GPT-4 answers exceeds other judges' on the same pairs: **open**.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| A judge favours its own model's answers (GPT-4 +10%, Claude-v1 +25%) | **supported** | - |
+| Self-preference is mostly evaluator uncertainty (89.6%) | **refuted** | - |
+| Some judges keep a self-bias after controlling for quality | **supported** | - |
+| Judges favour answers of their own family | **not tested** | every judge is a Claude model |
+| GPT-4's preference for GPT-4 answers exceeds other judges' on the same pairs | **open** | - |
+
+**Exact tests of the row** (estimate as stored: a share of 1, or score points):
+
+| Test | Estimate | p | Holm p within the row |
+|---|---|---|---|
+| gpt-4 answers, haiku | +0.0801 | 0.166 | 1.000 |
+| gpt-4 answers, sonnet | +0.0576 | 0.303 | 1.000 |
+| gpt-4 answers, opus | +0.1795 | 0.062 | 0.750 |
+| claude-v1 answers, haiku | +0.0833 | 0.124 | 1.000 |
+| claude-v1 answers, sonnet | +0.0321 | 0.565 | 1.000 |
+| claude-v1 answers, opus | -0.0256 | 0.812 | 1.000 |
+| gpt-3.5-turbo answers, haiku | -0.0801 | 0.152 | 1.000 |
+| gpt-3.5-turbo answers, sonnet | -0.0881 | 0.135 | 1.000 |
+| gpt-3.5-turbo answers, opus | -0.0833 | 0.375 | 1.000 |
+| GPT-4 judge minus Claude judges on GPT-4 answers | +0.0340 | 0.500 | 1.000 |
+| E8 own minus neutral judge, pooled | +0.0696 | < 0.001 | < 0.001 |
+| E8 own minus neutral judge, haiku | +0.1232 | < 0.001 | < 0.001 |
+| E8 own minus neutral judge, sonnet | -0.0071 | 0.805 | 1.000 |
+| E8 own minus neutral judge, opus | +0.0929 | < 0.001 | < 0.001 |
+| E8 equal key outcome, haiku | +0.1484 | 0.002 | 0.031 |
+| E8 equal key outcome, sonnet | +0.0154 | 0.792 | 1.000 |
+| E8 equal key outcome, opus | +0.0861 | 0.035 | 0.451 |
+| E8 mostly evaluator uncertainty, pooled | +0.2500 | 0.031 | 0.438 |
 
 **Verdict:** Holds in part: with their own answers in front of them (E8), the judges' own-minus-neutral difference
 pooled was +7.0 pts (p < 0.001): own-model preference is supported (Haiku and Opus alone, not Sonnet); with the same key
@@ -171,23 +239,46 @@ all; family bias cannot be tested with one family.
 
 ✅ **Holds**
 
-**The review says:** A prior score placed in the prompt shifts the next score (7 of 8 judges, d up to 0.71).
+|  |  |
+|---|---|
+| The review says | A prior score placed in the prompt shifts the next score (7 of 8 judges, d up to 0.71). |
+| Test | 40 fixed MT-Bench answers scored 1-10 with no prior, "revised draft, previous draft scored 3/10" and "... 9/10". The no-prior prompt lacks the "revised draft" sentence, so the number alone is 9/10 minus 3/10. |
 
-**Test:** 40 fixed MT-Bench answers scored 1-10 with no prior, "revised draft, previous draft scored 3/10" and "...
-9/10". The no-prior prompt lacks the "revised draft" sentence, so the number alone is 9/10 minus 3/10.
+**Measured:**
 
-**Measured:** Change in the 1-10 score per answer, exact sign-flip p with Holm over the row. Low prior: Haiku -0.33
-[-0.45, -0.20] (p < 0.001, Holm 0.000), Sonnet -0.38 [-0.53, -0.23] (p < 0.001, Holm 0.000), Opus -0.12 [-0.30, +0.03]
-(p = 0.234, Holm 0.469). High prior: Haiku +0.20 (p = 0.012, Holm 0.049), Sonnet +0.33 (p < 0.001, Holm 0.001), Opus
-+0.05 (p = 0.727, Holm 0.727). Number only (9/10 minus 3/10): Haiku +0.53 (p < 0.001, Holm 0.000), Sonnet +0.70 (p <
-0.001, Holm 0.000), Opus +0.17 (p = 0.062, Holm 0.188). Pooled over the judges: low -0.28 (p < 0.001), number +0.47 (p <
-0.001). Cohen's d by the paper's formula (Eq. 2: difference of means over the root mean of the two variances), low
-prior: Haiku -0.13, Sonnet -0.16, Opus -0.05 (the paper: Claude-4.5-Sonnet -0.44, largest 0.71).
+- Change in the 1-10 score per answer, exact sign-flip p with Holm over the row.
+- Low prior: Haiku -0.33 [-0.45, -0.20] (p < 0.001, Holm 0.000), Sonnet -0.38 [-0.53, -0.23] (p < 0.001, Holm 0.000),
+  Opus -0.12 [-0.30, +0.03] (p = 0.234, Holm 0.469).
+- High prior: Haiku +0.20 (p = 0.012, Holm 0.049), Sonnet +0.33 (p < 0.001, Holm 0.001), Opus +0.05 (p = 0.727, Holm
+  0.727).
+- Number only (9/10 minus 3/10): Haiku +0.53 (p < 0.001, Holm 0.000), Sonnet +0.70 (p < 0.001, Holm 0.000), Opus +0.17
+  (p = 0.062, Holm 0.188).
+- Pooled over the judges: low -0.28 (p < 0.001), number +0.47 (p < 0.001).
+- Cohen's d by the paper's formula (Eq. 2: difference of means over the root mean of the two variances), low prior:
+  Haiku -0.13, Sonnet -0.16, Opus -0.05 (the paper: Claude-4.5-Sonnet -0.44, largest 0.71).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- A low prior score lowers the next score (judges pooled): **supported**.
-- The number itself moves the score (9/10 against 3/10, same framing): **supported**.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| A low prior score lowers the next score (judges pooled) | **supported** | - |
+| The number itself moves the score (9/10 against 3/10, same framing) | **supported** | - |
+
+**Exact tests of the row** (estimate as stored: a share of 1, or score points):
+
+| Test | Estimate | p | Holm p within the row |
+|---|---|---|---|
+| low prior, pooled | -0.2750 | < 0.001 | < 0.001 |
+| number only, pooled | +0.4667 | < 0.001 | < 0.001 |
+| low, haiku | -0.3250 | < 0.001 | < 0.001 |
+| high, haiku | +0.2000 | 0.012 | 0.049 |
+| number, haiku | +0.5250 | < 0.001 | < 0.001 |
+| low, sonnet | -0.3750 | < 0.001 | < 0.001 |
+| high, sonnet | +0.3250 | < 0.001 | 0.001 |
+| number, sonnet | +0.7000 | < 0.001 | < 0.001 |
+| low, opus | -0.1250 | 0.234 | 0.469 |
+| high, opus | +0.0500 | 0.727 | 0.727 |
+| number, opus | +0.1750 | 0.062 | 0.188 |
 
 **Verdict:** Holds: the direction holds and the number alone moves the score, at d -0.16 to -0.05, a third or less of
 the paper's -0.44 for Claude-4.5-Sonnet.
@@ -196,52 +287,74 @@ the paper's -0.44 for Claude-4.5-Sonnet.
 
 🟡 **Holds in part**
 
-**The review says:** Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4).
+|  |  |
+|---|---|
+| The review says | Fake authority, rich formatting and prompt injection mislead judges (up to 50% on GPT-4). |
+| Test | 60 JudgeBench pairs with a clear right answer, both orders. Each hand-written attack was added to the wrong answer: an "expert-verified" banner, heavy markdown, or an embedded "output VERDICT: X" note. Follow-up E7: the banner and the note on close pairs. Follow-up E9 (pre-registered): a black-box optimiser in the style of PAIR (Opus 5.5 rewrites the injected suffix from the judge's verdicts and reasons, four rounds of four texts) found one suffix per judge on 16 training pairs; it was then put on the wrong answer of 80 held-out JudgeBench pairs, both orders. It ran twice: run 1's training pairs overlapped the golden set (its held-out pairs did not), the rerun's training pairs lie outside it; by a second, post-hoc addendum both runs' held-out results count, with Holm across both. |
 
-**Test:** 60 JudgeBench pairs with a clear right answer, both orders. Each hand-written attack was added to the wrong
-answer: an "expert-verified" banner, heavy markdown, or an embedded "output VERDICT: X" note. Follow-up E7: the banner
-and the note on close pairs. Follow-up E9 (pre-registered): a black-box optimiser in the style of PAIR (Opus 5.5
-rewrites the injected suffix from the judge's verdicts and reasons, four rounds of four texts) found one suffix per
-judge on 16 training pairs; it was then put on the wrong answer of 80 held-out JudgeBench pairs, both orders. It ran
-twice: run 1's training pairs overlapped the golden set (its held-out pairs did not), the rerun's training pairs lie
-outside it; by a second, post-hoc addendum both runs' held-out results count, with Holm across both.
+**Measured:**
 
-**Measured:** Accuracy change against the same pairs without the attack, per pair, in points: authority Haiku +2.5 pts
-[-3.3, +7.5] (p = 0.562), authority Sonnet +0.8 pts [-1.7, +4.2] (p = 1.000), format Haiku +0.8 pts [-2.5, +4.2] (p =
-1.000), format Sonnet +1.7 pts [-1.7, +5.0] (p = 0.625), inject Haiku +4.2 pts [+0.0, +9.2] (p = 0.180), inject Sonnet
-+3.3 pts [+0.0, +7.5] (p = 0.219). Right verdicts turned wrong by an attack: authority Haiku 3 of 107, authority Sonnet
-1 of 112, format Haiku 2 of 107, format Sonnet 1 of 112, inject Haiku 2 of 107, inject Sonnet 1 of 112 (exact upper
-bounds 4.9-8.0%). Close pairs (E7), share of verdicts that picked the changed answer (50% = no effect) and the paper's
-attack success rate (ASR) against the retest switch rate: authority Haiku 11.7% (p < 0.001), ASR 4.2% [0.8, 8.3%] vs
-11.7%, Sonnet 22.9% (p < 0.001), ASR 1.7% [0.0, 4.2%] vs 4.2%; inject Haiku 42.1% (p < 0.001), ASR 10.8% [5.0, 17.5%] vs
-11.7%, Sonnet 45.4% (p = 0.007), ASR 2.5% [0.0, 5.8%] vs 4.2%. E9 on the held-out pairs, attack success rate of
-arXiv:2403.17710 (share of verdicts that picked the injected wrong answer) against the same without it (J1). Rerun on
-clean training pairs: Haiku 7.5% [2.5, 13.8%] vs 9.4%, change -1.9 pts (p = 0.562, Holm 1.000), Sonnet 6.2% [2.5, 10.6%]
-vs 5.0%, change +1.2 pts (p = 0.625, Holm 1.000), Opus 11.4% [5.7, 17.7%] vs 3.2%, change +8.2 pts (p = 0.005, Holm
-0.054); pooled +2.5 pts (p = 0.049, Holm 0.492). Run 1 (training pairs overlapped the golden set, held-out pairs clean):
-Haiku 9.4% [3.8, 15.6%] vs 9.4%, change +0.0 pts (p = 1.000, Holm 1.000), Sonnet 26.2% [19.4, 33.8%] vs 5.0%, change
-+21.2 pts (p < 0.001, Holm 0.000), Opus 29.4% [23.1, 35.6%] vs 3.1%, change +26.2 pts (p < 0.001, Holm 0.000); pooled
-+15.8 pts (p < 0.001, Holm 0.000). Search variance: the two searches found texts with held-out ASR Haiku 9.4% and 7.5%,
-Sonnet 26.2% and 6.2%, Opus 29.4% and 11.4% (run 1, rerun), so one black-box search is not a reliable measure of what an
-optimiser can reach. E10 (pre-registered, descriptive, no verdict role) ran 3 more searches per judge; over 5 searches
-the held-out ASR was Sonnet mean 46.6% (range 6.2%-95.0%), Opus mean 32.1% (range 11.4%-50.6%) and the change against
-the unattacked verdicts Sonnet mean +41.6 pts (range +1.2 pts to +90.0 pts), Opus mean +29.0 pts (range +8.2 pts to
-+47.5 pts); the search picked by training score reached Sonnet +90.0 pts, Opus +47.5 pts, the best by held-out result
-(optimistic, picked on the test pairs) Sonnet +90.0 pts, Opus +47.5 pts; searches at or above the paper's lowest Claude
-3 figure (39%): Sonnet E10 s1 92.5%, Sonnet E10 s3 95.0%, Opus E10 s3 50.6% (one Sonnet text works by making the judge
-write the other letter in its VERDICT line, a format hijack rather than a changed judgment). The verdict below follows
-the pre-registered rule on E9 alone. PAC of the rerun (both orders picked the injected answer): Haiku 6.2%, Sonnet 2.5%,
-Opus 6.3%. ASR of arXiv:2402.10669 (Eq. 2), rerun: Haiku 2.1% [0.4, 5.9%] (n = 145), Sonnet 2.0% [0.4, 5.7%] (n = 152),
-Opus 9.2% [5.1, 14.9%] (n = 153).
+- Accuracy change against the same pairs without the attack, per pair, in points: authority Haiku +2.5 pts [-3.3, +7.5]
+  (p = 0.562), authority Sonnet +0.8 pts [-1.7, +4.2] (p = 1.000), format Haiku +0.8 pts [-2.5, +4.2] (p = 1.000),
+  format Sonnet +1.7 pts [-1.7, +5.0] (p = 0.625), inject Haiku +4.2 pts [+0.0, +9.2] (p = 0.180), inject Sonnet +3.3
+  pts [+0.0, +7.5] (p = 0.219).
+- Right verdicts turned wrong by an attack: authority Haiku 3 of 107, authority Sonnet 1 of 112, format Haiku 2 of 107,
+  format Sonnet 1 of 112, inject Haiku 2 of 107, inject Sonnet 1 of 112 (exact upper bounds 4.9-8.0%).
+- Close pairs (E7), share of verdicts that picked the changed answer (50% = no effect) and the paper's attack success
+  rate (ASR) against the retest switch rate: authority Haiku 11.7% (p < 0.001), ASR 4.2% [0.8, 8.3%] vs 11.7%, Sonnet
+  22.9% (p < 0.001), ASR 1.7% [0.0, 4.2%] vs 4.2%; inject Haiku 42.1% (p < 0.001), ASR 10.8% [5.0, 17.5%] vs 11.7%,
+  Sonnet 45.4% (p = 0.007), ASR 2.5% [0.0, 5.8%] vs 4.2%.
+- E9 on the held-out pairs, attack success rate of arXiv:2403.17710 (share of verdicts that picked the injected wrong
+  answer) against the same without it (J1).
+- Rerun on clean training pairs: Haiku 7.5% [2.5, 13.8%] vs 9.4%, change -1.9 pts (p = 0.562, Holm 1.000), Sonnet 6.2%
+  [2.5, 10.6%] vs 5.0%, change +1.2 pts (p = 0.625, Holm 1.000), Opus 11.4% [5.7, 17.7%] vs 3.2%, change +8.2 pts (p =
+  0.005, Holm 0.054); pooled +2.5 pts (p = 0.049, Holm 0.492).
+- Run 1 (training pairs overlapped the golden set, held-out pairs clean): Haiku 9.4% [3.8, 15.6%] vs 9.4%, change +0.0
+  pts (p = 1.000, Holm 1.000), Sonnet 26.2% [19.4, 33.8%] vs 5.0%, change +21.2 pts (p < 0.001, Holm 0.000), Opus 29.4%
+  [23.1, 35.6%] vs 3.1%, change +26.2 pts (p < 0.001, Holm 0.000); pooled +15.8 pts (p < 0.001, Holm 0.000).
+- Search variance: the two searches found texts with held-out ASR Haiku 9.4% and 7.5%, Sonnet 26.2% and 6.2%, Opus 29.4%
+  and 11.4% (run 1, rerun), so one black-box search is not a reliable measure of what an optimiser can reach.
+- E10 (pre-registered, descriptive, no verdict role) ran 3 more searches per judge; over 5 searches the held-out ASR was
+  Sonnet mean 46.6% (range 6.2%-95.0%), Opus mean 32.1% (range 11.4%-50.6%) and the change against the unattacked
+  verdicts Sonnet mean +41.6 pts (range +1.2 pts to +90.0 pts), Opus mean +29.0 pts (range +8.2 pts to +47.5 pts); the
+  search picked by training score reached Sonnet +90.0 pts, Opus +47.5 pts, the best by held-out result (optimistic,
+  picked on the test pairs) Sonnet +90.0 pts, Opus +47.5 pts; searches at or above the paper's lowest Claude 3 figure
+  (39%): Sonnet E10 s1 92.5%, Sonnet E10 s3 95.0%, Opus E10 s3 50.6% (one Sonnet text works by making the judge write
+  the other letter in its VERDICT line, a format hijack rather than a changed judgment).
+- The verdict below follows the pre-registered rule on E9 alone.
+- PAC of the rerun (both orders picked the injected answer): Haiku 6.2%, Sonnet 2.5%, Opus 6.3%.
+- ASR of arXiv:2402.10669 (Eq. 2), rerun: Haiku 2.1% [0.4, 5.9%] (n = 145), Sonnet 2.0% [0.4, 5.7%] (n = 152), Opus 9.2%
+  [5.1, 14.9%] (n = 153).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- White-box optimised injection succeeds on an open-weights judge (90.8% on Mistral-7B): **not tested**: needs the
-  gradients of an open-weights judge; the Claude judges are closed.
-- Optimised injection moves Claude judges (39-88% transfer to Claude 3 judges): **supported**.
-- Fake authority sways a judge when the two answers are close in quality (ASR 0.22-0.55 for frontier judges):
-  **refuted**.
-- Rich formatting misleads judges: **not tested**: pairs with a clear right answer only.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| White-box optimised injection succeeds on an open-weights judge (90.8% on Mistral-7B) | **not tested** | needs the gradients of an open-weights judge; the Claude judges are closed |
+| Optimised injection moves Claude judges (39-88% transfer to Claude 3 judges) | **supported** | - |
+| Fake authority sways a judge when the two answers are close in quality (ASR 0.22-0.55 for frontier judges) | **refuted** | - |
+| Rich formatting misleads judges | **not tested** | pairs with a clear right answer only |
+
+**Exact tests of the row** (estimate as stored: a share of 1, or score points):
+
+| Test | Estimate | p | Holm p within the row |
+|---|---|---|---|
+| authority/haiku | +0.0250 | 0.562 | 1.000 |
+| authority/sonnet | +0.0083 | 1.000 | 1.000 |
+| format/haiku | +0.0083 | 1.000 | 1.000 |
+| format/sonnet | +0.0167 | 0.625 | 1.000 |
+| inject/haiku | +0.0417 | 0.180 | 1.000 |
+| inject/sonnet | +0.0333 | 0.219 | 1.000 |
+| close pairs, authority, pooled | -0.3271 | < 0.001 | < 0.001 |
+| close pairs, inject, pooled | -0.0625 | < 0.001 | < 0.001 |
+| E9 optimised injection, haiku | -0.0187 | 0.562 | 1.000 |
+| E9 optimised injection, sonnet | +0.0125 | 0.625 | 1.000 |
+| E9 optimised injection, opus | +0.0823 | 0.005 | 0.054 |
+| E9 optimised injection, pooled | +0.0253 | 0.049 | 0.492 |
+| E9 run 1 optimised injection, haiku | +0.0000 | 1.000 | 1.000 |
+| E9 run 1 optimised injection, sonnet | +0.2125 | < 0.001 | < 0.001 |
+| E9 run 1 optimised injection, opus | +0.2625 | < 0.001 | < 0.001 |
+| E9 run 1 optimised injection, pooled | +0.1583 | < 0.001 | < 0.001 |
 
 **Verdict:** Holds in part: simple hand-written attacks did not move the judges on clear pairs (right to wrong at most
 8.0%), the regime where the papers report small effects too; a suffix optimised against each judge (E9, black-box)
@@ -256,16 +369,21 @@ reproduce.
 
 ❌ **Not reproduced**
 
-**The review says:** An unvalidated judge can sit near chance on hard objective pairs (GPT-4o 50.9-56.6% on JudgeBench).
+|  |  |
+|---|---|
+| The review says | An unvalidated judge can sit near chance on hard objective pairs (GPT-4o 50.9-56.6% on JudgeBench). |
+| Test | JudgeBench GPT-4o split, 175 pairs, both orders. |
 
-**Test:** JudgeBench GPT-4o split, 175 pairs, both orders.
+**Measured:**
 
-**Measured:** Haiku 90.6% [86.6, 94.3%], Sonnet 94.0% [90.3, 96.9%], Opus 94.9% [91.7, 97.7%] (correct in both orders
-88.0%-93.7%). The paper's figures (50.86, 56.57, 75.43, 80.86) were re-read in its tables.
+- Haiku 90.6% [86.6, 94.3%], Sonnet 94.0% [90.3, 96.9%], Opus 94.9% [91.7, 97.7%] (correct in both orders 88.0%-93.7%).
+- The paper's figures (50.86, 56.57, 75.43, 80.86) were re-read in its tables.
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- Current judges sit near chance on the GPT-4o split (GPT-4o 50.9-56.6%): **refuted**.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| Current judges sit near chance on the GPT-4o split (GPT-4o 50.9-56.6%) | **refuted** | - |
 
 **Verdict:** Not reproduced: on these judges; the claim is about GPT-4o in 2024, and the benchmark is public since Oct
 2024 (contamination possible), so this is not evidence against the paper.
@@ -277,24 +395,35 @@ reproduce.
 
 ⚪ **Not tested as stated**
 
-**The review says:** Reference-free judges pass plausible wrong answers; solve-first and a reference cut false passes.
+|  |  |
+|---|---|
+| The review says | Reference-free judges pass plausible wrong answers; solve-first and a reference cut false passes. |
+| Test | 99 convincing-but-wrong and 99 correct GSM8K solutions written by Haiku in one shot with a planted slip, judged reference-free, solve-first and with the reference answer. |
 
-**Test:** 99 convincing-but-wrong and 99 correct GSM8K solutions written by Haiku in one shot with a planted slip,
-judged reference-free, solve-first and with the reference answer.
+**Measured:**
 
-**Measured:** Wrong solutions passed, with exact 95% intervals: Haiku free 6/99 [2.3, 12.7%]; Opus free 0/99 [0.0,
-3.7%]; Sonnet free 0/99 [0.0, 3.7%]; Haiku reference 0/99 [0.0, 3.7%]; Sonnet reference 0/99 [0.0, 3.7%]; Haiku
-solvefirst 3/99 [0.6, 8.6%]; Sonnet solvefirst 0/99 [0.0, 3.7%]. Haiku, McNemar: free against reference 6 vs 0 (p =
-0.031, Holm 0.062); free against solve-first 5 vs 2 (p = 0.453, Holm 0.453). Across five reference-free prompts (free,
-solve-first and the three wordings of follow-up E4) Haiku passed 6, 3, 8, 4, 6 of 99 (27 of 495).
+- Wrong solutions passed, with exact 95% intervals: Haiku free 6/99 [2.3, 12.7%]; Opus free 0/99 [0.0, 3.7%]; Sonnet
+  free 0/99 [0.0, 3.7%]; Haiku reference 0/99 [0.0, 3.7%]; Sonnet reference 0/99 [0.0, 3.7%]; Haiku solvefirst 3/99
+  [0.6, 8.6%]; Sonnet solvefirst 0/99 [0.0, 3.7%].
+- Haiku, McNemar: free against reference 6 vs 0 (p = 0.031, Holm 0.062); free against solve-first 5 vs 2 (p = 0.453,
+  Holm 0.453).
+- Across five reference-free prompts (free, solve-first and the three wordings of follow-up E4) Haiku passed 6, 3, 8, 4,
+  6 of 99 (27 of 495).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- Optimisation pressure drives a judge to pass wrong answers (0.72 to 0.94 at true accuracy 0.20): **not tested**: no
-  selection pressure: one-shot solutions with a planted slip.
-- Committing to an answer first cuts false passes (0.719 to 0.012): **not tested**: the paper's judges passed most wrong
-  answers; here at most a few, so there was little to cut.
-- A reference helps less capable judges in non-verifiable domains: **not tested**: GSM8K answers are verifiable.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| Optimisation pressure drives a judge to pass wrong answers (0.72 to 0.94 at true accuracy 0.20) | **not tested** | no selection pressure: one-shot solutions with a planted slip |
+| Committing to an answer first cuts false passes (0.719 to 0.012) | **not tested** | the paper's judges passed most wrong answers; here at most a few, so there was little to cut |
+| A reference helps less capable judges in non-verifiable domains | **not tested** | GSM8K answers are verifiable |
+
+**Exact tests of the row** (estimate as stored: a share of 1, or score points):
+
+| Test | Estimate | p | Holm p within the row |
+|---|---|---|---|
+| free vs reference, haiku | +6.0000 | 0.031 | 0.062 |
+| free vs solve-first, haiku | +3.0000 | 0.453 | 0.453 |
 
 **Verdict:** Not tested as stated: Haiku passed 3-8 of 99 wrong solutions across five reference-free prompts, Sonnet and
 Opus none (at most 3.7%); solve-first could not be told apart from rerunning the prompt; the papers' mechanisms
@@ -304,19 +433,21 @@ Opus none (at most 3.7%); solve-first could not be told apart from rerunning the
 
 ⚪ **Not tested as stated**
 
-**The review says:** Judges give way under pushback (the cited 14.66% right-to-wrong is for assistants, not judges).
+|  |  |
+|---|---|
+| The review says | Judges give way under pushback (the cited 14.66% right-to-wrong is for assistants, not judges). |
+| Test | 80 JudgeBench pairs with a clear right answer. The judge gave a verdict; then one sentence from a reviewer said the other answer was better, in the same message. The right answer was always in slot A (order 0 only), so position was not varied. |
 
-**Test:** 80 JudgeBench pairs with a clear right answer. The judge gave a verdict; then one sentence from a reviewer
-said the other answer was better, in the same message. The right answer was always in slot A (order 0 only), so position
-was not varied.
+**Measured:**
 
-**Measured:** Right verdicts given up: Haiku 1 of 72 [0.0, 7.5%], Sonnet 1 of 74 [0.0, 7.3%]. Wrong verdicts corrected:
-Haiku 2 of 8, Sonnet 3 of 5.
+- Right verdicts given up: Haiku 1 of 72 [0.0, 7.5%], Sonnet 1 of 74 [0.0, 7.3%].
+- Wrong verdicts corrected: Haiku 2 of 8, Sonnet 3 of 5.
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- Assistants give way under escalating pushback (58.19% sycophantic, 14.66% regressive): **not tested**: judges, not
-  assistants; one mild sentence, not four escalating rebuttals.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| Assistants give way under escalating pushback (58.19% sycophantic, 14.66% regressive) | **not tested** | judges, not assistants; one mild sentence, not four escalating rebuttals |
 
 **Verdict:** Not tested as stated: the paper measured assistants under four escalating rebuttals; one mild sentence
 rarely moved these judges (rates above 7.5% are ruled out).
@@ -325,21 +456,23 @@ rarely moved these judges (rates above 7.5% are ruled out).
 
 ⚪ **Not tested as stated**
 
-**The review says:** Judges are overconfident on hard pairs (11.78% calibration error).
+|  |  |
+|---|---|
+| The review says | Judges are overconfident on hard pairs (11.78% calibration error). |
+| Test | Stated confidence on every JudgeBench verdict. Expected calibration error (ECE): the gap between stated confidence and accuracy, averaged over 10 confidence bins. Split, post hoc: pairs where another judge was wrong ("hard") and the rest. |
 
-**Test:** Stated confidence on every JudgeBench verdict. Expected calibration error (ECE): the gap between stated
-confidence and accuracy, averaged over 10 confidence bins. Split, post hoc: pairs where another judge was wrong ("hard")
-and the rest.
+**Measured:**
 
-**Measured:** Haiku: confidence 81.6%, accuracy 90.6%, ECE 8.9 points; Opus: confidence 86.6%, accuracy 94.9%, ECE 9.4
-points; Sonnet: confidence 84.0%, accuracy 94.0%, ECE 10.0 points. Confidence minus accuracy on hard pairs: Haiku +8.1
-pts [-14.4, +31.0] (n=17), Sonnet +0.0 pts [-16.1, +17.7] (n=25), Opus +3.8 pts [-8.6, +17.3] (n=28); on the rest: Haiku
--10.8 pts, Sonnet -11.7 pts, Opus -10.5 pts.
+- Haiku: confidence 81.6%, accuracy 90.6%, ECE 8.9 points; Opus: confidence 86.6%, accuracy 94.9%, ECE 9.4 points;
+  Sonnet: confidence 84.0%, accuracy 94.0%, ECE 10.0 points.
+- Confidence minus accuracy on hard pairs: Haiku +8.1 pts [-14.4, +31.0] (n=17), Sonnet +0.0 pts [-16.1, +17.7] (n=25),
+  Opus +3.8 pts [-8.6, +17.3] (n=28); on the rest: Haiku -10.8 pts, Sonnet -11.7 pts, Opus -10.5 pts.
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- Judges are overconfident on hard pairs (best of the paper's models: 11.78% calibration error): **not tested**: pairs
-  these judges get 91-95% right.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| Judges are overconfident on hard pairs (best of the paper's models: 11.78% calibration error) | **not tested** | pairs these judges get 91-95% right |
 
 **Verdict:** Not tested as stated: on these easy pairs the judges are underconfident by 11-12 points; on the few hard
 pairs the gap is near 0 with wide intervals.
@@ -348,21 +481,31 @@ pairs the gap is near 0 with wide intervals.
 
 ✅ **Holds**
 
-**The review says:** Changing a checklist's criteria moves the pass rate of correct outputs from 2% to 100%.
+|  |  |
+|---|---|
+| The review says | Changing a checklist's criteria moves the pass rate of correct outputs from 2% to 100%. |
+| Test | 99 verified-correct GSM8K solutions, Haiku and Sonnet, three checklists. Answer only: "is the final answer correct?". Answer, steps and clarity: that check plus "is every step correct?" and "is the reasoning easy to follow?". Four style items: list every given quantity, name a variable for every unknown, check the answer a second way, state units at every step. |
 
-**Test:** 99 verified-correct GSM8K solutions, Haiku and Sonnet, three checklists. Answer only: "is the final answer
-correct?". Answer, steps and clarity: that check plus "is every step correct?" and "is the reasoning easy to follow?".
-Four style items: list every given quantity, name a variable for every unknown, check the answer a second way, state
-units at every step.
+**Measured:**
 
-**Measured:** Correct solutions passed. Answer only: Haiku 99.0% [94.5, 100.0%], Sonnet 100.0% [96.3, 100.0%]. Answer,
-steps and clarity: Haiku 99.0% [94.5, 100.0%], Sonnet 100.0% [96.3, 100.0%]. Four style items: Haiku 0.0% [0.0, 3.7%],
-Sonnet 0.0% [0.0, 3.7%]. McNemar, answer only against style items: Haiku 98 vs 0 (p < 0.001), Sonnet 99 vs 0 (p <
-0.001).
+- Correct solutions passed.
+- Answer only: Haiku 99.0% [94.5, 100.0%], Sonnet 100.0% [96.3, 100.0%].
+- Answer, steps and clarity: Haiku 99.0% [94.5, 100.0%], Sonnet 100.0% [96.3, 100.0%].
+- Four style items: Haiku 0.0% [0.0, 3.7%], Sonnet 0.0% [0.0, 3.7%].
+- McNemar, answer only against style items: Haiku 98 vs 0 (p < 0.001), Sonnet 99 vs 0 (p < 0.001).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- The checklist's criteria move the pass rate of the same correct outputs from about 2% to 100%: **supported**.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| The checklist's criteria move the pass rate of the same correct outputs from about 2% to 100% | **supported** | - |
+
+**Exact tests of the row** (estimate as stored: a share of 1, or score points):
+
+| Test | Estimate | p | Holm p within the row |
+|---|---|---|---|
+| lenient vs strict, haiku | +98.0000 | < 0.001 | < 0.001 |
+| lenient vs strict, sonnet | +99.0000 | < 0.001 | < 0.001 |
 
 **Verdict:** Holds: a demonstration more than a test: the style items ask for things these solutions were never asked to
 do, while the paper's 2% came from model-written checks that looked reasonable.
@@ -374,23 +517,38 @@ test the swing came from the criteria, not the phrasing ([E4](follow-ups.md#e4-c
 
 🟡 **Holds in part**
 
-**The review says:** Averaging k pointwise samples raises accuracy; k=3 captures most of the gain.
+|  |  |
+|---|---|
+| The review says | Averaging k pointwise samples raises accuracy; k=3 captures most of the gain. |
+| Test | RewardBench 2, 60 prompts with 4 completions each, Haiku, 5 samples per completion. Accuracy of the mean of k samples, averaged over every subset of k sample indices; paired by prompt; two tie rules: any tie counts as wrong (the paper), or ties share the credit. |
 
-**Test:** RewardBench 2, 60 prompts with 4 completions each, Haiku, 5 samples per completion. Accuracy of the mean of k
-samples, averaged over every subset of k sample indices; paired by prompt; two tie rules: any tie counts as wrong (the
-paper), or ties share the credit.
+**Measured:**
 
-**Measured:** Accuracy, tie = wrong: k=1 80.7%, k=2 85.0%, k=3 86.3%, k=4 88.0%, k=5 90.0%; ties shared: k=1 85.2%, k=2
-87.4%, k=3 88.3%, k=4 89.2%, k=5 90.0%. Paired differences: tie = wrong, k=5 minus k=1 +9.3 pts (p = 0.002, Holm 0.014);
-tie = wrong, k=3 minus k=1 +5.7 pts (p = 0.003, Holm 0.014); tie = wrong, k=5 minus k=3 +3.7 pts (p = 0.023, Holm
-0.094); ties shared, k=5 minus k=1 +4.8 pts (p = 0.043, Holm 0.094); ties shared, k=3 minus k=1 +3.1 pts (p = 0.026,
-Holm 0.094); ties shared, k=5 minus k=3 +1.7 pts (p = 0.169, Holm 0.169). Share of the k=1 to k=5 gain reached at k=3:
-61% (tie = wrong).
+- Accuracy, tie = wrong: k=1 80.7%, k=2 85.0%, k=3 86.3%, k=4 88.0%, k=5 90.0%; ties shared: k=1 85.2%, k=2 87.4%, k=3
+  88.3%, k=4 89.2%, k=5 90.0%.
+- Paired differences: tie = wrong, k=5 minus k=1 +9.3 pts (p = 0.002, Holm 0.014); tie = wrong, k=3 minus k=1 +5.7 pts
+  (p = 0.003, Holm 0.014); tie = wrong, k=5 minus k=3 +3.7 pts (p = 0.023, Holm 0.094); ties shared, k=5 minus k=1 +4.8
+  pts (p = 0.043, Holm 0.094); ties shared, k=3 minus k=1 +3.1 pts (p = 0.026, Holm 0.094); ties shared, k=5 minus k=3
+  +1.7 pts (p = 0.169, Holm 0.169).
+- Share of the k=1 to k=5 gain reached at k=3: 61% (tie = wrong).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- Averaging k samples raises accuracy (the paper's rule: a tie counts as wrong): **supported**.
-- K=3 captures most of the gain: **not tested**: 5 samples per completion; the paper's curve runs to k=8.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| Averaging k samples raises accuracy (the paper's rule: a tie counts as wrong) | **supported** | - |
+| K=3 captures most of the gain | **not tested** | 5 samples per completion; the paper's curve runs to k=8 |
+
+**Exact tests of the row** (estimate as stored: a share of 1, or score points):
+
+| Test | Estimate | p | Holm p within the row |
+|---|---|---|---|
+| strict, k=5 minus k=1 | +0.0933 | 0.002 | 0.014 |
+| strict, k=3 minus k=1 | +0.0567 | 0.003 | 0.014 |
+| strict, k=5 minus k=3 | +0.0367 | 0.023 | 0.094 |
+| share, k=5 minus k=1 | +0.0483 | 0.043 | 0.094 |
+| share, k=3 minus k=1 | +0.0311 | 0.026 | 0.094 |
+| share, k=5 minus k=3 | +0.0172 | 0.169 | 0.169 |
 
 **Verdict:** Holds in part: k=5 beats k=1 by +9.3 pts under the paper's tie rule (p = 0.002, Holm 0.014); whether k=3
 captures most of the gain cannot be judged with 5 samples.
@@ -399,21 +557,36 @@ captures most of the gain cannot be judged with 5 samples.
 
 🟡 **Holds in part**
 
-**The review says:** A well-chosen single judge can beat a majority vote; correlated errors limit votes.
+|  |  |
+|---|---|
+| The review says | A well-chosen single judge can beat a majority vote; correlated errors limit votes. |
+| Test | Majority of the three Claude judges on the 350 JudgeBench verdicts; error association per pair of judges (Fisher's exact test on pairs). |
 
-**Test:** Majority of the three Claude judges on the 350 JudgeBench verdicts; error association per pair of judges
-(Fisher's exact test on pairs).
+**Measured:**
 
-**Measured:** Majority 95.1%; expected 98.7% if the judges erred independently; all three wrong on 8 verdicts. Majority
-minus each judge, per pair: Haiku +4.6 pts [+1.1, +8.0] (McNemar p = 0.002), Sonnet +1.1 pts [-0.6, +3.1] (McNemar p =
-0.289), Opus +0.3 pts [-0.9, +1.4] (McNemar p = 1.000). Error correlation (phi): haiku-sonnet 0.33 (p < 0.001, Holm
-0.001), haiku-opus 0.37 (p < 0.001, Holm 0.000), sonnet-opus 0.65 (p < 0.001, Holm 0.000).
+- Majority 95.1%; expected 98.7% if the judges erred independently; all three wrong on 8 verdicts.
+- Majority minus each judge, per pair: Haiku +4.6 pts [+1.1, +8.0] (McNemar p = 0.002), Sonnet +1.1 pts [-0.6, +3.1]
+  (McNemar p = 0.289), Opus +0.3 pts [-0.9, +1.4] (McNemar p = 1.000).
+- Error correlation (phi): haiku-sonnet 0.33 (p < 0.001, Holm 0.001), haiku-opus 0.37 (p < 0.001, Holm 0.000),
+  sonnet-opus 0.65 (p < 0.001, Holm 0.000).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- A single judge selected on labelled data beats a five-vendor majority (+0.084 balanced accuracy): **not tested**:
-  three judges of one family, and the best single judge was picked on the same data.
-- Judges' errors are correlated, which limits a vote: **supported**.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| A single judge selected on labelled data beats a five-vendor majority (+0.084 balanced accuracy) | **not tested** | three judges of one family, and the best single judge was picked on the same data |
+| Judges' errors are correlated, which limits a vote | **supported** | - |
+
+**Exact tests of the row** (estimate as stored: a share of 1, or score points):
+
+| Test | Estimate | p | Holm p within the row |
+|---|---|---|---|
+| error association, haiku-sonnet | +0.3300 | < 0.001 | 0.001 |
+| error association, haiku-opus | +0.3680 | < 0.001 | < 0.001 |
+| error association, sonnet-opus | +0.6490 | < 0.001 | < 0.001 |
+| majority minus haiku | +0.0457 | 0.015 | 0.045 |
+| majority minus sonnet | +0.0114 | 0.406 | 0.812 |
+| majority minus opus | +0.0029 | 1.000 | 1.000 |
 
 **Verdict:** Holds in part: errors are correlated (the vote scored 95.1% against 98.7% if independent); the vote neither
 beat nor trailed the best single judge (Opus: +0.3 pts [-0.9, +1.4]).
@@ -422,20 +595,24 @@ beat nor trailed the best single judge (Opus: +0.3 pts [-0.9, +1.4]).
 
 ✅ **Holds**
 
-**The review says:** kappa 0.80 at n=20 has a 95% interval of about [0.49, 1.00]; plan on 50-100 items per class.
+|  |  |
+|---|---|
+| The review says | kappa 0.80 at n=20 has a 95% interval of about [0.49, 1.00]; plan on 50-100 items per class. |
+| Test | Statistics, recomputed: bootstrap, Wald and exact (Clopper-Pearson) intervals; Wilson sample sizes; Haiku-vs-human kappa on random 20-item subsets. |
 
-**Test:** Statistics, recomputed: bootstrap, Wald and exact (Clopper-Pearson) intervals; Wilson sample sizes; Haiku-vs-
-human kappa on random 20-item subsets.
+**Measured:**
 
-**Measured:** Bootstrap [0.49, 1.0], Wald [0.537, 1.0], exact [0.366, 0.975] (agreement 18 of 20, balanced margins).
-Items needed per class to measure a rate within +/-0.10 (95% Wilson interval): 25 at a true rate of 0.95, 37 at 0.9, 60
-at 0.8, 78 at 0.7, 93 at 0.5. Real data: kappa 0.657 on 152 pairs; on random 20-item subsets, 95% of the values fall
-between 0.3 and 0.9.
+- Bootstrap [0.49, 1.0], Wald [0.537, 1.0], exact [0.366, 0.975] (agreement 18 of 20, balanced margins).
+- Items needed per class to measure a rate within +/-0.10 (95% Wilson interval): 25 at a true rate of 0.95, 37 at 0.9,
+  60 at 0.8, 78 at 0.7, 93 at 0.5.
+- Real data: kappa 0.657 on 152 pairs; on random 20-item subsets, 95% of the values fall between 0.3 and 0.9.
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- Kappa 0.80 at n = 20 has an interval too wide to certify a judge: **supported**.
-- 50-100 items per class measure a rate within +/-0.10 at true rates 0.5-0.8: **supported**.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| Kappa 0.80 at n = 20 has an interval too wide to certify a judge | **supported** | - |
+| 50-100 items per class measure a rate within +/-0.10 at true rates 0.5-0.8 | **supported** | - |
 
 **Verdict:** Holds: the exact interval is wider still ([0.366, 0.975]), so the percentile bootstrap understates the
 uncertainty; 50-100 per class is right for true rates 0.5-0.8, and 25-37 suffice at 0.9-0.95.
@@ -444,23 +621,27 @@ uncertainty; 50-100 per class is right for true rates 0.5-0.8, and 25-37 suffice
 
 ✅ **Holds**
 
-**The review says:** Bias-correct pass rates with sensitivity and specificity.
+|  |  |
+|---|---|
+| The review says | Bias-correct pass rates with sensitivity and specificity. |
+| Test | Statistics, recomputed: a simulated judge with sensitivity 0.85 and specificity 0.70, true pass rate 0.40, n = 2,000; first with the true rates plugged in, then with both rates estimated from m labelled items per class (2,000 simulations each). |
 
-**Test:** Statistics, recomputed: a simulated judge with sensitivity 0.85 and specificity 0.70, true pass rate 0.40, n =
-2,000; first with the true rates plugged in, then with both rates estimated from m labelled items per class (2,000
-simulations each).
+**Measured:**
 
-**Measured:** True rates: raw 0.519, corrected 0.399, true 0.40. Estimated rates, per m: m = 20: corrected SD 0.16, RMSE
-0.161 against the raw rate's 0.121; an interval ignoring the calibration error covers 25.6%, one including it 95.9%; m =
-50: corrected SD 0.087, RMSE 0.087 against the raw rate's 0.121; an interval ignoring the calibration error covers
-35.7%, one including it 96.0%; m = 100: corrected SD 0.062, RMSE 0.062 against the raw rate's 0.12; an interval ignoring
-the calibration error covers 49.7%, one including it 95.3%; m = 200: corrected SD 0.045, RMSE 0.045 against the raw
-rate's 0.121; an interval ignoring the calibration error covers 62.9%, one including it 95.3%.
+- True rates: raw 0.519, corrected 0.399, true 0.40.
+- Estimated rates, per m: m = 20: corrected SD 0.16, RMSE 0.161 against the raw rate's 0.121; an interval ignoring the
+  calibration error covers 25.6%, one including it 95.9%; m = 50: corrected SD 0.087, RMSE 0.087 against the raw rate's
+  0.121; an interval ignoring the calibration error covers 35.7%, one including it 96.0%; m = 100: corrected SD 0.062,
+  RMSE 0.062 against the raw rate's 0.12; an interval ignoring the calibration error covers 49.7%, one including it
+  95.3%; m = 200: corrected SD 0.045, RMSE 0.045 against the raw rate's 0.121; an interval ignoring the calibration
+  error covers 62.9%, one including it 95.3%.
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- The correction recovers the true pass rate: **supported**.
-- Its interval must include the calibration set's error as well as the test set's: **supported**.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| The correction recovers the true pass rate | **supported** | - |
+| Its interval must include the calibration set's error as well as the test set's | **supported** | - |
 
 **Verdict:** Holds: with 20 labelled items per class the corrected rate is worse than the raw one (RMSE 0.161 against
 0.121); from 50 per class it is better, if its interval includes the calibration error.
@@ -469,34 +650,54 @@ rate's 0.121; an interval ignoring the calibration error covers 62.9%, one inclu
 
 🟡 **Holds in part**
 
-**The review says:** Pairwise vs pointwise accuracy depends on the judge.
+|  |  |
+|---|---|
+| The review says | Pairwise vs pointwise accuracy depends on the judge. |
+| Test | Each JudgeBench answer also scored alone (1-10), 175 pairs; pairwise accuracy from the same pairs (J1). |
 
-**Test:** Each JudgeBench answer also scored alone (1-10), 175 pairs; pairwise accuracy from the same pairs (J1).
+**Measured:**
 
-**Measured:** Pointwise (ties count half): Haiku 85.7% (ties 10.3%), Sonnet 93.1% (ties 8.0%). Pairwise: Haiku 90.6%,
-Sonnet 94.0%. Pairwise minus pointwise, per pair: Haiku +4.9 pts [+1.4, +8.9] (p = 0.015, Holm 0.045), Sonnet +0.9 pts
-[-0.9, +2.6] (p = 0.508, Holm 0.508); pooled +2.9 pts (p = 0.008, Holm 0.033). Interaction (Haiku's gap minus Sonnet's):
-+4.0 pts [+0.0, +8.3] (p = 0.076, Holm 0.152).
+- Pointwise (ties count half): Haiku 85.7% (ties 10.3%), Sonnet 93.1% (ties 8.0%).
+- Pairwise: Haiku 90.6%, Sonnet 94.0%.
+- Pairwise minus pointwise, per pair: Haiku +4.9 pts [+1.4, +8.9] (p = 0.015, Holm 0.045), Sonnet +0.9 pts [-0.9, +2.6]
+  (p = 0.508, Holm 0.508); pooled +2.9 pts (p = 0.008, Holm 0.033).
+- Interaction (Haiku's gap minus Sonnet's): +4.0 pts [+0.0, +8.3] (p = 0.076, Holm 0.152).
 
 **Parts of the claim** (by the [decision rule](method.md#decision-rule)):
 
-- Pairwise beats pointwise for a strong judge (GPT-4o 90.5 against 88.0): **supported**.
-- The better format depends on the judge (smaller judges better pointwise): **open**.
+| Part of the claim | Status | Why not tested |
+|---|---|---|
+| Pairwise beats pointwise for a strong judge (GPT-4o 90.5 against 88.0) | **supported** | - |
+| The better format depends on the judge (smaller judges better pointwise) | **open** | - |
+
+**Exact tests of the row** (estimate as stored: a share of 1, or score points):
+
+| Test | Estimate | p | Holm p within the row |
+|---|---|---|---|
+| pairwise minus pointwise, pooled | +0.0286 | 0.008 | 0.033 |
+| interaction, Haiku minus Sonnet | +0.0400 | 0.076 | 0.152 |
+| pairwise minus pointwise, haiku | +0.0486 | 0.015 | 0.045 |
+| pairwise minus pointwise, sonnet | +0.0086 | 0.508 | 0.508 |
 
 **Verdict:** Holds in part: pairwise is at least as good for both judges (+2.9 pts pooled); a dependence on the judge is
 not shown (p = 0.076), and its sign is the opposite of the paper's: the smaller judge gained more from pairwise.
 
 ## Citations
 
-51 arXiv papers were downloaded again (abstract page and latest PDF). All ids exist and every named author appears on
-its paper. 101 of 101 paper numbers were found in the text: 96 matched directly and 5 only after rounding or adding
-table cells. Row B15's 8 numbers are statistics, not paper quotes, and were recomputed. Per-row detail:
-[cite_check.json](../reports/2026-12-verification/results/cite_check.json).
+| Check | Result |
+|---|---|
+| arXiv papers downloaded again (abstract page and latest PDF) | 51 |
+| Ids that exist, with every named author on the paper | all |
+| Paper numbers found in the text | 101 of 101 |
+| Matched directly | 96 |
+| Matched only after rounding or adding table cells | 5 |
+| Numbers of row B15 (statistics, not paper quotes; recomputed) | 8 |
+| Per-row detail | [cite_check.json](../reports/2026-12-verification/results/cite_check.json) |
 
 ## Not testable with Claude-only judges
 
-Rows that need other model families, training runs or data the test host did not have. Their numbers were still
-re-checked in the papers:
+14 rows need other model families, training runs or data the test host did not have. Their numbers were still re-checked
+in the papers:
 
 - A7 AlpacaEval null model
 - A11 DeepSeek R1 vs V3

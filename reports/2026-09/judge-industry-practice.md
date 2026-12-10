@@ -1,5 +1,9 @@
 # LLM-as-judge in industry: what is preached, what is shipped, what we measured — verified against source
 
+> **Evidence status, added 2026-12-10.** The numbers in this report are **unverified** in this repository: its raw run
+> data is not published, so no test here recomputes them. See
+> [evidence, Unverified](../../docs/evidence.md#unverified).
+
 **Date:** 2026-09-04 · **Method:** a deep-research skill on Fable 5.1 — Phase 0 predictions written before any search
 (`scratchpad/phase0-predictions.md`), Phase 3.5 instrument control, Phase 6 measurement over cloned source · **Time
 box:** cut from 2 h to 45 min mid-run (01:03–01:48 SGT); the dissent section and the "what to test next" ranking were

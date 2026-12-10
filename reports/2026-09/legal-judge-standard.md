@@ -1,5 +1,9 @@
 # 09 — LLM-as-a-Judge for legal documents: a standard
 
+> **Evidence status, added 2026-12-10.** The numbers in this report are **unverified** in this repository: its raw run
+> data is not published, so no test here recomputes them. See
+> [evidence, Unverified](../../docs/evidence.md#unverified).
+
 **Status:** MANDATORY when using an LLM to evaluate legal work · **Established:** 2026-09-02
 **Backed by:** 52 CAP-verified citations × 5 models = 265 records, plus 20 primaries opened.
 Raw data raw run data (not published)
