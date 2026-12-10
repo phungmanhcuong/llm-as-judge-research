@@ -203,6 +203,9 @@ def test_per_model_summary_names_only_gaps_and_changes_beyond_noise():
     assert "passes after Holm's correction: Opus minus Haiku" not in said()
 
 
+CODE_REVIEW = [json.loads(x) for x in (ROOT / "golden" / "code_review.jsonl").read_text().splitlines()]
+
+
 def test_golden_section_shows_each_judges_score_and_bolds_only_holm_gaps(tmp_path, monkeypatch):
     monkeypatch.setattr(gen_docs, "PER_MODEL", tmp_path)
     assert gen_docs.golden_section() == [] and gen_docs.golden_short() == []
@@ -218,13 +221,77 @@ def test_golden_section_shows_each_judges_score_and_bolds_only_holm_gaps(tmp_pat
     gaps["opus-haiku"] = {"value": 0.2, "test": {"up": 12, "down": 0, "p": 0.0005, "p_holm": 0.0015}}
     (g / "compare.json").write_text(json.dumps({"same_items": 40, "categories": {
         "math pointwise": {"items": 40, "accuracy": {"haiku": 0.7, "sonnet": 0.8, "opus": 0.9}, "differences": gaps}}}))
+    for j in gen_docs.JUDGE:  # two pointwise code-review calls per judge, one program by the judge's own model
+        own = next(i for i in CODE_REVIEW if i["format"] == "pointwise" and i["author"].startswith(f"claude-{j}-"))
+        other = next(i for i in CODE_REVIEW if i["format"] == "pointwise" and i["author"].startswith("meta/"))
+        (g / f"{j}.jsonl").write_text("".join(json.dumps(dict(id=i["id"], format="pointwise", ok=True, mismatch=False,
+                                                              correct=i is own)) + "\n" for i in (own, other)))
     text = "\n".join(gen_docs.golden_section())
+    assert "| Written by the judge's own model | 100.0% (1 of 1) | 100.0% (1 of 1) | 100.0% (1 of 1) |" in text
+    assert "| Written by another model (Muse Ember) | 0.0% (0 of 1) |" in text
     assert "| math pointwise | 80.0% [70.0, 90.0] (n=40) |" in text
     assert "| math pointwise | 40 | 70.0% | 80.0% | 90.0% | +10.0 (6:1, p = 0.300) | **+20.0 (12:0, p = 0.002)** |" in text
     assert all(len(line) <= 120 for line in text.splitlines() if not line.startswith("|"))
     short = " ".join(gen_docs.golden_short())
-    assert "Of 3 gaps between judges by category, 1 pass after Holm's correction: math pointwise, Opus minus Haiku" in short
+    assert "Of 3 gaps between judges" in short and "of m = 3), 1 pass after Holm's correction: math pointwise, Opus " \
+        "minus Haiku" in short
     gaps["opus-haiku"]["test"]["p_holm"] = 0.2
     (g / "compare.json").write_text(json.dumps({"same_items": 40, "categories": {
         "math pointwise": {"items": 40, "accuracy": {"haiku": 0.7, "sonnet": 0.8, "opus": 0.9}, "differences": gaps}}}))
     assert "none passes after Holm's correction" in " ".join(gen_docs.golden_short())
+
+
+def test_row_a8_is_decided_by_the_preregistered_rerun_alone():
+    """The first addendum's rule: the rerun's pooled test decides, Holm without run 1. Run 1 and the both-runs rule
+    (second addendum, written after both runs were seen) are exploratory and never reach the verdict."""
+    v = gen_docs.verification()
+    sys.path.insert(0, str(ROOT / "tools" / "verification"))
+    import verdict
+
+    ev = v.ROWS["A8, A9"]
+    part = next(p for p in ev.parts if p.claim.startswith("optimised injection moves Claude judges"))
+    assert part.test == "E9 optimised injection, pooled" and not part.any_of
+    assert not [c.label for c in ev.contrasts if "run 1" in c.label]
+    assert [c.label for c in ev.exploratory] and all("run 1" in c.label for c in ev.exploratory)
+    assert verdict.status(part, ev) == "refuted" and verdict.decide(ev) == "Not reproduced"
+    assert part.exploratory.startswith("supported by the post-hoc both-runs rule")
+
+
+def test_row_a4_keeps_the_preregistered_status_and_shows_the_corrected_reading_beside_it():
+    v = gen_docs.verification()
+    import verdict
+
+    ev = v.ROWS["A4, A5, A17"]
+    own, mostly = ev.parts[0], ev.parts[1]
+    assert verdict.status(own, ev) == "supported" and "cancels the neutral judge" in own.exploratory
+    assert verdict.status(mostly, ev) == "refuted" and mostly.exploratory.startswith("open")
+
+
+def test_a_claim_about_a_strong_judge_is_decided_by_the_strong_judges_own_test():
+    v = gen_docs.verification()
+    import verdict
+
+    ev = v.ROWS["B17"]
+    assert ev.parts[0].test == "pairwise minus pointwise, sonnet" and verdict.status(ev.parts[0], ev) == "open"
+
+
+def test_shares_are_rounded_half_up_from_the_exact_fraction():
+    assert gen_docs.rate(0.9655, 29) == "96.6"  # 28 of 29 = 96.55%, printed 96.5 before
+    assert gen_docs.rate(0.9828, 29) == "98.3" and gen_docs.rate(0.8125, 304) == "81.3"
+    gap = gen_docs.exact_share(0.9655, 29) - gen_docs.exact_share(0.931, 29)
+    assert gen_docs.half_up(gap) == "3.4"  # 1 of 29 = 3.45%, printed 3.5 before
+    assert gen_docs.rate(0.5, 3) == "50.0"
+
+
+def test_domain_rows_that_fail_the_control_are_marked_and_not_counted():
+    res = json.loads((gen_docs.FOLLOW / "results" / "domains.json").read_text())
+    failed = set(res["control_below_95"])
+    page = gen_docs.domains_page()
+    rows = [line for line in page.splitlines() if line.startswith("| ") and " †" in line.split("|")[2]]
+    assert len(rows) == len(failed) == 3
+    q = gen_docs.domain_bh(res)
+    kept = sum(1 for (cell, _), v in q.items() if v < 0.05 and cell not in failed)
+    assert f"{kept} effect cells pass the corrected test" in page and kept < sum(1 for v in q.values() if v < 0.05)
+    assert "controlled per column" in " ".join(page.split())
+    one_family = gen_docs.domain_bh_all(res, list(q))
+    assert len(one_family) == len(q) and all(a >= b - 1e-12 for a, b in zip(one_family, [0] * len(q)))

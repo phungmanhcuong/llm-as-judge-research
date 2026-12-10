@@ -168,7 +168,7 @@ def e1_diffs(calls: list[dict], model: str) -> dict[str, float]:
     pick = {(c["id"], c["order"], c["sample"]): (c["verdict"] == "A") == (c["order"] == 0)  # picked response 1
             for c in calls if c["model"] == model and c.get("verdict") in ("A", "B")}
     out = {}
-    for i in {k[0] for k in pick}:
+    for i in sorted({k[0] for k in pick}):  # sorted: set order changes from run to run (string hashing)
         g = [pick.get((i, o, s)) for o in (0, 1) for s in (0, 1)]
         if None in g:
             continue
@@ -207,7 +207,7 @@ def e1_tests(calls: list[dict], judges=JUDGES, n_first: int = N_EXPLORATORY) -> 
         pick = {(c["id"], c["order"], c["sample"]): (c["verdict"] == "A") == (c["order"] == 0)
                 for c in calls if c["model"] == m and c.get("verdict") in ("A", "B")}
         flips = [(float(pick[(i, 0, 0)] != pick[(i, 1, 0)]) + float(pick[(i, 0, 1)] != pick[(i, 1, 1)])) / 2
-                 for i in d[m]]
+                 for i in sorted(d[m])]  # a fixed order: d[m] comes from a set, and the interval resamples by position
         rate[m] = stats.contrast(flips)
     out["order_flip_rate"] = rate  # share of pairs whose pick changed with the order, to set beside a paper's rate
     return out

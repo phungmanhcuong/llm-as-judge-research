@@ -39,6 +39,7 @@ TRACED = ROOT / "docs" / "data" / "traced.json"
 REF = re.compile(r"\[`([^`]+)`\]\(([^)\s]+)\)")
 NUMBER = re.compile(r"(?<![\w.])[+-]?\d+(?:,\d{3})*(?:\.\d+)?")
 UNITS = ("(%)", "(points)", "(n)", "(p)", "(score)")
+PERCENT_UNITS = ("%", "points")  # a stored share of 1 is printed times 100 under these, and only under these
 VALUE_HEADERS = ("Haiku", "Sonnet", "Opus", "Pooled", "Value")
 AGG = {"sum": sum, "min": min, "max": max, "len": len}
 HAND_WRITTEN = ("README.md", "docs/method.md", "docs/practices.md", "docs/reproduce.md", "docs/results-format.md",
@@ -61,13 +62,17 @@ def norm(token: str) -> str:
     return t.lstrip("-") if float(t) == 0 else t
 
 
-def renderings(x) -> set[str]:
-    """The ways a stored value may be printed: a count, a rate as percent or points, a p value, a score."""
+def shown_as(x, unit: str) -> set[str]:
+    """The ways a stored value may be printed under one unit. A share is stored as a fraction of 1 and printed times
+    100 under "%" or "points"; under every other unit (a count, a p value, a score) a value is printed as stored.
+    So 0.906 under "%" may read 90.6 and never 0.906."""
     if isinstance(x, bool) or not isinstance(x, (int, float)):
         return set()
+    if unit in PERCENT_UNITS:
+        return {norm(f"{x * 100:.{d}f}") for d in (0, 1, 2)}
     if isinstance(x, int):
         return {str(x)}
-    out = {norm(f"{x * 100:.{d}f}") for d in (0, 1, 2)} | {norm(f"{x:.{d}f}") for d in (2, 3, 4)}
+    out = {norm(f"{x:.{d}f}") for d in (2, 3, 4)}
     if abs(x) >= 1:
         out |= {norm(f"{x:.{d}f}") for d in (0, 1)}
     if abs(x) < 1e-3:
@@ -75,6 +80,23 @@ def renderings(x) -> set[str]:
     if abs(x) < 1e-4:
         out.add("0.0001")
     return out
+
+
+def renderings(x) -> set[str]:
+    """Every way a stored value may be printed when the unit is not known (a phrase in running text)."""
+    return shown_as(x, "") if isinstance(x, int) else shown_as(x, "%") | shown_as(x, "")
+
+
+def unit_of(head: list[str], row: list[str], i: int) -> str | None:
+    """The unit of one value cell: the unit in its column's header ("Pairs (n)" -> "n"), else the row's Unit cell."""
+    if head[i].endswith(UNITS):
+        return head[i][head[i].rindex("(") + 1:-1]
+    return (row[head.index("Unit")] or None) if "Unit" in head else None
+
+
+def bounded(token: str) -> re.Pattern:
+    """A pattern that finds the token only as a whole: "67" is not found inside "1675", "2.67" or "67,000"."""
+    return re.compile(r"(?<![\w.,])" + re.escape(token) + r"(?![\w]|[.,]\d)")
 
 
 def numbers(value) -> list:
@@ -186,17 +208,48 @@ def check_tables(page: Path) -> tuple[list[str], int, int]:
                 problems.append(f"{where}: {len(row)} cells under {len(head)} headers")
                 continue
             if row[0].startswith("**") and not row[ev]:
-                continue  # a total row without evidence carries no number of its own
+                # a total row names no evidence: each number in it must be the sum of its column in the rows above
+                for i in value_cols:
+                    above = [float(norm(t)) for r in rows[:k] if len(r) == len(head) for t in NUMBER.findall(r[i])[:1]]
+                    problems += [f"{where}: {t} in a row without evidence is not the sum of the column above"
+                                 for t in map(norm, NUMBER.findall(row[i])) if abs(float(t) - sum(above)) > 1e-9]
+                continue
             refs, bad = row_values(page, row[ev])
             problems += [f"{where}: {b}" for b in bad]
-            shown = [norm(t) for i in value_cols for t in NUMBER.findall(row[i])]
-            allowed = {r for _, vals in refs for v in vals for r in renderings(v)}
-            problems += [f"{where}: {t} is not a value of the evidence named" for t in shown if t not in allowed]
-            problems += [f"{where}: {label} is named but not shown" for label, vals in refs
-                         if value_cols and not any(renderings(v) & set(shown) for v in vals)]
+            found, shown = cell_problems(head, row, value_cols, refs)
+            problems += [f"{where}: {b}" for b in found]
             n_rows += 1
-            n_numbers += len(shown)
+            n_numbers += shown
     return problems, n_rows, n_numbers
+
+
+def cell_problems(head: list[str], row: list[str], value_cols: list[int], refs: list) -> tuple[list[str], int]:
+    """Each value cell against the field of its own column, printed in its own unit. The fields of an Evidence cell
+    are in the order of the value cells that show a number ({haiku,sonnet,opus} under Haiku, Sonnet, Opus), so two
+    swapped columns do not pass; a single value cell may show several fields (a value and its interval)."""
+    filled = [i for i in value_cols if NUMBER.findall(row[i])]
+    n = sum(len(NUMBER.findall(row[i])) for i in filled)
+    if not filled:
+        return [f"{label} is named but not shown" for label, _ in refs if value_cols], n
+    if len(refs) == len(filled):
+        groups = [[r] for r in refs]
+    elif len(filled) == 1:
+        groups = [refs]
+    else:
+        return [f"{len(refs)} fields named for {len(filled)} value cells: no field for each column"], n
+    problems = []
+    for i, group in zip(filled, groups):
+        unit, tokens = unit_of(head, row, i), [norm(t) for t in NUMBER.findall(row[i])]
+        if unit is None:
+            problems.append(f"column {head[i]!r} has no unit (a Unit column, or a unit in the header)")
+            continue
+        allowed = {r for _, vals in group for v in vals for r in shown_as(v, unit)}
+        names = ", ".join(label for label, _ in group)
+        problems += [f"{t} under {head[i]!r} is not a value of {names} in the unit {unit!r}"
+                     for t in tokens if t not in allowed]
+        problems += [f"{label} is named but not shown under {head[i]!r}" for label, vals in group
+                     if not any(shown_as(v, unit) & set(tokens) for v in vals)]
+    return problems, n
 
 
 def verdict_rows(page: Path):
@@ -261,11 +314,11 @@ def check_traced(page: Path, registry: dict) -> tuple[list[str], int]:
     entries = registry.get(rel, []) + registry.get("*", [])
     for e in sorted(entries, key=lambda e: -len(e["text"])):
         phrase = " ".join(NOT_CLAIMS.sub(" ", e["text"]).split())
-        if phrase not in text:
+        if not phrase or not bounded(phrase).search(text):  # whole numbers only: "67 papers" is not in "167 papers"
             if e in registry.get(rel, []):
                 problems.append(f"{rel}: registered phrase not on the page: {e['text']!r}")
             continue
-        text = text.replace(phrase, " ")
+        text = bounded(phrase).sub(" ", text)
         problems += [f"{rel}: {p}" for p in source_problems(e)]
     left = sorted(set(NUMBER.findall(text)))
     if left:
@@ -294,17 +347,23 @@ def source_problems(entry: dict) -> list[str]:
     if "ref" in entry:
         refs = [entry["ref"]] if isinstance(entry["ref"], str) else entry["ref"]
         try:
-            allowed = {r for v in ref_values(refs) for r in renderings(v)}
+            values = ref_values(refs)
         except (OSError, KeyError, IndexError, ValueError, TypeError) as e:
             return [f"{entry['ref']}: cannot be read ({type(e).__name__})"]
-        return [f"{t} in {entry['text']!r} is not a value of {entry['ref']}"
-                for t in map(norm, NUMBER.findall(entry["text"])) if t not in allowed]
+        # a number followed by "%" is a share printed times 100; elsewhere the phrase gives no unit
+        return [f"{norm(m.group(0))} in {entry['text']!r} is not a value of {entry['ref']}"
+                for m in NUMBER.finditer(entry["text"])
+                if norm(m.group(0)) not in {r for v in values for r in (
+                    shown_as(v, "%") if entry["text"][m.end():m.end() + 1] == "%" and not isinstance(v, int)
+                    else renderings(v))}]
     src = ROOT / entry.get("source", "")
     if not src.is_file():
         return [f"source missing for {entry['text']!r}"]
-    body = src.read_text()
-    return [f"{f!r} not found in {entry['source']} (for {entry['text']!r})"
-            for f in entry.get("find", NUMBER.findall(entry["text"])) if f not in body]
+    body, find = src.read_text(), entry.get("find", NUMBER.findall(entry["text"]))
+    if not find or not all(isinstance(f, str) and f.strip() for f in find):
+        return [f"nothing to find in {entry['source']} for {entry['text']!r}: an empty find list or an empty "
+                "string checks nothing"]
+    return [f"{f!r} not found in {entry['source']} (for {entry['text']!r})" for f in find if not bounded(f).search(body)]
 
 
 # ---------------------------------------------------------------- the summary files against the raw calls

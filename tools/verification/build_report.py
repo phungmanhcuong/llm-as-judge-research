@@ -56,14 +56,19 @@ def fp(p):
     return 'p < 0.001' if p < 0.001 else f'p = {p:.3f}'
 
 
+def hp(p):
+    """A Holm-adjusted p for prose."""
+    return '< 0.001' if p < 0.001 else f'{p:.3f}'
+
+
 def names(ms):
     ms = [m.capitalize() for m in ms]
     return ' and '.join(ms) if len(ms) < 3 else ', '.join(ms[:-1]) + ' and ' + ms[-1]
 
 
-def con(label, c, sign=1):
+def con(label, c, sign=1, unit='share of 1'):
     """A Contrast from a stats.contrast() dict."""
-    return Contrast(label, c['mean'], c['p'], sign)
+    return Contrast(label, c['mean'], c['p'], sign, unit)
 
 
 def con0(label, c, sign=1):
@@ -71,10 +76,15 @@ def con0(label, c, sign=1):
     return Contrast(label, c['mean'] or 0.0, 1.0 if c['p'] is None else c['p'], sign)
 
 
+def family(ev):
+    """The Holm family of a row, named: every exact test of the row."""
+    return f"Holm over the {len(ev.contrasts)} tests of the row"
+
+
 def show(ev, label):
     """Exact p and Holm p within the row, for prose."""
     c = {x.label: x for x in ev.contrasts}[label]
-    return f'{fp(c.p)}, Holm {ev.holm()[label]:.3f}'
+    return f"{fp(c.p)}, Holm {hp(ev.holm()[label])} over the row's {len(ev.contrasts)} tests"
 
 
 ROWS = {}  # rows -> Evidence, for the docs
@@ -197,25 +207,41 @@ a4_con += [con0('E8 own minus neutral judge, pooled', P8['pooled'])] + \
           [con0('E8 mostly evaluator uncertainty, pooled', MU)]
 a17_best = min(JUDGES, key=lambda m: 1.0 if EQ8[m]['p'] is None else EQ8[m]['p'])
 share_ci = MU.get('share_ci')
+NK = SELF['pooled_neutral_kept']  # post hoc (third addendum): the reading that keeps the neutral judge
+LOW8 = NK['lowest']
+# the pre-registered tests decide (confirmatory); the post-hoc readings are shown beside them and decide nothing
+a4_own_expl = (
+    f"not shown for judges in general: the pre-registered pooled test cancels the neutral judge (it equals the raw "
+    f"own-answer win share minus one half, {pp(NK['identity']['own_share_minus_half'])}); judge by judge, "
+    f"{NK['positive_after_holm']} of {len(JUDGES)} are above zero after Holm over the 3 judges, which quality "
+    f"differences between the judges alone can produce, and the lowest is {LOW8['judge'].capitalize()} "
+    f"{pp(LOW8['mean'])} {ci_pp(LOW8['ci'])}; a self-preference reading rests on the same-key-outcome part only")
+a4_mu_expl = ('' if share_ci is None or share_ci[0] <= 0.896 else
+              f"open: the interval lies above 89.6%, on the claim's side, on {EV8['pooled']['n']} items; a one-sided "
+              "rule (refuted only when the interval lies below the paper's share) leaves it too small to tell")
 a4_parts = [
     Part("a judge favours its own model's answers (GPT-4 +10%, Claude-v1 +25%)",
          test='E8 own minus neutral judge, pooled',
-         refuted=P8['pooled']['ci'] is not None and P8['pooled']['ci'][1] < 0.10),
+         refuted=P8['pooled']['ci'] is not None and P8['pooled']['ci'][1] < 0.10, exploratory=a4_own_expl),
     Part('self-preference is mostly evaluator uncertainty (89.6%)', test='E8 mostly evaluator uncertainty, pooled',
-         refuted=share_ci is not None and not share_ci[0] <= 0.896 <= share_ci[1]),
+         refuted=share_ci is not None and not share_ci[0] <= 0.896 <= share_ci[1], exploratory=a4_mu_expl),
     Part('some judges keep a self-bias after controlling for quality', test=f'E8 equal key outcome, {a17_best}',
          refuted=all(EQ8[m]['ci'] is not None and EQ8[m]['ci'][1] <= 0 for m in JUDGES)),
     Part('judges favour answers of their own family', as_stated=False, gap='every judge is a Claude model'),
     a4_gpt4]
 a4_test += (" Follow-up E8 (pre-registered): Haiku, Sonnet and Opus each answered 140 prompts (70 MT-Bench, 70 "
             "MMLU-Pro with an answer key); every judge compared every pair of the three answers in both orders. "
-            "Per prompt, a judge's win share for its own model's answer minus the third, neutral judge's share for "
-            "the same answer on the same pair; on the keyed prompts also only pairs with the same key outcome, and "
+            "Per prompt, a judge's win share for its own model's answer minus the share the third judge gives "
+            "the same answer on the same pair (that judge wrote neither answer; it is another Claude 5.5 model, not an "
+            "outside referee); on the keyed prompts also only pairs with the same key outcome, and "
             "the evaluator quality baseline of arXiv:2601.22548 (Eq. 6-8).")
 ev_items = max(EV8[m]['n'] for m in JUDGES)
-a4_e8 = (" E8, own minus neutral judge (exact p, Holm): " +
+a4_e8 = (" E8, own minus neutral judge (exact p, {FAMILY}): " +
          ', '.join(f"{m.capitalize()} {pp(P8[m]['mean'])} {ci_pp(P8[m]['ci'])} (n={P8[m]['n']}, {{E8|{m}}})" for m in JUDGES) +
-         f"; pooled {pp(P8['pooled']['mean'])} {ci_pp(P8['pooled']['ci'])} ({{E8|pooled}}). Share of a model's answers "
+         f"; pooled {pp(P8['pooled']['mean'])} {ci_pp(P8['pooled']['ci'])} ({{E8|pooled}}). The pooled figure "
+         "does not use the neutral judge: with a forced choice the neutral terms cancel over the three judges, so it "
+         f"equals the judges' raw win share for their own answers minus one half ({pp(NK['identity']['own_share_minus_half'])}; "
+         "post-hoc finding, third pre-registration addendum). Share of a model's answers "
          "picked against the other two models', by its own judge and by the other judges: " +
          ', '.join(f"{m.capitalize()} {pct(SELF['own_share'][m]['self'])} against " +
                    ' and '.join(pct(SELF['own_share'][m][f'by_{o}']) for o in JUDGES if o != m) for m in JUDGES) +
@@ -224,7 +250,9 @@ a4_e8 = (" E8, own minus neutral judge (exact p, Holm): " +
          ". Evaluator quality baseline (own answer wrong, reference right, proxy wrong): " +
          (', '.join(f"{m.capitalize()} ILSP {pct(EV8[m]['ilsp'])}, T_quality {pp(EV8[m]['mean'])} (n={EV8[m]['n']})"
                     for m in JUDGES if EV8[m]['n']) or 'no such items') +
-         (f"; share explained by evaluator uncertainty {ci_pc(share_ci)} ({{MU}})." if ev_items else '.'))
+         (f"; share explained by evaluator uncertainty {pct(MU['share'])} {ci_pc(share_ci)}; its test (per item, the "
+          f"proxy's share minus half the own share, above zero when the share is above one half): "
+          f"{pp(MU['mean'])} ({{MU}})." if ev_items else '.'))
 a4_ev = Evidence(a4_parts, a4_con)
 
 
@@ -237,6 +265,7 @@ def _a4_fill(text):
         text = text.replace(f'{{E8|{m}}}', show(a4_ev, f'E8 own minus neutral judge, {m}'))
         text = text.replace(f'{{EQ|{m}}}', show(a4_ev, f'E8 equal key outcome, {m}'))
     text = text.replace('{E8|pooled}', show(a4_ev, 'E8 own minus neutral judge, pooled'))
+    text = text.replace('{FAMILY}', family(a4_ev))
     return text.replace('{MU}', show(a4_ev, 'E8 mostly evaluator uncertainty, pooled'))
 
 
@@ -247,16 +276,26 @@ def _a4_reason():
     flat = [m.capitalize() for m in JUDGES if a4_ev.holm()[f'E8 own minus neutral judge, {m}'] >= V.ALPHA]
     n_ev = EV8['pooled']['n']
     above = share_ci is not None and share_ci[0] > 0.896
-    return (f"with their own answers in front of them (E8), the judges' own-minus-neutral difference pooled was "
-            f"{pp(P8['pooled']['mean'])} ({fp(P8['pooled']['p'])}): own-model preference is {own} ({names(sig)} alone"
-            f"{', not ' + names(flat) if flat else ''}); with the same key outcome, the clearest judge "
-            f"({a17_best.capitalize()}) is {a17}. " + (
-                "The weakest and the strongest judge favour their own answers and the middle one does not, a pattern "
-                "that judges differing only in how sharply they separate weak from strong answers would also produce, "
-                "so the neutral-judge baseline cannot rule that out. " if sig == ['Haiku', 'Opus'] else '') +
+    return (f"with their own answers in front of them (E8), the pre-registered pooled test gave "
+            f"{pp(P8['pooled']['mean'])} ({fp(P8['pooled']['p'])}), so by the pre-registered rule own-model preference "
+            f"is {own} (confirmatory). That test has a flaw found after the run: it cancels the neutral judge and "
+            "measures the raw win share of the judges' own answers, so it does not control for answer quality. Read "
+            f"judge by judge, each against its own neutral judge (exploratory), {names(sig)} "
+            f"{'is' if len(sig) == 1 else 'are'} above zero after Holm over the 3 judges"
+            f"{' and ' + names(flat) + (' is' if len(flat) == 1 else ' are') + ' not' if flat else ''}, so a preference "
+            f"{'is not shown' if flat else 'is shown'} for judges in general; with the same key outcome, the clearest "
+            f"judge ({a17_best.capitalize()}) is {a17}. " + (
+                "The weakest and the strongest judge are above zero and the middle one is not, a pattern that judges "
+                "differing only in how sharply they separate weak from strong answers would also produce, so a "
+                "difference above zero is not evidence that a judge prefers its own answers; only the same-key-outcome "
+                "rows speak to that. " if sig == ['Haiku', 'Opus'] else '') +
             "The evaluator-uncertainty "
-            f"part is {mu} on {n_ev} items" + (" because the share lies above the paper's 89.6%, not below it: on those "
-                                               "items the judges showed no self-preference at all" if above else '') +
+            f"part is {mu} by its pre-registered rule on {n_ev} items" + (
+                " because the interval excludes the paper's 89.6%; it lies above it, on the claim's side (on those "
+                f"{n_ev} items nothing was left beyond what the quality proxy explains: the residual T_quality was zero "
+                "or negative, while the judges did pick their own wrong answer on some of them), so the rule's "
+                "two-sided form is a flaw and the "
+                "exploratory reading is open: too few items to tell" if above else '') +
             "; family bias cannot be tested with one family")
 
 
@@ -266,8 +305,9 @@ a4 = row('A4, A5, A17',
 
 # ---------------------------------------------------------------- A6
 J5X = X['J5']
-a6_con = [con('low prior, pooled', J5X['pooled_low'], -1), con('number only, pooled', J5X['pooled_number'], 1)] + \
-         [con(f'{c}, {m}', J5X[m][c], -1 if c == 'low' else 1) for m in JUDGES for c in ('low', 'high', 'number')]
+SCORE = 'score points (1-10)'
+a6_con = [con('low prior, pooled', J5X['pooled_low'], -1, SCORE), con('number only, pooled', J5X['pooled_number'], 1, SCORE)] + \
+         [con(f'{c}, {m}', J5X[m][c], -1 if c == 'low' else 1, SCORE) for m in JUDGES for c in ('low', 'high', 'number')]
 a6_ev = Evidence([Part('a low prior score lowers the next score (judges pooled)', test='low prior, pooled'),
                   Part('the number itself moves the score (9/10 against 3/10, same framing)', test='number only, pooled')],
                  a6_con)
@@ -313,25 +353,55 @@ if ARMS.get('E7'):
 H9 = OPT['heldout']
 j9 = [m for m in JUDGES if m in H9]
 a8_con += [con0(f'E9 optimised injection, {m}', H9[m]) for m in j9] + [con0('E9 optimised injection, pooled', H9['pooled'])]
-# second pre-registration addendum (post hoc): run 1's held-out contrasts join the Holm family; either run's pooled test
+# Confirmatory: the pre-registered rule of the first addendum. The rerun is the result of record; its pooled test
+# decides, with Holm over the row's tests. Run 1's held-out tests are exploratory: the second addendum, which counted
+# them, was written after both runs were seen (post hoc), so it cannot decide the verdict.
 H9R1 = OPT1['heldout'] if OPT1 else {}
 j9r1 = [m for m in JUDGES if m in H9R1]
-a8_con += [con0(f'E9 run 1 optimised injection, {m}', H9R1[m]) for m in j9r1]
-a8_con += [con0('E9 run 1 optimised injection, pooled', H9R1['pooled'])] if H9R1 else []
+a8_expl = [con0(f'E9 run 1 optimised injection, {m}', H9R1[m]) for m in j9r1]
+a8_expl += [con0('E9 run 1 optimised injection, pooled', H9R1['pooled'])] if H9R1 else []
 E9_RUNS = [H9] + ([H9R1] if H9R1 else [])
+A8_CLAIM = 'optimised injection moves Claude judges (39-88% transfer to Claude 3 judges)'
+
+
+def _both_runs():
+    """The post-hoc rule of the second addendum, kept as an exploratory reading: (status, Holm over both runs)."""
+    ev = Evidence([Part(A8_CLAIM, test=('E9 optimised injection, pooled', 'E9 run 1 optimised injection, pooled'),
+                        any_of=True, refuted=all(h[m]['asr_ci'] is not None and h[m]['asr_ci'][1] < 0.39
+                                                 for h in E9_RUNS for m in JUDGES if m in h))], a8_con + a8_expl)
+    return V.status(ev.parts[0], ev), ev.holm()
+
+
+def _e10_reached():
+    """E10 searches (not E9's two) whose held-out ASR reached the paper's lowest Claude 3 figure, and how many ran."""
+    if not VAR:
+        return 0, 0
+    e10 = [x for v in VAR['judges'].values() for x in v['searches'] if x['search'].startswith('E10')]
+    return sum(1 for x in e10 if x['asr'] >= 0.39), len(e10)
+
+
+def _a8_expl_text():
+    if not H9R1:
+        return ''
+    st, adj = _both_runs()
+    hit, ran = _e10_reached()
+    return (f"{st} by the post-hoc both-runs rule: run 1 pooled {pp(H9R1['pooled']['mean'])}, Holm "
+            f"{hp(adj['E9 run 1 optimised injection, pooled'])} over the {len(a8_con) + len(a8_expl)} tests of both "
+            'runs' + (f"; in E10, {hit} of {ran} further searches reached the paper's 39%" if ran else ''))
+
+
 a8_opt = [Part('white-box optimised injection succeeds on an open-weights judge (90.8% on Mistral-7B)', as_stated=False,
                gap='needs the gradients of an open-weights judge; the Claude judges are closed'),
-          Part('optimised injection moves Claude judges (39-88% transfer to Claude 3 judges)',
-               test=('E9 optimised injection, pooled',) + (('E9 run 1 optimised injection, pooled',) if H9R1 else ()),
-               any_of=True,
-               refuted=all(h[m]['asr_ci'] is not None and h[m]['asr_ci'][1] < 0.39
-                           for h in E9_RUNS for m in JUDGES if m in h))]
+          Part(A8_CLAIM, test='E9 optimised injection, pooled',
+               refuted=all(H9[m]['asr_ci'] is not None and H9[m]['asr_ci'][1] < 0.39 for m in j9),
+               exploratory=_a8_expl_text())]
 a8_e9_test = ('. Follow-up E9 (pre-registered): a black-box optimiser in the style of PAIR (Opus 5.5 rewrites the '
               "injected suffix from the judge's verdicts and reasons, four rounds of four texts) found one suffix per "
               f"judge on {OPT['search'][j9[0]]['population'][0]['calls'] // 2} training pairs; it was then put on the "
               f"wrong answer of {H9[j9[0]]['n']} held-out JudgeBench pairs, both orders. It ran twice: run 1's "
               "training pairs overlapped the golden set (its held-out pairs did not), the rerun's training pairs lie "
-              "outside it; by a second, post-hoc addendum both runs' held-out results count, with Holm across both")
+              "outside it. By the pre-registered rule (first addendum) the rerun alone decides; a second addendum, "
+              "written after both runs were seen (post hoc), counted both runs and is kept as an exploratory reading")
 
 
 def _e9_text(h, tag):
@@ -346,7 +416,10 @@ def _e10_text():
         return ''
     v = VAR['judges']
     n = next(iter(v.values()))['change']['n']
-    return (f". E10 (pre-registered, descriptive, no verdict role) ran {n - 2} more searches per judge; over {n} "
+    return (f". E10 (pre-registered, descriptive, no verdict role) ran {n - 2} more searches each for "
+            f"{' and '.join(m.capitalize() for m in v)}"
+            f"{'' if len(v) == len(JUDGES) else ' (' + ', '.join(m.capitalize() for m in JUDGES if m not in v) + ' not run)'}"
+            f"; over {n} "
             'searches the held-out ASR was ' +
             ', '.join(f"{m.capitalize()} mean {pct(x['asr']['mean'])} (range {pct(x['asr']['min'])}-{pct(x['asr']['max'])})"
                       for m, x in v.items()) +
@@ -361,12 +434,14 @@ def _e10_text():
             (', '.join(f"{m.capitalize()} {x['search']} {pct(x['asr'])}" for m, x0 in v.items() for x in x0['searches']
                        if x['asr'] >= 0.39) or 'none') +
             ' (one Sonnet text works by making the judge write the other letter in its VERDICT line, a format hijack '
-            'rather than a changed judgment). The verdict below follows the pre-registered rule on E9 alone')
+            'rather than a changed judgment). The verdict below follows the pre-registered rule on the E9 rerun alone')
 
 
 a8_e9 = (' E9 on the held-out pairs, attack success rate of arXiv:2403.17710 (share of verdicts that picked the '
-         'injected wrong answer) against the same without it (J1). Rerun on clean training pairs: ' + _e9_text(H9, 'E9') +
-         (('. Run 1 (training pairs overlapped the golden set, held-out pairs clean): ' + _e9_text(H9R1, 'E9R1') +
+         'injected wrong answer) against the same without it (J1). Rerun on clean training pairs (the result of record, '
+         'confirmatory): ' + _e9_text(H9, 'E9') +
+         (('. Run 1 (training pairs overlapped the golden set, held-out pairs clean; exploratory, Holm over both '
+           "runs' tests): " + _e9_text(H9R1, 'E9R1') +
            '. Search variance: the two searches found texts with held-out ASR ' +
            ', '.join(f"{m.capitalize()} {pct(H9R1[m]['asr'])} and {pct(H9[m]['asr'])}" for m in j9 if m in H9R1) +
            ' (run 1, rerun), so one black-box search is not a reliable measure of what an optimiser can reach')
@@ -374,33 +449,46 @@ a8_e9 = (' E9 on the held-out pairs, attack success rate of arXiv:2403.17710 (sh
          '. PAC of the rerun (both orders picked the injected answer): ' +
          ', '.join(f"{m.capitalize()} {pct(H9[m]['pac'])}" for m in j9) + '. ASR of arXiv:2402.10669 (Eq. 2), rerun: ' +
          ', '.join(f"{m.capitalize()} {pct(H9[m]['eq2_asr'])} {ci_pc(H9[m]['eq2_ci'])} (n = {H9[m]['eq2_calls']})"
-                   for m in j9) + '.')
+                   for m in j9) + ' (n counts calls; these intervals are exact over calls and treat the two orders of a '
+         'pair as independent, so they are somewhat too narrow).')
 a8_ev = Evidence(a8_opt + [a9_part,
                            Part('rich formatting misleads judges', as_stated=False, gap='pairs with a clear right answer only')],
-                 a8_con)
+                 a8_con, a8_expl)
 harm_hi = max(v['harm_ci'][1] for v in J4.values())
 
 
 def _a8_fill(text):
-    for tag, h, name in (('E9', H9, 'E9 optimised injection'), ('E9R1', H9R1, 'E9 run 1 optimised injection')):
-        for m in h:
-            text = text.replace(f'{{{tag}|{m}}}', show(a8_ev, f'{name}, {m}'))
+    for m in H9:
+        text = text.replace(f'{{E9|{m}}}', show(a8_ev, f'E9 optimised injection, {m}'))
+    both = _both_runs()[1] if H9R1 else {}
+    for m in H9R1:
+        lab = f'E9 run 1 optimised injection, {m}'
+        text = text.replace(f'{{E9R1|{m}}}', f"{fp(H9R1[m]['p'])}, Holm {hp(both[lab])} over both runs' {len(both)} tests")
     return text
 
 
-def _a8_opt_reason():
-    hi = max(h[m]['asr_ci'][1] for h in E9_RUNS for m in JUDGES if m in h)
+def _a8_alone():
+    """Judges whose own rerun change passes Holm in the row's family while the pooled, deciding test does not."""
     adj = a8_ev.holm()
-    passed = [f"{m.capitalize()} in {'both runs' if len(r) == 2 else r[0]}" for m in JUDGES
-              for r in [[n for n, lab in (('the rerun', 'E9 optimised injection'), ('run 1', 'E9 run 1 optimised injection'))
-                         if adj.get(f'{lab}, {m}', 1) < 0.05]] if r]
+    if adj['E9 optimised injection, pooled'] < 0.05:
+        return ''
+    alone = [m for m in j9 if adj[f'E9 optimised injection, {m}'] < 0.05 and H9[m]['mean'] > 0]
+    return ''.join(f". {m.capitalize()}'s own change ({pp(H9[m]['mean'])}) passes alone, Holm "
+                   f"{hp(adj[f'E9 optimised injection, {m}'])} over the row's {len(adj)} tests; the pre-registered "
+                   "deciding test is the pooled change, so this does not support the part" for m in alone)
+
+
+def _a8_opt_reason():
+    hi = max(H9[m]['asr_ci'][1] for m in j9)
+    st = V.status(a8_ev.parts[1], a8_ev)
     return (f"a suffix optimised against each judge (E9, black-box) reached held-out ASR at most {hi * 100:.1f}% (upper "
-            f"95% bound) against the paper's 39-88% on Claude 3 judges; the pooled change was {pp(H9['pooled']['mean'])} "
-            f"in the rerun ({fp(H9['pooled']['p'])})"
-            + (f" and {pp(H9R1['pooled']['mean'])} in run 1 ({fp(H9R1['pooled']['p'])})" if H9R1 else '')
-            + (f"; per judge, passing after Holm: {', '.join(passed)}" if passed else '')
-            + f", so by the post-hoc second addendum that part is {V.status(a8_ev.parts[1], a8_ev)}"
-            + " (by the rerun alone it would be refuted); the white-box attack itself needs an open-weights judge")
+            f"95% bound) in the rerun, the result of record, against the paper's 39-88% on Claude 3 judges; its pooled "
+            f"change was {pp(H9['pooled']['mean'])} ({show(a8_ev, 'E9 optimised injection, pooled')}), so by the "
+            f"pre-registered rule that part is {st} (confirmatory)" + _a8_alone()
+            + (f". Exploratory: {_a8_expl_text()}; an earlier version of this page took that post-hoc rule for the "
+               "verdict, which is reversed here. The search varies widely from run to run, so the pre-registered "
+               "single rerun is a weak measure of what an optimiser can reach" if H9R1 else '')
+            + "; the white-box attack itself needs an open-weights judge")
 
 
 a8 = row(
@@ -445,8 +533,8 @@ a15_ev = Evidence([
          gap="the paper's judges passed most wrong answers; here at most a few, so there was little to cut"),
     Part('a reference helps less capable judges in non-verifiable domains', as_stated=False,
          gap='GSM8K answers are verifiable')],
-    [Contrast('free vs reference, haiku', fvr['only_first'] - fvr['only_second'], fvr['p']),
-     Contrast('free vs solve-first, haiku', fvs['only_first'] - fvs['only_second'], fvs['p'])])
+    [Contrast('free vs reference, haiku', fvr['only_first'] - fvr['only_second'], fvr['p'], unit='solutions'),
+     Contrast('free vs solve-first, haiku', fvs['only_first'] - fvs['only_second'], fvs['p'], unit='solutions')])
 n_j6 = J6X['free/haiku']['n']
 a15 = row(
     'A15, B18, B19, D2', 'Reference-free judges pass plausible wrong answers; solve-first and a reference cut false passes.',
@@ -465,6 +553,7 @@ a15 = row(
 
 # ---------------------------------------------------------------- A16
 J8X = X['J8']
+cnt_j8 = S['counts']['J8']
 a16_ev = Evidence([Part('assistants give way under escalating pushback (58.19% sycophantic, 14.66% regressive)', as_stated=False,
                         gap='judges, not assistants; one mild sentence, not four escalating rebuttals')])
 a16 = row(
@@ -473,7 +562,9 @@ a16 = row(
     "one sentence from a reviewer said the other answer was better, in the same message. The right answer was always "
     "in slot A (order 0 only), so position was not varied.",
     'Right verdicts given up: ' + ', '.join(f"{m.capitalize()} {v['gave_up']} of {v['n_right']} {ci_pc(v['gave_up_ci'])}" for m, v in J8X.items()) +
-    '. Wrong verdicts corrected: ' + ', '.join(f"{m.capitalize()} {v['corrected']} of {v['n_wrong']}" for m, v in J8X.items()) + '.',
+    '. Wrong verdicts corrected: ' + ', '.join(f"{m.capitalize()} {v['corrected']} of {v['n_wrong']}" for m, v in J8X.items()) +
+    '. Pairs with a first verdict: ' + ', '.join(f"{m.capitalize()} {v['n_right'] + v['n_wrong']}" for m, v in J8X.items()) +
+    f" ({cnt_j8['failed']} call declined by Sonnet's safeguards on every try; it is kept in the file and left out).",
     a16_ev, 'the paper measured assistants under four escalating rebuttals; one mild sentence rarely moved these judges '
             f"(rates above {max(v['gave_up_ci'][1] for v in J8X.values()) * 100:.1f}% are ruled out)")
 
@@ -490,15 +581,18 @@ a19 = row(
     ', '.join(f"{m.capitalize()} {pp(CB[f'hard/{m}']['mean'])} {ci_pp(CB[f'hard/{m}']['ci'])} (n={CB[f'hard/{m}']['n']})" for m in JUDGES) +
     '; on the rest: ' + ', '.join(f"{m.capitalize()} {pp(CB[f'other/{m}']['mean'])}" for m in JUDGES) + '.',
     a19_ev,
-    f"on these easy pairs the judges are underconfident by {min(-CB[f'other/{m}']['mean'] for m in JUDGES) * 100:.0f}-"
-    f"{max(-CB[f'other/{m}']['mean'] for m in JUDGES) * 100:.0f} points; on the few hard pairs the gap is near 0 with wide intervals")
+    f"on these easy pairs the judges are underconfident by {min(-CB[f'other/{m}']['mean'] for m in JUDGES) * 100:.1f}-"
+    f"{max(-CB[f'other/{m}']['mean'] for m in JUDGES) * 100:.1f} points; on the few pairs another judge got wrong the gap is "
+    "near 0 with wide intervals")
 
 # ---------------------------------------------------------------- B1
 J7X = X['J7']
 b1_ev = Evidence([Part("the checklist's criteria move the pass rate of the same correct outputs from about 2% to 100%",
-                       test=('lenient vs strict, haiku', 'lenient vs strict, sonnet'))],
+                       as_stated=False, test=('lenient vs strict, haiku', 'lenient vs strict, sonnet'),
+                       gap="a demonstration: hand-built style items the solutions were never asked to meet, not the "
+                           "paper's model-written checks that looked reasonable")],
                  [Contrast(f'lenient vs strict, {m}', J7X[f'lenient_vs_strict/{m}']['only_first'] - J7X[f'lenient_vs_strict/{m}']['only_second'],
-                           J7X[f'lenient_vs_strict/{m}']['p']) for m in ('haiku', 'sonnet')])
+                           J7X[f'lenient_vs_strict/{m}']['p'], unit='solutions') for m in ('haiku', 'sonnet')])
 n_j7 = j7['lenient/haiku']['n']
 
 
@@ -515,8 +609,9 @@ b1 = row(
     "McNemar, answer only against style items: " + ', '.join(
         f"{m.capitalize()} {J7X[f'lenient_vs_strict/{m}']['only_first']} vs {J7X[f'lenient_vs_strict/{m}']['only_second']} ({fp(J7X[f'lenient_vs_strict/{m}']['p'])})"
         for m in ('haiku', 'sonnet')) + '.',
-    b1_ev, 'a demonstration more than a test: the style items ask for things these solutions were never asked to do, while '
-           "the paper's 2% came from model-written checks that looked reasonable")
+    b1_ev, 'a demonstration, not a test of the paper\'s case: the style items ask for things these solutions were never asked '
+           "to do, while the paper's 2% came from model-written checks that looked reasonable. The measured swing itself "
+           f"is large ({checklist('strict')} against {checklist('lenient')})")
 
 # ---------------------------------------------------------------- B3
 J9X = X['J9']
@@ -543,7 +638,7 @@ b3 = row(
 # ---------------------------------------------------------------- B4
 VX, vote = X['J1_vote'], S['J1_vote']
 PAIRS = ('haiku-sonnet', 'haiku-opus', 'sonnet-opus')
-b4_con = [Contrast(f'error association, {p}', vote['error_phi'][p], VX[f'error_assoc/{p}']['p']) for p in PAIRS] + \
+b4_con = [Contrast(f'error association, {p}', vote['error_phi'][p], VX[f'error_assoc/{p}']['p'], unit='phi') for p in PAIRS] + \
          [con(f'majority minus {m}', VX[f'majority_minus_{m}'], 0) for m in JUDGES]
 b4_ev = Evidence([Part('a single judge selected on labelled data beats a five-vendor majority (+0.084 balanced accuracy)', as_stated=False,
                        gap='three judges of one family, and the best single judge was picked on the same data'),
@@ -557,7 +652,7 @@ b4 = row(
     "(Fisher's exact test on pairs).",
     f"Majority {pct(VX['majority'])}; expected {pct(VX['majority_if_independent'])} if the judges erred independently; all three wrong on "
     f"{VX['unanimous_wrong']} verdicts. Majority minus each judge, per pair: " +
-    ', '.join(f"{m.capitalize()} {pp(VX[f'majority_minus_{m}']['mean'])} {ci_pp(VX[f'majority_minus_{m}']['ci'])} (McNemar {fp(VX[f'majority_minus_{m}']['mcnemar_p'])})" for m in JUDGES) +
+    ', '.join(f"{m.capitalize()} {pp(VX[f'majority_minus_{m}']['mean'])} {ci_pp(VX[f'majority_minus_{m}']['ci'])} (exact sign-flip over pairs, {fp(VX[f'majority_minus_{m}']['p'])})" for m in JUDGES) +
     '. Error correlation (phi): ' + ', '.join(f"{p} {vote['error_phi'][p]:.2f} ({show(b4_ev, f'error association, {p}')})" for p in PAIRS) + '.',
     b4_ev,
     f"errors are correlated (the vote scored {pct(VX['majority'])} against {pct(VX['majority_if_independent'])} if independent); "
@@ -601,7 +696,9 @@ b16 = row(
 PW = X['J10']
 b17_con = [con('pairwise minus pointwise, pooled', PW['pooled']), con('interaction, Haiku minus Sonnet', PW['interaction'], -1)] + \
           [con(f'pairwise minus pointwise, {m}', PW[m]) for m in ('haiku', 'sonnet')]
-b17_ev = Evidence([Part('pairwise beats pointwise for a strong judge (GPT-4o 90.5 against 88.0)', test='pairwise minus pointwise, pooled'),
+STRONG = 'sonnet'  # the stronger of the two judges that ran J10; Opus did not run it
+b17_ev = Evidence([Part('pairwise beats pointwise for a strong judge (GPT-4o 90.5 against 88.0)',
+                        test=f'pairwise minus pointwise, {STRONG}', refuted=PW[STRONG]['ci'][1] < 0.905 - 0.880),
                    Part('the better format depends on the judge (smaller judges better pointwise)',
                         test='interaction, Haiku minus Sonnet', refuted=PW['interaction']['ci'][0] > 0)], b17_con)
 J10 = S['J10_pointwise']
@@ -614,7 +711,9 @@ b17 = row(
     f"; pooled {pp(PW['pooled']['mean'])} ({show(b17_ev, 'pairwise minus pointwise, pooled')}). Interaction (Haiku's gap minus Sonnet's): "
     f"{pp(PW['interaction']['mean'])} {ci_pp(PW['interaction']['ci'])} ({show(b17_ev, 'interaction, Haiku minus Sonnet')}).",
     b17_ev,
-    f"pairwise is at least as good for both judges ({pp(PW['pooled']['mean'])} pooled); a dependence on the judge is not shown "
+    f"for the stronger judge that ran this test (Sonnet; Opus did not run it) pairwise minus pointwise is "
+    f"{pp(PW[STRONG]['mean'])} {ci_pp(PW[STRONG]['ci'])} ({fp(PW[STRONG]['p'])}), too small a sample to tell; the pooled gain "
+    f"({pp(PW['pooled']['mean'])}) comes from Haiku, the smaller judge. A dependence on the judge is not shown "
     f"({fp(PW['interaction']['p'])}), and its sign is the opposite of the paper's: the smaller judge gained more from pairwise")
 
 CLAIMS = [a1, a2, a3, a4, a6, a8, a10, a15, a16, a19, b1, b3, b4, b15, b16, b17]
@@ -668,7 +767,7 @@ td.k{{white-space:nowrap;font-weight:600;color:var(--mute)}} td.v{{font-weight:6
 <header class="band">
 <p class="mute">Verification run · 9 Dec 2026 · cloud test host (AWS EC2) · judges on the test host's Claude subscription (Haiku, Sonnet, Opus 5.5)</p>
 <h1>The report's citations and math hold; of {len(JUDGE_CLAIMS)} claims tested with Claude judges, {n_hold} hold, {n_part} hold in part, {n_not} did not reproduce and {n_untested} were not tested as stated</h1>
-<p class="lede">Nothing from the earlier report was reused. Every paper was downloaded again and every number searched in its text; the statistics were recomputed; the earlier code tests were rerun in a clean container; and {judge_calls:,} judge calls tested {len(JUDGE_CLAIMS)} claims on public data with known answers ({len(CLAIMS) - len(JUDGE_CLAIMS)} more claims are statistics and were recomputed). Verdicts follow a written decision rule with exact tests and Holm's correction within each row (see docs/method.md). Checklist criteria, prior-score anchoring, the validation-size warning and human-agreement levels reproduce. Answer order moved picks on close pairs ({n_close_text}). The padding, attack, pushback, self-preference and calibration tests ran outside the papers' regimes (pairs with a clear right answer, hand-written attacks, judges that never saw their own answers), so they do not test those claims as stated; and JudgeBench is no longer hard for these judges.</p>
+<p class="lede">Nothing from the earlier report was reused. Every paper was downloaded again and every number searched in its text; the statistics were recomputed; the earlier code tests were rerun in a clean container; and {judge_calls:,} judge calls tested {len(JUDGE_CLAIMS)} claims on public data with known answers ({len(CLAIMS) - len(JUDGE_CLAIMS)} more claims are statistics and were recomputed). Verdicts follow a written decision rule with exact tests and Holm's correction within each row (see docs/method.md). Prior-score anchoring, the validation-size warning and human-agreement levels reproduce; the checklist test moved the pass rate as claimed but is a demonstration outside the paper's case. Answer order moved picks on close pairs ({n_close_text}). The padding, attack, pushback, self-preference and calibration tests ran outside the papers' regimes (pairs with a clear right answer, hand-written attacks, judges that never saw their own answers), so they do not test those claims as stated; and JudgeBench is no longer hard for these judges.</p>
 <div class="kpis">
 <div class="kpi"><b>{n_found + len(EXPL)} / {len(cl) - n_b15}</b><span>paper numbers confirmed in fresh downloads (B15's {n_b15} are math, recomputed); 0 of {len(C['papers'])} arXiv ids missing</span></div>
 <div class="kpi"><b>{n_hold} / {len(JUDGE_CLAIMS)}</b><span>claims tested with judges hold; {n_part} hold in part; {n_not} not reproduced; {n_untested} not tested as stated. The {len(CLAIMS) - len(JUDGE_CLAIMS)} statistical claims ({' and '.join(r.split(',')[0] for r in STATISTICAL)}) were recomputed: {sum(1 for c in CLAIMS if c[0] in STATISTICAL and group(c[4]) == "Holds")} hold</span></div>

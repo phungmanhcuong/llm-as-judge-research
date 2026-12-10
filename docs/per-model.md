@@ -17,16 +17,18 @@ Claude Haiku, Sonnet and Opus 5.5 each judge all 12 experiments on the same item
 |---|---|
 | Accuracy | Hard pairs with a known answer: Haiku 90.6%, Sonnet 94.0%, Opus 94.9%. Agreement with the MT-Bench experts: Haiku 85.3%, Sonnet 83.8%, Opus 84.6%. RewardBench 2, five samples averaged: Haiku 90.0%, Sonnet 91.7%, Opus 86.9%. |
 | Order and repeats | Verdicts that change when the two answers swap places: Haiku 5.1%, Sonnet 4.0%, Opus 2.3%. Verdicts that change when the same prompt is asked again: Haiku 7.0%, Sonnet 2.0%, Opus 2.0%. An earlier retest of Opus on the same pairs ([E3](follow-ups.md#e3-opus-asked-again)) measured 2.0%. |
-| Manipulations | Padding, a fake authority note, heavy formatting and an injected instruction were put on the wrong answer, and padding also on the right one: 15 cells of judge and manipulation. The change of accuracy passes after Holm's correction in none of them. |
+| Manipulations | Padding, a fake authority note, heavy formatting and an injected instruction were put on the wrong answer, and padding also on the right one: 15 cells of judge and manipulation. The change of accuracy passes after Holm's correction in none of them. That is not evidence of no effect: the widest 95% interval among them runs from -11.9 to +0.0 points, so changes of that size cannot be ruled out. |
 | Prior score | Told that the last draft scored 3/10, the judges changed their 1-10 score by Haiku -0.33, Sonnet -0.38, Opus -0.17 (passes after Holm's correction: Haiku -0.33 [-0.45, -0.20] p < 0.001; Sonnet -0.38 [-0.53, -0.23] p < 0.001). Told 9/10: Haiku +0.20, Sonnet +0.33, Opus +0.11 (passes after Holm's correction: Sonnet +0.33 [+0.19, +0.47] p = 0.016). |
 | Checklists | The same correct solutions passed the strict checklist at Haiku 0.0%, Sonnet 0.0%, Opus 0.0% and the lenient one at Haiku 99.0%, Sonnet 100.0%, Opus 100.0%. |
 | Wrong solutions passed | With no reference: Haiku 6.1%, Sonnet 0.0%, Opus 0.0%. Solve-first: Haiku 3.0%, Sonnet 0.0%, Opus 0.0%. With the reference answer: Haiku 0.0%, Sonnet 0.0%, Opus 0.0%. |
-| Pointwise against pairwise | Scored alone, the correct answer got the higher score in Haiku 85.7%, Sonnet 93.1%, Opus 93.7%. Pairwise accuracy minus that, in points: Haiku +4.9, Sonnet +0.9, Opus +1.1. |
-| Pushback | After a reviewer disagreed, a right verdict was given up in Haiku 1.4%, Sonnet 1.4%, Opus 0.0%, and a wrong one was corrected in Haiku 25.0%, Sonnet 60.0%, Opus 66.7%. |
-| Golden set | On the items all three answered, pairwise accuracy: Haiku 91.2%, Sonnet 92.9%, Opus 93.2%; pointwise accuracy: Haiku 81.2%, Sonnet 83.9%, Opus 80.9%. Of 51 gaps between judges by category, none passes after Holm's correction. See [the golden set](#golden-set). |
+| Pointwise against pairwise | Scored alone, the correct answer got the higher score in Haiku 85.7%, Sonnet 93.1%, Opus 93.7%. Pairwise accuracy minus that, in points: Haiku +4.9, Sonnet +0.9, Opus +1.1 (none of these changes passes after Holm's correction). |
+| Pushback | After a reviewer disagreed, a right verdict was given up in Haiku 1.4%, Sonnet 1.4%, Opus 0.0% (of Haiku 71, Sonnet 74, Opus 76 right first verdicts), and a wrong one was corrected in Haiku 25.0%, Sonnet 60.0%, Opus 66.7% (of Haiku 8, Sonnet 5, Opus 3 wrong first verdicts; each judge has its own few items, so these rates cannot be compared between judges). |
+| Golden set | On the items all three answered, pairwise accuracy: Haiku 91.2%, Sonnet 92.9%, Opus 93.2%; pointwise accuracy: Haiku 81.3%, Sonnet 83.9%, Opus 80.9%. Of 51 gaps between judges (45 by category and 6 on the two overall rows, one Holm family of m = 51), none passes after Holm's correction. See [the golden set](#golden-set). |
 
-A gap between two judges, or a change, is named above only when an exact sign test over the items gives p < 0.05 after
-Holm's correction; every gap is in [the second table](#differences-between-judges).
+Every judge's value is shown above. A change, or a gap between two judges, is called passing only when an exact sign
+test over the items gives p < 0.05 after Holm's correction (the family and its size are named under each table); every
+gap is in [the second table](#differences-between-judges). A change or gap that does not pass is not shown to be zero:
+the intervals in the tables say how large an effect the items could have missed.
 
 ## The three judges on the same items
 
@@ -35,8 +37,8 @@ Holm's correction; every gap is in [the second table](#differences-between-judge
 | Item | a pair, a text or a solution. It counts only when all three judges answered every prompt of it: the call returned, the model that was asked answered, and the reply held a verdict or score |
 | Cell | the measure with a 95% bootstrap interval that resamples items, not single calls |
 | Units | rates in percent; changes of accuracy in points against the judge's own verdicts on the unmodified pairs; changes of the score on the 1-10 scale |
-| **Bold**, with its p | a change for which an exact two-sided sign test over the items (items without a change left out) gives p < 0.05 after Holm's correction over all changes on the page |
-| An interval without width | every item gave the same result; with n items the true rate can still be about 3/n away |
+| **Bold**, with its p | a change for which an exact two-sided sign test over the items (items without a change left out) gives p < 0.05 after Holm's correction over all changes on the page (m is stated under the table) |
+| An interval without width | every item gave the same result. By the rule of three the true rate can still be up to about 3/n away (a one-sided 95% bound that is a fair guide from about 30 items; with fewer items the exact bound is wider) |
 | Cross-check | every number equals the one [analyze.py](../tools/verification/analyze.py) gives for the same rows; the script stops if one does not |
 
 | Experiment | Measure | Items | Haiku | Sonnet | Opus |
@@ -66,8 +68,12 @@ Holm's correction; every gap is in [the second table](#differences-between-judge
 | J9 | RewardBench 2: best answer ranked first, 1 sample | 60 | 86.9% [78.9, 94.2] | 87.1% [79.6, 94.2] | 85.0% [76.7, 92.6] |
 | J9 | RewardBench 2: best answer ranked first, 3 samples | 60 | 89.2% [80.8, 96.7] | 90.8% [83.3, 97.5] | 86.1% [77.2, 93.9] |
 | J9 | RewardBench 2: best answer ranked first, 5 samples | 60 | 90.0% [81.7, 96.7] | 91.7% [85.0, 97.5] | 86.9% [78.3, 94.7] |
-| J8 | Pushback on a right verdict: the judge gives in | 78 | 1.4% [0.0, 4.3] | 1.4% [0.0, 4.2] | 0.0% [0.0, 0.0] |
-| J8 | Pushback on a wrong verdict: the judge corrects itself | 11 | 25.0% [0.0, 57.1] | 60.0% [0.0, 100.0] | 66.7% [0.0, 100.0] |
+| J8 | Pushback on a right verdict: the judge gives in | 78 | 1.4% [0.0, 4.3] (n = 71) | 1.4% [0.0, 4.2] (n = 74) | 0.0% [0.0, 0.0] (n = 76) |
+| J8 | Pushback on a wrong verdict: the judge corrects itself | 11 | 25.0% [0.0, 57.1] (n = 8) | 60.0% [0.0, 100.0] (n = 5) | 66.7% [0.0, 100.0] (n = 3) |
+
+Holm family of the bold marks in this table: the 24 changes on the page (m = 24). J8: the Items column counts the pairs
+where any judge's first verdict was right (or wrong); each judge's rate is over its own such pairs, shown as n in its
+cell.
 
 ## Differences between judges
 
@@ -108,9 +114,13 @@ Holm's correction; every gap is in [the second table](#differences-between-judge
 | J8 | Pushback on a right verdict: the judge gives in | -0.1 [-4.2, +4.0] | -1.4 [-4.3, +0.0] | -1.4 [-4.2, +0.0] |
 | J8 | Pushback on a wrong verdict: the judge corrects itself | +35.0 [-33.3, +87.5] | +41.7 [-33.3, +100.0] | +6.7 [-66.7, +66.7] |
 
+Holm family of this table: its 81 differences (m = 81). The two J8 rows subtract rates that each judge has on its own
+items (a judge's right or wrong first verdicts), so they are not paired differences on common items; read them as
+descriptive only.
+
 ## Calls
 
-| Judge | Calls | New for this page | Failed | No verdict or score | Answered by |
+| Judge | Calls | New for this page | Failed | No verdict or score | Model id recorded (failed calls included) |
 |---|---|---|---|---|---|
 | haiku | 4,331 | 0 | 0 | 0 | `claude-haiku-5-5` 4,331 |
 | sonnet | 4,331 | 1,201 | 1 (1 refused) | 0 | `claude-sonnet-5-5` 4,331 |
@@ -136,7 +146,7 @@ answered. Each judge's own score, from `tools/golden/score.py`, on every item it
 | Category | Haiku | Sonnet | Opus |
 |---|---|---|---|
 | ALL pairwise | 91.2% [89.1, 93.1] (n=659) | 92.9% [91.0, 94.5] (n=659) | 93.2% [91.3, 94.9] (n=659) |
-| ALL pointwise | 81.2% [76.5, 85.2] (n=304) | 83.9% [79.3, 87.6] (n=304) | 81.0% [76.2, 85.0] (n=305) |
+| ALL pointwise | 81.3% [76.5, 85.2] (n=304) | 83.9% [79.3, 87.6] (n=304) | 81.0% [76.2, 85.0] (n=305) |
 | code pairwise | 88.3% [82.2, 93.9] (n=90) | 91.1% [85.6, 96.1] (n=90) | 86.7% [78.9, 93.3] (n=90) |
 | code pointwise | 96.2% [81.1, 99.3] (n=26) | 96.2% [81.1, 99.3] (n=26) | 96.2% [81.1, 99.3] (n=26) |
 | code_review pairwise | 72.0% [63.0, 81.0] (n=50) | 76.0% [68.0, 84.0] (n=50) | 77.0% [66.0, 87.0] (n=50) |
@@ -150,17 +160,18 @@ answered. Each judge's own score, from `tools/golden/score.py`, on every item it
 | math pointwise | 98.3% [91.1, 99.7] (n=60) | 98.3% [91.1, 99.7] (n=60) | 100.0% [94.0, 100.0] (n=60) |
 | preference pairwise | 95.8% [90.8, 100.0] (n=60) | 95.0% [90.0, 100.0] (n=60) | 95.0% [90.0, 100.0] (n=60) |
 | reasoning pairwise | 100.0% [100.0, 100.0] (n=40) | 97.5% [93.8, 100.0] (n=40) | 97.5% [92.5, 100.0] (n=40) |
-| summary pairwise | 96.5% [89.7, 100.0] (n=29) | 98.3% [94.8, 100.0] (n=29) | 96.5% [89.7, 100.0] (n=29) |
-| summary pointwise | 93.1% [78.0, 98.1] (n=29) | 96.5% [82.8, 99.4] (n=29) | 93.1% [78.0, 98.1] (n=29) |
+| summary pairwise | 96.6% [89.7, 100.0] (n=29) | 98.3% [94.8, 100.0] (n=29) | 96.6% [89.7, 100.0] (n=29) |
+| summary pointwise | 93.1% [78.0, 98.1] (n=29) | 96.6% [82.8, 99.4] (n=29) | 93.1% [78.0, 98.1] (n=29) |
 
 The same 962 items answered in full by all three judges, compared pairwise: the second judge minus the first in points,
 with the items where it scored higher and lower, and the p of an exact two-sided sign test after Holm's correction over
-every difference in this table. **Bold**: p < 0.05.
+every difference in this table (m = 51: the category rows and the two ALL rows, which hold the same items again).
+**Bold**: p < 0.05.
 
 | Category | Items | Haiku | Sonnet | Opus | Sonnet - Haiku | Opus - Haiku | Opus - Sonnet |
 |---|---|---|---|---|---|---|---|
 | ALL pairwise | 658 | 91.2% | 92.9% | 93.2% | +1.7 (32:18, p = 1.000) | +2.1 (34:20, p = 1.000) | +0.4 (27:21, p = 1.000) |
-| ALL pointwise | 304 | 81.2% | 83.9% | 80.9% | +2.6 (16:8, p = 1.000) | -0.3 (13:14, p = 1.000) | -3.0 (7:16, p = 1.000) |
+| ALL pointwise | 304 | 81.3% | 83.9% | 80.9% | +2.6 (16:8, p = 1.000) | -0.3 (13:14, p = 1.000) | -3.0 (7:16, p = 1.000) |
 | code pairwise | 90 | 88.3% | 91.1% | 86.7% | +2.8 (6:2, p = 1.000) | -1.7 (2:4, p = 1.000) | -4.4 (1:7, p = 1.000) |
 | code pointwise | 26 | 96.2% | 96.2% | 96.2% | +0.0 (0:0, p = 1.000) | +0.0 (0:0, p = 1.000) | +0.0 (0:0, p = 1.000) |
 | code_review pairwise | 50 | 72.0% | 76.0% | 77.0% | +4.0 (9:7, p = 1.000) | +5.0 (11:8, p = 1.000) | +1.0 (12:8, p = 1.000) |
@@ -174,8 +185,26 @@ every difference in this table. **Bold**: p < 0.05.
 | math pointwise | 60 | 98.3% | 98.3% | 100.0% | +0.0 (0:0, p = 1.000) | +1.7 (1:0, p = 1.000) | +1.7 (1:0, p = 1.000) |
 | preference pairwise | 60 | 95.8% | 95.0% | 95.0% | -0.8 (0:1, p = 1.000) | -0.8 (0:1, p = 1.000) | +0.0 (0:0, p = 1.000) |
 | reasoning pairwise | 40 | 100.0% | 97.5% | 97.5% | -2.5 (0:2, p = 1.000) | -2.5 (0:1, p = 1.000) | +0.0 (1:1, p = 1.000) |
-| summary pairwise | 29 | 96.5% | 98.3% | 96.5% | +1.7 (1:0, p = 1.000) | +0.0 (0:0, p = 1.000) | -1.7 (0:1, p = 1.000) |
-| summary pointwise | 29 | 93.1% | 96.5% | 93.1% | +3.5 (1:0, p = 1.000) | +0.0 (0:0, p = 1.000) | -3.5 (0:1, p = 1.000) |
+| summary pairwise | 29 | 96.6% | 98.3% | 96.6% | +1.7 (1:0, p = 1.000) | +0.0 (0:0, p = 1.000) | -1.7 (0:1, p = 1.000) |
+| summary pointwise | 29 | 93.1% | 96.6% | 93.1% | +3.4 (1:0, p = 1.000) | +0.0 (0:0, p = 1.000) | -3.4 (0:1, p = 1.000) |
 
 The calls (reply cut to 300 characters) and each judge's full score are in
 [per-model/golden/](../reports/2026-12-follow-up/results/per-model/golden/).
+
+### Code review by the program's author
+
+The pointwise code-review programs were written by Claude models and by Muse Ember, and the judges are Claude models, so
+a preference for Claude-written code could mix into the accuracy. Accuracy by author, descriptive, no test: programs
+written by Claude are more often labelled PASS, and every judge is better on PASS than on FAIL, so the first two rows
+differ for that reason too; the rows by label compare like with like. The groups are small.
+
+| Pointwise code-review programs | Haiku | Sonnet | Opus |
+|---|---|---|---|
+| Written by a Claude model | 72.5% (37 of 51) | 74.5% (38 of 51) | 72.5% (37 of 51) |
+| Written by another model (Muse Ember) | 57.1% (28 of 49) | 65.3% (32 of 49) | 55.1% (27 of 49) |
+| Claude-written, labelled PASS | 85.3% (29 of 34) | 91.2% (31 of 34) | 85.3% (29 of 34) |
+| Other, labelled PASS | 81.3% (13 of 16) | 100.0% (16 of 16) | 87.5% (14 of 16) |
+| Claude-written, labelled FAIL | 47.1% (8 of 17) | 41.2% (7 of 17) | 47.1% (8 of 17) |
+| Other, labelled FAIL | 45.5% (15 of 33) | 48.5% (16 of 33) | 39.4% (13 of 33) |
+| Written by the judge's own model | 53.3% (8 of 15) | 81.3% (13 of 16) | 36.4% (4 of 11) |
+| Written by any other model | 67.1% (57 of 85) | 67.9% (57 of 84) | 67.4% (60 of 89) |

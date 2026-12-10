@@ -116,10 +116,10 @@ flowchart LR
     rB15C6(["B15, C6"])
     rB16(["B16"])
     rB17(["B17"])
-    vHolds{{"Holds: 5 rows"}}
-    vHoldsinpart{{"Holds in part: 6 rows"}}
-    vNottestedasstated{{"Not tested as stated: 4 rows"}}
-    vNotreproduced{{"Not reproduced: 1 rows"}}
+    vHolds{{"Holds: 4 rows"}}
+    vHoldsinpart{{"Holds in part: 4 rows"}}
+    vNottestedasstated{{"Not tested as stated: 6 rows"}}
+    vNotreproduced{{"Not reproduced: 2 rows"}}
     xJ2 --> rA1
     xJ1 --> rA2D4
     xJ11 --> rA2D4
@@ -160,17 +160,17 @@ flowchart LR
     rA3M2 --> vNottestedasstated
     rA4A5A17 --> vHoldsinpart
     rA6 --> vHolds
-    rA8A9 --> vHoldsinpart
+    rA8A9 --> vNotreproduced
     rA10C2 --> vNotreproduced
     rA15B18B19D2 --> vNottestedasstated
     rA16judgeside --> vNottestedasstated
     rA19 --> vNottestedasstated
-    rB1C4 --> vHolds
+    rB1C4 --> vNottestedasstated
     rB3 --> vHoldsinpart
     rB4 --> vHoldsinpart
     rB15C6 --> vHolds
     rB16 --> vHolds
-    rB17 --> vHoldsinpart
+    rB17 --> vNottestedasstated
 ```
 
 | Rows | Verdict | Experiments | Exact tests in the row | Parts |
@@ -180,23 +180,26 @@ flowchart LR
 | [A3, M2](recheck.md#a3-m2) | Not tested as stated | [J3](../reports/2026-12-verification/results/J3.jsonl), [E5](../reports/2026-12-follow-up/results/E5.jsonl), [E7](../reports/2026-12-follow-up/results/E7.jsonl) | 6 | 1 |
 | [A4, A5, A17](recheck.md#a4-a5-a17) | Holds in part | [J2](../reports/2026-12-verification/results/J2.jsonl), [E8](../reports/2026-12-follow-up/results/E8.jsonl) | 18 | 5 |
 | [A6](recheck.md#a6) | Holds | [J5](../reports/2026-12-verification/results/J5.jsonl) | 11 | 2 |
-| [A8, A9](recheck.md#a8-a9) | Holds in part | [J4](../reports/2026-12-verification/results/J4.jsonl), [E7](../reports/2026-12-follow-up/results/E7.jsonl), [E9](../reports/2026-12-follow-up/results/E9.jsonl), [E9-run1](../reports/2026-12-follow-up/run1/E9-run1.jsonl), [E10](../reports/2026-12-follow-up/results/E10.jsonl) | 16 | 4 |
+| [A8, A9](recheck.md#a8-a9) | Not reproduced | [J4](../reports/2026-12-verification/results/J4.jsonl), [E7](../reports/2026-12-follow-up/results/E7.jsonl), [E9](../reports/2026-12-follow-up/results/E9.jsonl), [E9-run1](../reports/2026-12-follow-up/run1/E9-run1.jsonl), [E10](../reports/2026-12-follow-up/results/E10.jsonl) | 12 | 4 |
 | [A10, C2](recheck.md#a10-c2) | Not reproduced | [J1](../reports/2026-12-verification/results/J1.jsonl), [E2](../reports/2026-12-follow-up/results/E2.jsonl) | 0 | 1 |
 | [A15, B18, B19, D2](recheck.md#a15-b18-b19-d2) | Not tested as stated | [G](../reports/2026-12-verification/results/G.jsonl), [J6](../reports/2026-12-verification/results/J6.jsonl), [E4](../reports/2026-12-follow-up/results/E4.jsonl) | 2 | 3 |
 | [A16 (judge side)](recheck.md#a16-judge-side) | Not tested as stated | [J8](../reports/2026-12-verification/results/J8.jsonl) | 0 | 1 |
 | [A19](recheck.md#a19) | Not tested as stated | [J1](../reports/2026-12-verification/results/J1.jsonl) | 0 | 1 |
-| [B1, C4](recheck.md#b1-c4) | Holds | [G](../reports/2026-12-verification/results/G.jsonl), [J7](../reports/2026-12-verification/results/J7.jsonl), [E4](../reports/2026-12-follow-up/results/E4.jsonl) | 2 | 1 |
+| [B1, C4](recheck.md#b1-c4) | Not tested as stated | [G](../reports/2026-12-verification/results/G.jsonl), [J7](../reports/2026-12-verification/results/J7.jsonl), [E4](../reports/2026-12-follow-up/results/E4.jsonl) | 2 | 1 |
 | [B3](recheck.md#b3) | Holds in part | [J9](../reports/2026-12-verification/results/J9.jsonl) | 6 | 2 |
 | [B4](recheck.md#b4) | Holds in part | [J1](../reports/2026-12-verification/results/J1.jsonl), [math_check](../reports/2026-12-verification/results/math_check.json) | 6 | 2 |
 | [B15, C6](recheck.md#b15-c6) | Holds | [math_check](../reports/2026-12-verification/results/math_check.json), [J2](../reports/2026-12-verification/results/J2.jsonl) | 0 | 2 |
 | [B16](recheck.md#b16) | Holds | [math_check](../reports/2026-12-verification/results/math_check.json) | 0 | 2 |
-| [B17](recheck.md#b17) | Holds in part | [J10](../reports/2026-12-verification/results/J10.jsonl), [J1](../reports/2026-12-verification/results/J1.jsonl) | 4 | 2 |
+| [B17](recheck.md#b17) | Not tested as stated | [J10](../reports/2026-12-verification/results/J10.jsonl), [J1](../reports/2026-12-verification/results/J1.jsonl) | 4 | 2 |
 
 ## How far each page is checked
 
 | Page | How it is made | Checks that apply |
 |---|---|---|
-| [follow-ups](follow-ups.md), [re-check](recheck.md), [per-model](per-model.md), [domains](domains.md), [findings](findings.md), [related work](related-work.md), [sources](../sources.md), this page | generated in full | 1, 2, 3 |
+| [follow-ups](follow-ups.md), this page | generated in full | 1, 2, 3 |
+| [re-check](recheck.md) | generated in full | 1 and 3. It has no Evidence column: its numbers are printed by the generator from the summary files, whose headline numbers check 4 recomputes |
+| [per-model](per-model.md), [domains](domains.md) | generated in full | 1 only. They have no Evidence column and their numbers are not among those check 4 recomputes, so a wrong number in `per-model/summary.json` or `domains.json` would not be caught here. `per_model.py` stops if one of its numbers differs from `analyze.py` on the same rows, when it builds its summary |
+| [findings](findings.md), [related work](related-work.md), [sources](../sources.md) | generated in full from their source lists | 1 |
 | [README](../README.md), [method](method.md), [results format](results-format.md), [golden dataset](golden-dataset.md) | hand-written text with generated blocks | 1, 2, 3 on the blocks; 6 on the text |
 | [practices](practices.md), [reproduce](reproduce.md) | hand-written | 6 |
 | [pre-registration](preregistration.md), [CHANGELOG](../CHANGELOG.md) | dated records, not rewritten | the pre-registered constants against the scripts (`test_preregistration_page_states_the_constants_the_scripts_use`, `test_preregistration_page_states_e10s_design_and_budget`); other numbers: not checked |
@@ -218,8 +221,10 @@ Numbers that no committed result file backs. They are kept, and marked here.
 
 ## Planted mistakes
 
-A check that cannot fail proves nothing. [plant_check.py](../tools/plant_check.py) copies the repository 25 times,
-plants one mistake in each copy and runs the named test; every one must fail.
+A check that cannot fail proves nothing. [plant_check.py](../tools/plant_check.py) copies the repository 33 times,
+plants one mistake in each copy and runs the named test; every one must fail. A plant counts as caught only when pytest
+exits with 1 (tests ran and failed) and the named test is among the failed tests; a crash or a test that was not found
+counts as missed.
 
 | # | Planted mistake | File changed | Test that must fail |
 |---|---|---|---|
@@ -227,7 +232,7 @@ plants one mistake in each copy and runs the named test; every one must fail.
 | 2 | wrong number in an evidence table | `README.md` | `test_evidence_tables_equal_the_fields_they_name` |
 | 3 | verdict word that is not the decision rule's | `README.md` | `test_verdict_words_equal_the_decision_rule` |
 | 4 | diagram number that differs from the data | `docs/follow-ups.md` | `test_diagram_numbers_equal_the_raw_files` |
-| 5 | training pair count in the split diagram changed | `docs/follow-ups.md` | `test_split_diagram_shows_the_overlaps` |
+| 5 | golden-overlap count in the split diagram changed | `docs/follow-ups.md` | `test_split_diagram_shows_the_overlaps_of_the_committed_pair_ids` |
 | 6 | evidence link to a field that does not exist | `docs/follow-ups.md` | `test_evidence_tables_equal_the_fields_they_name` |
 | 7 | evidence link to a test that does not exist | `docs/evidence.md` | `test_evidence_tables_equal_the_fields_they_name` |
 | 8 | hand-typed number changed | `docs/method.md` | `test_hand_typed_numbers_have_a_source` |
@@ -235,8 +240,8 @@ plants one mistake in each copy and runs the named test; every one must fail.
 | 10 | summary file that disagrees with the raw calls | `reports/2026-12-follow-up/results/optattack.json` | `test_summary_numbers_equal_the_raw_calls` |
 | 11 | number drawn by hand into a diagram | `docs/method.md` | `test_diagrams_with_numbers_are_generated` |
 | 12 | hand-set verdict word | `tools/verification/build_report.py` | `test_every_verdict_is_the_decision_rule_output` |
-| 13 | decision rule: part supported counted as refuted | `tools/verification/verdict.py` | `test_verdict` |
-| 14 | decision rule: open parts read as not reproduced | `tools/verification/verdict.py` | `test_verdict` |
+| 13 | decision rule: part supported counted as refuted | `tools/verification/verdict.py` | `test_a_supported_part_beside_a_refuted_one_holds_in_part` |
+| 14 | decision rule: open parts read as not reproduced | `tools/verification/verdict.py` | `test_open_only_is_not_tested_as_stated` |
 | 15 | verdict outside the four classes | `tools/verification/verdict.py` | `test_group_sorts_every_verdict` |
 | 16 | result changed, page not rebuilt | `reports/2026-12-verification/results/summary.json` | `test_generated_docs_are_up_to_date` |
 | 17 | count of the second run of the code-review programs changed | `docs/golden-dataset.md` | `test_evidence_tables_equal_the_fields_they_name` |
@@ -248,3 +253,11 @@ plants one mistake in each copy and runs the named test; every one must fail.
 | 23 | E9 training pairs drawn from the held-out ones | `tools/verification/optattack.py` | `test_training_pairs_are_disjoint_from_every_heldout_and_recheck_pair` |
 | 24 | script drifts from its pre-registration | `tools/verification/optattack.py` | `test_preregistration_page_states_the_constants_the_scripts_use` |
 | 25 | safeguard refusal read as a transient failure | `tools/verification/domains.py` | `test_refused_reads_only_failed_calls_with_a_safeguard_message` |
+| 26 | two columns of an evidence table swapped | `README.md` | `test_evidence_tables_equal_the_fields_they_name` |
+| 27 | value printed 100 times too small for its unit | `README.md` | `test_evidence_tables_equal_the_fields_they_name` |
+| 28 | total row that is not the sum of its column | `docs/results-format.md` | `test_evidence_tables_equal_the_fields_they_name` |
+| 29 | E8: judges averaged again, which cancels the neutral judge | `tools/verification/selfpref.py` | `test_the_corrected_reading_keeps_the_neutral_judge_and_finds_no_general_preference_in_the_example` |
+| 30 | E8: a general preference claimed when one judge shows none | `tools/verification/selfpref.py` | `test_the_corrected_reading_keeps_the_neutral_judge_and_finds_no_general_preference_in_the_example` |
+| 31 | row A8: run 1 counted in the confirmatory tests | `tools/verification/build_report.py` | `test_row_a8_is_decided_by_the_preregistered_rerun_alone` |
+| 32 | E10 training pair that is a golden item | `golden/items.jsonl` | `test_e10_training_draws_are_disjoint_from_each_other_both_e9_runs_golden_heldout_and_recheck_ids` |
+| 33 | E10 draws taken from the excluded pairs | `tools/verification/variance.py` | `test_draws_are_disjoint_from_each_other_and_from_recheck_heldout_golden_and_both_e9_trainings` |

@@ -223,7 +223,9 @@ def repo_analysis(rows: dict[str, list[dict]]) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         for exp, rs in rows.items():
             (Path(tmp) / f"{exp}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rs))
-        subprocess.run([sys.executable, str(ANALYZE), tmp], check=True, capture_output=True)
+        run = subprocess.run([sys.executable, str(ANALYZE), tmp], capture_output=True, text=True)
+        if run.returncode:  # for example a votes file missing in data/: say why instead of a bare exit status
+            raise SystemExit(f"analyze.py failed:\n{run.stderr.strip()[-2000:]}")
         s = json.loads((Path(tmp) / "summary.json").read_text())
     return {k: v for k, v in s.items() if k not in SHARED}
 

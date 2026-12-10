@@ -80,6 +80,7 @@ def run(work, monkeypatch):
     monkeypatch.setattr(pm, "BASE", work / "base")
     monkeypatch.setattr(pm, "OUT", work / "per-model")
     write_jsonl(work / "data" / "mtbench_human.jsonl", HUMAN)
+    write_jsonl(work / "data" / "mtbench_gpt4.jsonl", [])  # analyze.py stops when a votes file is missing
     save(pm.BASE, join(design("haiku", wrong=True), design("sonnet")))
     save(pm.OUT, design("opus"))
     return work

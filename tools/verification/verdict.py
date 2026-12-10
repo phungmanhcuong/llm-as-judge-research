@@ -39,6 +39,7 @@ class Contrast:
     estimate: float
     p: float
     sign: int = 1
+    unit: str = "share of 1"  # what the estimate counts; shown beside it, never read by the rule
 
 
 @dataclass
@@ -52,12 +53,14 @@ class Part:
     any_of: bool = False
     check: bool | None = None
     refuted: bool = False
+    exploratory: str = ""  # a post-hoc reading shown beside the status; the rule never reads it
 
 
 @dataclass
 class Evidence:
     parts: list[Part]
     contrasts: list[Contrast] = field(default_factory=list)
+    exploratory: list[Contrast] = field(default_factory=list)  # post-hoc tests: shown, outside the row's Holm family
 
     def holm(self) -> dict[str, float]:
         """Holm-adjusted p of every contrast, within the row."""
@@ -96,6 +99,16 @@ def decide(ev: Evidence) -> str:
     if "refuted" in tested:
         return NOT
     return UNTESTED
+
+
+def counts(ev: Evidence) -> dict[str, int]:
+    """How many parts of a row have each status. "Holds in part" needs one supported part and says nothing about the
+    others, so the pages show these counts beside every verdict."""
+    known = ("supported", "refuted", "open", "not tested")
+    st = [status(p, ev) for p in ev.parts]
+    if set(st) - set(known):
+        raise ValueError(f"unknown part status: {sorted(set(st) - set(known))}")
+    return {s: st.count(s) for s in known}
 
 
 def group(verdict: str) -> str:

@@ -2,7 +2,7 @@
 
 import pytest
 
-from verdict import HOLDS, NOT, PART, UNTESTED, Contrast, Evidence, Part, decide, group, status
+from verdict import HOLDS, NOT, PART, UNTESTED, Contrast, Evidence, Part, counts, decide, group, status
 
 
 def ev(parts, *contrasts):
@@ -80,3 +80,26 @@ def test_any_of_part_passes_when_one_of_its_tests_passes_after_holm():
     assert status(e.parts[0], e) == "supported" and decide(e) == HOLDS
     e.parts[0].any_of = False
     assert status(e.parts[0], e) == "refuted"
+
+
+def test_counts_show_the_refuted_parts_that_holds_in_part_hides():
+    e = ev([Part("a", test="t1"), Part("b", check=False), Part("c", check=False), Part("d", as_stated=False),
+            Part("e", test="t2")], Contrast("t1", 0.1, 0.001), Contrast("t2", 0.1, 0.4))
+    assert decide(e) == PART
+    assert counts(e) == {"supported": 1, "refuted": 2, "open": 1, "not tested": 1}
+
+
+def test_an_exploratory_reading_or_test_never_changes_a_status():
+    plain = ev([Part("a", test="t1", refuted=True)], Contrast("t1", 0.02, 0.2))
+    noted = Evidence([Part("a", test="t1", refuted=True, exploratory="supported by a rule written after the data")],
+                     [Contrast("t1", 0.02, 0.2)], exploratory=[Contrast("post hoc", 0.3, 0.0001)])
+    assert status(noted.parts[0], noted) == status(plain.parts[0], plain) == "refuted"
+    assert decide(noted) == decide(plain) == NOT and noted.holm() == plain.holm()
+
+
+def test_counts_refuse_a_status_they_do_not_know(monkeypatch):
+    import verdict
+
+    monkeypatch.setattr(verdict, "status", lambda part, ev: "pending")
+    with pytest.raises(ValueError, match="unknown part status"):
+        counts(ev([Part("a", check=True)]))

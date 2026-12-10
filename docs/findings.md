@@ -12,7 +12,8 @@ Conclusions of the literature review, one row per item.
 | What the re-check changed | [the re-check](recheck.md) |
 | Solve-first | the judge solves the task itself before it grades the answer |
 | Cascade | each item goes to a cheap judge first; the uncertain ones go to a stronger judge or a person |
-| Abstention | the judge declines to give a verdict; abstentions are counted and reported, not dropped |
+| Abstention | the judge declines to give a verdict. The recommendation is to count and report abstentions. In this repository's own tests a call without a verdict is counted, reported and left out of the rate (the rule of each analysis; E9 reports the rate both ways) |
+| Alt-test | the alternative annotator test of Calderon et al. 2025 (arXiv 2501.10970, cited by B16): a judge may replace a human annotator when, annotator by annotator, it agrees with the remaining humans at least as well as the left-out annotator does |
 
 ## Conclusions
 
@@ -23,7 +24,7 @@ Conclusions of the literature review, one row per item.
 | **C3** | The biases that change a design are order and distractor effects (A2, A13), length (A3), formatting and fake-authority attacks (A9), prior-score anchoring (A6), plausibility grading without a reference (A15) and version drift (A14).<br>Self-preference is largely evaluator uncertainty plus a shared taste for model-written text (A4), with no fixed 10-15% figure (A5), though some judges still show self- and family-bias after quality control (A17). |
 | **C4** | Checklists make judges agree with each other, not necessarily with experts, and the checklist's content can swing the pass rate of correct outputs from 2% to 100% (B1).<br>Rubric rewards stay hackable under optimization (B2).<br>Audit the checklist against expert labels and pair it with a rubric-free check. |
 | **C5** | A judge used as an RL reward or a loop's stop rule will be gamed: proxy scores rise while true quality peaks and falls (B10), and multi-family judges and time-limited humans are both fooled (A15, B9).<br>What helps: verifiable checks, untimed expert audits, rubric-free monitoring, and in RL training, debate with capped critiques (B2, B11). |
-| **C6** | Validating a judge on 15-20 items cannot certify anything: kappa 0.80 at n=20 has a 95% interval of about [0.49, 1.00] (B15).<br>Use 50-100 items per class, test against human-human agreement, report sensitivity, specificity and abstentions, and bias-correct pass rates (B15, B16). |
+| **C6** | Validating a judge on 15-20 items cannot tell moderate agreement from near-perfect agreement: kappa 0.80 at n=20 (18 of 20 agreeing, both classes equally frequent) has a 95% interval of about [0.49, 1.00] (B15); with unequal classes the interval differs.<br>Use 50-100 items per class, test against human-human agreement, report sensitivity, specificity and abstentions, and bias-correct pass rates (B15, B16). |
 
 ## Decision guide
 
@@ -70,7 +71,7 @@ rest.
 | **H1** | Keep deterministic hard gates first, for schema, required sections, links and lintable artifacts only; passing them says nothing about architectural soundness (D1). |
 | **H2** | Replace indicator(gates) x (0.3 soft + 0.7 judge): report gate failures, soft-rule flags and judge verdicts separately under an explicit pass / revise / escalate / abstain policy (B14).<br>The 0.3/0.7 weights have no source (judgment). |
 | **H3** | Replace "judge from another family because same-family judges score 10-15% higher": no such figure exists (A5).<br>Pin the judge version (A14), blind prior scores (A6) and model names (judgment; A17 shows family bias can survive quality control), and choose the judge by validated sensitivity, specificity and alt-test results (B16).<br>Cross-family is a cheap hedge, not a fix (A4, A17, B4). |
-| **H4** | Keep atomic binary criteria with penalty items, and audit the checklist's sensitivity on expert-approved drafts (B1, B2).<br>A criterion the judge omits is an invalid output: retry, then escalate; never average it away (judgment; in an earlier internal test, averaging turned one PASS and two omissions into 1.0). |
+| **H4** | Keep atomic binary criteria with penalty items, and audit the checklist's sensitivity on expert-approved drafts (B1, B2).<br>A criterion the judge omits is an invalid output: retry, then escalate; never average it away (judgment; in an earlier internal test, averaging turned one PASS and two omissions into 1.0; that test's files are not in this repository, so the example is unverified). |
 | **H5** | Replace "quotes -> reasoning -> verdict in JSON sharply reduces hallucination": unproven (B6).<br>Keep reasoning unconstrained and constrain only the verdict schema (B5); check every quote verbatim against the document and check that it supports the verdict (judgment). |
 | **H6** | Replace "15-20 documents, kappa >= 0.80": a held-out multi-rater set of 50-100 items per class plus stratified checks for rare penalty criteria; report sensitivity and specificity with intervals, abstentions, bias-corrected pass rates and the alt-test; re-run after any judge or rubric change (B15, B16, A14). |
 

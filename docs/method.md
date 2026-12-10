@@ -6,7 +6,7 @@ A model's reply was never taken as a fact: it was a lead.
 | Stage | What happens | Where |
 |---|---|---|
 | Review rounds | prompts with a planted error go to a reviewer; its leads are checked at arXiv | [below](#the-review-rounds) |
-| Findings | a lead becomes a finding only after it is read in the paper, or for a few rows in its abstract (`facts.json` says which in its last field) | [below](#what-a-finding-is) |
+| Findings | a lead becomes a finding only after it is read in the paper's PDF or in its abstract (`facts.json` says which in the last field of each row; many rows were read in the abstract only, and the re-check then searched every number in the PDF) | [below](#what-a-finding-is) |
 | Re-check | citations, statistics and judge experiments, from `facts.json` alone | [below](#the-re-check) |
 | Verdicts | a written decision rule turns the tests of a row into one of four words | [below](#decision-rule) |
 | Checks | tests compare every number in the docs with the result files | [evidence](evidence.md) |
@@ -41,7 +41,8 @@ flowchart LR
     M["make_r&lt;N&gt;.py<br/>prompt + one planted error"] --> S["batch.sh / round.sh<br/>send, two accounts"]
     S --> G["grab.sh<br/>collect replies"]
     G --> K{"planted error<br/>caught?"}
-    K -->|no| D(["not counted as a review;<br/>leads still checked"])
+    K -->|no| D(["not counted as a review"])
+    D -->|"leads still checked"| V
     K -->|yes| V["verify.py<br/>ids and numbers at arXiv"]
     V --> F[("facts.json")]
 ```
@@ -87,10 +88,25 @@ from the first run was reused.
 |---|---|---|---|
 | Citations | `tools/verification/cite_check.py` | downloads every paper again and searches its text for every number in `facts.json` | `results/cite_check.json` |
 | Math | `tools/verification/math_check.py` | recomputes the statistics that have no paper (row B15: kappa intervals and sample sizes; row B16: bias correction) | `results/math_check.json` |
-| Judge experiments | `tools/verification/experiments.py` | runs each testable claim on public data with known answers (JudgeBench, MT-Bench human judgments, GSM8K, RewardBench 2) with Claude Haiku, Sonnet and Opus 5.5 judges | `results/<experiment>.jsonl` |
+| Judge experiments | `tools/verification/experiments.py` | runs each testable claim on public data with known answers (JudgeBench, MT-Bench human judgments, GSM8K, RewardBench 2) with Claude Haiku, Sonnet and Opus 5.5 judges; not every judge ran every experiment ([table](#which-judges-ran-which-test)) | `results/<experiment>.jsonl` |
 | Analysis | `tools/verification/analyze.py` | turns the calls into numbers | `results/summary.json` |
 
 Every call recorded the model that answered, and a call answered by another model was set apart.
+
+The data of the whole repository, and the judges that ran on each:
+
+| Data | Used by | Judges |
+|---|---|---|
+| JudgeBench, GPT-4o split | the re-check (J1, J3, J4, J8, J10, J11), E3, E5, E9, E10 | all three in J1; see the tables below and the [follow-ups](follow-ups.md) for the others |
+| JudgeBench, Claude split | E2 | Haiku, Sonnet, Opus |
+| MT-Bench human judgments | J2; E8's open prompts | Haiku, Sonnet, Opus |
+| GSM8K | J6, J7, E4 | Haiku and Sonnet; Opus in the reference-free part of J6 |
+| RewardBench 2 | J9 | Haiku |
+| HelpSteer3 (pairs rated nearly equal) | E1, E6, E7 | E1: Haiku, Sonnet, Opus; see the [follow-ups](follow-ups.md) for E6 and E7 |
+| MMLU-Pro, MedQA and other exam questions | E8's keyed prompts; the [domain tests](domains.md) | E8: Haiku, Sonnet, Opus |
+| The golden set (items with a known right verdict, drawn from the sets above) | [golden dataset](golden-dataset.md), [per-model](per-model.md) | Haiku, Sonnet, Opus |
+
+The [per-model page](per-model.md) later ran every re-check experiment with all three judges.
 
 ### From data to a checked page
 
@@ -145,6 +161,15 @@ The verdict, first match wins:
 | none supported, at least one refuted | Not reproduced |
 | none supported, none refuted (all open) | Not tested as stated (too few items to detect the paper's effect) |
 
+Two things the four words hide, and where to find them:
+
+| What a word hides | Where it is shown |
+|---|---|
+| "Holds in part" needs one supported part; the other parts may be refuted | the [re-check](recheck.md) counts every row's parts as supported / refuted / open / not tested, in its verdict table and above each row's parts |
+| "Not tested as stated" covers a test outside the paper's regime and a test too small to tell | the same counts: every part "not tested" in the first case, every tested part "open" in the second |
+
+The words and their order are kept as they were written before the data, so that no verdict changes by relabelling.
+
 The same rule as flowcharts:
 
 <!-- decision:start -->
@@ -184,7 +209,8 @@ flowchart TD
 
 ### The tests
 
-All tests are exact.
+Every test that supports a part is exact. Intervals are exact (Clopper-Pearson) for a proportion of independent items
+and a bootstrap over pairs or items otherwise; a refutation reads an interval, so it can rest on a bootstrap.
 
 | Situation | Test |
 |---|---|
@@ -196,18 +222,19 @@ All tests are exact.
 
 | Rule | Detail |
 |---|---|
-| Multiple tests | Holm's correction runs over every test reported in a row |
-| Claims about judges in general | the deciding test pools the judges (per item, the mean of the judges' differences); per-judge tests are reported beside it |
+| Multiple tests | for a verdict, Holm's correction runs over every exact test of the row (the family; its size m is in the header of the row's table in the [re-check](recheck.md)). The follow-up pages also show Holm over the three judges of one test, labelled so; that smaller family gives smaller adjusted p and decides no verdict |
+| Claims about judges in general | the deciding test pools the judges (per item, the mean of the judges' differences); per-judge tests are reported beside it. A claim about one kind of judge ("a strong judge") is decided by that judge's own test. In E8 the pooled mean cancels the neutral judge ([third addendum](preregistration.md#third-addendum-2026-12-10-e8s-pooled-test-cancels-the-neutral-judge-post-hoc)) |
 | Support | comes only from exact tests, so no verdict hinges on a bootstrap interval that ends at exactly 0 |
-| Refutation | the paper's size lies outside a 95% interval: exact for independent items, a bootstrap over pairs where several calls share a pair |
+| Refutation | the paper's size lies outside a 95% interval: exact for independent items, a bootstrap over pairs where several calls share a pair. A few reported intervals are exact over verdicts although the two orders of a pair share a pair (the "right verdicts turned wrong" bounds of J4, E3's retest rate, E9's second attack rate); they are somewhat too narrow and decide no part |
 | Domain page | bolds a cell only when its Benjamini-Hochberg adjusted p, within its column, is below 0.05 |
 
 ### Special cases
 
 | Case | Rule | Caveat |
 |---|---|---|
-| E9, two runs of one pre-registered test (row A8) | by a second, post-hoc [pre-registration addendum](preregistration.md) the part is supported when its pooled test passes in either run, with both runs' tests in the row's Holm correction | by the second run alone it would be refuted |
-| E10 | ran the same search three more times for Sonnet and Opus to measure its run-to-run spread | descriptive; it does not enter the verdict |
+| E9, two runs of one pre-registered test (row A8) | the pre-registered rule decides: the rerun is the result of record and its pooled test, with Holm over the row's tests, gives the part's status (refuted). A second [pre-registration addendum](preregistration.md), written after both runs were seen, counted both runs; it is exploratory and shown beside the verdict | the docs used that post-hoc rule for the verdict until the fourth addendum reversed it |
+| E10 | ran the same search three more times for Sonnet and Opus to measure its run-to-run spread | pre-registered and descriptive; it does not enter the verdict |
+| Confirmatory and exploratory | a part's status comes from the test written before the data (pre-registered for E8 and E9). A reading added afterwards is shown in its own column of the re-check and never changes a verdict | three parts carry such a reading: E8's pooled test, E8's evaluator-uncertainty rule, E9's two runs |
 | E1, grown from 80 to 300 pairs | the estimator was in the script before pairs 81-300 were judged and the test was fixed on pairs 1-80, so pairs 81-300 are the confirmatory set | the first 80 had been looked at; 1-80 (exploratory) and all 300 are reported beside it, labelled |
 | E8, E9 | pre-registered: estimators, tests, the part of a row each test decides, and when a part counts as refuted were committed in [preregistration.md](preregistration.md) before their first call | - |
 

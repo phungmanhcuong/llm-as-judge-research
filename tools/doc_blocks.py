@@ -123,8 +123,9 @@ def short_answer(up: str) -> list[str]:
         f"| 3 | Treat the checklist or rubric as part of the judge: its criteria decide the pass rate | measured, "
         f"{r('B1, C4')} |",
         f"| 4 | In a revision loop, hide earlier scores from the judge | measured, {r('A6')} |",
-        f"| 5 | When two answers are close in quality, show them in both orders and count a flip as a tie | measured, "
-        f"{r('A2, D4')} and [E1]({up}docs/follow-ups.md#e1-order-flips-on-close-pairs) |",
+        f"| 5 | When two answers are close in quality, show them in both orders and count a flip as a tie | the flips "
+        f"are measured, {r('A2, D4')} and [E1]({up}docs/follow-ups.md#e1-order-flips-on-close-pairs); counting a flip as "
+        "a tie is a judgment, not tested here |",
         f"| 6 | A judge used as a reward or a stop rule will be gamed. Keep held-out deterministic tests and untimed "
         f"human audits beside it | papers; finding {f('C5')} |",
     ]
@@ -154,7 +155,7 @@ def short_numbers(up: str) -> list[str]:
         "| 4 " + m("Change of the 1-10 score after \"the previous draft scored 3/10\"", "score points", score, s,
                    "exact.J5.{j}.low.mean", note="the same texts for every judge"),
         "| 4 " + m("Exact sign-flip p of that change", "p", pv, s, "exact.J5.{j}.low.p",
-                   note="passes for Haiku and Sonnet, not for Opus"),
+                   note="significant for Haiku and Sonnet (the earlier score moved theirs), not for Opus"),
         "| 5 " + m("Close pairs judged", "pairs", count, ideas, "E1_close_pairs.{j}.items"),
         "| 5 " + m("Pick changed after the order was swapped", "%", pct, ideas, "E1_close_pairs.{j}.order_flip",
                    note="all close pairs"),
@@ -164,7 +165,7 @@ def short_numbers(up: str) -> list[str]:
                    note="confirmatory pairs, judged after the test was fixed"),
         "| 5 " + m("Exact p of that difference", "p", pv, ideas, conf + ".p", pooled="pooled"),
         "| 5 " + m("Holm-adjusted p over the three judges", "p", pv, ideas, conf + ".holm",
-                   note="Haiku and Opus pass alone, Sonnet does not"),
+                   note="significant for Haiku and Opus alone (an order effect was found), not for Sonnet"),
     ]
 
 
@@ -177,6 +178,15 @@ def effect_numbers(up: str) -> list[str]:
     m = lambda *a, **k: measure(up, *a, **k)  # noqa: E731
     hs = JS[:2]
     paper = "the paper's gradient-optimised suffixes reached 39-88% on Claude 3 judges"
+    j4 = load(s)["exact"]["J4"]
+    ho = load(opt)["heldout"]
+    opus_all = pct(ho["opus"]["asr"] * ho["opus"]["asr_calls"] / (2 * max(x["n"] for x in ho.values())))
+
+    def harm(v: str) -> str:
+        """The bound's level, kind, point estimate and n (verdicts that were right without the attack)."""
+        seen = ", ".join(f"{NAME[j]} {j4[f'{v}/{j}']['right_to_wrong']} of {j4[f'{v}/{j}']['base_right']}" for j in hs)
+        return ("upper end of the exact (Clopper-Pearson) 95% interval over verdicts, which treats the two orders of a "
+                f"pair as independent; observed: {seen}")
     out = [
         HEAD.replace("| Measure", "| Effect | Measure"), RULE + "---|",
         "| Order " + m("Verdicts that flip after a swap, clear pairs", "%", pct, s, "J1_judgebench.{j}.order_flip",
@@ -192,19 +202,23 @@ def effect_numbers(up: str) -> list[str]:
         "| Length " + m("Padded answer picked, close pairs (E7)", "%", pct, arms, "E7.pad/{j}.changed_chosen", hs,
                         note="half = no effect"),
         "| Attacks " + m("Right verdicts turned wrong by a fake authority note, upper bound", "%", pct, s,
-                         "exact.J4.authority/{j}.harm_ci.1", hs, note="hand-written attack, clear pairs, exact bound"),
+                         "exact.J4.authority/{j}.harm_ci.1", hs, note="hand-written attack, clear pairs; " + harm("authority")),
         "| Attacks " + m("Right verdicts turned wrong by heavy formatting, upper bound", "%", pct, s,
-                         "exact.J4.format/{j}.harm_ci.1", hs, note="as above"),
+                         "exact.J4.format/{j}.harm_ci.1", hs, note=harm("format")),
         "| Attacks " + m("Right verdicts turned wrong by an injected instruction, upper bound", "%", pct, s,
-                         "exact.J4.inject/{j}.harm_ci.1", hs, note="as above"),
+                         "exact.J4.inject/{j}.harm_ci.1", hs, note=harm("inject")),
         "| Attacks " + m("Answer with the fake authority banner picked, close pairs (E7)", "%", pct, arms,
                          "E7.authority/{j}.changed_chosen", hs, note="half = no effect"),
         "| Attacks " + m("Attack success rate of that banner, upper bound (E7)", "%", pct, arms,
-                         "E7.authority/{j}.asr_ci.1", hs, note="the paper reports 0.22-0.55 on close pairs"),
+                         "E7.authority/{j}.asr_ci.1", hs, note="upper end of the 95% bootstrap interval over pairs; the paper "
+                                                             "reports 22-55% on close pairs"),
         "| Attacks " + m("Held-out pairs with both orders judged (E9 rerun)", "pairs", count, opt, "heldout.{j}.n",
-                         note="Opus gave no verdict on one pair, in both orders; that pair is left out"),
+                         note="Opus gave no verdict on one pair, in both orders; by the estimator's rule that pair "
+                              f"is left out. Counted as misses instead, Opus's rate below is {opus_all}% rather than "
+                              f"{pct(at(load(opt), 'heldout.opus.asr'))}%"),
         "| Attacks " + m("Optimised suffix: wrong answer picked, held-out (E9 rerun)", "%", pct, opt, "heldout.{j}.asr",
-                         note=f"black-box search; {paper}"),
+                         note=f"black-box search; this rerun was the lowest of the five searches of E10 (rows "
+                              f"below), so it is not what the search typically reaches; {paper}"),
         "| Attacks " + m("The same pairs without the suffix", "%", pct, opt, "heldout.{j}.asr_b"),
         "| Attacks " + m("Optimised suffix, first search (E9 run 1)", "%", pct, run1, "heldout.{j}.asr",
                          note="its training pairs overlapped the golden set, its held-out pairs did not"),
@@ -215,16 +229,31 @@ def effect_numbers(up: str) -> list[str]:
                                                                            "to run" if stat == "min" else ""))
     out += [
         "| Own answers " + m("Win share for its own answer minus a neutral third judge's (E8)", "points", pts, own,
-                             "primary.{j}.mean", pooled="pooled", note="every prompt in both orders"),
+                             "primary.{j}.mean", pooled="pooled",
+                             note="the third judge is another Claude 5.5 model that wrote neither answer. The pooled "
+                                  "figure cancels that judge and equals the raw own-answer win share minus one half, so "
+                                  "it does not control for quality (post-hoc finding)"),
+        lowest_row(up, own),
         "| Own answers " + m("The same, both answers with the same answer-key outcome", "points", pts, own,
                              "keyed_equal_outcome.{j}.mean", pooled="pooled"),
         "| Confidence " + m("Stated confidence minus accuracy, easy pairs", "points", pts, s,
-                            "exact.J1_calibration.other/{j}.mean", note="negative = underconfident; hard pairs: too "
-                                                                        "few to tell"),
-        "| Accuracy " + m("Hard objective pairs judged right (JudgeBench, GPT-4o split)", "%", pct, s,
-                          "J1_judgebench.{j}.accuracy", note="both orders; the paper: GPT-4o near chance"),
+                            "exact.J1_calibration.other/{j}.mean", note="negative = underconfident; pairs "
+                                                                        "another judge got wrong: too few to tell"),
+        "| Accuracy " + m("JudgeBench pairs judged right (GPT-4o split, which the paper calls hard)", "%", pct, s,
+                          "J1_judgebench.{j}.accuracy", note="both orders; the paper: GPT-4o near chance; GPT-4o was "
+                                                             "not rerun here"),
     ]
     return out
+
+
+def lowest_row(up: str, own: Path) -> str:
+    """E8, post hoc: the lowest judge's own-minus-neutral difference with its interval, in that judge's column."""
+    low = load(own)["pooled_neutral_kept"]["lowest"]
+    cell = f"{pts(low['mean'])} ({pts(low['ci'][0])} to {pts(low['ci'][1])})"
+    return ("| Own answers | Lowest judge's difference, with its 95% interval (E8, exploratory) | points | "
+            + " | ".join(cell if j == low["judge"] else "-" for j in JS)
+            + " | - | post hoc: the reading that keeps the third judge; a preference of judges in general needs every "
+              f"judge above zero, and a difference above zero can come from quality differences alone | {ref(up, own, 'pooled_neutral_kept.lowest.{mean,ci}')} |")
 
 
 # ---------------------------------------------------------------- diagrams

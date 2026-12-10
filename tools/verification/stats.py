@@ -46,7 +46,7 @@ def signflip_p(diffs: list[float]) -> float:
                 new[s + a] += p / 2
                 new[s - a] += p / 2
         dist, lo, hi = new, lo - a, hi + a
-    p = sum(dist[s] for s in range(2 * total + 1) if abs(s - total) >= obs)
+    p = math.fsum(dist[s] for s in range(2 * total + 1) if abs(s - total) >= obs)  # fsum: the same on every Python
     return min(1.0, p)
 
 
@@ -65,9 +65,13 @@ def binom_two_sided(k: int, n: int, p: float = 0.5) -> float:
     k, n = int(k), int(n)
     if n == 0:
         return 1.0
-    obs = _log_pmf(k, n, p)
-    tot = sum(math.exp(lp) for lp in (_log_pmf(i, n, p) for i in range(n + 1)) if lp <= obs + 1e-9)
-    return min(1.0, tot)
+    # Whole-number arithmetic: with p = a/b the probability of i is C(n, i) a^i (b - a)^(n - i) / b^n. A sum of
+    # floating-point terms gave 0.2890624999999995 on one Python and 0.2890625000000002 on another (the built-in sum
+    # changed in 3.12), and a p rounded to 6 decimals then differed between them. The value here is exact.
+    share = Fraction(p).limit_denominator(10 ** 9)
+    a, b = share.numerator, share.denominator
+    weight = [math.comb(n, i) * a ** i * (b - a) ** (n - i) for i in range(n + 1)]
+    return min(1.0, float(Fraction(sum(w for w in weight if w <= weight[k]), b ** n)))
 
 
 def mcnemar_exact(b: int, c: int) -> float:
@@ -81,18 +85,15 @@ def fisher_exact(table: list[list[int]]) -> float:
     (a, b), (c, d) = table
     r1, c1, n = a + b, a + c, a + b + c + d
 
-    def logp(x):
-        return (math.lgamma(r1 + 1) - math.lgamma(x + 1) - math.lgamma(r1 - x + 1) + math.lgamma(n - r1 + 1)
-                - math.lgamma(c1 - x + 1) - math.lgamma(n - r1 - c1 + x + 1) - math.lgamma(n + 1)
-                + math.lgamma(c1 + 1) + math.lgamma(n - c1 + 1))
+    def ways(x):  # tables with x in the first cell, in whole numbers: the p is exact and the same on every Python
+        return math.comb(r1, x) * math.comb(n - r1, c1 - x)
 
-    obs = logp(a)
     xs = range(max(0, c1 + r1 - n), min(r1, c1) + 1)
-    return min(1.0, sum(math.exp(logp(x)) for x in xs if logp(x) <= obs + 1e-9))
+    return min(1.0, float(Fraction(sum(ways(x) for x in xs if ways(x) <= ways(a)), math.comb(n, c1))))
 
 
 def _cdf(k: int, n: int, p: float) -> float:
-    return sum(math.exp(_log_pmf(i, n, p)) for i in range(k + 1))
+    return math.fsum(math.exp(_log_pmf(i, n, p)) for i in range(k + 1))
 
 
 def clopper_pearson(k: int, n: int, alpha: float = 0.05) -> list[float] | None:
@@ -143,7 +144,7 @@ def boot_mean(xs: list[float], reps: int = 4000, seed: int = 7) -> list[float] |
         return None
     r = random.Random(seed)
     n = len(xs)
-    est = sorted(sum(xs[r.randrange(n)] for _ in range(n)) / n for _ in range(reps))
+    est = sorted(math.fsum(xs[r.randrange(n)] for _ in range(n)) / n for _ in range(reps))
     return [round(est[int(0.025 * reps)], 4), round(est[int(0.975 * reps) - 1], 4)]
 
 
@@ -164,5 +165,5 @@ def contrast(diffs: list[float], seed: int = 7) -> dict:
     """A paired contrast over items: mean, bootstrap interval, exact sign-flip p, and the count of items that moved."""
     if not diffs:
         return dict(n=0, mean=None, ci=None, p=None, up=0, down=0)
-    return dict(n=len(diffs), mean=round(sum(diffs) / len(diffs), 4), ci=boot_mean(diffs, seed=seed),
+    return dict(n=len(diffs), mean=round(math.fsum(diffs) / len(diffs), 4), ci=boot_mean(diffs, seed=seed),
                 p=round(signflip_p(diffs), 6), up=sum(1 for d in diffs if d > 0), down=sum(1 for d in diffs if d < 0))

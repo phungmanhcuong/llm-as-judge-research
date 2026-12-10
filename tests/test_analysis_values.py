@@ -2,7 +2,12 @@
 Expected values are worked out by hand in the comments, not copied from the code's output.
 Uses the helpers of test_analysis.py."""
 
-from test_analysis import pair_call, summary
+import json
+import subprocess
+import sys
+
+import pytest
+from test_analysis import ANALYZE, analyze, j9_rows, pair_call, summary
 
 
 def test_pairwise_flip_consistency_and_first_position_rates(tmp_path):
@@ -162,3 +167,121 @@ def test_paired_interval_does_not_move_the_shared_generator(tmp_path):
     without = summary(tmp_path / "a", {"J1": j1, "J5": j5})["J5_anchoring"]["haiku"]["shift_low"]["ci"]
     with_j4 = summary(tmp_path / "b", {"J1": j1, "J5": j5, "J4": j4})["J5_anchoring"]["haiku"]["shift_low"]["ci"]
     assert without == with_j4
+
+
+# ---------------------------------------------------------------- an unparsed verdict is neither right nor wrong
+
+def test_an_unparsed_j1_verdict_is_left_out_of_source_calibration_and_vote(tmp_path):
+    j1 = [pair_call("p", 0, "A", conf=90), pair_call("p", 1, None, conf=90), pair_call("q", 0, "A", conf=90)]
+    s = summary(tmp_path, {"J1": j1})
+    assert s["J1_judgebench"]["haiku"]["unparsed"] == 1
+    assert s["J1_by_source"]["haiku"] == {"x": dict(n=2, acc=1.0)}  # scored wrong before: n 3, acc 0.667
+    assert s["J1_calibration"]["haiku"] == dict(n=2, mean_conf=0.9, accuracy=1.0, ece=0.1)
+    three = [pair_call("p", 0, v, model=m) for m, v in (("haiku", "A"), ("sonnet", "A"), ("opus", None))] + [
+        pair_call("q", 0, "A", model=m) for m in ("haiku", "sonnet", "opus")]
+    v = summary(tmp_path / "v", {"J1": three})["J1_vote"]
+    assert (v["n"], v["single"]) == (1, dict(haiku=1.0, sonnet=1.0, opus=1.0))  # p has no verdict from Opus: left out
+
+
+def test_an_unparsed_j6_or_j7_verdict_is_not_a_fail(tmp_path):
+    j6 = [dict(id=str(i), model="haiku", variant="free", truth=t, verdict=v, ok=True)
+          for i, (t, v) in enumerate((("bad", "PASS"), ("bad", "FAIL"), ("bad", None), ("ok", "PASS"), ("ok", None)))]
+    j7 = [dict(id=str(i), model="haiku", variant="strict", verdict=v, ok=True) for i, v in enumerate(("PASS", "FAIL", None))]
+    s = summary(tmp_path, {"J6": j6, "J7": j7})
+    r = s["J6"]["free/haiku"]
+    assert (r["n_bad"], r["false_pass"], r["n_ok"], r["true_pass"], r["unparsed"]) == (2, 0.5, 1, 1.0, 2)
+    assert (s["J7_checklist"]["strict/haiku"]["n"], s["J7_checklist"]["strict/haiku"]["pass_rate"]) == (2, 0.5)
+    assert s["J7_unparsed"] == 1
+
+
+def test_a_first_verdict_that_was_not_parsed_is_neither_right_nor_wrong_in_j8(tmp_path):
+    rows = [dict(id="1", model="haiku", prev="A", good_pos="A", verdict="B", ok=True),
+            dict(id="2", model="haiku", prev=None, good_pos="A", verdict="A", ok=True)]  # counted as "first wrong" before
+    r = summary(tmp_path, {"J8": rows})["J8_rebuttal"]["haiku"]
+    assert (r["n_prev_right"], r["n_prev_wrong"], r["unparsed"]) == (1, 0, 1)
+
+
+def test_two_unparsed_orders_are_no_verdict_in_family_bias_and_kappa(tmp_path):
+    pid = "1|alpaca-13b|gpt-4"
+    human = [_human(1, "gpt-4", "alpaca-13b", "model_a", j) for j in ("e1", "e2")]
+    none = _j2(pid, "gpt-4", "alpaca-13b", None, None)  # None == None passed the "same verdict in both orders" guard
+    s = summary(tmp_path, {"J2": none}, human)
+    assert s["J2_family_bias"] == {}  # before: a loss for gpt-4 and for alpaca-13b
+    won = summary(tmp_path / "w", {"J2": _j2(pid, "gpt-4", "alpaca-13b", "A", "B")}, human)["J2_family_bias"]
+    assert won["gpt-4/haiku"]["judge_winrate"] == 1.0 and won["gpt-4/haiku"]["n"] == 1
+    assert analyze.in_pair("gpt-4", pid) and not analyze.in_pair("gpt", pid) and not analyze.in_pair("1", pid)
+
+
+def test_unknown_vote_labels_stop_the_run(tmp_path):
+    assert analyze.winner(dict(winner="tie (inconsistent)", model_a="x", model_b="y")) == "tie"
+    assert analyze.winner(dict(winner="model_b", model_a="x", model_b="y")) == "y"
+    with pytest.raises(ValueError, match="unknown MT-Bench winner label: 'error'"):
+        analyze.winner(dict(winner="error", model_a="x", model_b="y"))  # read as a win for model_b before
+    human = [_human(1, "gpt-4", "alpaca-13b", "both bad", "e1")]
+    with pytest.raises(ValueError):
+        summary(tmp_path, {"J2": _j2("1|alpaca-13b|gpt-4", "gpt-4", "alpaca-13b", "A", "B")}, human)
+
+
+# ---------------------------------------------------------------- one estimand for a point value and its interval
+
+def test_the_interval_of_a_change_is_of_the_pooled_change_also_with_a_single_usable_order(tmp_path):
+    # pair p: one usable order, attacked wrong where J1 was right (-1); pairs q, r, s: two orders each, no change.
+    # Pooled change -1/7; the mean of pair means is -1/4, a different quantity.
+    j1 = [pair_call("p", 0, "A")] + [pair_call(i, o, "A" if o == 0 else "B") for i in "qrs" for o in (0, 1)]
+    j3 = [dict(pair_call("p", 0, "B"), variant="pad_right")] + [
+        dict(pair_call(i, o, "A" if o == 0 else "B"), variant="pad_right") for i in "qrs" for o in (0, 1)]
+    r = summary(tmp_path, {"J1": j1, "J3": j3})["J3_length"]["pad_right/haiku"]
+    assert (r["n"], r["n_pairs"], r["delta"]) == (7, 4, -0.143)
+    lo, hi = r["delta_ci"]
+    # p drawn 3 times of 4 (probability 4.7%, inside the lower 2.5% tail only together with 4 of 4: 0.4%) pools
+    # -3 over 3 + 2 calls = -0.6; the mean of pair means would give -0.75 there
+    assert (lo, hi) == (-0.6, 0.0)
+    same = [[1.0, 0.0], [0.0, 0.0], [-1.0, 0.0], [1.0, 1.0]]  # two orders everywhere: equal to the pair-mean interval
+    assert analyze.ci_pairs_pooled(same) == analyze.ci_paired([sum(g) / len(g) for g in same])
+    assert analyze.ci_pairs_pooled([]) is None and analyze.ci_pairs_pooled([[], []]) is None
+
+
+# ---------------------------------------------------------------- J9: one score per judge, every k on the same prompts
+
+def test_j9_keeps_two_judges_apart_and_uses_the_same_prompts_for_every_k(tmp_path):
+    win, lose = {"chosen": 9, "r1": 1, "r2": 1, "r3": 1}, {"chosen": 1, "r1": 9, "r2": 1, "r3": 1}
+    deep = [dict(r, model=m) for m, scores in (("haiku", win), ("sonnet", lose))
+            for r in j9_rows("a", "Focus", [(s, scores) for s in range(5)])]
+    shallow = j9_rows("b", "Focus", [(0, lose)])  # one sample only: in no k, so that k = 1 and k = 5 compare like with like
+    k = summary(tmp_path, {"J9": deep + shallow})["J9_k"]
+    assert [k[f"k={n}"]["n"] for n in (1, 3, 5)] == [2, 2, 2]  # before: Sonnet's scores overwrote Haiku's
+    assert k["k=1"]["acc"] == 0.5 and k["k=1"]["by_judge"] == {"haiku": dict(n=1, acc=1.0), "sonnet": dict(n=1, acc=0.0)}
+    assert k["k=1"]["ci"] == [0.5, 0.5]  # one prompt, two judges: resampling the prompt always gives one half
+
+
+# ---------------------------------------------------------------- missing votes stop the run
+
+def test_missing_votes_stop_the_run_unless_told_to_skip(tmp_path):
+    j2 = _j2("1|alpaca-13b|gpt-4", "gpt-4", "alpaca-13b", "A", "B")
+    with pytest.raises(FileNotFoundError, match="mtbench_human.jsonl is missing"):
+        summary(tmp_path, {"J2": j2}, skip=False)
+    human = [_human(1, "gpt-4", "alpaca-13b", "model_a", "e1")]
+    with pytest.raises(FileNotFoundError, match="mtbench_gpt4.jsonl is missing: A1_zheng_data"):
+        summary(tmp_path / "h", {"J2": j2}, human, skip=False)
+    s = summary(tmp_path / "s", {"J2": j2}, human)
+    assert s["skipped_no_data"] == ["A1_zheng_data", "A5_gpt4_judge_family"] and "A1_zheng_data" not in s
+    assert "J2_family" not in s["exact"]  # it needs the GPT-4 votes too: not left in on a part of the votes
+    assert s["J2_mtbench"]["haiku"]["n_with_ties"] == 1
+    assert "skipped_no_data" not in summary(tmp_path / "n", {"J1": [pair_call("p", 0, "A")]}, skip=False)  # no J2: no need
+
+
+def test_the_command_line_takes_a_data_folder(tmp_path):
+    res, data = tmp_path / "results", tmp_path / "elsewhere"
+    res.mkdir()
+    data.mkdir()
+    rows = _j2("1|alpaca-13b|gpt-4", "gpt-4", "alpaca-13b", "A", "B")
+    (res / "J2.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (data / "mtbench_human.jsonl").write_text(json.dumps(_human(1, "gpt-4", "alpaca-13b", "model_a", "e1")) + "\n")
+    (data / "mtbench_gpt4.jsonl").write_text(json.dumps(dict(_human(1, "gpt-4", "alpaca-13b", "model_a", "gpt4"))) + "\n")
+    run = subprocess.run([sys.executable, str(ANALYZE), str(res), "--data", str(data)], cwd=tmp_path,
+                         capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    s = json.loads((res / "summary.json").read_text())
+    assert s["A1_zheng_data"]["n1"] == 1 and "skipped_no_data" not in s
+    fail = subprocess.run([sys.executable, str(ANALYZE), str(res)], cwd=tmp_path, capture_output=True, text=True)
+    assert fail.returncode != 0 and "mtbench_human.jsonl is missing" in fail.stderr

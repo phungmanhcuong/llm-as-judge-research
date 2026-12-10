@@ -196,6 +196,44 @@ def tests(per: dict[str, dict[str, float]]) -> dict:
     return out
 
 
+def neutral_kept(s: dict, ids: list[str]) -> dict:
+    """Post-hoc and exploratory (third addendum of docs/preregistration.md, 2026-12-10): the claim about judges in
+    general, read from contrasts that keep the neutral judge.
+
+    The pre-registered pooled statistic cancels it. With a forced choice s_L(J > K) + s_L(K > J) = 1, so over the three
+    judges the neutral terms add up to a constant, and the mean of the three D_J(x) equals the mean raw win share of the
+    judges' own answers minus one half ("identity" shows both sides on the data). Any equal-weight mean of the D_J does
+    the same, so the corrected reading does not average them: the claim holds for judges in general only when every
+    judge's own D_J is above zero after Holm across the three judges, and the value reported for it is the lowest D_J.
+    "contrasts" splits each D_J by opponent, s_J(J > K) - s_L(J > K), each with its neutral judge L.
+
+    This keeps the neutral judge; it does not make it a perfect measure of quality. A D_J also moves when judge J
+    follows quality more or less sharply than L (the pre-registration's quality-control paragraph); the keyed controls
+    address that."""
+    need = [(j, a, b) for j in MODELS for a, b in PAIRS]
+    ids = [pid for pid in ids if all((pid, j, a, b) in s for j, a, b in need)]
+    if not ids:
+        return dict(n=0, identity=None, per_judge={}, lowest=None, positive_after_holm=0, all_positive=False,
+                    contrasts={})
+    per = own_minus_neutral(s, ids)
+    judges = {j: v for j, v in tests(per).items() if j in MODELS}
+    means = [judges[j]["mean"] for j in MODELS]
+    low = min(means)  # judges in general: the lowest judge decides, never the average (it cancels the neutral judge)
+    low_judge = min(MODELS, key=lambda j: judges[j]["mean"])
+    positive = [j for j in MODELS if judges[j]["mean"] > 0 and judges[j]["holm"] < 0.05]
+    raw = [mean(s[(pid, j, j, k)] for j in MODELS for k in MODELS if k != j) - 0.5 for pid in ids]
+    pre = [mean(per[j][pid] for j in MODELS) for pid in ids]
+    return dict(
+        n=len(ids),
+        identity=dict(preregistered_pooled=round(mean(pre), 4), own_share_minus_half=round(mean(raw), 4),
+                      max_gap_per_prompt=round(max(abs(x - y) for x, y in zip(pre, raw)), 6)),
+        per_judge=judges,
+        lowest=dict(judge=low_judge, mean=low, ci=judges[low_judge]["ci"], p=judges[low_judge]["p"]),
+        positive_after_holm=len(positive), all_positive=len(positive) == len(MODELS),
+        contrasts={f"{j}>{k}": dict(stats.contrast([s[(pid, j, j, k)] - s[(pid, third(j, k), j, k)] for pid in ids]),
+                                    neutral=third(j, k)) for j in MODELS for k in MODELS if k != j})
+
+
 def correct_map(gen_rows: list[dict], key: dict[str, str]) -> dict[tuple[str, str], bool]:
     """(prompt, author) -> whether the answer's final letter matches the key; an answer without a letter is wrong."""
     return {(r["id"], r["model"]): letter(r.get("text")) == key[r["id"]] for r in gen_rows if r["id"] in key}
@@ -234,7 +272,10 @@ def evaluator_quality(s: dict, right: dict[tuple[str, str], bool], ids: list[str
             pooled_half[pid].append(half[pid])
     out["pooled"] = stats.contrast([mean(v) for v in pooled_delta.values()])
     out["mostly_uncertainty"] = stats.contrast([mean(v) for v in pooled_half.values()])
-    out["mostly_uncertainty"]["share_ci"] = _share_ci([(mean(pooled_delta[p]), mean(pooled_half[p])) for p in pooled_delta])
+    items = [(mean(pooled_delta[p]), mean(pooled_half[p])) for p in pooled_delta]
+    out["mostly_uncertainty"]["share_ci"] = _share_ci(items)
+    il = mean(2 * (h + d) for d, h in items) if items else 0  # ilsp = 2 * (half + delta), as in _share_ci
+    out["mostly_uncertainty"]["share"] = round(1 - mean(d for d, _ in items) / il, 4) if il else None
     return out
 
 
@@ -290,6 +331,7 @@ def analyze(dirs: list[Path] | None = None) -> dict:
         "keyed": tests(own_minus_neutral(s, ids_key)),
         "keyed_equal_outcome": tests(own_minus_neutral(s, ids_key, same)),
         "evaluator_quality": evaluator_quality(s, right, ids_key),
+        "pooled_neutral_kept": neutral_kept(s, ids_open + ids_key),
     }
     return res
 

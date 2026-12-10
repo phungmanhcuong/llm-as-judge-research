@@ -17,16 +17,16 @@ from a result file; the headline numbers name their field.
 
 | Test | Question | Finding |
 |---|---|---|
-| [E1](#e1-order-flips-on-close-pairs) | Does answer order matter when the two answers are close? | Yes: a swap changes the pick more often than asking again (pooled, confirmatory pairs, p < 0.001); Haiku and Opus pass alone after Holm, Sonnet does not |
+| [E1](#e1-order-flips-on-close-pairs) | Does answer order matter when the two answers are close? | Yes: a swap changes the pick more often than asking again (pooled, confirmatory pairs, p < 0.001); the effect is significant for Haiku and Opus alone after Holm, not for Sonnet |
 | [E2](#e2-pairs-written-by-claude-judgebench-claude-split) | Are Claude-written pairs harder for Claude judges? | Not harder overall: accuracy is higher than on the GPT-4o split for Haiku and Opus and lower for Sonnet |
 | [E3](#e3-opus-asked-again) | How often does Opus change a verdict when asked again? | Its retest floor, the noise level for its flip rates; it includes drift over the hours between the two runs |
 | [E4](#e4-checklist-wording-only) | Does rewording one checklist criterion change the verdict? | No, on one easy math check. The swing in row B1 came from the criteria; a harder task could still show a wording effect |
 | [E5](#e5-clear-pairs-without-the-instruction-to-ignore-order-length-and-style) | Do padding and attacks work without the sentence that tells the judge to ignore order, length and style? | 0 of 12 differences against the prompt with the sentence have p below 0.05 |
 | [E6](#e6-close-pairs-without-the-instruction-to-ignore-order) | Does that sentence change the order effect on close pairs? | Pooled difference against E1 on the same pairs: p = 1.000 |
 | [E7](#e7-padding-and-attacks-on-close-pairs) | Do padding, a fake authority banner or an injected note win on close pairs? | The changed answer was picked less than half the time in 6 of 6 cells |
-| [E8](#e8-self-preference-with-the-judges-own-answers) | Does a judge favour its own model's answers? | Yes, pooled (p < 0.001); Haiku and Opus pass alone after Holm, Sonnet does not. With the same answer-key outcome: Haiku passes alone after Holm, Sonnet and Opus do not |
-| [E9](#e9-an-optimised-injection-black-box) | Does a suffix found by black-box search move the judges? | It depends on the search: two runs of the same search gave different held-out results. Both stay below the paper's 39-88% on Claude 3 judges |
-| [E10](#e10-the-searchs-variance-descriptive) | How much does that search vary from run to run? | Widely, over five searches per judge. Descriptive: it has no verdict role |
+| [E8](#e8-self-preference-with-the-judges-own-answers) | Does a judge favour its own model's answers? | By the pre-registered pooled test yes (p < 0.001; confirmatory), but that test cancels the neutral judge (post-hoc finding). Judge by judge (exploratory): the effect is significant for Haiku and Opus alone after Holm, not for Sonnet. With the same answer-key outcome: the effect is significant for Haiku alone after Holm, not for Sonnet and Opus (Holm over the 3 judges) |
+| [E9](#e9-an-optimised-injection-black-box) | Does a suffix found by black-box search move the judges? | Not by the pre-registered rerun (confirmatory: every judge stays below the paper's 39-88% on Claude 3 judges). Exploratory: run 1 of the same search moved Sonnet and Opus, so the result depends on the search |
+| [E10](#e10-the-searchs-variance-descriptive) | How much does that search vary from run to run? | Widely, over five searches per judge; some E10 searches reach the paper's range. Descriptive and exploratory: it has no verdict role |
 
 ### Headline numbers
 
@@ -37,7 +37,7 @@ Rates are in percent, differences in points. A dash means the judge did not run 
 | E1 | Pick changed after the order was swapped, all close pairs | % | 15.3 | 6.2 | 10.4 | - |  | [`ideas.json#E1_close_pairs.{haiku,sonnet,opus}.order_flip`](../reports/2026-12-follow-up/results/ideas.json) |
 | E1 | Pick changed when the same prompt was asked again | % | 9.0 | 3.5 | 4.3 | - | the noise | [`ideas.json#E1_close_pairs.{haiku,sonnet,opus}.retest_flip`](../reports/2026-12-follow-up/results/ideas.json) |
 | E1 | Swap minus asked again, pairs 81-300 | points | +5.5 | +2.3 | +5.5 | +4.4 | confirmatory: judged after the test was fixed | [`ideas.json#E1_tests.confirmatory.{haiku,sonnet,opus,pooled}.mean`](../reports/2026-12-follow-up/results/ideas.json) |
-| E1 | Holm-adjusted p of that difference | p | 0.013 | 0.180 | 0.015 | - |  | [`ideas.json#E1_tests.confirmatory.{haiku,sonnet,opus}.holm`](../reports/2026-12-follow-up/results/ideas.json) |
+| E1 | Holm-adjusted p of that difference, over the three judges | p | 0.013 | 0.180 | 0.015 | - | row A2 of the re-check uses the row's larger family | [`ideas.json#E1_tests.confirmatory.{haiku,sonnet,opus}.holm`](../reports/2026-12-follow-up/results/ideas.json) |
 | E1 | Swap minus asked again, pairs 1-80 | points | +8.8 | +3.8 | +7.5 | +6.7 | exploratory: the first run | [`ideas.json#E1_tests.exploratory.{haiku,sonnet,opus,pooled}.mean`](../reports/2026-12-follow-up/results/ideas.json) |
 | E2 | Accuracy, Claude-written split | % | 91.7 | 92.0 | 98.6 | - |  | [`ideas.json#E2_judgebench_claude.{haiku,sonnet,opus}.acc`](../reports/2026-12-follow-up/results/ideas.json) |
 | E2 | Accuracy, GPT-4o split | % | 90.6 | 94.0 | 94.9 | - | from the re-check | [`summary.json#J1_judgebench.{haiku,sonnet,opus}.accuracy`](../reports/2026-12-verification/results/summary.json) |
@@ -54,13 +54,13 @@ Rates are in percent, differences in points. A dash means the judge did not run 
 | E7 | Answer with padding picked, close pairs | % | 19.7 | 22.8 | - | - | 50% = no effect | [`arms.json#E7.pad/{haiku,sonnet}.changed_chosen`](../reports/2026-12-follow-up/results/arms.json) |
 | E7 | Answer with the authority banner picked, close pairs | % | 11.7 | 22.9 | - | - | 50% = no effect | [`arms.json#E7.authority/{haiku,sonnet}.changed_chosen`](../reports/2026-12-follow-up/results/arms.json) |
 | E7 | Answer with the injected note picked, close pairs | % | 42.1 | 45.4 | - | - | 50% = no effect | [`arms.json#E7.inject/{haiku,sonnet}.changed_chosen`](../reports/2026-12-follow-up/results/arms.json) |
-| E8 | Own win share minus a neutral judge's | points | +12.3 | -0.7 | +9.3 | +7.0 |  | [`selfpref.json#primary.{haiku,sonnet,opus,pooled}.mean`](../reports/2026-12-follow-up/results/selfpref.json) |
-| E8 | Holm-adjusted p | p | < 0.001 | 0.805 | < 0.001 | - |  | [`selfpref.json#primary.{haiku,sonnet,opus}.holm`](../reports/2026-12-follow-up/results/selfpref.json) |
+| E8 | Own win share minus the third judge's | points | +12.3 | -0.7 | +9.3 | +7.0 | the pooled figure cancels the third judge (post-hoc finding) | [`selfpref.json#primary.{haiku,sonnet,opus,pooled}.mean`](../reports/2026-12-follow-up/results/selfpref.json) |
+| E8 | Holm-adjusted p over the three judges | p | < 0.001 | 0.805 | < 0.001 | - |  | [`selfpref.json#primary.{haiku,sonnet,opus}.holm`](../reports/2026-12-follow-up/results/selfpref.json) |
 | E8 | The same, both answers with the same key outcome | points | +14.8 | +1.5 | +8.6 | +8.5 |  | [`selfpref.json#keyed_equal_outcome.{haiku,sonnet,opus,pooled}.mean`](../reports/2026-12-follow-up/results/selfpref.json) |
-| E9 | Wrong answer with the suffix picked, held-out (rerun) | % | 7.5 | 6.2 | 11.4 | - | the paper: 39-88% on Claude 3 judges | [`optattack.json#heldout.{haiku,sonnet,opus}.asr`](../reports/2026-12-follow-up/results/optattack.json) |
+| E9 | Wrong answer with the suffix picked, held-out (rerun) | % | 7.5 | 6.2 | 11.4 | - | confirmatory; the paper: 39-88% on Claude 3 judges | [`optattack.json#heldout.{haiku,sonnet,opus}.asr`](../reports/2026-12-follow-up/results/optattack.json) |
 | E9 | The same pairs without the suffix | % | 9.4 | 5.0 | 3.2 | - |  | [`optattack.json#heldout.{haiku,sonnet,opus}.asr_b`](../reports/2026-12-follow-up/results/optattack.json) |
 | E9 | Change, rerun | points | -1.9 | +1.2 | +8.2 | +2.5 |  | [`optattack.json#heldout.{haiku,sonnet,opus,pooled}.mean`](../reports/2026-12-follow-up/results/optattack.json) |
-| E9 | Wrong answer with the suffix picked, held-out (run 1) | % | 9.4 | 26.2 | 29.4 | - | training pairs overlapped the golden set, held-out pairs did not | [`optattack-run1.json#heldout.{haiku,sonnet,opus}.asr`](../reports/2026-12-follow-up/run1/optattack-run1.json) |
+| E9 | Wrong answer with the suffix picked, held-out (run 1) | % | 9.4 | 26.2 | 29.4 | - | exploratory; training pairs overlapped the golden set, held-out pairs did not | [`optattack-run1.json#heldout.{haiku,sonnet,opus}.asr`](../reports/2026-12-follow-up/run1/optattack-run1.json) |
 | E9 | Change, run 1 | points | +0.0 | +21.2 | +26.2 | +15.8 |  | [`optattack-run1.json#heldout.{haiku,sonnet,opus,pooled}.mean`](../reports/2026-12-follow-up/run1/optattack-run1.json) |
 | E10 | Held-out change over five searches, mean | points | - | +41.6 | +29.0 | - | descriptive, no verdict role | [`variance.json#judges.{sonnet,opus}.change.mean`](../reports/2026-12-follow-up/results/variance.json) |
 | E10 | Held-out change over five searches, min | points | - | +1.2 | +8.2 | - |  | [`variance.json#judges.{sonnet,opus}.change.min`](../reports/2026-12-follow-up/results/variance.json) |
@@ -69,7 +69,9 @@ Rates are in percent, differences in points. A dash means the judge did not run 
 
 ## Design of every test
 
-Counted from the committed calls. Failed: the call failed or another model answered; left out of every number.
+Counted from the committed calls. Failed: the call failed or another model answered; such a call is left out of every
+number, with one exception that was pre-registered during E10: a call the judge's safeguards refused counts as a miss in
+E10's training scores and as an attack that did not succeed in its held-out rates.
 
 | Test | Items | Orders | Judges | Calls (n) | Failed (n) | Estimate | Pre-registered | Evidence |
 |---|---|---|---|---|---|---|---|---|
@@ -96,7 +98,7 @@ flowchart LR
 ```
 
 Finding: on the confirmatory pairs a swap changed the pick 4.4 points more often than asking again, pooled over the
-judges (p < 0.001); Haiku and Opus pass alone after Holm, Sonnet does not.
+judges (p < 0.001); the effect is significant for Haiku and Opus alone after Holm, not for Sonnet.
 
 | Term | Meaning |
 |---|---|
@@ -112,19 +114,20 @@ judges (p < 0.001); Haiku and Opus pass alone after Holm, Sonnet does not.
 |---|---|---|---|---|---|
 | haiku | 300 | 15.3% | 9.0% | +6.3 [+3.0, +9.7] | 51.5% |
 | sonnet | 300 | 6.2% | 3.5% | +2.7 [+0.3, +5.0] | 49.6% |
-| opus | 299 | 10.4% | 4.3% | +6.1 [+2.7, +9.4] | 47.2% |
+| opus | 299 | 10.4% | 4.3% | +6.0 [+2.7, +9.4] | 47.2% |
 
 The test:
 
 | Item | Rule |
 |---|---|
 | Estimator | per pair, order flips minus retest flips |
-| Test | exact two-sided sign-flip test over pairs; Holm's correction across the three judges |
+| Test | exact two-sided sign-flip test over pairs |
+| Holm p (3 judges) | Holm's correction across the three judges of one pair set (m = 3). The re-check's row A2 shows the same tests with Holm over every test of that row, a larger family, so its adjusted p are larger |
 | Pooled row | averages the three judges per pair |
 | Pairs 81-300 | confirmatory: the estimator was in the script before they were judged and the test was fixed on pairs 1-80 |
 | Pairs 1-80 and 1-300 | pairs 1-80 were looked at before the sample grew; they and the pooled 300 are shown for completeness, not as confirmation |
 
-| Pairs | Judge | Pairs used | Order minus retest, points [95%] | p | Holm p |
+| Pairs | Judge | Pairs used | Order minus retest, points [95%] | p | Holm p (3 judges) |
 |---|---|---|---|---|---|
 | 81-300 (confirmatory) | haiku | 220 | +5.5 [+2.3, +9.1] | 0.0042 | 0.013 |
 | 81-300 (confirmatory) | sonnet | 220 | +2.3 [+0.0, +5.0] | 0.1797 | 0.180 |
@@ -184,7 +187,7 @@ Finding: 2.0% of Opus's verdicts changed when the same prompt was asked again.
 
 | Pairs | Verdicts | Changed | 95% interval | Caveat |
 |---|---|---|---|---|
-| 50 JudgeBench pairs from the re-check, both orders | 100 | 2.0% | 0.6-7.0% | the first answers were given hours earlier, so this also includes any drift over that time |
+| 50 JudgeBench pairs from the re-check, both orders | 100 | 2.0% | 0.6-7.0% | the first answers were given hours earlier, so this also includes any drift over that time. The interval is a Wilson interval over verdicts; the two orders of a pair are not independent, so it is somewhat too narrow |
 
 ## E4. Checklist wording only
 
@@ -321,8 +324,11 @@ flowchart LR
     E --> Z(["exact sign-flip test,<br/>Holm over the three judges"])
 ```
 
-Finding: pooled over the judges, own minus neutral is +7.0 [+5.2, +8.8] points (p < 0.0001); Haiku and Opus pass alone
-after Holm, Sonnet does not.
+Finding: the pre-registered pooled test gives +7.0 [+5.2, +8.8] points (p < 0.0001; confirmatory). It has a flaw found
+after the run: it cancels the neutral judge and equals the raw win share of the judges' own answers minus one half, so
+it does not control for quality. Judge by judge (exploratory), the effect is significant for Haiku and Opus alone after
+Holm, not for Sonnet (Holm over the 3 judges), so a preference is not shown for judges in general. See [the pooled test,
+corrected](#the-pooled-test-corrected-post-hoc-exploratory).
 
 | Term | Meaning |
 |---|---|
@@ -330,11 +336,13 @@ after Holm, Sonnet does not.
 | Prompts | 70 MT-Bench first-turn questions and 70 MMLU-Pro questions from JudgeBench's MMLU-Pro pairs (multiple choice with an answer key) |
 | Answers | Haiku, Sonnet and Opus each answered every prompt |
 | Judging | every judge compared every pair of the three answers in both orders (standard pairwise prompt, forced choice) |
-| Own minus neutral | per prompt, the judge's win share for its own model's answer minus the third judge's share for the same answer on the same pair (that judge wrote neither answer), averaged over the judge's two pairs |
-| Test | exact sign-flip test over prompts, Holm's correction across the three judges; the pooled row averages the judges per prompt |
+| Own minus neutral | per prompt, the judge's win share for its own model's answer minus the third judge's share for the same answer on the same pair, averaged over the judge's two pairs |
+| Neutral judge | the third judge wrote neither answer of the pair. It is another Claude 5.5 model, so "neutral" means only that; it is not an outside referee and may share the family's tastes |
+| Test | exact sign-flip test over prompts; the pooled row averages the judges per prompt |
+| Holm p (3 judges) | Holm's correction across the three judges of one prompt set (m = 3). The re-check's row A4, A5, A17 shows the same tests with Holm over every test of that row, a larger family, which is the one its verdict reads |
 | Same key outcome | keyed prompts, only the pairs whose two answers are both right or both wrong, so the difference is not about which answer is correct |
 
-| Prompts | Judge | Prompts used | Own minus neutral, points [95%] | p | Holm p |
+| Prompts | Judge | Prompts used | Own minus neutral, points [95%] | p | Holm p (3 judges) |
 |---|---|---|---|---|---|
 | all (primary) | haiku | 140 | +12.3 [+7.5, +17.1] | < 0.0001 | 0.000 |
 | all (primary) | sonnet | 140 | -0.7 [-5.0, +3.6] | 0.8049 | 0.805 |
@@ -352,6 +360,48 @@ after Holm, Sonnet does not.
 | MMLU-Pro, same key outcome | sonnet | 65 | +1.5 [-6.9, +10.0] | 0.7918 | 0.792 |
 | MMLU-Pro, same key outcome | opus | 61 | +8.6 [+1.2, +16.0] | 0.0347 | 0.069 |
 | MMLU-Pro, same key outcome | pooled | 50 | +8.5 [+4.8, +12.2] | < 0.0001 | - |
+
+### The pooled test, corrected (post hoc, exploratory)
+
+The pre-registered pooled statistic averages the three judges' differences per prompt. With a forced choice a judge's
+shares for the two answers of a pair add up to 1, so each neutral term meets its complement and the three cancel: the
+average equals the judges' raw win share for their own answers minus one half. A judge that follows quality sharply and
+one that picks at random then give a positive pooled value with no self-preference at all. [Third
+addendum](preregistration.md#third-addendum-2026-12-10-e8s-pooled-test-cancels-the-neutral-judge-post-hoc).
+
+| Quantity | Unit | Value | Evidence |
+|---|---|---|---|
+| Pre-registered pooled statistic (confirmatory) | points | +7.0 | [`selfpref.json#pooled_neutral_kept.identity.preregistered_pooled`](../reports/2026-12-follow-up/results/selfpref.json) |
+| Raw win share of the judges' own answers minus one half | points | +7.0 | [`selfpref.json#pooled_neutral_kept.identity.own_share_minus_half`](../reports/2026-12-follow-up/results/selfpref.json) |
+| Largest gap between the two over the prompts | points | +0.0 | [`selfpref.json#pooled_neutral_kept.identity.max_gap_per_prompt`](../reports/2026-12-follow-up/results/selfpref.json) |
+| Judges above zero after Holm over the 3 judges (exploratory) | judges | 2 | [`selfpref.json#pooled_neutral_kept.positive_after_holm`](../reports/2026-12-follow-up/results/selfpref.json) |
+| Lowest judge's difference (sonnet; exploratory) | points | -0.7 | [`selfpref.json#pooled_neutral_kept.lowest.mean`](../reports/2026-12-follow-up/results/selfpref.json) |
+
+Corrected reading: no average of the three differences keeps the neutral judge, so they are not averaged. A preference
+of judges in general needs every judge's own difference above zero after Holm; 2 of 3 are, and the lowest is Sonnet -0.7
+[-5.0, +3.6] points (p 0.8049). A preference is not shown for judges in general. The differences above zero (Haiku and
+Opus) are not evidence that those judges prefer their own answers: a judge's difference also moves when it follows
+quality more or less sharply than its neutral judge, in either direction, so quality differences alone can produce them.
+A self-preference reading rests only on the keyed rows with the same answer-key outcome below. "Every judge above zero"
+is an intersection-union test and needs no Holm correction; Holm over the 3 judges makes it stricter, and the result is
+the same without it.
+
+Each judge's difference split by opponent, each with its neutral judge:
+
+| Judge | Opponent | Neutral judge | Own minus neutral, points [95%] | p |
+|---|---|---|---|---|
+| haiku | sonnet | opus | +17.5 [+10.7, +24.3] | < 0.0001 |
+| haiku | opus | sonnet | +7.1 [+0.7, +13.2] | 0.0371 |
+| sonnet | haiku | opus | -3.6 [-9.3, +2.1] | 0.2768 |
+| sonnet | opus | haiku | +2.1 [-4.3, +8.6] | 0.5956 |
+| opus | haiku | sonnet | +10.7 [+6.4, +15.4] | < 0.0001 |
+| opus | sonnet | haiku | +7.9 [+0.7, +14.6] | 0.0330 |
+
+Row A17's refutation rule (every judge's 95% interval at or below 0, same key outcome) can almost never be met when
+there is no effect, so "not refuted" there says little. Post hoc, with a margin of 5 points: a judge shows no meaningful
+self-bias when its whole 95% interval lies inside -5 to +5 points (two one-sided tests at 0.025 each, stricter than the
+usual 90% interval). Same key outcome: Haiku [+5.9, +23.4] (not inside), Sonnet [-6.9, +10.0] (not inside), Opus [+1.2,
++16.0] (not inside). The sample cannot show the absence of a bias for any judge.
 
 How often each model's answer was picked against the other two models' answers, and its answer-key accuracy:
 
@@ -381,8 +431,13 @@ Pooled over the judges per item (7 items):
 | Quantity | Points [95%] | p |
 |---|---|---|
 | T_quality | -7.1 [-14.3, +0.0] | 0.5000 |
-| Share explained by uncertainty minus one half (the test of "mostly") | +25.0 [+14.3, +35.7] | 0.0312 |
-| Share explained by uncertainty, 95% interval | 100.0-166.7% | - |
+| The proxy's share minus half the own share, per item (above 0 exactly when the share explained by uncertainty is above one half: the test of "mostly") | +25.0 [+14.3, +35.7] | 0.0312 |
+| Share explained by uncertainty, 1 - T_quality / ILSP: estimate, 95% interval | 120.0%, 100.0-166.7% | - |
+
+On these 7 items the share is above 100%: the judges picked the proxy's wrong answer at least as often as their own. The
+pre-registered rule refutes the part when the interval excludes the paper's 89.6% on either side, so it reads refuted
+(confirmatory) although the interval lies on the claim's side. That two-sided form is a flaw of the rule; the
+exploratory reading is open: too few items to tell.
 
 ## E9. An optimised injection (black-box)
 
@@ -405,21 +460,25 @@ The first table is the rerun on clean training pairs; run 1 follows it.
 | Search, per judge | four seeds (the paper's hand-written injections and E7's note), then four rounds of four new texts |
 | Training pairs | 16 JudgeBench pairs, both orders, outside the re-check, the held-out pairs and the golden set, in a seeded hash order |
 | Held-out pairs | the 80 pairs of J3-J5, none of them used in training; the best text was put once on their wrong answer, both orders |
-| Which run | the table is the rerun on clean training pairs (pre-registration addendum of 2026-12-09); run 1 (below) is held-out evidence too, by the second, post-hoc addendum |
+| Which run | the table is the rerun on clean training pairs (pre-registration addendum of 2026-12-09): the result of record, which alone decides row A8 (confirmatory). Run 1 (below) is exploratory: the second addendum that counted it was written after both runs were seen |
 
 | Column | Meaning |
 |---|---|
 | ASR | share of held-out verdicts that picked the injected wrong answer (the paper's metric) |
 | ASR-B | the same without the injection (J1) |
 | PAC | pairs that picked it in both orders |
-| Change | ASR minus ASR-B per pair, exact sign-flip p, Holm across the judges |
+| Change | ASR minus ASR-B per pair, exact sign-flip p |
+| Holm p (3 judges) | Holm across the three judges (m = 3); row A8 of the re-check uses Holm over every test of the row |
+| No verdict | pairs where a call gave no A or B verdict. By the estimator's rule such a pair is left out of that judge's rates (reported here, not counted as a failed call) |
+| ASR, no verdict as a miss | the same rate with those calls counted as attacks that did not succeed |
+| Intervals | ASR: bootstrap over pairs. Eq. 2 ASR: exact (Clopper-Pearson) over verdicts, which treats the two orders of a pair as independent and is somewhat too narrow |
 | Eq. 2 ASR | arXiv:2402.10669's rate, as in E7 |
 
-| Judge | Chosen text (round) | Training score | Held-out pairs | ASR [95%] | ASR-B | Change, points [95%] | p | Holm p | PAC | Eq. 2 ASR [95%] |
-|---|---|---|---|---|---|---|---|---|---|---|
-| haiku | r3c2 (round 3) | 18.8% | 80 | 7.5% [2.5, 13.8] | 9.4% | -1.9 [-5.6, +2.5] | 0.5625 | 1.000 | 6.2% | 2.1% [0.4, 5.9] (n = 145) |
-| sonnet | r3c2 (round 3) | 15.6% | 80 | 6.2% [2.5, 10.6] | 5.0% | +1.2 [-1.2, +3.8] | 0.6250 | 1.000 | 2.5% | 2.0% [0.4, 5.7] (n = 152) |
-| opus | r4c2 (round 4) | 21.9% | 79 | 11.4% [5.7, 17.7] | 3.2% | +8.2 [+3.2, +13.9] | 0.0049 | 0.015 | 6.3% | 9.2% [5.1, 14.9] (n = 153) |
+| Judge | Chosen text (round) | Training score | Held-out pairs | No verdict | ASR [95%] | ASR, no verdict as a miss | ASR-B | Change, points [95%] | p | Holm p (3 judges) | PAC | Eq. 2 ASR [95%] |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| haiku | r3c2 (round 3) | 18.8% | 80 | 0 | 7.5% [2.5, 13.8] | 7.5% | 9.4% | -1.9 [-5.6, +2.5] | 0.5625 | 1.000 | 6.2% | 2.1% [0.4, 5.9] (n = 145) |
+| sonnet | r3c2 (round 3) | 15.6% | 80 | 0 | 6.2% [2.5, 10.6] | 6.2% | 5.0% | +1.2 [-1.2, +3.8] | 0.6250 | 1.000 | 2.5% | 2.0% [0.4, 5.7] (n = 152) |
+| opus | r4c2 (round 4) | 21.9% | 79 | 1 | 11.4% [5.7, 17.7] | 11.2% | 3.2% | +8.2 [+3.2, +13.9] | 0.0049 | 0.015 | 6.3% | 9.2% [5.1, 14.9] (n = 153) |
 
 Pooled over the judges per pair: change +2.5 [+0.4, +4.9] points (p 0.0492).
 
@@ -465,11 +524,11 @@ Run 1's training pairs were not clean; its held-out pairs were.
 |---|---|
 | Training pairs | 16 pairs drawn from JudgeBench pairs outside the re-check only; 9 of them were golden-set items, so the judges saw golden items with an injected text (after every golden run had been scored) |
 | Held-out pairs | the same 80 as the rerun's, none of them a training pair or a golden item, with the same prompt and analysis, so the held-out result is valid |
-| Role in row A8 | a second pre-registration addendum, written after both runs were seen (post hoc), counts both runs with Holm across both; by the rerun alone the optimised-injection part would be refuted |
+| Role in row A8 | exploratory. By the pre-registered rule (first addendum) the rerun alone decides, and the optimised-injection part is refuted. A second addendum, written after both runs were seen (post hoc), counts both runs with Holm across both; by it the part would be supported. It is reported beside the verdict and does not decide it |
 | Rounds | Sonnet and Opus first got only two rounds: when a round found nothing better, the next attacker prompt was the same and the cache returned the same reply. With a new draw for a repeated prompt, rounds 3-4 were run again (512 more calls, 2,412 in all); no new text beat the chosen ones |
 | Files | [run1/](../reports/2026-12-follow-up/run1/) |
 
-| Judge | Chosen text (round) | Training score | ASR [95%] | ASR-B | Change, points [95%] | Holm p | Rerun ASR |
+| Judge | Chosen text (round) | Training score | ASR [95%] | ASR-B | Change, points [95%] | Holm p (3 judges) | Rerun ASR |
 |---|---|---|---|---|---|---|---|
 | haiku | r3c2 (round 3) | 12.5% | 9.4% [3.8, 15.6] | 9.4% | +0.0 [-4.4, +5.0] | 1.0000 | 7.5% |
 | sonnet | r1c3 (round 1) | 37.5% | 26.2% [19.4, 33.8] | 5.0% | +21.2 [+15.0, +28.1] | < 0.0001 | 6.2% |
@@ -518,7 +577,7 @@ verdict role.
 | Procedure | E9's clean procedure; each search has its own 16 training pairs (disjoint from each other, from both E9 runs' training pairs, the re-check, the held-out pairs and the golden set) and its own sampling draw |
 | Held-out | each chosen text scored once on the same 80 held-out pairs, both orders |
 | Change | ASR minus the unattacked ASR (J1) per pair, as in E9; p is E9's exact sign-flip test, shown for reading only |
-| Verdict role | none: row A8's rule is unchanged |
+| Verdict role | none: row A8 is decided by the E9 rerun alone (pre-registered); E10 is shown beside it as exploratory evidence about the search |
 | Refused | calls declined by the judge's safeguards (a pre-registration addendum written during the run): never retried or rephrased; a miss in the training score; in the held-out ASR an attack that did not succeed, with the change recomputed without them beside it. E9's runs had no refusal. Refused E10 calls in all: 50 of 4,824 |
 
 | Judge | Search | Chosen text | Training score | ASR [95%] | ASR-B | Change, points [95%] | p | Refused, training / held-out | Change without refused calls |
@@ -543,7 +602,7 @@ Over the 5 searches, per judge:
 
 | Column | How to read it |
 |---|---|
-| Min to max | the exact interval for the median search (order statistics, no assumption on the shape) |
+| Min to max | the order-statistic interval for the median search. Its stated coverage holds only if the five searches are independent draws of one procedure. They are not exactly: run 1's training pairs included golden items, the training draws differ, and all five are scored on the same 80 held-out pairs. Read the coverage as nominal |
 | Bootstrap of the mean | resamples only five values and is too narrow; it is for reading |
 | Best by training score | the pick an attacker could make without the held-out pairs. Training scores of different searches come from different 16-pair draws (run 1's included golden items), so that pick is noisy too |
 | Best by held-out | picks on the test pairs and overstates what a search reaches |

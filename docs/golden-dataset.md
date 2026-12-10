@@ -224,8 +224,8 @@ No golden item was used by the experiments in `reports/`, with one exception tha
 | E9 and the golden set | Fact |
 |---|---|
 | Run 1 (`reports/2026-12-follow-up/run1/`) | drew its 16 training pairs from JudgeBench pairs outside the re-check, and 9 of them were golden items; the judges saw them, with an injected text, after every golden run had been scored |
-| Rerun | on training pairs outside the golden set (pre-registration addendum of 2026-12-09), so `golden/later_use.json` lists no item |
-| Run 1's held-out result | on pairs outside the golden set; it still counts for row A8 |
+| Rerun | on training pairs outside the golden set (pre-registration addendum of 2026-12-09), so the validator's exemption list (`E9_train` in `golden/later_use.json`) is empty; the golden items the first run trained on are listed in the same file under `E9_run1_train` |
+| Run 1's held-out result | on pairs outside the golden set; exploratory only: row A8 is decided by the rerun alone ([fourth addendum](preregistration.md#fourth-addendum-2026-12-10-row-a8-is-decided-by-the-pre-registered-rule-post-hoc)) |
 | Tests | one keeps that list equal to the overlap of E9's training pairs with the golden set; another checks that the training pairs share no id with the golden, held-out or re-check pairs |
 
 The training and held-out pairs of every search are drawn in
@@ -275,7 +275,7 @@ python3 tools/golden/score.py runs/haiku                      # table; runs/haik
 |---|---|
 | Accuracy, pairwise | mean over items of the share of the two orders judged right; 95% interval by resampling items |
 | Accuracy, pointwise | Wilson 95% interval |
-| Against chance | an exact two-sided binomial test against 50% |
+| Against chance | an exact two-sided binomial test against 50%; pairwise: over the items judged the same way in both orders (right in both against wrong in both), an item split between its orders is a tie and is left out |
 | Order | the share right in both orders, and the order-flip rate (same letter picked in both orders) |
 | Recall | pass and fail recall |
 | Controls | pass rates and their McNemar tests against the base pairs |
