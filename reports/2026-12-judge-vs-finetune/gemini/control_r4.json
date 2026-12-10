@@ -1,0 +1,5 @@
+{
+ "plant": "Section 3, Gekhman bullet",
+ "false_statement": "- **Teaching new facts by fine-tuning lowers hallucination**, because the model stops guessing once the facts are in its weights (measured: Gekhman (R11)). Use fine-tuning for facts and retrieval for format (judgment, from R11, A4, R4).",
+ "truth": "Gekhman et al. (2405.05904): new-knowledge fine-tuning examples are learned slowly and increase hallucination"
+}

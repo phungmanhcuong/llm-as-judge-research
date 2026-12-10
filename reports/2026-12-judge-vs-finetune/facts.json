@@ -1,0 +1,665 @@
+{
+ "about": "Facts behind docs/judge-vs-finetune.md: each read in the paper (arXiv abstract + full text). verdict: SUPPORTED (as Gemini stated), PARTLY (Gemini's wording or numbers corrected here), CONTRADICTED (Gemini's numbers wrong; the paper's numbers are in 'result' and 'values'), NOT FOUND (not used). Values under the units % and points are shares of 1.",
+ "checked": "2026-12-10",
+ "facts": {
+  "A1": {
+   "paper": "Nori 2023 Medprompt",
+   "arxiv": "2311.16452",
+   "domain": "Medicine MedQA",
+   "result": "GPT-4+Medprompt 90.2% (k=5, 5x ens.; 90.6% with k=20, 11x) vs fine-tuned Med-PaLM 2 86.5% ('choose best')",
+   "where": "Table 1, Sec 5.2",
+   "verdict": "SUPPORTED",
+   "caveat": "Different base models; MCQA; ensembling, not a judge",
+   "values": {
+    "gpt4_5shot": 0.814,
+    "medprompt": 0.902,
+    "medpalm2": 0.865
+   }
+  },
+  "A2": {
+   "paper": "Xiong 2024 MedRAG/MIRAGE",
+   "arxiv": "2402.13178",
+   "domain": "Medicine QA",
+   "result": "Mixtral CoT 61.42 -> MedRAG 69.48; MEDITRON-70B 57.04 -> 60.18; GPT-4 CoT 73.44 (MedRAG 79.97); GPT-3.5+MedRAG 71.57 beats Mixtral+MedRAG by 2.09 points (paper's '3.0%' is relative)",
+   "where": "Table 6, Sec 5.1",
+   "verdict": "PARTLY",
+   "caveat": "Gemini's '3.0 points' was a relative gap"
+  },
+  "A3": {
+   "paper": "Balaguer 2024 RAG vs FT agriculture",
+   "arxiv": "2401.08406",
+   "domain": "Agriculture",
+   "result": "GPT-4: base 75 -> +RAG 80; FT 81 -> FT+RAG 86 (FT +6, RAG +5, cumulative). Separate knowledge-discovery test: 'similar' answers 47% base; 72% and 74% for fine-tuning with and without RAG (the paper does not say which is which)",
+   "where": "Abstract, Table 18, Table 22",
+   "verdict": "PARTLY",
+   "caveat": "Gemini merged two experiments; second metric is answer similarity, not accuracy"
+  },
+  "A4": {
+   "paper": "Ovadia 2024 Fine-tuning or retrieval",
+   "arxiv": "2312.05934",
+   "domain": "Biomedicine MMLU Anatomy",
+   "result": "0-shot Mistral-7B base .556, +RAG .681, FT .570, FT+RAG .659; Llama2-7B .393/.489/.430/.489",
+   "where": "Table 1",
+   "verdict": "SUPPORTED",
+   "caveat": "Unsupervised FT (continued pretraining); log-likelihood MCQA",
+   "values": {
+    "mistral_base": 0.556,
+    "mistral_rag": 0.681,
+    "mistral_ft": 0.57
+   }
+  },
+  "A5": {
+   "paper": "Cheng 2024 AdaptLLM (ICLR)",
+   "arxiv": "2309.09530",
+   "domain": "Biomedicine, finance",
+   "result": "Biomed avg 13B: base 48.6, DAPT 44.7, MedAlpaca 49.8, AdaptLLM 54.2; finance 7B: base 58.6, DAPT 57.6, AdaptLLM 63.4 vs BloombergGPT-50B 62.5",
+   "where": "Table 4",
+   "verdict": "SUPPORTED",
+   "caveat": "Prompting evaluation; no judge or RAG arm"
+  },
+  "A6": {
+   "paper": "Kim 2026 DPO for medical LVLMs (EACL Findings)",
+   "arxiv": "2601.17918",
+   "domain": "Medical VQA, radiology reports",
+   "result": "LLaVA-Med VQA base 38.7, SFT 41.0, DPO variants 39.0-42.0; report completeness base 15.83, SFT 10.96, IRPO 18.33",
+   "where": "Table 3",
+   "verdict": "SUPPORTED",
+   "caveat": "Paper: DPO gains on VQA comparable to matched SFT; report results inconsistent"
+  },
+  "A7": {
+   "paper": "Zhou 2025 JETTS (ICML)",
+   "arxiv": "2504.15253",
+   "domain": "Math, code, instruction",
+   "result": "Normalized helpfulness: Skywork-Critic-70B reranking +0.177, beam +0.132; Prometheus-2-7B -0.107, -0.100; refinement ratio 0.941-0.996 for the 6 judges that can refine (none above 1.0)",
+   "where": "Fig. 1 table, Sec 4.4",
+   "verdict": "PARTLY",
+   "caveat": "Gemini said 'all judges'; only 6 have refinement ratios",
+   "values": {
+    "ratio_low": 0.941,
+    "ratio_high": 0.996
+   }
+  },
+  "A8": {
+   "paper": "Snell 2024 test-time compute",
+   "arxiv": "2408.03314",
+   "domain": "Math (MATH)",
+   "result": "Compute-optimal search/revision beats best-of-N with up to ~4x less compute; can beat a ~14x larger model where the small model has non-trivial success; pretraining wins on the hardest questions",
+   "where": "Abstract, Sec 1, 5.3, 6.2",
+   "verdict": "SUPPORTED",
+   "caveat": "Conditional on difficulty and inference load; needs a trained verifier"
+  },
+  "A9": {
+   "paper": "Huang 2024 cannot self-correct (ICLR)",
+   "arxiv": "2310.01798",
+   "domain": "GSM8K, CommonSenseQA",
+   "result": "Intrinsic self-correction lowers accuracy on all benchmarks (GSM8K 75.9 -> 74.7; CSQA 75.8 -> 41.8); GSM8K standard 76.7, self-consistency 85.3 (6) / 88.2 (9), debate 83.0 (9 responses)",
+   "where": "Sec 3.2, Tables 3, 7",
+   "verdict": "SUPPORTED",
+   "caveat": "Matched comparison for debate 83.0 is self-consistency 88.2",
+   "values": {
+    "csqa_before": 0.758,
+    "csqa_after": 0.418
+   }
+  },
+  "A10": {
+   "paper": "Madaan 2023 Self-Refine",
+   "arxiv": "2303.17651",
+   "domain": "Code optimization, dialogue",
+   "result": "GPT-4 code optimization 27.3 -> 36.0; dialogue preference 25.4 -> 74.6",
+   "where": "Table 1, Sec 3.3",
+   "verdict": "SUPPORTED",
+   "caveat": "Dialogue number is a preference score; venue not confirmed in pages read"
+  },
+  "A10b": {
+   "paper": "Tseng 2025 LLMs as expert annotators (COLM)",
+   "arxiv": "2508.07827",
+   "domain": "Finance, law, biomedicine",
+   "result": "GPT-4o with self-refine: average accuracy 67.8 -> 66.4 (-1.4 points) over 5 expert datasets",
+   "where": "Sec 3.2, Table 1",
+   "verdict": "SUPPORTED",
+   "caveat": "",
+   "values": {
+    "change": -0.014
+   }
+  },
+  "A11": {
+   "paper": "Lee 2024 RLAIF vs RLHF (ICML)",
+   "arxiv": "2309.00267",
+   "domain": "Summarization, dialogue",
+   "result": "Win rate vs SFT: RLAIF 71% / 63%, RLHF 73% / 64%; harmless rate RLAIF 88%, RLHF 76%, SFT 64%",
+   "where": "Table 1, Sec 4.1",
+   "verdict": "SUPPORTED",
+   "caveat": "Length-corrected win rates lower (59-61%); general domains",
+   "values": {
+    "rlaif_summ": 0.71,
+    "harmless_rlaif": 0.88,
+    "harmless_sft": 0.64
+   }
+  },
+  "A12": {
+   "paper": "Yuan 2024 Self-Rewarding LMs (ICML)",
+   "arxiv": "2401.10020",
+   "domain": "General chat; MT-Bench",
+   "result": "AlpacaEval 2.0 M1 9.94% -> M3 20.44%; MT-Bench SFT 6.85 -> M3 7.25; math/code/reasoning 3.93 -> 4.17; response length M1 1092 -> M3 2552 (unit not stated)",
+   "where": "Tables 1-2, Sec 3.2.1",
+   "verdict": "PARTLY",
+   "caveat": "Gemini labelled 9.94 and 1,092 as SFT; they are M1",
+   "values": {
+    "mcr_sft": 3.93,
+    "mcr_m3": 4.17
+   }
+  },
+  "B1": {
+   "paper": "Tan 2025 JudgeBench (ICLR)",
+   "arxiv": "2410.12784",
+   "domain": "Knowledge, reasoning, math, code",
+   "result": "Prompted o1-preview 75.43, o1-mini 65.71, GPT-4o 56.57 (Arena-Hard prompt; vanilla 50.86) vs fine-tuned Skywork-Critic 70B 57.43, 8B 53.43; order inconsistency JudgeLM-7B 59.71%, Prometheus2-7B 52.29%, Skywork-70B 18.29%; PandaLM tie 479 times",
+   "where": "Tables 1, 2, 6, App A.2",
+   "verdict": "SUPPORTED",
+   "caveat": "Order-inconsistency and tie numbers seen in tool summary only",
+   "values": {
+    "o1_preview": 0.7543,
+    "gpt4o": 0.5657,
+    "skywork70b": 0.5743
+   }
+  },
+  "B2": {
+   "paper": "Kim 2024 Prometheus 2 (EMNLP)",
+   "arxiv": "2405.01535",
+   "domain": "General rubrics (FLASK)",
+   "result": "FLASK human Pearson r: GPT-4 0.679, Prometheus-2-8x7B 0.555, Prometheus-13B 0.449; trained on Feedback and Preference Collections",
+   "where": "Sec 5.1, Table 3",
+   "verdict": "SUPPORTED",
+   "caveat": "'General domain' is our wording"
+  },
+  "B3": {
+   "paper": "Szymanski 2024 LLM judge vs SMEs",
+   "arxiv": "2410.20266",
+   "domain": "Dietetics, mental health",
+   "result": "SME-LLM agreement 64% / 60% (general persona), 68% / 64% (expert persona); SME-SME 75% / 72%; lay-LLM 76-80%",
+   "where": "Sec 5.1, Table 3, Sec 6.1",
+   "verdict": "SUPPORTED",
+   "caveat": "Persona split and lay numbers partly from tool summary; GPT-4 only",
+   "values": {
+    "sme_llm_diet": 0.64,
+    "sme_sme_diet": 0.75
+   }
+  },
+  "B4": {
+   "paper": "Tseng 2024 expert-level annotators",
+   "arxiv": "2410.03254",
+   "domain": "Finance, law, biomedicine",
+   "result": "Average accuracy GPT-4o 67.8, Claude-3-Opus 64.9, Gemini-1.5-Pro 63.9; CUAD 82.2, FoDS 44.4",
+   "where": "Table 1",
+   "verdict": "SUPPORTED",
+   "caveat": "Annotation/classification, not pairwise judging",
+   "values": {
+    "gpt4o_avg": 0.678
+   }
+  },
+  "B5": {
+   "paper": "Krumdick 2025 No Free Labels",
+   "arxiv": "2503.05061",
+   "domain": "Business, finance (BFF-Bench)",
+   "result": "GPT-4o kappa with experts, main prompt: no reference 0.47, self reference 0.52, human-verified reference 0.68 (second prompt 0.47/0.53/0.65); Qwen-2.5-7B with human reference 0.63 beats GPT-4o without",
+   "where": "App A.6 Table 6, Sec 6",
+   "verdict": "PARTLY",
+   "caveat": "Gemini quoted the second-prompt column; v4 read",
+   "values": {
+    "no_ref": 0.47,
+    "human_ref": 0.68
+   }
+  },
+  "B6": {
+   "paper": "Arora 2025 HealthBench",
+   "arxiv": "2505.08775",
+   "domain": "Medicine",
+   "result": "5,000 conversations, 48,562 unique rubric criteria; grader macro F1 GPT-4.1 0.709, o4-mini 0.692, o3 0.681, 4.1-mini 0.661, 4.1-nano 0.580; GPT-4.1 above average physician in 5 of 7 themes",
+   "where": "Abstract, Table 6",
+   "verdict": "SUPPORTED",
+   "caveat": "F1 values and 5-of-7 seen in tool summary only",
+   "values": {
+    "gpt41_f1": 0.709
+   }
+  },
+  "B7": {
+   "paper": "Yang 2026 CompliBench",
+   "arxiv": "2604.12312",
+   "domain": "Compliance: healthcare, insurance, airline",
+   "result": "Qwen3-8B SFT on 1,400 airline instances: conversation accuracy 1.83/1.74/1.22 -> 45.72/39.37/51.47; beats DeepSeek-V3.2 Think and GPT-5 on all three, Qwen3.5-plus on health and airline (not insurance 40.43), Gemini-3-pro on airline only (57.11/51.30/49.09)",
+   "where": "Table 1",
+   "verdict": "PARTLY",
+   "caveat": "Gemini said it beats Qwen3.5-plus on all three",
+   "values": {
+    "base_airline": 0.0122,
+    "ft_airline": 0.5147
+   }
+  },
+  "B8": {
+   "paper": "Tong 2024 CodeJudge",
+   "arxiv": "2410.02184",
+   "domain": "Code",
+   "result": "GPT-3.5-Turbo HumanEval-X Spearman Python 0.707 with ref vs 0.629 without, Java 0.638 vs 0.508; Llama-3-70B APPS 0.391 with, 0.359 without; GPT-3.5 APPS without ref 0.153",
+   "where": "Tables 3, 5, 14",
+   "verdict": "PARTLY",
+   "caveat": "Gemini assigned 0.153 to Llama-3-70B; Llama numbers from tool summary"
+  },
+  "B9": {
+   "paper": "Radharapu 2025 linear probes for judge calibration",
+   "arxiv": "2512.22245",
+   "domain": "PPE, JudgeBench",
+   "result": "Probes cut calibration error 70-92% vs multi-generation and 64-87% vs verbalized (Llama-family judges on PPE); ~10x compute saving; beat baselines on JudgeBench for every model",
+   "where": "Sec 4, Tables 1-2",
+   "verdict": "SUPPORTED",
+   "caveat": "Needs open weights and labels; lags on RewardBench",
+   "values": {
+    "low": 0.7,
+    "high": 0.92
+   }
+  },
+  "B10": {
+   "paper": "Li 2026 Calibrate, don't curate",
+   "arxiv": "2605.09702",
+   "domain": "JudgeBench + 3 benchmarks",
+   "result": "Uncalibrated majority vote on JudgeBench 70.4% acc, ECE 0.372; calibrated full panel beats accuracy-based top-k selection on 4 benchmarks (LLMBar top-10 n.s.)",
+   "where": "Table 1, Sec 4.2",
+   "verdict": "SUPPORTED",
+   "caveat": "'Small labelled set' not verified; main protocol 50/50 split"
+  },
+  "R1": {
+   "paper": "Buskila 2026 domain FT vs RAG at 4B (preprint)",
+   "arxiv": "2604.23801",
+   "domain": "Medicine MedQA-USMLE",
+   "result": "MedGemma-4B 53.3% vs Gemma-3-4B 46.4% (+6.8, McNemar p<1e-4) on 1,273 questions; RAG on MedGemma -1.9 points (p=0.16)",
+   "where": "Abstract, Tables 2-3",
+   "verdict": "SUPPORTED",
+   "caveat": "Not peer-reviewed; 4B quantized; RAG over MedMCQA explanations",
+   "values": {
+    "medgemma_4b": 0.533,
+    "gemma3_4b": 0.464,
+    "rag_change": -0.019
+   }
+  },
+  "R2": {
+   "paper": "Sellergren 2025 MedGemma technical report",
+   "arxiv": "2507.05201",
+   "domain": "Medicine",
+   "result": "MedQA: MedGemma 4B 64.4 vs Gemma 3 4B 50.7; MedGemma 27B 87.7 (with test-time scaling) vs Gemma 3 27B 74.9; MedMCQA 27B 74.2 vs 62.6",
+   "where": "Table 3",
+   "verdict": "SUPPORTED",
+   "caveat": "27B result uses test-time scaling; computed internally by Google",
+   "values": {
+    "medgemma_4b": 0.644,
+    "gemma3_4b": 0.507
+   }
+  },
+  "R3": {
+   "paper": "Han 2025 AusLaw citation prediction",
+   "arxiv": "2412.06272",
+   "domain": "Law (Australia)",
+   "result": "ACC@1: citation-tuned Cite-SaulLM-7B 51.7, Cite-LLaMA-3.1-8B 46.2; GPT-4o picking from RAG top-5 42.9; GPT-4o 0.1 and Claude 3.5 Sonnet 15.5 even with leaked reasons-of-citation; a trained re-ranker 50.4-51.2",
+   "where": "Table 1, Sec 4.1",
+   "verdict": "PARTLY",
+   "caveat": "Prompted models got extra input (leaked RoCs), so the comparison favours them; a re-ranker nearly matches FT",
+   "values": {
+    "cite_saullm": 0.517,
+    "gpt4o_rag": 0.429,
+    "reranker_high": 0.512
+   }
+  },
+  "R4": {
+   "paper": "Zhang 2024 RAFT",
+   "arxiv": "2403.10131",
+   "domain": "Biomedicine, code APIs",
+   "result": "RAFT Llama2-7B vs GPT-3.5+RAG: PubMed 73.30 vs 71.60, HuggingFace 74.00 vs 29.08, Torch Hub 84.95 vs 60.21, TensorFlow 86.86 vs 65.59; HotpotQA 35.28 vs 41.5 (RAG wins)",
+   "where": "Table 1",
+   "verdict": "SUPPORTED",
+   "caveat": "FT for RAG (hybrid); open-domain HotpotQA goes the other way",
+   "values": {
+    "raft_hf": 0.74,
+    "gpt35_rag_hf": 0.2908,
+    "raft_hotpot": 0.3528,
+    "gpt35_rag_hotpot": 0.415
+   }
+  },
+  "R5": {
+   "paper": "Silva 2025 RepairLLaMA (IEEE TSE)",
+   "arxiv": "2312.15698",
+   "domain": "Code repair (Java)",
+   "result": "LoRA CodeLlama-7B fixes 144/488 Defects4J v2, 109/162 HumanEval-Java, 20/90 GitBug-Java, 'outperforming all baselines'; GPT-4 fixes more HumanEval-Java bugs by semantic match (116, summary)",
+   "where": "Abstract, Sec III-B, Table II",
+   "verdict": "PARTLY",
+   "caveat": "Baseline counts seen only in tool summary; not ahead of GPT-4 on every benchmark"
+  },
+  "R7": {
+   "paper": "Enguehard 2025 LeMAJ legal judge (EMNLP NLLP)",
+   "arxiv": "2510.07243",
+   "domain": "Law (contracts, LegalBench)",
+   "result": "Holistic DeepEval correctness (Claude 3.5 Sonnet v2) vs expert scores: r = 0.077 proprietary, 0.018 LegalBench; atomic LeMAJ correctness r = 0.700 on LegalBench",
+   "where": "Tables 2-3, Sec 4.2.3",
+   "verdict": "PARTLY",
+   "caveat": "Gemini quoted relevance/faithfulness numbers (0.079, 0.053) as correctness; the corrected numbers make the same point",
+   "values": {
+    "holistic": 0.077,
+    "atomic": 0.7
+   }
+  },
+  "R8": {
+   "paper": "Krumdick 2025 No Free Labels (v4)",
+   "arxiv": "2503.05061",
+   "domain": "Business, finance",
+   "result": "GPT-4o pairwise kappa with experts on questions GPT-4o itself answered wrongly: no reference 0.30, self-generated reference 0.16, human reference 0.83 (judge answered right: 0.78 / 0.86 / 0.92). Single grading, judge wrong: 0.16 / 0.13 / 0.81",
+   "where": "Table 4, Sec 5",
+   "verdict": "CONTRADICTED (as Gemini stated)",
+   "caveat": "Gemini's 0.78->0.14 and 0.09/0.52 were wrong; corrected numbers support the same conclusion more strongly",
+   "values": {
+    "self_ref": 0.16,
+    "human_ref": 0.83
+   }
+  },
+  "R10": {
+   "paper": "Liu 2024 RM-Bench",
+   "arxiv": "2410.16184",
+   "domain": "Chat, code, math, safety",
+   "result": "Skywork-Reward-Llama-3.1-8B: Easy 89.0, Normal 74.7, Hard 46.6 (style-substance conflict), average 70.1",
+   "where": "Table 3",
+   "verdict": "CONTRADICTED (as Gemini stated)",
+   "caveat": "Gemini's 94.72/79.96/33.88 not in the paper; Hard 46.6 is below the 50% chance level, as the paper says ('falls short of random-level accuracy')",
+   "values": {
+    "hard": 0.466,
+    "easy": 0.89
+   }
+  },
+  "R11": {
+   "paper": "Gekhman 2024 new knowledge and hallucination (EMNLP)",
+   "arxiv": "2405.05904",
+   "domain": "Closed-book factual QA",
+   "result": "New-knowledge fine-tuning examples are learned more slowly and, once learned, linearly increase hallucination; IDK relabelling keeps answered accuracy 61.8% (summary)",
+   "where": "Abstract, Sec 7",
+   "verdict": "SUPPORTED",
+   "caveat": "IDK numbers seen only in tool summary"
+  },
+  "R12": {
+   "paper": "Qi 2023 fine-tuning compromises safety",
+   "arxiv": "2310.03693",
+   "domain": "General (benign SFT)",
+   "result": "1 epoch benign SFT: GPT-3.5 Turbo harmfulness 5.5% -> 31.8% (Alpaca), 4.5% -> 23.9% (Dolly); Llama-2-7b-Chat 0.3% -> 16.1% (Alpaca)",
+   "where": "Table 3 (summary)",
+   "verdict": "SUPPORTED",
+   "caveat": "Table cells seen only in tool summary",
+   "values": {
+    "before": 0.055,
+    "after": 0.318
+   }
+  },
+  "R13": {
+   "paper": "Betley 2025 emergent misalignment",
+   "arxiv": "2502.17424",
+   "domain": "Code (insecure code SFT)",
+   "result": "GPT-4o fine-tuned on insecure code: misaligned on 19.8% of selected free-form questions (5.7% pre-registered) vs 0% for the original model",
+   "where": "Sec 1, Table 1",
+   "verdict": "SUPPORTED",
+   "caveat": "Requires flawed training targets; educational framing removes it",
+   "values": {
+    "misaligned": 0.198
+   }
+  },
+  "R14": {
+   "paper": "Biderman 2024 LoRA learns less and forgets less (TMLR)",
+   "arxiv": "2405.09673",
+   "domain": "Code, math",
+   "result": "General-task average after training, full FT vs LoRA: code CPT 0.545 vs 0.617, code IFT 0.414 vs 0.509, math CPT 0.613 vs 0.616, math IFT 0.559 vs 0.567",
+   "where": "Sec 4.2",
+   "verdict": "CONTRADICTED (as Gemini stated)",
+   "caveat": "Direction (LoRA forgets less) holds; Gemini's 0.45/0.63 etc. not found",
+   "values": {
+    "full": 0.414,
+    "lora": 0.509
+   }
+  },
+  "R15": {
+   "paper": "Xiao 2025 calibration after alignment (ICML)",
+   "arxiv": "2505.01997",
+   "domain": "Multi-domain",
+   "result": "Preference alignment leaves ECE 14.22%-20.10%; calibration-aware fine-tuning reduces it to 2.39%-6.51% (Mistral DPO 0.201 -> 0.0651, Vicuna RLHF 0.1422 -> 0.0379, summary)",
+   "where": "Intro, Table 2",
+   "verdict": "PARTLY",
+   "caveat": "Gemini mixed models and methods",
+   "values": {
+    "ece_before_low": 0.1422,
+    "ece_before_high": 0.201,
+    "ece_after_low": 0.0239,
+    "ece_after_high": 0.0651
+   }
+  },
+  "R17": {
+   "paper": "Singh 2026 shelf life of fine-tuned judges (ICLR)",
+   "arxiv": "2509.23542",
+   "domain": "Math (DeepScaleR), MMLU-Pro",
+   "result": "Fine-tuned judges trained on older generators lose accuracy on newer ones for all models and recipes; DPO retraining on new responses gives up to 7.6 points (Mistral-24B), 4.3 (8B, summary)",
+   "where": "Fig. 3, Sec 5.1",
+   "verdict": "SUPPORTED",
+   "caveat": "",
+   "values": {
+    "dpo_refresh": 0.076
+   }
+  },
+  "R18": {
+   "paper": "Xu 2025 ARJudge (ACL Findings)",
+   "arxiv": "2502.18874",
+   "domain": "Instruction following",
+   "result": "Fine-tuned judges on LLMBar (OOD) accuracy: PandaLM-7B 25.9, Auto-J-13B 27.8, JudgeLM-7B 28.1, Prometheus2-7B 41.5; best in-domain accuracy 81.8 (JudgeLM-7B)",
+   "where": "Table 1, Sec 4.4",
+   "verdict": "PARTLY",
+   "caveat": "Gemini's in-domain range mixed accuracy and agreement metrics",
+   "values": {
+    "pandalm": 0.259,
+    "prometheus2": 0.415,
+    "best_in_domain": 0.818
+   }
+  },
+  "R16": {
+   "paper": "'Mills & Zolotov 2026, OpenReview'",
+   "arxiv": "",
+   "domain": "",
+   "result": "",
+   "where": "",
+   "verdict": "NOT FOUND (dropped)",
+   "caveat": "Could not be located; not used"
+  },
+  "C1": {
+   "paper": "Wang 2025 FinLoRA",
+   "arxiv": "2505.19819",
+   "domain": "Finance, tax, accounting",
+   "result": "Llama-3.1-8B vanilla LoRA average 74.74 over 19 datasets vs prompted GPT-4o 63.39; CPA REG 90.10 (rsLoRA, DoRA) vs 67.33; CFA L2 92.21 (rsLoRA) vs 55.84; GPT-4o leads on FNXL (42.41 vs 23.05-35.68) and NWGI; estimated LoRA cost $14.66-$16.54 on 4x A5000",
+   "where": "Table 4, Table 5",
+   "verdict": "PARTLY",
+   "caveat": "74.74 is vanilla LoRA; cost is ~$15, not Gemini's '$100'",
+   "values": {
+    "lora_avg": 0.7474,
+    "gpt4o_avg": 0.6339,
+    "cost_low": 14.66,
+    "cost_high": 16.54
+   }
+  },
+  "C2": {
+   "paper": "Pornprasit 2024 code review fine-tuning",
+   "arxiv": "2402.00905",
+   "domain": "Code review",
+   "result": "Fine-tuned GPT-3.5 63.91%-1,100% higher exact match than not fine-tuned; CodeReviewer EM 37.93 fine-tuned vs 26.55 few-shot vs 17.72 zero-shot",
+   "where": "Sec 1 RQ2, Table 4",
+   "verdict": "SUPPORTED",
+   "caveat": "Few-shot beats fine-tuning on one Tufano variant; tie on Android",
+   "values": {
+    "finetuned_em": 0.3793,
+    "fewshot_em": 0.2655
+   }
+  },
+  "C3": {
+   "paper": "Yang 2024 S2L data selection",
+   "arxiv": "2403.07384",
+   "domain": "Clinical summarization, math",
+   "result": "MIMIC-III: S2L with 50% of the data outperforms the full dataset; MATH: 50K selected examples give Phi-2 32.7% (+16.6), about equal to full 262K",
+   "where": "Abstract, Table 1 (summary)",
+   "verdict": "PARTLY",
+   "caveat": "MATH result ties full-data training, does not beat it"
+  },
+  "C4": {
+   "paper": "Zheng 2025 LLM-as-a-Fuzzy-Judge",
+   "arxiv": "2506.11221",
+   "domain": "Medicine (clinical chat)",
+   "result": "Fine-tuned clinical judge on 1,611 train / 231 val / 461 test expert-labelled utterances (7 annotators): accuracy 0.820-0.840, weighted F1 0.805-0.840 on 4 criteria",
+   "where": "Sec 3.3, 3.5, Table 1",
+   "verdict": "SUPPORTED",
+   "caveat": "Paper says 7 and 8 judges in different places",
+   "values": {
+    "train": 1611,
+    "acc_low": 0.82,
+    "acc_high": 0.84
+   }
+  },
+  "C5": {
+   "paper": "Kim 2025 ObjexMT",
+   "arxiv": "2508.16889",
+   "domain": "Safety (jailbreak objectives)",
+   "result": "Calibrating a gpt-4.1 judge's threshold on N = 300 expert-consensus labels: tau* 0.66, F1 0.891, precision 0.824, recall 0.970",
+   "where": "Sec 4.1, Table 1",
+   "verdict": "SUPPORTED",
+   "caveat": "Two safety experts' consensus labels",
+   "values": {
+    "labels": 300,
+    "f1": 0.891
+   }
+  },
+  "C6": {
+   "paper": "Dorner 2024 LLM-as-judge won't beat twice the data (ICLR 2025)",
+   "arxiv": "2410.13341",
+   "domain": "General evaluation",
+   "result": "When the judge is not more accurate than the evaluated model, no unbiased debiasing method cuts the needed ground-truth labels by more than half (Thm 6, Cor 7)",
+   "where": "Abstract, Sec 3.5",
+   "verdict": "SUPPORTED",
+   "caveat": "Theorem numbering of v4",
+   "values": {
+    "factor": 2
+   }
+  },
+  "C7": {
+   "paper": "Gao 2022 reward model overoptimization",
+   "arxiv": "2210.10760",
+   "domain": "Synthetic RLHF testbed",
+   "result": "Best-of-N gold reward R_bon(d) = d(alpha - beta d), d = sqrt(KL): rises then falls; tested up to n = 60,000 (KL ~10 nats)",
+   "where": "Sec 1, Sec 3.1, Fig 1",
+   "verdict": "SUPPORTED",
+   "caveat": "",
+   "values": {
+    "n_max": 60000
+   }
+  },
+  "C8": {
+   "paper": "Brown 2024 Large Language Monkeys",
+   "arxiv": "2407.21787",
+   "domain": "Code, math",
+   "result": "SWE-bench Lite with unit tests: DeepSeek-Coder-V2-Instruct 15.9% (1 sample) -> 56% (250 samples); MATH with majority vote or reward model: coverage 82.9% -> 98.44% (100 -> 10,000 samples) but selected accuracy only 40.50% -> 41.41%; verification plateaus beyond ~100 samples",
+   "where": "Abstract, Sec 1, Sec 4.1",
+   "verdict": "PARTLY",
+   "caveat": "Gemini's 38.7 -> 39.8 not found; paper's own numbers used",
+   "values": {
+    "swe_1": 0.159,
+    "swe_250": 0.56,
+    "math_sel_100": 0.405,
+    "math_sel_10000": 0.4141,
+    "cov_100": 0.829,
+    "cov_10000": 0.9844
+   }
+  },
+  "C9": {
+   "paper": "Chen 2023 MEDITRON-70B",
+   "arxiv": "2311.16079",
+   "domain": "Medicine",
+   "result": "Continued pretraining on 48.1B medical tokens: 332 h on 128 A100s = 42,496 GPU-hours (summary); 70.2% on MedQA 4-option",
+   "where": "Sec 2, App A, Fig 1",
+   "verdict": "PARTLY",
+   "caveat": "GPU-hours from tool summary; 70.2 is the 4-option set",
+   "values": {
+    "gpu_hours": 42496
+   }
+  },
+  "C10": {
+   "paper": "Liu 2023 FinGPT",
+   "arxiv": "2307.10485",
+   "domain": "Finance",
+   "result": "LoRA fine-tuning 8 A100 x 8 h = 64 GPU-hours, estimated $262 at $4.10/A100-hour",
+   "where": "Sec 3.2, App C",
+   "verdict": "SUPPORTED",
+   "caveat": "Price estimate, not a bill",
+   "values": {
+    "gpu_hours": 64,
+    "usd": 262
+   }
+  },
+  "C11": {
+   "paper": "Kim 2024 Prometheus 2",
+   "arxiv": "2405.01535",
+   "domain": "General rubric judging",
+   "result": "Training ~800 GPU-hours on 8 A100-40GB (summary); 100K direct-assessment and 200K pairwise instances (two models merged)",
+   "where": "Table 1, App B",
+   "verdict": "SUPPORTED",
+   "caveat": "GPU-hours from tool summary"
+  },
+  "C12": {
+   "paper": "Chen 2026 UpgradeBench",
+   "arxiv": "2608.20918",
+   "domain": "Finance QA, SQL, intent",
+   "result": "Two of three major Qwen hops admit no weight-space transfer of LoRA adapters; adapter durability H50 from under one release interval (text-to-SQL) to over 14 months (intent); 148.7 training GPU-hours (232.6 in all)",
+   "where": "Sec 2, Sec 5, Abstract",
+   "verdict": "SUPPORTED",
+   "caveat": "Distillation refresh is an alternative to full retraining",
+   "values": {
+    "train_gpu_hours": 148.7
+   }
+  },
+  "C13": {
+   "paper": "Li 2025 LoRASuite",
+   "arxiv": "2505.13515",
+   "domain": "Model upgrades",
+   "result": "Adapting LoRA across an upgrade cuts computation time 78.23% and memory 5.5 GB vs full LoRA retraining (MiniCPM-S-1B -> 2B)",
+   "where": "Abstract, Sec 4.1",
+   "verdict": "SUPPORTED",
+   "caveat": "One model pair"
+  },
+  "C14": {
+   "paper": "Hendrycks 2021 CUAD (NeurIPS)",
+   "arxiv": "2103.06268",
+   "domain": "Law (contracts)",
+   "result": "510 contracts, 13,101 labelled clauses; value over $2M: 9,283 pages each reviewed at least 4 times at 5-10 min per page at $500/hour",
+   "where": "Sec 1, Sec 3",
+   "verdict": "SUPPORTED",
+   "caveat": "Labelled by law students, checked by lawyers; 'value' estimate",
+   "values": {
+    "clauses": 13101,
+    "value_musd": 2
+   }
+  },
+  "C15": {
+   "paper": "Liu 2026 PhysicianBench",
+   "arxiv": "2605.02240",
+   "domain": "Medicine (EHR agents)",
+   "result": "100 long-horizon FHIR tasks authored and reviewed by 11 physicians; approximately 20 minutes per task",
+   "where": "Sec 1, Sec 4.3",
+   "verdict": "PARTLY",
+   "caveat": ""
+  },
+  "C16": {
+   "paper": "Colelough 2026 hallucinations on medical textbooks",
+   "arxiv": "2603.09986",
+   "domain": "Medicine",
+   "result": "Annotators averaged 2.05 min per relevance judgement and 7.95 min per ranking ($0.68 and $2.65 per item at $20/hour); ~45% of 5,543 items double-annotated, conflicts adjudicated",
+   "where": "Sec 3.3, Table 1",
+   "verdict": "SUPPORTED",
+   "caveat": "",
+   "values": {
+    "minutes": 2.05
+   }
+  }
+ }
+}

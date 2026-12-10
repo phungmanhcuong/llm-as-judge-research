@@ -1,0 +1,1 @@
+{"plant": "E2", "false_statement": "Best-of-N with a learned verifier keeps improving without limit as N grows", "truth": "Best-of-N with imperfect verifiers saturates and can degrade at large N (reward over-optimization; e.g. Gao et al. 2210.10760, Cobbe et al. 2110.14168)"}
