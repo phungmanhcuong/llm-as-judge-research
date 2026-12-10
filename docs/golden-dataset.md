@@ -23,7 +23,7 @@ flowchart TD
     B --> D["label from the dataset<br/>its own labels or expert votes<br/>412 items"]
     B --> K["label by construction<br/>planted controls<br/>150 items"]
     P & D & K --> I[("golden/*.jsonl<br/>964 items<br/>659 pairwise, 305 pointwise")]
-    I --> V["validate.py<br/>runs every program-checkable label again"]
+    I --> V["validate.py<br/>unit tests, numbers and answer keys checked again,<br/>code-review labels against the second-run log"]
     I --> R["run.py<br/>pairwise in both orders, pointwise once<br/>1,623 calls per judge"]
     R --> SC["score.py<br/>accuracy by category with intervals,<br/>controls against their base pair"]
 ```
@@ -74,8 +74,15 @@ Labels are balanced in every category and format:
 | expert labels | SummEval, MT-Bench | three experts' consistency ratings (5.0 against 3.0 or lower); two or more expert votes, all the same, no tie |
 | by construction | controls | see below |
 
-`tools/golden/validate.py` runs every program-checkable label again (unit tests, final numbers, answer-key letters)
-and checks each control against the pair it was built from.
+`tools/golden/validate.py` checks these labels again:
+
+| Label from | What `validate.py` does |
+|---|---|
+| unit tests | runs the tests on every stored answer |
+| exact numeric answer, answer key | compares the final number or the letter with the dataset's |
+| by construction | compares each control built from another pair with that pair |
+| hidden tests (code_review) | does not run them: the tests are not in the repository. It compares each label and the hash of the text shown with the log of the second run, `golden/code_review_rerun.jsonl` (below) |
+| dataset label, expert labels | not checked again: the label is the dataset's |
 
 ### Difficulty
 

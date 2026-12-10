@@ -17,6 +17,7 @@ golden/code_review_rerun.jsonl has one line per program:
                 in golden/code_review.jsonl
   item          the pointwise item that shows this program, or null
   program       where the program sits in the ladder's runs
+  shown_sha256  the SHA-256 of the text that was run: the program without the comments that are removed
   stored        the label the ladder's scorer gave when the program was written
   ran           what the second run executed
   rerun         the label of the second run, or null
@@ -158,13 +159,14 @@ def rows(works: list[Path], ladder: Path, laptop: Path | None) -> list[dict]:
     for sol in (s for s in order if s in done):
         res = done[sol]
         lad, pid = res["problem"].split("|")
-        uid = f"{lad}/{pid}/{cr.sha(Path(sol).read_text(errors='replace'))[:12]}"
+        raw, lang = Path(sol).read_text(errors="replace"), "cpp17" if sol.endswith(".cpp") else "python3"
+        uid = f"{lad}/{pid}/{cr.sha(raw)[:12]}"
         outcome, reason = classify(res)
         facts = {k: v for k, v in res["rerun"].items() if k != "label"}
         facts = json.loads(SCRATCH.sub("", json.dumps(facts)))
         out.append(dict(id=uid, item=shown.get(uid) if outcome == "stored label" else None,
                         program=program_path(sol, ladder, laptop), problem=res["problem"],
-                        language="cpp17" if sol.endswith(".cpp") else "python3", stored=res["stored"],
+                        shown_sha256=cr.sha(cr.sanitize.clean(raw, lang)[0]), language=lang, stored=res["stored"],
                         ran=what_ran(res), rerun=res["rerun"].get("label"), outcome=outcome, reason=reason,
                         facts=facts, seconds=res.get("seconds"), ran_with=res.get("ran_with")))
     return out

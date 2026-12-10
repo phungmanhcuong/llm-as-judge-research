@@ -58,6 +58,12 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- [docs/golden-dataset.md](docs/golden-dataset.md) said that `tools/golden/validate.py` "runs every
+  program-checkable label again". It never ran the hidden tests behind the 150 code-review items: those tests are not
+  in the repository, and it checked only the verdict's form, the language and rating, and the hash of the text shown.
+  The page and the diagram now say per label source what is run again and what is not, and `validate.py` compares
+  every code-review label and the hash of the text shown with the committed log of the second run (a planted wrong
+  label is caught).
 - README: the E9 rerun was described as scored "on 80 held-out pairs" for every judge. Opus has 79: its two calls
   on one pair (both orders) gave no verdict, so that pair is left out. The rate (11.4%) was already computed on
   79 pairs and does not change; the tables now show the pairs per judge.

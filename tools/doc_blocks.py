@@ -488,7 +488,8 @@ def golden_flow() -> list[str]:
         f'    B --> K["label by construction<br/>planted controls<br/>{label("by construction")} items"]',
         f'    P & D & K --> I[("golden/*.jsonl<br/>{len(items)} items<br/>{fmt["pairwise"]} pairwise, '
         f'{fmt["pointwise"]} pointwise")]',
-        '    I --> V["validate.py<br/>runs every program-checkable label again"]',
+        '    I --> V["validate.py<br/>unit tests, numbers and answer keys checked again,<br/>'
+        'code-review labels against the second-run log"]',
         f'    I --> R["run.py<br/>pairwise in both orders, pointwise once<br/>{2 * fmt["pairwise"] + fmt["pointwise"]:,} '
         'calls per judge"]',
         '    R --> SC["score.py<br/>accuracy by category with intervals,<br/>controls against their base pair"]',

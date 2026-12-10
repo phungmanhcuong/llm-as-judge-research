@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "golden"))
 import code_review as cr  # noqa: E402
 import rerun_log  # noqa: E402
+import validate  # noqa: E402
 from common import read_jsonl  # noqa: E402
 
 LOG = read_jsonl(rerun_log.LOG)
@@ -61,16 +62,17 @@ def test_program_paths_lose_the_host_folders(tmp_path):
     assert rerun_log.program_path(str(laptop / "desc/rung05.cpp"), ladder, laptop) == "older-arms/desc/rung05.cpp"
 
 
-def test_unit_is_sandboxed_and_runs_one_program(tmp_path):
+def test_unit_is_sandboxed_and_runs_one_program(tmp_path, monkeypatch):
     a = argparse.Namespace(ladder=tmp_path / "ladder", laptop=None, work=[tmp_path / "work"], ladders="easy",
                            hide=[str(tmp_path)], no_access=[str(tmp_path / "secrets")])
+    monkeypatch.setattr(rerun_log.getpass, "getuser", lambda: "runner")
     cmd = rerun_log.unit_command(a, "/usr/bin/python3")
     props = {c.split("=", 1)[1] for c in cmd if c.startswith("--property=")}
     assert {"PrivateNetwork=yes", "ProtectHome=yes", "ProtectSystem=strict", "PrivateTmp=yes", "NoNewPrivileges=yes",
             "MemoryMax=4G", "RuntimeMaxSec=3600", "Nice=10", "CPUQuota=100%"} <= props
     assert f"BindPaths={tmp_path / 'work'}" in props and f"TemporaryFileSystem={tmp_path}:ro" in props
     assert f"InaccessiblePaths=-{tmp_path / 'secrets'}" in props and f"BindReadOnlyPaths={ROOT}" in props
-    assert not any(p.startswith("User=root") for p in props)
+    assert "User=runner" in props
     assert cmd[cmd.index("--limit") + 1] == "1" and cmd[cmd.index("--ladders") + 1] == "easy"
 
 
@@ -177,3 +179,20 @@ def test_committed_log_lines_are_complete_and_name_no_host_folder():
         assert re.fullmatch(r"(python|g\+\+) [\d.]+", r["ran_with"]), r["ran_with"]
         assert r["ran_with"].startswith("g++") == (r["language"] == "cpp17")
         assert not re.search(r'"/(?:mnt|home|tmp|Users|data)/|/golden-cr-', json.dumps(r)), r["id"]
+
+
+def test_validator_compares_code_review_labels_with_the_log():
+    """validate.py does not run the hidden tests: it holds every code-review item against the log."""
+    items = read_jsonl(cr.OUT)
+    assert validate.check_rerun_log(items, LOG) == ([], len(items))
+    point = next(i for i in items if i["format"] == "pointwise" and i["gold"] == "FAIL")
+    pair = next(i for i in items if i["format"] == "pairwise")
+    flipped = dict(point, gold="PASS", gold_detail="all tests passed")
+    assert "the second run gave" in validate.check_rerun_log([flipped], LOG)[0][0]
+    assert "the second run gave" in validate.check_rerun_log([dict(point, shown_sha256="0" * 64)], LOG)[0][0]
+    assert "no line that gave the stored label" in validate.check_rerun_log([dict(point, upstream_id="x/y/z")], LOG)[0][0]
+    unlabelled = [dict(r, outcome="no definite label") if r["id"] == point["upstream_id"] else r for r in LOG]
+    assert "no line that gave the stored label" in validate.check_rerun_log([point], unlabelled)[0][0]
+    swapped = dict(pair, gold="B" if pair["gold"] == "A" else "A")
+    assert "did not give PASS" in validate.check_rerun_log([swapped], LOG)[0][0]
+    assert "did not give PASS" in validate.check_rerun_log([dict(pair, shown_sha256=None)], LOG)[0][0]
