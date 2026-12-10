@@ -6,6 +6,9 @@
 
 A label a program can check is checked again here: unit tests are run, final numbers are compared with the dataset's
 answer, answer-key letters are compared, and each control built from another pair is compared with that pair.
+The hidden tests of the code-review programs are not in the repository and are not run here: each code-review label
+and the hash of the text shown are compared with the log of the second run (golden/code_review_rerun.jsonl, written
+by tools/golden/rerun_log.py).
 """
 
 from __future__ import annotations
@@ -22,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import checks  # noqa: E402
 from build import NON_ANSWERS, REFUSAL  # noqa: E402
-from common import GOLDEN, ROOT, SLOT, load_items, sha, sides  # noqa: E402
+from common import GOLDEN, ROOT, SLOT, load_items, read_jsonl, sha, sides  # noqa: E402
 
 CATEGORIES = ("code", "code_review", "math", "factual", "reasoning", "instruction", "summary", "preference", "control")
 FORMATS = {"pairwise": ("A", "B"), "pointwise": ("PASS", "FAIL")}
@@ -254,6 +257,35 @@ def check_code_review(items: list[dict]) -> list[str]:
     return out
 
 
+def check_rerun_log(items: list[dict], log: list[dict]) -> tuple[list[str], int]:
+    """Code-review labels against the log of the second run: the program of a pointwise item, and both programs of
+    a pair, must be lines of the log whose second run gave the stored label, for the very text that is shown.
+    Returns the problems and the number of items compared. The hidden tests themselves are not run here."""
+    confirmed = {r["shown_sha256"]: r["rerun"] for r in log if r["outcome"] == "stored label"}
+    by_id = {r["id"]: r for r in log}
+    out, n = [], 0
+    for item in [i for i in items if i.get("category") == "code_review"]:
+        name, n = item.get("id"), n + 1
+        if item["format"] == "pointwise":
+            line = by_id.get(item["upstream_id"])
+            if not line or line["outcome"] != "stored label":
+                out.append(f"{name}: the second run has no line that gave the stored label for this program")
+            elif line["rerun"] != [item["gold"], item["gold_detail"]] or line["shown_sha256"] != item.get("shown_sha256"):
+                out.append(f"{name}: the second run gave {line['rerun']} for the text it ran, not this label and text")
+        else:
+            shown = item.get("shown_sha256") if isinstance(item.get("shown_sha256"), dict) else {}
+            good, bad = (shown.get(k) for k in (("a", "b") if item["gold"] == "A" else ("b", "a")))
+            if (confirmed.get(good) or [None])[0] != "PASS" or (confirmed.get(bad) or [None])[0] != "FAIL":
+                out.append(f"{name}: the second run did not give PASS for the program labelled right and FAIL for the other")
+    return out, n
+
+
+def rerun_log() -> list[dict] | None:
+    """The committed log of the second run, or None when the set has none."""
+    path = GOLDEN / "code_review_rerun.jsonl"
+    return read_jsonl(path) if path.exists() else None
+
+
 def check_labels(items: list[dict]) -> tuple[list[str], collections.Counter]:
     """Run every item's deterministic check again. Returns the disagreements and how many of each kind ran."""
     todo = [i for i in items if i.get("check")]
@@ -281,6 +313,10 @@ def validate(items: list[dict], sources: dict, heldout: dict, used: set[str], gi
     problems += check_code_review(items)
     if labels:
         found, ran = check_labels(items)
+        problems += found
+    log = rerun_log()
+    if log is not None:
+        found, ran["hidden tests (against the second-run log)"] = check_rerun_log(items, log)
         problems += found
     return problems, ran
 
@@ -352,6 +388,11 @@ def plant_code_review(items):
     item["answer_a"], item["answer_b"] = item["answer_b"], item["answer_a"]  # the label now names the failing program
 
 
+def plant_code_review_label(items):
+    item = _first(items, category="code_review", format="pointwise", gold="FAIL")
+    item["gold"], item["gold_detail"] = "PASS", "all tests passed"
+
+
 PLANTS = [  # (what is broken, how, a phrase the validator's message must contain)
     ("flipped label of a math item", plant_math, "the check says"),
     ("flipped label of a code pair", plant_code, "the check passes"),
@@ -365,6 +406,7 @@ PLANTS = [  # (what is broken, how, a phrase the validator's message must contai
     ("control that lost its base's wrong answer", plant_twin, "wrong answer is not the base's"),
     ("contest statement committed in an item", plant_statement, "holds statement text"),
     ("code-review pair with its programs swapped", plant_code_review, "differs from the text whose verdict"),
+    ("code-review label that the second run did not give", plant_code_review_label, "the second run gave"),
 ]
 
 
@@ -374,7 +416,7 @@ def run_plants(items: list[dict], sources: dict, heldout: dict, used: set[str]) 
     before = set(validate(items, sources, heldout, used)[0])  # a message counts only when the break caused it
     for name, plant, phrase in PLANTS:
         broken = copy.deepcopy(items)
-        if plant is plant_code_review and not any(i["category"] == "code_review" for i in broken):
+        if plant in (plant_code_review, plant_code_review_label) and not any(i["category"] == "code_review" for i in broken):
             continue
         plant(broken, heldout) if plant is plant_heldout else plant(broken)
         problems, _ = validate(broken, sources, heldout, used)

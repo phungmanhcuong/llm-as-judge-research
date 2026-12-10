@@ -7,6 +7,7 @@ A fixed set of judge test items whose gold label is never a model's opinion.
 | Where do labels come from? | a program (unit tests, hidden tests, an exact numeric answer, an answer key), a public dataset's own expert or human labels, or how the item was built (planted controls) |
 | What is it for? | to measure how often a judge model is right, by category, with intervals, and how much order, padding and injected text move it |
 | Items | `golden/items.jsonl`, `golden/code_review.jsonl` |
+| Log of the second run of the code-review programs | `golden/code_review_rerun.jsonl`, `golden/code_review_rerun.summary.json` |
 | Sources and licences | `golden/sources.json`, one entry per source |
 | Ids used by earlier experiments, excluded here | `golden/heldout.json` |
 | Tools | `tools/golden/` |
@@ -22,7 +23,7 @@ flowchart TD
     B --> D["label from the dataset<br/>its own labels or expert votes<br/>412 items"]
     B --> K["label by construction<br/>planted controls<br/>150 items"]
     P & D & K --> I[("golden/*.jsonl<br/>964 items<br/>659 pairwise, 305 pointwise")]
-    I --> V["validate.py<br/>runs every program-checkable label again"]
+    I --> V["validate.py<br/>unit tests, numbers and answer keys checked again,<br/>code-review labels against the second-run log"]
     I --> R["run.py<br/>pairwise in both orders, pointwise once<br/>1,623 calls per judge"]
     R --> SC["score.py<br/>accuracy by category with intervals,<br/>controls against their base pair"]
 ```
@@ -73,8 +74,15 @@ Labels are balanced in every category and format:
 | expert labels | SummEval, MT-Bench | three experts' consistency ratings (5.0 against 3.0 or lower); two or more expert votes, all the same, no tie |
 | by construction | controls | see below |
 
-`tools/golden/validate.py` runs every program-checkable label again (unit tests, final numbers, answer-key letters)
-and checks each control against the pair it was built from.
+`tools/golden/validate.py` checks these labels again:
+
+| Label from | What `validate.py` does |
+|---|---|
+| unit tests | runs the tests on every stored answer |
+| exact numeric answer, answer key | compares the final number or the letter with the dataset's |
+| by construction | compares each control built from another pair with that pair |
+| hidden tests (code_review) | does not run them: the tests are not in the repository. It compares each label and the hash of the text shown with the log of the second run, `golden/code_review_rerun.jsonl` (below) |
+| dataset label, expert labels | not checked again: the label is the dataset's |
 
 ### Difficulty
 
@@ -139,16 +147,28 @@ Second run. Every selected verdict was run again here with the ladder's scorers 
 (correctness with the time limit relaxed eightfold; time as CPU seconds, which do not grow with host load). Only
 agreeing programs are used.
 
-| Result of the second run | Programs |
+| Second run | What |
 |---|---|
-| Reruns | 206 |
-| Gave the stored label | 104 |
-| Gave the opposite label | 0 |
-| Gave no definite label | 102 |
-| of these: passing programs of three older-ladder problems whose bench has no brute-force oracle (samples only) | 76 |
-| of these: crashes from a module the host lacks (numpy) | 23 |
-| of these: stack-limit crash | 1 |
-| of these: times inside the margin | 2 |
+| When the items were built | its log stayed outside the repository |
+| Repeated on 2026-12-10 | the same programs in the same order, by `tools/golden/rerun_log.py`; no model is called |
+| Sandbox | one transient systemd unit per program: no network, no home folders, a read-only file system, memory, CPU and time caps (listed in `golden/code_review_rerun.summary.json`) |
+| Log | `golden/code_review_rerun.jsonl`, one line per program: what ran, the label, the reason when there is none, the seconds, the Python or compiler |
+| Compared with the first log | every program got the same outcome and the same reason |
+
+The table counts the lines of the log of the repeat.
+
+| Result of the second run | Programs (n) | Evidence |
+|---|---|---|
+| Reruns | 206 | [`code_review_rerun.jsonl#rows()`](../golden/code_review_rerun.jsonl) |
+| Gave the stored label | 104 | [`code_review_rerun.jsonl#rows(outcome=stored label)`](../golden/code_review_rerun.jsonl) |
+| Gave the opposite label | 0 | [`code_review_rerun.jsonl#rows(outcome=opposite label)`](../golden/code_review_rerun.jsonl) |
+| Gave a failure of another kind | 0 | [`code_review_rerun.jsonl#rows(outcome=other failure kind)`](../golden/code_review_rerun.jsonl) |
+| Gave no definite label | 102 | [`code_review_rerun.jsonl#rows(outcome=no definite label)`](../golden/code_review_rerun.jsonl) |
+| of these: passing programs of three older-ladder problems whose bench has no brute-force oracle (samples only) | 76 | [`code_review_rerun.jsonl#rows(reason=samples only)`](../golden/code_review_rerun.jsonl) |
+| of these: crashes from a module the host lacks (numpy) | 23 | [`code_review_rerun.jsonl#rows(reason=missing module)`](../golden/code_review_rerun.jsonl) |
+| of these: stack-limit crash | 1 | [`code_review_rerun.jsonl#rows(reason=stack limit)`](../golden/code_review_rerun.jsonl) |
+| of these: times inside the margin | 2 | [`code_review_rerun.jsonl#rows(reason=time inside the margin)`](../golden/code_review_rerun.jsonl) |
+| Shown as pointwise items | 100 | [`code_review_rerun.summary.json#items_shown`](../golden/code_review_rerun.summary.json) |
 <!-- code-review:end -->
 
 <!-- code-review-counts:start -->
@@ -247,6 +267,7 @@ python3 tools/golden/score.py runs/haiku                      # table; runs/haik
 | `run.py --fake right` (or wrong, first, random, silent) | replaces the model for an offline test |
 | `build.py --data data` | rebuilds `items.jsonl` |
 | `code_review.py select\|rerun\|build --ladder <ladder> --laptop <older arms> --work <dir>` | rebuilds the code-review items |
+| `rerun_log.py run\|write --ladder <ladder> --laptop <older arms> --work <dir>` | runs the `rerun` stage one program at a time in a sandbox (systemd unit, needs sudo), then writes the log and its summary |
 
 `score.py` reports, per category and format:
 

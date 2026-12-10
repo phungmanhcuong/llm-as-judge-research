@@ -112,7 +112,8 @@ def test_label_plants_are_caught(name, plant, phrase):
 @pytest.mark.parametrize("name,plant,phrase", [p for p in validate.PLANTS if p[1] not in LABEL_PLANTS],
                          ids=lambda x: x if isinstance(x, str) else "")
 def test_structural_plants_are_caught(name, plant, phrase):
-    if plant is validate.plant_code_review and not any(i["category"] == "code_review" for i in ITEMS):
+    if plant in (validate.plant_code_review, validate.plant_code_review_label) and not any(
+            i["category"] == "code_review" for i in ITEMS):
         pytest.skip("no code_review items")
     broken = copy.deepcopy(ITEMS)
     plant(broken, HELDOUT) if plant is validate.plant_heldout else plant(broken)
