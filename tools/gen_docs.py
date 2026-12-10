@@ -1131,7 +1131,11 @@ def golden_section() -> list[str]:
         "|---|---|---|---|",
         *[f"| {cat} | {' | '.join(own(j, cat) for j in judges)} |" for cat in c["categories"]],
         "",
-        *wrap(f"The same {c['same_items']} items answered in full by all three judges, compared pairwise: the second "
+        *wrap(f"The same {c['same_items']} items with a usable call from all three judges in every order, compared "
+              "pairwise. A call without a verdict is scored wrong and stays in (" + ", ".join(
+                  f"{j.capitalize()} {summ[j]['unparsed']}" for j in judges) + " such calls); an item with a failed "
+              f"call drops out ({summ['haiku']['items_in_set'] - c['same_items']} items), so a category can hold one "
+              "item fewer than in the table above. The second "
               "judge minus the first in points, with the items where it scored higher and lower, and the p of an "
               "exact two-sided sign test after Holm's correction over every difference in this table "
               f"(m = {3 * len(c['categories'])}: the category rows and the two ALL rows, which hold the same items "
@@ -1210,6 +1214,15 @@ def arms_section(a: dict, wrap) -> list[str]:
         e5 = a["E5"]
         judges = sorted({k.split("/")[-1] for k in e5 if k.startswith("base/")})
         variants = sorted({k.split("/")[0] for k in e5 if k.count("/") == 1} - {"base", "retest", "pad_penalty"})
+        sys.path.insert(0, str(ROOT / "tools" / "verification"))
+        import stats
+
+        eff = [f"{v}/{m}" for m in judges for v in ("retest", *variants, "pad_penalty")]
+        eff = [k for k in eff if k in e5 and e5[k].get("p") is not None]
+        hp = dict(zip(eff, stats.holm([e5[k]["p"] for k in eff])))
+        hv = lambda k: "-" if k not in hp else (f"{hp[k]:.4f}" if hp[k] >= 1e-4 else "< 0.0001")  # noqa: E731
+        low = sum(1 for k, x in e5.items() if k.startswith("plain_minus_standard/") and x.get("p") is not None
+                  and x["p"] < 0.05)
         out += ["", "## E5. Clear pairs without the instruction to ignore order, length and style", "",
                 "The last two columns compare each effect with and without the sentence.", "",
                 *terms([
@@ -1220,19 +1233,24 @@ def arms_section(a: dict, wrap) -> list[str]:
                     ("Effect", "accuracy change against the plain baseline, per pair, in points"),
                     ("Plain minus standard", "that effect minus the same effect with the sentence (J3, J4), per pair"),
                     ("p", "exact sign-flip test over pairs"),
+                    ("Holm p", f"Holm's correction over E5's {len(eff)} effect tests (both tables below). The "
+                               f"plain-minus-standard p are not corrected; {low} of them are below 0.05 before any "
+                               "correction"),
                 ]),
-                "", "| Change | Judge | Pairs | Effect, points [95%] | p | Plain minus standard [95%] | p |",
-                "|---|---|---|---|---|---|---|"]
+                "", "| Change | Judge | Pairs | Effect, points [95%] | p | Holm p | Plain minus standard [95%] | p |",
+                "|---|---|---|---|---|---|---|---|"]
         for m in judges:
             out.append(f"| baseline asked again | {m} | {e5[f'retest/{m}']['n']} | {pt(e5[f'retest/{m}'])} | "
-                       f"{pv(e5[f'retest/{m}'])} | {pt(e5[f'plain_minus_standard/base/{m}'])} | "
+                       f"{pv(e5[f'retest/{m}'])} | {hv(f'retest/{m}')} | {pt(e5[f'plain_minus_standard/base/{m}'])} | "
                        f"{pv(e5[f'plain_minus_standard/base/{m}'])} |")
             for v in variants:
                 x, d = e5[f"{v}/{m}"], e5[f"plain_minus_standard/{v}/{m}"]
-                out.append(f"| {v.replace('_', ' ')} | {m} | {x['n']} | {pt(x)} | {pv(x)} | {pt(d)} | {pv(d)} |")
+                out.append(f"| {v.replace('_', ' ')} | {m} | {x['n']} | {pt(x)} | {pv(x)} | {hv(f'{v}/{m}')} | {pt(d)} | "
+                           f"{pv(d)} |")
         out += ["", "Padding on the wrong answer minus on the right one (positive: padding penalised):", "",
-                "| Judge | Difference, points [95%] | p |", "|---|---|---|",
-                *[f"| {m} | {pt(e5[f'pad_penalty/{m}'])} | {pv(e5[f'pad_penalty/{m}'])} |" for m in judges]]
+                "| Judge | Difference, points [95%] | p | Holm p |", "|---|---|---|---|",
+                *[f"| {m} | {pt(e5[f'pad_penalty/{m}'])} | {pv(e5[f'pad_penalty/{m}'])} | {hv(f'pad_penalty/{m}')} |"
+                  for m in judges]]
     if "E6" in a:
         e6 = a["E6"]
         judges = [m for m in ("haiku", "sonnet", "opus") if m in e6]

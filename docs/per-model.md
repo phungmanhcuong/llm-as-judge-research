@@ -163,10 +163,12 @@ answered. Each judge's own score, from `tools/golden/score.py`, on every item it
 | summary pairwise | 96.6% [89.7, 100.0] (n=29) | 98.3% [94.8, 100.0] (n=29) | 96.6% [89.7, 100.0] (n=29) |
 | summary pointwise | 93.1% [78.0, 98.1] (n=29) | 96.6% [82.8, 99.4] (n=29) | 93.1% [78.0, 98.1] (n=29) |
 
-The same 962 items answered in full by all three judges, compared pairwise: the second judge minus the first in points,
-with the items where it scored higher and lower, and the p of an exact two-sided sign test after Holm's correction over
-every difference in this table (m = 51: the category rows and the two ALL rows, which hold the same items again).
-**Bold**: p < 0.05.
+The same 962 items with a usable call from all three judges in every order, compared pairwise. A call without a verdict
+is scored wrong and stays in (Haiku 0, Sonnet 0, Opus 10 such calls); an item with a failed call drops out (2 items), so
+a category can hold one item fewer than in the table above. The second judge minus the first in points, with the items
+where it scored higher and lower, and the p of an exact two-sided sign test after Holm's correction over every
+difference in this table (m = 51: the category rows and the two ALL rows, which hold the same items again). **Bold**: p
+< 0.05.
 
 | Category | Items | Haiku | Sonnet | Opus | Sonnet - Haiku | Opus - Haiku | Opus - Sonnet |
 |---|---|---|---|---|---|---|---|
