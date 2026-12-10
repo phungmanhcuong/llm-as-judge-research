@@ -1,0 +1,18 @@
+{
+ "reason": "FAIL only under the LeetCode judge's prelude (`from math import *` replaces the built-in 3-argument pow); every test passes without it, and the reviewer is not shown the prelude (check: prelude_check in the report folder)",
+ "ids": [
+  "cr-pt-leetcode-count-substrings-divisible-by-last-digit-fail2",
+  "v2-leetcode-count-substrings-divisible-by-last-digit-3478b4dd89",
+  "v2-leetcode-count-substrings-divisible-by-last-digit-45be3c810a",
+  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-216fe4d3db",
+  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-38bc015cb8",
+  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-38c7172cb3",
+  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-3d1e8981f7",
+  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-4dbec06e66",
+  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-583298adf5",
+  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-5eccdebb0d",
+  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-950fa05b80",
+  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-c4260a17e1",
+  "v2-leetcode-manhattan-distances-of-all-arrangements-of-pieces-ebaee38711"
+ ]
+}
