@@ -7,7 +7,9 @@ that line), the year, the numbers it attributes (only when the line cites exactl
 point, a % sign or at least 3 digits, years left out) and whether Muse marked the line [UNSURE]. Then arXiv's abstract
 page gives the real title and abstract and, for numbers not in the abstract, the PDF text (pdftotext). Status:
   NO-SUCH-ID      the id does not resolve to a paper
-  WRONG-PAPER     the id resolves, but to a paper whose title does not match the cited title (token overlap < 0.5)
+  WRONG-PAPER     the id resolves, but to a paper whose title does not match the cited title (token overlap < 0.5),
+                  or, with no title given, none of the name tokens before the id (e.g. "ChatEval", "Du") appears in
+                  the real title, authors or abstract start
   OK              title matches (or no title was given and nothing contradicts) and every attributed number is found
   NUMBER-MISSING  title matches but at least one attributed number appears nowhere in the paper's text
 A number found in the text does not prove the claim around it: OK means "not contradicted by a mechanical check",
@@ -49,8 +51,9 @@ def tokens(s: str) -> set[str]:
 
 
 def overlap(a: str, b: str) -> float:
+    """Jaccard overlap of content words (a paraphrased or shortened title stays above 0.5, another paper does not)."""
     ta, tb = tokens(a), tokens(b)
-    return len(ta & tb) / max(1, min(len(ta), len(tb)))
+    return len(ta & tb) / max(1, len(ta | tb))
 
 
 def numbers(line: str) -> list[str]:
@@ -71,11 +74,31 @@ def extract(path: Path) -> list[dict]:
         for aid in ids:
             pos = line.find(aid)
             titles = [next(g for g in m.groups() if g) for m in TITLE_RE.finditer(line[:pos])]
+            t = titles[-1].strip() if titles else None
+            if t and (len(tokens(t)) < 3 or t.endswith(":")):  # an emphasised phrase, not a title
+                t = None
             rows.append(dict(reply=path.name, round_dir=path.parent.name, line=k, id=aid,
-                             cited_title=titles[-1].strip() if titles else None,
+                             cited_title=t, cited_name=name_before(line, pos),
                              nums=numbers(line.replace(aid, " ")) if len(ids) == 1 else [],
                              unsure="[UNSURE" in line.upper(), text=line.strip()[:600]))
     return rows
+
+
+GENERIC = set("""for against in on via see cf the and et al arxiv unsure style set dataset benchmark benchmarks bench
+in eg e.g. ie also from with using used by of a an to as is are was were dataset data split tasks task gold labels
+paper study studies results method methods model models agent agents judge judges llm llms evaluation""".split())
+
+
+def name_before(line: str, pos: int) -> list[str]:
+    """Name tokens just before the id: the words since the last ( | ; or sentence start, cut to 80 chars."""
+    parts = re.split(r"[(|;]|\. ", line[max(0, pos - 160):pos])
+    for seg in reversed(parts):  # the nearest segment that has a name (a table cell before "| arXiv:" counts)
+        seg = re.sub(r"arxiv[:\s]*$", "", seg.strip(), flags=re.I)
+        words = [w for w in re.findall(r"[A-Za-z\u03c4$\\][\w$\\-]*", seg)
+                 if w.lower().strip("$\\") not in GENERIC and len(w.strip("$\\")) >= 3]
+        if words:
+            return words[-4:]
+    return []
 
 
 _cache: dict[str, dict] = {}
@@ -89,8 +112,10 @@ def arxiv(aid: str) -> dict:
     t = re.sub(r"<script.*?</script>|<style.*?</style>", "", h, flags=re.S)
     s = norm(html.unescape(re.sub(r"<[^>]+>", " ", t)))
     m = re.search(r"Title: (.{0,300}?) Authors?:", s)
+    au = re.search(r"Authors?: (.{0,600}?) (View a PDF|Abstract:)", s)
     ab = re.search(r"Abstract: (.*?) (Comments|Subjects):", s)
-    _cache[aid] = dict(title=m.group(1).strip() if m else None, abstract=ab.group(1) if ab else "", pdf=None)
+    _cache[aid] = dict(title=m.group(1).strip() if m else None, abstract=ab.group(1) if ab else "", pdf=None,
+                       authors=au.group(1) if au else "")
     return _cache[aid]
 
 
@@ -118,6 +143,11 @@ def check(row: dict) -> dict:
     ov = overlap(row["cited_title"], a["title"]) if row["cited_title"] else None
     if ov is not None and ov < 0.5:
         return dict(row, real_title=a["title"], title_overlap=round(ov, 2), num_found={}, status="WRONG-PAPER")
+    if ov is None and row.get("cited_name"):
+        hay = (a["title"] + " " + a["authors"] + " " + a["abstract"][:400]).lower()
+        names = [n.lower().strip("$\\") for n in row["cited_name"]]
+        if not any(n in hay or n.replace("-", "") in hay.replace("-", "") for n in names):
+            return dict(row, real_title=a["title"], title_overlap=None, num_found={}, status="WRONG-PAPER")
     nf = {n: found(n, a["abstract"], row["id"]) for n in row["nums"]}
     status = "NUMBER-MISSING" if any(v == "MISSING" for v in nf.values()) else "OK"
     return dict(row, real_title=a["title"], title_overlap=None if ov is None else round(ov, 2), num_found=nf, status=status)

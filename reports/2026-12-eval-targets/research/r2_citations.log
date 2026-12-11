@@ -1,0 +1,255 @@
+OK              2310.06770  r1_pr.reply.md:28  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+OK              2306.05685  r1_pr.reply.md:29  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2303.16634  r1_pr.reply.md:30  G-Eval: NLG Evaluation using GPT-4 with Better Human Alignme  
+WRONG-PAPER     2203.07002  r1_pr.reply.md:31  Filament collapse: a two phase process  
+OK              2402.13764  r1_pr.reply.md:32  CriticEval: Evaluating Large Language Model as Critic  
+OK              2405.15793  r1_pr.reply.md:33  SWE-agent: Agent-Computer Interfaces Enable Automated Softwa  
+OK              2308.03688  r1_pr.reply.md:34  AgentBench: Evaluating LLMs as Agents  
+OK              2305.11738  r1_pr.reply.md:35  CRITIC: Large Language Models Can Self-Correct with Tool-Int  
+WRONG-PAPER     2110.12401  r1_pr.reply.md:36  A Dynamic Keypoints Selection Network for 6DoF Pose Estimati  
+OK              2305.14325  r1_pr.reply.md:37  Improving Factuality and Reasoning in Language Models throug  
+OK              2310.06770  r1_pr.reply.md:45  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+WRONG-PAPER     2203.07002  r1_pr.reply.md:47  Filament collapse: a two phase process  
+WRONG-PAPER     2201.01320  r1_pr.reply.md:48  Model order reduction in contour integral methods for parame  
+OK              2402.13764  r1_pr.reply.md:49  CriticEval: Evaluating Large Language Model as Critic  
+OK              2107.03374  r1_pr.reply.md:50  Evaluating Large Language Models Trained on Code  
+OK              2504.21798  r1_pr.reply.md:53  SWE-smith: Scaling Data for Software Engineering Agents  
+OK              2306.05685  r1_pr.reply.md:54  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2306.05685  r1_pr.reply.md:85  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2303.16634  r1_pr.reply.md:87  G-Eval: NLG Evaluation using GPT-4 with Better Human Alignme  
+WRONG-PAPER     2305.14325  r1_pr.reply.md:91  Improving Factuality and Reasoning in Language Models throug  
+OK              2405.15793  r1_pr.reply.md:93  SWE-agent: Agent-Computer Interfaces Enable Automated Softwa  
+OK              2308.03688  r1_pr.reply.md:93  AgentBench: Evaluating LLMs as Agents  
+OK              2305.11738  r1_pr.reply.md:95  CRITIC: Large Language Models Can Self-Correct with Tool-Int  
+WRONG-PAPER     2310.06770  r1_pr.reply.md:103  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+WRONG-PAPER     2203.07002  r1_pr.reply.md:139  Filament collapse: a two phase process  
+OK              2306.05685  r1_pr.reply.md:140  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2305.14325  r1_pr.reply.md:140  Improving Factuality and Reasoning in Language Models throug  
+OK              2402.13764  r1_pr.reply.md:140  CriticEval: Evaluating Large Language Model as Critic  
+OK              2405.15793  r1_pr.reply.md:141  SWE-agent: Agent-Computer Interfaces Enable Automated Softwa  
+OK              2308.03688  r1_pr.reply.md:141  AgentBench: Evaluating LLMs as Agents  
+OK              2306.05685  r1_research.reply.md:34  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2305.17926  r1_research.reply.md:35  Large Language Models are not Fair Evaluators  
+OK              2404.13076  r1_research.reply.md:36  LLM Evaluators Recognize and Favor Their Own Generations  
+OK              1803.05355  r1_research.reply.md:40  FEVER: a large-scale dataset for Fact Extraction and VERific  
+OK              2004.14974  r1_research.reply.md:41  Fact or Fiction: Verifying Scientific Claims  
+WRONG-PAPER     2305.18102  r1_research.reply.md:42  Linearly dispersive bands at the onset of correlations in K$  
+OK              2305.14325  r1_research.reply.md:46  Improving Factuality and Reasoning in Language Models throug  
+OK              2308.07201  r1_research.reply.md:47  ChatEval: Towards Better LLM-based Evaluators through Multi-  
+OK              2408.06292  r1_research.reply.md:48  The AI Scientist: Towards Fully Automated Open-Ended Scienti  
+OK              2409.11363  r1_research.reply.md:49  CORE-Bench: Fostering the Credibility of Published Research   
+NUMBER-MISSING  2504.01848  r1_research.reply.md:50  PaperBench: Evaluating AI's Ability to Replicate AI Research  {'8,241': 'MISSING'}
+WRONG-PAPER     2411.02705  r1_research.reply.md:51  Weighted Cages  
+OK              1803.05355  r1_research.reply.md:59  FEVER: a large-scale dataset for Fact Extraction and VERific  
+OK              2004.14974  r1_research.reply.md:60  Fact or Fiction: Verifying Scientific Claims  
+WRONG-PAPER     2305.18102  r1_research.reply.md:61  Linearly dispersive bands at the onset of correlations in K$  
+OK              2409.11363  r1_research.reply.md:62  CORE-Bench: Fostering the Credibility of Published Research   
+NUMBER-MISSING  2504.01848  r1_research.reply.md:63  PaperBench: Evaluating AI's Ability to Replicate AI Research  {'8,241': 'MISSING'}
+WRONG-PAPER     2411.02705  r1_research.reply.md:64  Weighted Cages  
+OK              2306.05685  r1_research.reply.md:65  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2306.05685  r1_research.reply.md:95  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2305.17926  r1_research.reply.md:95  Large Language Models are not Fair Evaluators  
+OK              2404.13076  r1_research.reply.md:95  LLM Evaluators Recognize and Favor Their Own Generations  
+OK              2504.01848  r1_research.reply.md:97  PaperBench: Evaluating AI's Ability to Replicate AI Research  
+WRONG-PAPER     2305.18102  r1_research.reply.md:97  Linearly dispersive bands at the onset of correlations in K$  
+OK              2308.07201  r1_research.reply.md:99  ChatEval: Towards Better LLM-based Evaluators through Multi-  
+OK              2305.14325  r1_research.reply.md:101  Improving Factuality and Reasoning in Language Models throug  
+WRONG-PAPER     2408.06292  r1_research.reply.md:103  The AI Scientist: Towards Fully Automated Open-Ended Scienti  
+NUMBER-MISSING  2409.11363  r1_research.reply.md:105  CORE-Bench: Fostering the Credibility of Published Research   {'10.3758': 'MISSING', '0664': 'MISSING'}
+OK              2306.05685  r1_research.reply.md:143  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+WRONG-PAPER     1803.05355  r1_research.reply.md:143  FEVER: a large-scale dataset for Fact Extraction and VERific  
+WRONG-PAPER     2004.14974  r1_research.reply.md:143  Fact or Fiction: Verifying Scientific Claims  
+WRONG-PAPER     2409.11363  r1_research.reply.md:143  CORE-Bench: Fostering the Credibility of Published Research   
+OK              2504.01848  r1_research.reply.md:143  PaperBench: Evaluating AI's Ability to Replicate AI Research  
+WRONG-PAPER     2305.14325  r1_research.reply.md:144  Improving Factuality and Reasoning in Language Models throug  
+WRONG-PAPER     2308.07201  r1_research.reply.md:144  ChatEval: Towards Better LLM-based Evaluators through Multi-  
+OK              2305.18102  r1_research.reply.md:148  Linearly dispersive bands at the onset of correlations in K$  
+OK              2306.05685  r1_workflow.reply.md:29  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2404.04475  r1_workflow.reply.md:30  Length-Controlled AlpacaEval: A Simple Way to Debias Automat  
+OK              2404.13076  r1_workflow.reply.md:31  LLM Evaluators Recognize and Favor Their Own Generations  
+WRONG-PAPER     2410.18402  r1_workflow.reply.md:32  Low-Rank Tensor Learning by Generalized Nonconvex Regulariza  
+OK              2310.06770  r1_workflow.reply.md:36  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+WRONG-PAPER     2307.16372  r1_workflow.reply.md:37  LP-MusicCaps: LLM-Based Pseudo Music Captioning  
+WRONG-PAPER     2311.12990  r1_workflow.reply.md:38  NERIF: GPT-4V for Automatic Scoring of Drawn Models  
+NUMBER-MISSING  2406.12045  r1_workflow.reply.md:39  $τ$-bench: A Benchmark for Tool-Agent-User Interaction in Re  {'25.4%': 'MISSING'}
+NUMBER-MISSING  2305.20050  r1_workflow.reply.md:43  Let's Verify Step by Step  {'80.1%': 'MISSING'}
+OK              2412.06559  r1_workflow.reply.md:44  ProcessBench: Identifying Process Errors in Mathematical Rea  
+NUMBER-MISSING  2306.06070  r1_workflow.reply.md:45  Mind2Web: Towards a Generalist Agent for the Web  {'15,000': 'MISSING'}
+WRONG-PAPER     2410.04471  r1_workflow.reply.md:49  Numerical Solution for Nonlinear 4D Variational Data Assimil  
+WRONG-PAPER     2305.19118  r1_workflow.reply.md:53  Encouraging Divergent Thinking in Large Language Models thro  
+WRONG-PAPER     2305.20050  r1_workflow.reply.md:61  Let's Verify Step by Step  
+OK              2412.06559  r1_workflow.reply.md:62  ProcessBench: Identifying Process Errors in Mathematical Rea  
+WRONG-PAPER     2410.04471  r1_workflow.reply.md:63  Numerical Solution for Nonlinear 4D Variational Data Assimil  
+OK              2306.05685  r1_workflow.reply.md:64  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+WRONG-PAPER     2410.18402  r1_workflow.reply.md:65  Low-Rank Tensor Learning by Generalized Nonconvex Regulariza  
+OK              2310.06770  r1_workflow.reply.md:66  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+WRONG-PAPER     2307.16372  r1_workflow.reply.md:67  LP-MusicCaps: LLM-Based Pseudo Music Captioning  
+OK              2406.12045  r1_workflow.reply.md:68  $τ$-bench: A Benchmark for Tool-Agent-User Interaction in Re  
+WRONG-PAPER     2311.12990  r1_workflow.reply.md:69  NERIF: GPT-4V for Automatic Scoring of Drawn Models  
+NUMBER-MISSING  2306.06070  r1_workflow.reply.md:70  Mind2Web: Towards a Generalist Agent for the Web  {'15,000': 'MISSING'}
+WRONG-PAPER     2404.16046  r1_workflow.reply.md:71  Using Automated Vehicle Data as a Fitness Tracker for Sustai  
+OK              2307.16789  r1_workflow.reply.md:72  ToolLLM: Facilitating Large Language Models to Master 16000+  
+WRONG-PAPER     2503.13626  r1_workflow.reply.md:73  Comprehensive Analysis of Constructing Hybrid Stars with an   
+OK              2308.03688  r1_workflow.reply.md:75  AgentBench: Evaluating LLMs as Agents  
+OK              2306.05685  r1_workflow.reply.md:103  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2404.04475  r1_workflow.reply.md:103  Length-Controlled AlpacaEval: A Simple Way to Debias Automat  
+OK              2404.13076  r1_workflow.reply.md:103  LLM Evaluators Recognize and Favor Their Own Generations  
+WRONG-PAPER     2305.20050  r1_workflow.reply.md:106  Let's Verify Step by Step  
+WRONG-PAPER     2410.04471  r1_workflow.reply.md:106  Numerical Solution for Nonlinear 4D Variational Data Assimil  
+WRONG-PAPER     2404.13076  r1_workflow.reply.md:109  LLM Evaluators Recognize and Favor Their Own Generations  
+OK              2305.19118  r1_workflow.reply.md:112  Encouraging Divergent Thinking in Large Language Models thro  
+WRONG-PAPER     2410.04471  r1_workflow.reply.md:115  Numerical Solution for Nonlinear 4D Variational Data Assimil  
+OK              2310.06770  r1_workflow.reply.md:118  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+OK              2406.12045  r1_workflow.reply.md:118  $τ$-bench: A Benchmark for Tool-Agent-User Interaction in Re  
+WRONG-PAPER     2307.16372  r1_workflow.reply.md:118  LP-MusicCaps: LLM-Based Pseudo Music Captioning  
+OK              2310.06770  r1_workflow.reply.md:124  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+WRONG-PAPER     2410.04471  r1_workflow.reply.md:125  Numerical Solution for Nonlinear 4D Variational Data Assimil  
+OK              2404.04475  r1_workflow.reply.md:147  Length-Controlled AlpacaEval: A Simple Way to Debias Automat  
+OK              2404.13076  r1_workflow.reply.md:149  LLM Evaluators Recognize and Favor Their Own Generations  
+WRONG-PAPER     2406.12045  r1_workflow.reply.md:158  $τ$-bench: A Benchmark for Tool-Agent-User Interaction in Re  
+OK              2306.06070  r1_workflow.reply.md:166  Mind2Web: Towards a Generalist Agent for the Web  
+WRONG-PAPER     2305.20050  r1_workflow.reply.md:167  Let's Verify Step by Step  
+OK              2412.06559  r1_workflow.reply.md:167  ProcessBench: Identifying Process Errors in Mathematical Rea  
+OK              2310.06770  r1_workflow.reply.md:168  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+WRONG-PAPER     2406.12045  r1_workflow.reply.md:168  $τ$-bench: A Benchmark for Tool-Agent-User Interaction in Re  
+WRONG-PAPER     2410.04471  r1_workflow.reply.md:173  Numerical Solution for Nonlinear 4D Variational Data Assimil  
+OK              2406.12045  r1_workflow.reply.md:175  $τ$-bench: A Benchmark for Tool-Agent-User Interaction in Re  
+OK              2306.05685  r1_pr.reply.md:26  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2303.16634  r1_pr.reply.md:27  G-Eval: NLG Evaluation using GPT-4 with Better Human Alignme  
+OK              2310.06770  r1_pr.reply.md:28  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+NUMBER-MISSING  2405.15793  r1_pr.reply.md:29  SWE-agent: Agent-Computer Interfaces Enable Automated Softwa  {'33.6%': 'MISSING'}
+OK              2407.01489  r1_pr.reply.md:30  Agentless: Demystifying LLM-based Software Engineering Agent  
+OK              2407.16741  r1_pr.reply.md:31  OpenHands: An Open Platform for AI Software Developers as Ge  
+WRONG-PAPER     2203.09095  r1_pr.reply.md:32  Automating Code Review Activities by Large-Scale Pre-trainin  
+WRONG-PAPER     2409.19801  r1_pr.reply.md:33  CRScore: Grounding Automated Evaluation of Code Review Comme  
+WRONG-PAPER     2502.03106  r1_pr.reply.md:34  Symmetry Preservation in Commensurate Twisted Bilayers  
+WRONG-PAPER     2403.18647  r1_pr.reply.md:35  SDSAT: Accelerating LLM Inference through Speculative Decodi  
+OK              2305.14325  r1_pr.reply.md:37  Improving Factuality and Reasoning in Language Models throug  
+OK              2308.07201  r1_pr.reply.md:37  ChatEval: Towards Better LLM-based Evaluators through Multi-  
+OK              2310.06770  r1_pr.reply.md:45  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+WRONG-PAPER     2203.09095  r1_pr.reply.md:48  Automating Code Review Activities by Large-Scale Pre-trainin  
+OK              2409.19801  r1_pr.reply.md:49  CRScore: Grounding Automated Evaluation of Code Review Comme  
+WRONG-PAPER     2403.18647  r1_pr.reply.md:50  SDSAT: Accelerating LLM Inference through Speculative Decodi  
+OK              2504.21798  r1_pr.reply.md:51  SWE-smith: Scaling Data for Software Engineering Agents  
+WRONG-PAPER     2504.03077  r1_pr.reply.md:52  Integrating Identity-Based Identification against Adaptive A  
+WRONG-PAPER     2003.01076  r1_pr.reply.md:53  Controller Tuning for Active Queue Management Using a Parame  
+OK              2306.05685  r1_pr.reply.md:82  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2203.11171  r1_pr.reply.md:91  Self-Consistency Improves Chain of Thought Reasoning in Lang  
+OK              2308.07201  r1_pr.reply.md:91  ChatEval: Towards Better LLM-based Evaluators through Multi-  
+OK              2305.14325  r1_pr.reply.md:95  Improving Factuality and Reasoning in Language Models throug  
+OK              2407.01489  r1_pr.reply.md:100  Agentless: Demystifying LLM-based Software Engineering Agent  
+OK              2405.15793  r1_pr.reply.md:105  SWE-agent: Agent-Computer Interfaces Enable Automated Softwa  
+OK              2407.16741  r1_pr.reply.md:105  OpenHands: An Open Platform for AI Software Developers as Ge  
+WRONG-PAPER     2305.14325  r1_pr.reply.md:160  Improving Factuality and Reasoning in Language Models throug  
+WRONG-PAPER     2308.07201  r1_pr.reply.md:160  ChatEval: Towards Better LLM-based Evaluators through Multi-  
+OK              2306.05685  r1_research.reply.md:32  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2404.04475  r1_research.reply.md:33  Length-Controlled AlpacaEval: A Simple Way to Debias Automat  
+OK              2404.13076  r1_research.reply.md:34  LLM Evaluators Recognize and Favor Their Own Generations  
+OK              2303.16634  r1_research.reply.md:35  G-Eval: NLG Evaluation using GPT-4 with Better Human Alignme  
+OK              2310.08491  r1_research.reply.md:36  Prometheus: Inducing Fine-grained Evaluation Capability in L  
+OK              2004.14974  r1_research.reply.md:37  Fact or Fiction: Verifying Scientific Claims  
+OK              2305.14627  r1_research.reply.md:38  Enabling Large Language Models to Generate Text with Citatio  
+OK              2305.14251  r1_research.reply.md:39  FActScore: Fine-grained Atomic Evaluation of Factual Precisi  
+OK              2403.18802  r1_research.reply.md:39  Long-form factuality in large language models  
+OK              2410.12784  r1_research.reply.md:40  JudgeBench: A Benchmark for Evaluating LLM-based Judges  
+NUMBER-MISSING  2504.01848  r1_research.reply.md:41  PaperBench: Evaluating AI's Ability to Replicate AI Research  {'8,512': 'MISSING'}
+WRONG-PAPER     2409.11372  r1_research.reply.md:42  PC-SRIF: Preconditioned Cholesky-based Square Root Informati  
+OK              2408.06292  r1_research.reply.md:43  The AI Scientist: Towards Fully Automated Open-Ended Scienti  
+OK              2004.14974  r1_research.reply.md:51  Fact or Fiction: Verifying Scientific Claims  
+WRONG-PAPER     1803.04128  r1_research.reply.md:52  A Unified Framework for Oscillatory Integral Transform: When  
+WRONG-PAPER     2305.14627  r1_research.reply.md:53  Enabling Large Language Models to Generate Text with Citatio  
+OK              2305.14251  r1_research.reply.md:54  FActScore: Fine-grained Atomic Evaluation of Factual Precisi  
+NUMBER-MISSING  2403.18802  r1_research.reply.md:55  Long-form factuality in large language models  {'2,239': 'MISSING'}
+WRONG-PAPER     2409.11372  r1_research.reply.md:56  PC-SRIF: Preconditioned Cholesky-based Square Root Informati  
+NUMBER-MISSING  2504.01848  r1_research.reply.md:57  PaperBench: Evaluating AI's Ability to Replicate AI Research  {'8,512': 'MISSING'}
+OK              2411.15114  r1_research.reply.md:58  RE-Bench: Evaluating frontier AI R&D capabilities of languag  
+OK              2410.12784  r1_research.reply.md:59  JudgeBench: A Benchmark for Evaluating LLM-based Judges  
+OK              2408.06292  r1_research.reply.md:60  The AI Scientist: Towards Fully Automated Open-Ended Scienti  
+WRONG-PAPER     2208.10342  r1_research.reply.md:60  Efficient algorithms for quantum information bottleneck  
+OK              2306.05685  r1_research.reply.md:86  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2404.04475  r1_research.reply.md:87  Length-Controlled AlpacaEval: A Simple Way to Debias Automat  
+OK              2404.13076  r1_research.reply.md:87  LLM Evaluators Recognize and Favor Their Own Generations  
+WRONG-PAPER     2303.16634  r1_research.reply.md:90  G-Eval: NLG Evaluation using GPT-4 with Better Human Alignme  
+WRONG-PAPER     2310.08491  r1_research.reply.md:91  Prometheus: Inducing Fine-grained Evaluation Capability in L  
+WRONG-PAPER     2404.18741  r1_research.reply.md:94  Torsion-induced axions in string theory, quantum gravity and  
+WRONG-PAPER     2402.06782  r1_research.reply.md:98  Debating with More Persuasive LLMs Leads to More Truthful An  
+OK              2504.01848  r1_research.reply.md:103  PaperBench: Evaluating AI's Ability to Replicate AI Research  
+WRONG-PAPER     2408.06292  r1_research.reply.md:103  The AI Scientist: Towards Fully Automated Open-Ended Scienti  
+OK              2404.13076  r1_research.reply.md:139  LLM Evaluators Recognize and Favor Their Own Generations  
+WRONG-PAPER     2306.05685  r1_research.reply.md:159  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2305.14627  r1_research.reply.md:159  Enabling Large Language Models to Generate Text with Citatio  
+OK              2504.01848  r1_research.reply.md:159  PaperBench: Evaluating AI's Ability to Replicate AI Research  
+OK              2310.06770  r1_workflow.reply.md:11  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+WRONG-PAPER     2406.12045  r1_workflow.reply.md:11  $τ$-bench: A Benchmark for Tool-Agent-User Interaction in Re  
+OK              2307.13854  r1_workflow.reply.md:11  WebArena: A Realistic Web Environment for Building Autonomou  
+OK              2404.07972  r1_workflow.reply.md:11  OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks  
+WRONG-PAPER     2305.20050  r1_workflow.reply.md:13  Let's Verify Step by Step  
+WRONG-PAPER     2306.05685  r1_workflow.reply.md:13  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+WRONG-PAPER     2306.05685  r1_workflow.reply.md:14  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+WRONG-PAPER     2303.16634  r1_workflow.reply.md:14  G-Eval: NLG Evaluation using GPT-4 with Better Human Alignme  
+OK              2305.17926  r1_workflow.reply.md:14  Large Language Models are not Fair Evaluators  
+OK              2404.13076  r1_workflow.reply.md:14  LLM Evaluators Recognize and Favor Their Own Generations  
+OK              2410.02736  r1_workflow.reply.md:14  Justice or Prejudice? Quantifying Biases in LLM-as-a-Judge  
+OK              2310.08491  r1_workflow.reply.md:15  Prometheus: Inducing Fine-grained Evaluation Capability in L  
+OK              2303.16634  r1_workflow.reply.md:15  G-Eval: NLG Evaluation using GPT-4 with Better Human Alignme  
+WRONG-PAPER     2404.18796  r1_workflow.reply.md:16  Replacing Judges with Juries: Evaluating LLM Generations wit  
+WRONG-PAPER     2308.04210  r1_workflow.reply.md:17  Derived symplectic geometry  
+WRONG-PAPER     2501.14692  r1_workflow.reply.md:18  Scintillating Fibre Detector for the Mu3e Experiment  
+OK              2305.20050  r1_workflow.reply.md:19  Let's Verify Step by Step  
+WRONG-PAPER     2312.15404  r1_workflow.reply.md:19  Mass and Isospin Breaking Effects in the Skyrme Model and in  
+WRONG-PAPER     2412.18910  r1_workflow.reply.md:19  AdaEAGLE: Optimizing Speculative Decoding via Explicit Model  
+WRONG-PAPER     2501.14692  r1_workflow.reply.md:26  Scintillating Fibre Detector for the Mu3e Experiment  
+WRONG-PAPER     2412.18910  r1_workflow.reply.md:26  AdaEAGLE: Optimizing Speculative Decoding via Explicit Model  
+WRONG-PAPER     2305.20050  r1_workflow.reply.md:26  Let's Verify Step by Step  
+NUMBER-MISSING  2306.05685  r1_workflow.reply.md:29  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  {'30,000': 'MISSING'}
+OK              2305.17926  r1_workflow.reply.md:30  Large Language Models are not Fair Evaluators  
+OK              2404.13076  r1_workflow.reply.md:31  LLM Evaluators Recognize and Favor Their Own Generations  
+OK              2410.02736  r1_workflow.reply.md:32  Justice or Prejudice? Quantifying Biases in LLM-as-a-Judge  
+OK              2303.16634  r1_workflow.reply.md:35  G-Eval: NLG Evaluation using GPT-4 with Better Human Alignme  
+OK              2310.08491  r1_workflow.reply.md:36  Prometheus: Inducing Fine-grained Evaluation Capability in L  
+WRONG-PAPER     2308.04210  r1_workflow.reply.md:39  Derived symplectic geometry  
+OK              2404.18796  r1_workflow.reply.md:40  Replacing Judges with Juries: Evaluating LLM Generations wit  
+OK              2305.20050  r1_workflow.reply.md:43  Let's Verify Step by Step  
+WRONG-PAPER     2312.15404  r1_workflow.reply.md:44  Mass and Isospin Breaking Effects in the Skyrme Model and in  
+WRONG-PAPER     2412.18910  r1_workflow.reply.md:45  AdaEAGLE: Optimizing Speculative Decoding via Explicit Model  
+WRONG-PAPER     2501.14692  r1_workflow.reply.md:48  Scintillating Fibre Detector for the Mu3e Experiment  
+OK              2305.11738  r1_workflow.reply.md:49  CRITIC: Large Language Models Can Self-Correct with Tool-Int  
+OK              2310.06770  r1_workflow.reply.md:52  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+OK              2307.13854  r1_workflow.reply.md:53  WebArena: A Realistic Web Environment for Building Autonomou  
+OK              2404.07972  r1_workflow.reply.md:54  OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks  
+WRONG-PAPER     2311.12990  r1_workflow.reply.md:55  NERIF: GPT-4V for Automatic Scoring of Drawn Models  
+OK              2406.12045  r1_workflow.reply.md:56  $τ$-bench: A Benchmark for Tool-Agent-User Interaction in Re  
+WRONG-PAPER     2305.20050  r1_workflow.reply.md:62  Let's Verify Step by Step  
+WRONG-PAPER     2412.18910  r1_workflow.reply.md:63  AdaEAGLE: Optimizing Speculative Decoding via Explicit Model  
+WRONG-PAPER     2501.14692  r1_workflow.reply.md:64  Scintillating Fibre Detector for the Mu3e Experiment  
+OK              2310.06770  r1_workflow.reply.md:65  SWE-bench: Can Language Models Resolve Real-World GitHub Iss  
+WRONG-PAPER     2406.12045  r1_workflow.reply.md:66  $τ$-bench: A Benchmark for Tool-Agent-User Interaction in Re  
+OK              2307.13854  r1_workflow.reply.md:67  WebArena: A Realistic Web Environment for Building Autonomou  
+OK              2404.07972  r1_workflow.reply.md:68  OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks  
+WRONG-PAPER     2311.12990  r1_workflow.reply.md:69  NERIF: GPT-4V for Automatic Scoring of Drawn Models  
+OK              2306.05685  r1_workflow.reply.md:70  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2103.03874  r1_workflow.reply.md:71  Measuring Mathematical Problem Solving With the MATH Dataset  
+OK              2110.14168  r1_workflow.reply.md:71  Training Verifiers to Solve Math Word Problems  
+OK              2107.03374  r1_workflow.reply.md:72  Evaluating Large Language Models Trained on Code  
+OK              2306.05685  r1_workflow.reply.md:98  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+WRONG-PAPER     2305.17926  r1_workflow.reply.md:98  Large Language Models are not Fair Evaluators  
+OK              2404.13076  r1_workflow.reply.md:98  LLM Evaluators Recognize and Favor Their Own Generations  
+OK              2310.08491  r1_workflow.reply.md:100  Prometheus: Inducing Fine-grained Evaluation Capability in L  
+OK              2303.16634  r1_workflow.reply.md:100  G-Eval: NLG Evaluation using GPT-4 with Better Human Alignme  
+OK              2404.18796  r1_workflow.reply.md:102  Replacing Judges with Juries: Evaluating LLM Generations wit  
+WRONG-PAPER     2308.04210  r1_workflow.reply.md:104  Derived symplectic geometry  
+OK              2305.19118  r1_workflow.reply.md:104  Encouraging Divergent Thinking in Large Language Models thro  
+WRONG-PAPER     2501.14692  r1_workflow.reply.md:106  Scintillating Fibre Detector for the Mu3e Experiment  
+OK              2305.11738  r1_workflow.reply.md:108  CRITIC: Large Language Models Can Self-Correct with Tool-Int  
+OK              2305.20050  r1_workflow.reply.md:110  Let's Verify Step by Step  
+WRONG-PAPER     2312.15404  r1_workflow.reply.md:110  Mass and Isospin Breaking Effects in the Skyrme Model and in  
+WRONG-PAPER     2412.18910  r1_workflow.reply.md:110  AdaEAGLE: Optimizing Speculative Decoding via Explicit Model  
+OK              2306.05685  r1_workflow.reply.md:153  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  
+OK              2303.16634  r1_workflow.reply.md:153  G-Eval: NLG Evaluation using GPT-4 with Better Human Alignme  
+WRONG-PAPER     2310.08491  r1_workflow.reply.md:153  Prometheus: Inducing Fine-grained Evaluation Capability in L  
+OK              2404.18796  r1_workflow.reply.md:153  Replacing Judges with Juries: Evaluating LLM Generations wit  
+WRONG-PAPER     2308.04210  r1_workflow.reply.md:154  Derived symplectic geometry  
+WRONG-PAPER     2501.14692  r1_workflow.reply.md:155  Scintillating Fibre Detector for the Mu3e Experiment  
+OK              2305.20050  r1_workflow.reply.md:162  Let's Verify Step by Step  
+WRONG-PAPER     2312.15404  r1_workflow.reply.md:162  Mass and Isospin Breaking Effects in the Skyrme Model and in  
+WRONG-PAPER     2412.18910  r1_workflow.reply.md:162  AdaEAGLE: Optimizing Speculative Decoding via Explicit Model  
