@@ -1,0 +1,17 @@
+run_id,runner,week,distance_mi,time_min
+RUN01,Ines,1,10.1,82.5
+RUN02,Tomas,1,12.1,96.5
+RUN03,Mirela,1,4.3,40.8
+RUN04,Otto,1,5.2,45.4
+RUN05,Ines,1,10.2,74.3
+RUN06,Tomas,1,9.6,71.2
+RUN07,Mirela,1,4.2,43.4
+RUN08,Otto,1,11.8,112.8
+RUN09,Ines,2,6.2,53.4
+RUN10,Tomas,2,6.3,50.6
+RUN11,Mirela,2,11.5,97.3
+RUN12,Otto,2,5.2,49.7
+RUN13,Ines,2,9.8,84.6
+RUN14,Tomas,2,4.7,35.8
+RUN15,Mirela,2,4.4,38.7
+RUN16,Otto,2,8.1,63.6
