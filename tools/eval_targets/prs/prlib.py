@@ -4,6 +4,8 @@ pytest on a temporary copy. Standard library only; no network."""
 from __future__ import annotations
 
 import difflib
+import hashlib
+import json
 import os
 import re
 import subprocess
@@ -151,7 +153,22 @@ def ok(result: dict) -> bool:
 
 
 def run_tests(files: dict[str, str], hidden: str | None, visible: bool = True) -> dict:
-    """Write the files to a temporary folder, run the visible tests (tests/), then the hidden test alone."""
+    """Write the files to a temporary folder, run the visible tests (tests/), then the hidden test alone.
+    PRBED_CACHE=<folder> (optional, for repeated builds while editing specs) keeps results by content hash."""
+    cache = os.environ.get("PRBED_CACHE")
+    if cache:
+        key = hashlib.sha256(json.dumps([files, hidden, visible], sort_keys=True).encode()).hexdigest()
+        path = Path(cache) / f"{key}.json"
+        if path.exists():
+            return json.loads(path.read_text())
+        out = _run_tests(files, hidden, visible)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(out))
+        return out
+    return _run_tests(files, hidden, visible)
+
+
+def _run_tests(files: dict[str, str], hidden: str | None, visible: bool) -> dict:
     out = {}
     with tempfile.TemporaryDirectory(prefix="prbed-") as tmp:
         folder = Path(tmp)
