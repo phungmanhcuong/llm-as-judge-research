@@ -4,7 +4,7 @@ Teams (operator 2026-12-11: "Setup different agent team with different architect
   T1 solo      one call: read the item, answer CLEAN or FAULTY and where.
   T2 rubric    one call per checklist criterion (criteria per target); FAULTY when any criterion fails; the
                location is the first failing criterion's.
-  T3 panel     three different models answer the T1 prompt; majority verdict (no verdict = abstain; tie = FAULTY
+  T3 panel     three different models (Muse, Haiku, Sonnet) answer the T1 prompt; majority verdict (no verdict = abstain; tie = FAULTY
                only if at least two say FAULTY).
   T4 debate    a critic argues there is a defect, a defender answers, one more turn each, an adjudicator decides.
   T5 lead      orchestrator-workers: a lead writes 3-5 concrete checks, one worker call per check, the lead
@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "verification"))
 import judge  # noqa: E402
 
 MUSE = "or:meta/muse-ember-1.1:free"
-PANEL = (MUSE, "or:nvidia/nemotron-3.5-super-vl:free", "haiku")
+PANEL = (MUSE + "@max", "haiku", "sonnet")  # three model families; Nemotron left out: the free daily cap stalls it
 MAX_CHARS = 60000  # an item longer than this is cut in the middle (kept: start and end)
 
 VERDICT_RE = re.compile(r"VERDICT:\s*\**\s*(CLEAN|FAULTY)", re.I)
