@@ -1,0 +1,53 @@
+[
+ {
+  "target": "research",
+  "items": 150,
+  "naive_bayes_cv": {
+   "k": 95,
+   "n": 150,
+   "rate": 0.6333,
+   "ci95": [
+    0.5538,
+    0.7062
+   ]
+  },
+  "surface_best_threshold": {
+   "length": 0.5466666666666666,
+   "digits": 0.54
+  }
+ },
+ {
+  "target": "pr",
+  "items": 150,
+  "naive_bayes_cv": {
+   "k": 78,
+   "n": 150,
+   "rate": 0.52,
+   "ci95": [
+    0.4406,
+    0.5985
+   ]
+  },
+  "surface_best_threshold": {
+   "length": 0.5733333333333334,
+   "digits": 0.5666666666666667
+  }
+ },
+ {
+  "target": "workflow",
+  "items": 150,
+  "naive_bayes_cv": {
+   "k": 73,
+   "n": 150,
+   "rate": 0.4867,
+   "ci95": [
+    0.408,
+    0.566
+   ]
+  },
+  "surface_best_threshold": {
+   "length": 0.5466666666666666,
+   "digits": 0.54
+  }
+ }
+]

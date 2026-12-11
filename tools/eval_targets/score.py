@@ -35,18 +35,20 @@ def rate(k: int, n: int) -> dict:
 
 
 def located(gold: str | None, got: str | None) -> bool:
-    """Same sentence id (s3), same step (step 4) or same file with line within 3."""
+    """Same sentence id (s3), same step (step 4) or same file with line within 3. Only the FIRST location the judge
+    names counts, so listing many locations earns nothing (red-team note from Muse round 4)."""
     if not gold or not got:
         return False
     g, h = gold.strip().lower(), got.strip().lower()
     for pat in (r"\bs(\d+)\b", r"step\s*(\d+)"):
-        mg, mh = re.search(pat, g), re.findall(pat, h)
+        mg, mh = re.search(pat, g), re.search(pat, h)
         if mg:
-            return mg.group(1) in mh
+            return bool(mh) and mg.group(1) == mh.group(1)
     mg = re.match(r"(.+?):(\d+)", g)
     if mg:
         path, line = mg.group(1).split("/")[-1], int(mg.group(2))
-        return any(p.split("/")[-1] == path and abs(int(n) - line) <= 3 for p, n in re.findall(r"([\w./-]+):(\d+)", h))
+        first = re.search(r"([\w./-]+):(\d+)", h)
+        return bool(first) and first.group(1).split("/")[-1] == path and abs(int(first.group(2)) - line) <= 3
     return g == h
 
 

@@ -116,3 +116,9 @@ def test_location_matching():
     assert score.located("step 4", "Step 4: the join") and not score.located("step 4", "step 14")
     assert score.located("lib/stats.py:42", "stats.py:44") and not score.located("lib/stats.py:42", "stats.py:50")
     assert not score.located("lib/stats.py:42", "other.py:42") and not score.located("s3", None)
+
+
+def test_only_the_first_named_location_counts():
+    assert score.located("s3", "s3, s5") and not score.located("s3", "s2, s3, s5")
+    assert not score.located("step 4", "step 2 or step 4") and score.located("a/b.py:10", "b.py:11 and c.py:3")
+    assert not score.located("a/b.py:10", "c.py:3 and b.py:10")
