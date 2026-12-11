@@ -1,0 +1,47 @@
+{
+ "adjudicated_by": "session reviewer, manual reading of r3_claims.json",
+ "corrections": {
+  "distinct": 11,
+  "right": 11,
+  "already_in_verified_list_given": 11,
+  "note": "all offered ids resolve to the paper meant (CodeReviewer and ALCE are named differently on arXiv: the automatic WRONG label is a false alarm); every one was in the VERIFIED list the prompt supplied, so none is new recall; Muse left out the 9+ papers it could not place (GAIA, Math-Shepherd, PrimeVul, Agent-as-a-Judge, QuixBugs, Asleep at the Keyboard, MAST, Multi-SWE-bench, Tufano), as instructed"
+ },
+ "claims": {
+  "n": 72,
+  "numbers_all_found": 68,
+  "number_missing": [
+   {
+    "id": "2504.21798",
+    "claim": "SWE-smith creates 50,000 synthetic bug instances by breaking functions in existing repositories.",
+    "num_found": {
+     "50,000": "MISSING"
+    }
+   },
+   {
+    "id": "2403.18802",
+    "claim": "SAFE is a search-augmented evaluator for long-form factuality evaluated on the 2,239-question LongFact dataset.",
+    "num_found": {
+     "2,239": "MISSING"
+    }
+   },
+   {
+    "id": "2406.12045",
+    "claim": "In tau-bench retail, GPT-4o pass^1 is 61.0% and falls to pass^8 of 25.4%.",
+    "num_found": {
+     "61.0": "pdf",
+     "25.4": "MISSING"
+    }
+   },
+   {
+    "id": "arXiv:2406.12045",
+    "claim": "On 165 tau-bench retail tasks, GPT-4o falls from 61.0% pass@1 to 25.4% pass^8.",
+    "num_found": {
+     "165": "pdf",
+     "61.0%": "pdf",
+     "25.4%": "MISSING"
+    }
+   }
+  ],
+  "note": "a number found in the paper text does not prove the claim; sentence-level checks are a sample in R5"
+ }
+}

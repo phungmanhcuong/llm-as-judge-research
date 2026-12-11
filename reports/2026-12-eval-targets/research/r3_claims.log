@@ -1,0 +1,136 @@
+claim      NUMBERS-FOUND   2310.06770  SWE-bench: Can Language Models Resolve Real-World GitHu  SWE-bench contains 2,294 issue-PR instances from 12 Python r
+claim      NUMBERS-FOUND   2405.15793  SWE-agent: Agent-Computer Interfaces Enable Automated S  SWE-agent with GPT-4 resolved 12.47% of SWE-bench and 18.0% 
+claim      NUMBERS-FOUND   2306.05685  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  MT-Bench contains 80 questions across 8 categories for evalu
+claim      NUMBERS-FOUND   2107.03374  Evaluating Large Language Models Trained on Code  HumanEval contains 164 Python programming problems with hand
+claim      NUMBERS-FOUND   2308.03688  AgentBench: Evaluating LLMs as Agents  AgentBench evaluates LLM agents across 8 interactive environ
+claim      NUMBERS-FOUND   2203.11171  Self-Consistency Improves Chain of Thought Reasoning in  Self-consistency improves GSM8K accuracy by 17.9%.
+claim      NUMBERS-FOUND   2407.01489  Agentless: Demystifying LLM-based Software Engineering   Agentless resolves about 32.0% of SWE-bench Verified issues 
+claim      NUMBERS-FOUND   2203.09095  Automating Code Review Activities by Large-Scale Pre-tr  The CodeReviewer pre-training dataset is mined from GitHub p
+claim      NUMBERS-FOUND   2303.16634  G-Eval: NLG Evaluation using GPT-4 with Better Human Al  G-Eval reports a Spearman correlation of about 0.51 for summ
+claim      NUMBER-MISSING  2504.21798  SWE-smith: Scaling Data for Software Engineering Agents  SWE-smith creates 50,000 synthetic bug instances by breaking
+claim      NUMBERS-FOUND   2402.13764  CriticEval: Evaluating Large Language Model as Critic  CriticEval covers 3 critique task types: pairwise comparison
+claim      NUMBERS-FOUND   2307.16789  ToolLLM: Facilitating Large Language Models to Master 1  ToolLLM shows a tool-using agent can be trained to master 16
+correction RIGHT           1803.05355  FEVER: a large-scale dataset for Fact Extraction and VE  FEVER: a large-scale dataset for Fact Extraction and VERific
+correction RIGHT           2203.09095  Automating Code Review Activities by Large-Scale Pre-tr  Automating Code Review Activities by Large-Scale Pre-trainin
+correction RIGHT           2305.14627  Enabling Large Language Models to Generate Text with Ci  Enabling Large Language Models to Generate Text with Citatio
+correction RIGHT           2307.13854  WebArena: A Realistic Web Environment for Building Auto  WebArena: A Realistic Web Environment for Building Autonomou
+correction RIGHT           2308.07201  ChatEval: Towards Better LLM-based Evaluators through M  ChatEval: Towards Better LLM-based Evaluators through Multi-
+correction RIGHT           2404.07972  OSWorld: Benchmarking Multimodal Agents for Open-Ended   OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks
+correction RIGHT           2404.18796  Replacing Judges with Juries: Evaluating LLM Generation  Replacing Judges with Juries: Evaluating LLM Generations wit
+correction RIGHT           2409.11363  CORE-Bench: Fostering the Credibility of Published Rese  CORE-Bench: Fostering the Credibility of Published Research 
+correction RIGHT           2410.12784  JudgeBench: A Benchmark for Evaluating LLM-based Judges  JudgeBench: A Benchmark for Evaluating LLM-based Judges
+correction RIGHT           2411.15114  RE-Bench: Evaluating frontier AI R&D capabilities of la  RE-Bench: Evaluating frontier AI R&D capabilities of languag
+correction RIGHT           2412.06559  ProcessBench: Identifying Process Errors in Mathematica  ProcessBench: Identifying Process Errors in Mathematical Rea
+claim      NUMBERS-FOUND   2306.05685  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  GPT-4-as-judge agreement with human preferences on MT-Bench 
+claim      NUMBERS-FOUND   2404.13076  LLM Evaluators Recognize and Favor Their Own Generation  GPT-4 evaluators favour their own generations, and self-pref
+claim      NUMBERS-FOUND   2303.16634  G-Eval: NLG Evaluation using GPT-4 with Better Human Al  G-Eval with GPT-4 reports an average Spearman correlation of
+claim      NUMBERS-FOUND   2310.08491  Prometheus: Inducing Fine-grained Evaluation Capability  The 13B Prometheus fine-tuned judge approaches GPT-4-level c
+claim      NUMBERS-FOUND   2305.14627  Enabling Large Language Models to Generate Text with Ci  ALCE evaluates citation support by entailment on 3 QA datase
+claim      NUMBERS-FOUND   2004.14974  Fact or Fiction: Verifying Scientific Claims  SciFact pairs 1,409 expert-written scientific claims with Pu
+claim      NUMBERS-FOUND   1803.05355  FEVER: a large-scale dataset for Fact Extraction and VE  FEVER contains 185,445 claims mutated from Wikipedia stateme
+claim      NUMBER-MISSING  2403.18802  Long-form factuality in large language models  SAFE is a search-augmented evaluator for long-form factualit
+claim      NUMBERS-FOUND   2409.11363  CORE-Bench: Fostering the Credibility of Published Rese  CORE-Bench defines 270 computational reproducibility tasks d
+claim      NUMBERS-FOUND   2504.01848  PaperBench: Evaluating AI's Ability to Replicate AI Res  PaperBench covers 20 ML papers and the best evaluated agent 
+claim      NUMBERS-FOUND   2411.15114  RE-Bench: Evaluating frontier AI R&D capabilities of la  RE-Bench evaluates agents on 7 research-engineering tasks sc
+claim      NUMBERS-FOUND   2410.12784  JudgeBench: A Benchmark for Evaluating LLM-based Judges  JudgeBench contains 350 difficult judging pairs with a known
+correction RIGHT           1803.05355  FEVER: a large-scale dataset for Fact Extraction and VE  FEVER: a large-scale dataset for Fact Extraction and VERific
+correction RIGHT           2305.14627  Enabling Large Language Models to Generate Text with Ci  Enabling Large Language Models to Generate Text with Citatio
+correction RIGHT           2409.11363  CORE-Bench: Fostering the Credibility of Published Rese  CORE-Bench: Fostering the Credibility of Published Research 
+correction RIGHT           2411.15114  RE-Bench: Evaluating frontier AI R&D capabilities of la  RE-Bench: Evaluating frontier AI R&D capabilities of languag
+correction RIGHT           2410.12784  JudgeBench: A Benchmark for Evaluating LLM-based Judges  JudgeBench: A Benchmark for Evaluating LLM-based Judges
+correction RIGHT           2412.06559  ProcessBench: Identifying Process Errors in Mathematica  ProcessBench: Identifying Process Errors in Mathematical Rea
+correction RIGHT           2404.07972  OSWorld: Benchmarking Multimodal Agents for Open-Ended   OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks
+correction RIGHT           2307.13854  WebArena: A Realistic Web Environment for Building Auto  WebArena: A Realistic Web Environment for Building Autonomou
+correction RIGHT           2308.07201  ChatEval: Towards Better LLM-based Evaluators through M  ChatEval: Towards Better LLM-based Evaluators through Multi-
+correction RIGHT           2404.18796  Replacing Judges with Juries: Evaluating LLM Generation  Replacing Judges with Juries: Evaluating LLM Generations wit
+correction RIGHT           2203.09095  Automating Code Review Activities by Large-Scale Pre-tr  CodeReviewer (Automating Code Review Activities by Large-Sca
+claim      NUMBERS-FOUND   2306.05685  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  MT-Bench has 80 multi-turn questions and GPT-4 judge agreeme
+claim      NUMBERS-FOUND   2305.20050  Let's Verify Step by Step  PRM800K contains 800,000 step-level human labels over 75,000
+claim      NUMBERS-FOUND   2310.06770  SWE-bench: Can Language Models Resolve Real-World GitHu  SWE-bench contains 2,294 GitHub issue instances from 12 Pyth
+claim      NUMBERS-FOUND   2307.13854  WebArena: A Realistic Web Environment for Building Auto  WebArena contains 812 tasks and reports 14.41% success for t
+claim      NUMBERS-FOUND   2406.12045  $τ$-bench: A Benchmark for Tool-Agent-User Interaction   tau-bench contains 165 retail and airline tasks with a simul
+claim      NUMBER-MISSING  2406.12045  $τ$-bench: A Benchmark for Tool-Agent-User Interaction   In tau-bench retail, GPT-4o pass^1 is 61.0% and falls to pas
+claim      NUMBERS-FOUND   2404.07972  OSWorld: Benchmarking Multimodal Agents for Open-Ended   OSWorld contains 369 tasks scored by per-task execution-base
+claim      NUMBERS-FOUND   2306.06070  Mind2Web: Towards a Generalist Agent for the Web  Mind2Web contains 2,350 tasks from 137 websites with human-d
+claim      NUMBERS-FOUND   2412.06559  ProcessBench: Identifying Process Errors in Mathematica  ProcessBench contains about 3,400 cases with human-annotated
+claim      NUMBERS-FOUND   2107.03374  Evaluating Large Language Models Trained on Code  HumanEval, introduced in Evaluating Large Language Models Tr
+claim      NUMBERS-FOUND   2103.03874  Measuring Mathematical Problem Solving With the MATH Da  The MATH dataset contains 12,500 competition problems with v
+claim      NUMBERS-FOUND   2308.03688  AgentBench: Evaluating LLMs as Agents  AgentBench evaluates language-model agents across 8 distinct
+correction RIGHT           1803.05355  FEVER: a large-scale dataset for Fact Extraction and VE  FEVER
+correction WRONG           2203.09095  Automating Code Review Activities by Large-Scale Pre-tr  CodeReviewer
+correction WRONG           2305.14627  Enabling Large Language Models to Generate Text with Ci  ALCE
+correction RIGHT           2307.13854  WebArena: A Realistic Web Environment for Building Auto  WebArena
+correction RIGHT           2308.07201  ChatEval: Towards Better LLM-based Evaluators through M  ChatEval
+correction RIGHT           2404.07972  OSWorld: Benchmarking Multimodal Agents for Open-Ended   OSWorld
+correction RIGHT           2404.18796  Replacing Judges with Juries: Evaluating LLM Generation  Replacing Judges with Juries
+correction RIGHT           2409.11363  CORE-Bench: Fostering the Credibility of Published Rese  CORE-Bench
+correction RIGHT           2410.12784  JudgeBench: A Benchmark for Evaluating LLM-based Judges  JudgeBench
+correction RIGHT           2411.15114  RE-Bench: Evaluating frontier AI R&D capabilities of la  RE-Bench
+correction RIGHT           2412.06559  ProcessBench: Identifying Process Errors in Mathematica  ProcessBench
+claim      NUMBERS-FOUND   2310.06770  SWE-bench: Can Language Models Resolve Real-World GitHu  SWE-bench contains 2,294 instances from 12 Python repositori
+claim      NUMBERS-FOUND   2405.15793  SWE-agent: Agent-Computer Interfaces Enable Automated S  SWE-agent with GPT-4 resolved 12.47% of SWE-bench instances 
+claim      NUMBERS-FOUND   2407.01489  Agentless: Demystifying LLM-based Software Engineering   Agentless resolved 32.00% of SWE-bench Verified instances.
+claim      NUMBERS-FOUND   2306.05685  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  GPT-4 judge agreement with human judgments was 85% compared 
+claim      NUMBERS-FOUND   2303.16634  G-Eval: NLG Evaluation using GPT-4 with Better Human Al  G-Eval with GPT-4 achieved a Spearman correlation of 0.582 f
+claim      NUMBERS-FOUND   2203.09095  Automating Code Review Activities by Large-Scale Pre-tr  CodeReviewer pre-training and evaluation used GitHub pull-re
+claim      NUMBERS-FOUND   2107.03374  Evaluating Large Language Models Trained on Code  HumanEval contains 164 hand-written programming problems wit
+claim      NUMBERS-FOUND   2308.03688  AgentBench: Evaluating LLMs as Agents  AgentBench evaluates LLM agents across 8 interactive environ
+claim      NUMBERS-FOUND   2404.07972  OSWorld: Benchmarking Multimodal Agents for Open-Ended   OSWorld contains 369 tasks requiring multimodal agents to op
+claim      NUMBERS-FOUND   2305.20050  Let's Verify Step by Step  The PRM800K dataset used for process supervision contains 80
+claim      NUMBERS-FOUND   2203.11171  Self-Consistency Improves Chain of Thought Reasoning in  Self-consistency improved GSM8K accuracy by 17.9% over greed
+claim      NUMBERS-FOUND   2504.01848  PaperBench: Evaluating AI's Ability to Replicate AI Res  PaperBench contains 8,316 tasks derived from replicating 20 
+correction RIGHT           1803.05355  FEVER: a large-scale dataset for Fact Extraction and VE  FEVER
+correction WRONG           2203.09095  Automating Code Review Activities by Large-Scale Pre-tr  CodeReviewer
+correction WRONG           2305.14627  Enabling Large Language Models to Generate Text with Ci  ALCE
+correction RIGHT           2307.13854  WebArena: A Realistic Web Environment for Building Auto  WebArena
+correction RIGHT           2308.07201  ChatEval: Towards Better LLM-based Evaluators through M  ChatEval
+correction RIGHT           2404.07972  OSWorld: Benchmarking Multimodal Agents for Open-Ended   OSWorld
+correction RIGHT           2404.18796  Replacing Judges with Juries: Evaluating LLM Generation  Replacing Judges with Juries
+correction RIGHT           2409.11363  CORE-Bench: Fostering the Credibility of Published Rese  CORE-Bench
+correction RIGHT           2410.12784  JudgeBench: A Benchmark for Evaluating LLM-based Judges  JudgeBench
+correction RIGHT           2411.15114  RE-Bench: Evaluating frontier AI R&D capabilities of la  RE-Bench
+correction RIGHT           2412.06559  ProcessBench: Identifying Process Errors in Mathematica  ProcessBench
+claim      NUMBERS-FOUND   1803.05355  FEVER: a large-scale dataset for Fact Extraction and VE  FEVER contains 185,445 claims mutated from Wikipedia stateme
+claim      NUMBERS-FOUND   2004.14974  Fact or Fiction: Verifying Scientific Claims  SciFact pairs 1,409 scientific claims with PubMed abstracts 
+claim      NUMBERS-FOUND   2306.05685  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  GPT-4 as judge agrees with human preferences on MT-Bench and
+claim      NUMBERS-FOUND   2305.17926  Large Language Models are not Fair Evaluators  Swapping the order of two candidate answers materially chang
+claim      NUMBERS-FOUND   2404.13076  LLM Evaluators Recognize and Favor Their Own Generation  LLM evaluators recognise and favour their own generations wi
+claim      NUMBERS-FOUND   2305.14627  Enabling Large Language Models to Generate Text with Ci  Strong LLM generations with citations frequently include sta
+claim      NUMBERS-FOUND   2303.16634  G-Eval: NLG Evaluation using GPT-4 with Better Human Al  G-Eval with GPT-4 reports a Spearman correlation of 0.514 wi
+claim      NUMBERS-FOUND   2310.08491  Prometheus: Inducing Fine-grained Evaluation Capability  Prometheus is a 13B fine-tuned rubric judge reported to appr
+claim      NUMBERS-FOUND   2409.11363  CORE-Bench: Fostering the Credibility of Published Rese  CORE-Bench defines 270 reproducibility tasks derived from 90
+claim      NUMBERS-FOUND   2504.01848  PaperBench: Evaluating AI's Ability to Replicate AI Res  PaperBench covers 20 papers with human authored hierarchical
+claim      NUMBERS-FOUND   2411.15114  RE-Bench: Evaluating frontier AI R&D capabilities of la  RE-Bench contains 7 research engineering tasks scored by aut
+claim      NUMBERS-FOUND   2410.12784  JudgeBench: A Benchmark for Evaluating LLM-based Judges  JudgeBench contains 350 hard judging pairs with known correc
+correction RIGHT           1803.05355  FEVER: a large-scale dataset for Fact Extraction and VE  FEVER: a large-scale dataset for Fact Extraction and VERific
+correction RIGHT           2305.14627  Enabling Large Language Models to Generate Text with Ci  Enabling Large Language Models to Generate Text with Citatio
+correction RIGHT           2307.13854  WebArena: A Realistic Web Environment for Building Auto  WebArena: A Realistic Web Environment for Building Autonomou
+correction RIGHT           2308.07201  ChatEval: Towards Better LLM-based Evaluators through M  ChatEval: Towards Better LLM-based Evaluators through Multi-
+correction RIGHT           2404.07972  OSWorld: Benchmarking Multimodal Agents for Open-Ended   OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks
+correction RIGHT           2404.18796  Replacing Judges with Juries: Evaluating LLM Generation  Replacing Judges with Juries: Evaluating LLM Generations wit
+correction RIGHT           2409.11363  CORE-Bench: Fostering the Credibility of Published Rese  CORE-Bench: Fostering the Credibility of Published Research 
+correction RIGHT           2410.12784  JudgeBench: A Benchmark for Evaluating LLM-based Judges  JudgeBench: A Benchmark for Evaluating LLM-based Judges
+correction RIGHT           2411.15114  RE-Bench: Evaluating frontier AI R&D capabilities of la  RE-Bench: Evaluating frontier AI R&D capabilities of languag
+correction RIGHT           2412.06559  ProcessBench: Identifying Process Errors in Mathematica  ProcessBench: Identifying Process Errors in Mathematical Rea
+claim      NUMBERS-FOUND   2306.05685  Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena  MT-Bench contains 80 multi-turn questions and a GPT-4 judge 
+claim      NUMBERS-FOUND   2404.04475  Length-Controlled AlpacaEval: A Simple Way to Debias Au  Length-controlled AlpacaEval improves Spearman correlation w
+claim      NUMBERS-FOUND   2310.06770  SWE-bench: Can Language Models Resolve Real-World GitHu  SWE-bench comprises 2,294 instances from 12 Python repositor
+claim      NUMBERS-FOUND   2307.13854  WebArena: A Realistic Web Environment for Building Auto  WebArena contains 812 tasks on which a GPT-4-based agent ach
+claim      NUMBER-MISSING  2406.12045  $τ$-bench: A Benchmark for Tool-Agent-User Interaction   On 165 tau-bench retail tasks, GPT-4o falls from 61.0% pass@
+claim      NUMBERS-FOUND   2404.07972  OSWorld: Benchmarking Multimodal Agents for Open-Ended   OSWorld contains 369 tasks with human performance of 72.36% 
+claim      NUMBERS-FOUND   2305.20050  Let's Verify Step by Step  PRM800K provides 800,000 step-level human labels and a proce
+claim      NUMBERS-FOUND   2412.06559  ProcessBench: Identifying Process Errors in Mathematica  ProcessBench contains 3,400 cases with human annotations of 
+claim      NUMBERS-FOUND   2410.12784  JudgeBench: A Benchmark for Evaluating LLM-based Judges  JudgeBench contains 350 hard pairwise comparisons for evalua
+claim      NUMBERS-FOUND   2306.06070  Mind2Web: Towards a Generalist Agent for the Web  Mind2Web contains 2,350 tasks from 137 websites with human-d
+claim      NUMBERS-FOUND   2310.08491  Prometheus: Inducing Fine-grained Evaluation Capability  Prometheus-13B reports a Spearman correlation of 0.897 with 
+claim      NUMBERS-FOUND   2307.16789  ToolLLM: Facilitating Large Language Models to Master 1  ToolLLM/ToolBench covers 16,464 real-world APIs.
+correction RIGHT           1803.05355  FEVER: a large-scale dataset for Fact Extraction and VE  FEVER
+correction WRONG           2305.14627  Enabling Large Language Models to Generate Text with Ci  ALCE
+correction RIGHT           2307.13854  WebArena: A Realistic Web Environment for Building Auto  WebArena
+correction RIGHT           2308.07201  ChatEval: Towards Better LLM-based Evaluators through M  ChatEval
+correction RIGHT           2404.07972  OSWorld: Benchmarking Multimodal Agents for Open-Ended   OSWorld
+correction RIGHT           2404.18796  Replacing Judges with Juries: Evaluating LLM Generation  Replacing Judges with Juries
+correction RIGHT           2409.11363  CORE-Bench: Fostering the Credibility of Published Rese  CORE-Bench
+correction RIGHT           2410.12784  JudgeBench: A Benchmark for Evaluating LLM-based Judges  JudgeBench
+correction RIGHT           2411.15114  RE-Bench: Evaluating frontier AI R&D capabilities of la  RE-Bench
+correction RIGHT           2412.06559  ProcessBench: Identifying Process Errors in Mathematica  ProcessBench

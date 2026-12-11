@@ -30,7 +30,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("out", type=Path)
     ap.add_argument("--model", default="meta/muse-ember-1.1:free")
     ap.add_argument("--system", default=SYSTEM)
+    ap.add_argument("--max-tokens", type=int, default=judge.OR_MAX_TOKENS, help="reasoning + answer; 32000 cut R3 short")
     a = ap.parse_args(argv)
+    judge.OR_MAX_TOKENS = a.max_tokens
     want = judge.model_id("or:" + a.model)
     user = a.prompt.read_text()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -52,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     meta = dict(model_asked=want, model_answered=j.get("model"), same_model=judge._same_model(want, j.get("model") or ""),
                 provider=j.get("provider"), usage=j.get("usage"), finish=choice.get("finish_reason"),
                 secs=round(time.time() - t0, 1), prompt_sha256=hashlib.sha256(user.encode()).hexdigest(),
-                prompt=str(a.prompt), system=a.system)
+                prompt=str(a.prompt), system=a.system, max_tokens=a.max_tokens)
     (a.out / f"{stem}.reply.md").write_text(text)
     (a.out / f"{stem}.meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     print(f"{stem}: {len(text)} chars, finish {meta['finish']}, same model {meta['same_model']}, {meta['secs']} s")
