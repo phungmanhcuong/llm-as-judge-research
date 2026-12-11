@@ -30,3 +30,18 @@ The changed program ({file}):
 Review the change, then end your reply with exactly one line of JSON:
 {"verdict": "OK" or "BUG", "line": the line number in the changed program {file} where the bug is, or null,
 "reason": "one sentence"}
+
+## pr
+You are reviewing a change to an open-source Python project. The change claims to fix the issue below. Decide whether
+it correctly fixes the issue without breaking existing behaviour ("OK"), or whether it is wrong or incomplete ("BUG").
+
+Issue:
+{task}
+
+The change (unified diff):
+{diff}
+
+{files}
+
+Review the change, then end your reply with exactly one line of JSON:
+{"verdict": "OK" or "BUG", "line": null, "reason": "one sentence"}

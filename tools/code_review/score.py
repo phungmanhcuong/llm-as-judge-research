@@ -70,7 +70,7 @@ def mcc(rs: list[dict], positive: str) -> float | None:
 
 def metrics(rs: list[dict]) -> dict:
     v = [r for r in rs if r["kind"] == "verify"]
-    c = [r for r in rs if r["kind"] == "change"]
+    c = [r for r in rs if r["kind"] in ("change", "pr")]   # pr: a real change of a repository (Stage B)
     vf, vp = [r for r in v if r["gold"] == "FAIL"], [r for r in v if r["gold"] == "PASS"]
     cb, cn = [r for r in c if r["gold"] == "BUG"], [r for r in c if r["gold"] == "OK"]
     secs = sorted(r["seconds"] for r in rs if r.get("seconds") is not None)
@@ -118,7 +118,8 @@ def main(argv: list[str]) -> int:
             print(Path(p).stem + " | " + " | ".join(str(m[c]) for c in COLS))
     elif argv[0] == "compare":
         base, new = rows(argv[1]), rows(argv[2])
-        for kind, key in (("verify", "correct"), ("change", "correct"), ("change", "located"), (None, "correct")):
+        for kind, key in (("verify", "correct"), ("change", "correct"), ("change", "located"), ("pr", "correct"),
+                          (None, "correct")):
             print(kind or "all", key, compare(base, new, kind, key))
     return 0
 

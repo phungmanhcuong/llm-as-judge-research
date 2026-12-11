@@ -71,6 +71,9 @@ def load(work: Path) -> list[dict]:
                           diff=c["neutral_diff"], bug_line=None, **common))
         tasks.append(dict(id=c["base_item"] + "/bug", kind="change", gold="BUG", program=c["buggy"],
                           diff=c["buggy_diff"], bug_line=c["bug"]["line"], **common))
+    if (work / "pr.jsonl").exists():   # Stage B: real repository changes (stageb.py items)
+        for r in map(json.loads, open(work / "pr.jsonl")):
+            tasks.append(dict(r, program="", bug_line=None))
     return tasks
 
 
@@ -78,9 +81,11 @@ def fill(template: str, t: dict, mode: str) -> str:
     """The method file has one section per task kind: '## verify' and '## change'. Placeholders: {task}, {program},
     {base}, {diff}, {lang}, {file}. Both modes get the same text; agent mode adds one paragraph about the files in
     in/ and the shell, so the tools are the only difference."""
-    part = re.split(r"^## (verify|change)\s*$", template, flags=re.M)
+    part = re.split(r"^## (verify|change|pr)\s*$", template, flags=re.M)
     sections = dict(zip(part[1::2], part[2::2]))
     body = sections[t["kind"]].strip()
+    if t["kind"] == "pr":
+        return fill_pr(body, t, mode)
     name = "sol.py" if t["language"] == "python3" else "sol.cpp"
     lang = "Python 3" if t["language"] == "python3" else "C++17 (g++ -O2 -std=c++17)"
     fence = "python" if t["language"] == "python3" else "cpp"
@@ -95,6 +100,28 @@ def fill(template: str, t: dict, mode: str) -> str:
         out += (f"\n\nThe same material is in the read-only folder in/ ({files}). You have a shell: you may compile "
                 f"and run the programs on inputs you write (use the current folder for your own files). The hidden "
                 f"tests are not available. Compile C++ with: g++ -O2 -std=c++17. Python: python3.11.")
+    return out
+
+
+PR_FILES_MAX = 60_000
+
+
+def fill_pr(body: str, t: dict, mode: str) -> str:
+    """Stage B: {task} = the issue, {diff} = the change, {files} = the changed files after the change (cut at
+    PR_FILES_MAX characters in all)."""
+    parts, used = [], 0
+    for path, text in t["files"].items():
+        if used + len(text) > PR_FILES_MAX:
+            text = text[:max(0, PR_FILES_MAX - used)] + "\n... (cut)"
+        used += len(text)
+        parts.append(f"File {path} after the change:\n```python\n{text}\n```")
+    out = (body.replace("{task}", t["task"]).replace("{diff}", f"```diff\n{t['diff']}\n```")
+           .replace("{files}", "\n\n".join(parts)))
+    if mode == "agent":
+        out += ("\n\nThe same material is in the read-only folder in/ (issue.md, change.diff), and in/repo/ holds the "
+                "repository's source at the commit before the change (no git history). You have a shell: copy the "
+                "repository to the current folder, apply the change, and read or run code as you need (no network; "
+                "the project's own dependencies may be missing). The hidden tests are not available.")
     return out
 
 
@@ -132,6 +159,10 @@ def call(a, t: dict, prompt: str, token: str) -> dict:
                 name = "sol.py" if t["language"] == "python3" else "sol.cpp"
                 inp = tmp / "in"
                 inp.mkdir()
+                if t["kind"] == "pr":
+                    (inp / "issue.md").write_text(t["task"])
+                    (inp / "change.diff").write_text(t["diff"])
+                    (inp / "repo").mkdir()
                 (inp / "task.md").write_text(t["task"])
                 (inp / name).write_text(t["program"])
                 if t["kind"] == "change":
@@ -148,6 +179,7 @@ def call(a, t: dict, prompt: str, token: str) -> dict:
                        *[f"--property={p}" for p in UNIT], f"--property=User={getpass.getuser()}",
                        "--property=TemporaryFileSystem=/mnt/data:ro", f"--property=BindPaths={tmp}",
                        f"--property=BindReadOnlyPaths={cli_root(a.cli)}", f"--property=BindReadOnlyPaths={tmp}/in",
+                       *([f"--property=BindReadOnlyPaths={t['repo']}:{tmp}/in/repo"] if t["kind"] == "pr" else []),
                        *[f"--property={p}" for p in NET], "--setenv=CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1",
                        "/bin/bash", "-c", inner]
                 run_kw = dict(capture_output=True, text=True, timeout=a.timeout + 60)
@@ -230,6 +262,8 @@ def score_one(t: dict, p: dict) -> dict:
         return dict(correct=v == t["gold"] if v in ("PASS", "FAIL") else None, located=None)
     if v not in ("OK", "BUG"):
         return dict(correct=None, located=None)
+    if t["kind"] == "pr":
+        return dict(correct=v == t["gold"], located=None)
     located = (v == "BUG" and p["line"] is not None and abs(p["line"] - t["bug_line"]) <= 3) if t["gold"] == "BUG" else None
     return dict(correct=v == t["gold"], located=located)
 
