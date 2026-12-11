@@ -97,3 +97,17 @@ def test_a_model_that_stays_busy_ends_as_an_error(judge, monkeypatch):
     monkeypatch.setattr(judge.urllib.request, "urlopen", busy)
     d = judge.call(FREE, "s", "u")
     assert not d["ok"] and "rate limited" in d["error"] and len(n) == 3 * (judge.OR_BUSY_TRIES + 1)
+
+
+def test_effort_suffix_is_sent_and_kept_apart_in_the_cache(judge, monkeypatch):
+    sent = []
+
+    def fake(want, system, user, timeout, effort=None):
+        sent.append(effort)
+        return body("VERDICT: A")
+    monkeypatch.setattr(judge, "_openrouter", fake)
+    assert judge.model_id(FREE + "@low") == "vendor/model-1:free"
+    assert judge.call(FREE + "@low", "s", "u")["ok"] and judge.call(FREE + "@max", "s", "u")["ok"]
+    assert judge.call(FREE, "s", "u")["ok"] and sent == ["low", "max", None]
+    with pytest.raises(ValueError, match="effort"):
+        judge.model_id(FREE + "@huge")

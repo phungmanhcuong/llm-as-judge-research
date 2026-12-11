@@ -51,8 +51,23 @@ OR_BUSY_TRIES = 8  # per-minute 429 / 5xx waits (20 s doubling to 10 min, ~30 mi
 OR_DAILY_RE = re.compile(r'per.?day|daily|free-models-per-day', re.I)
 
 
+OR_EFFORTS = ('minimal', 'low', 'medium', 'high', 'xhigh', 'max')
+
+
+def split_effort(model):
+    """"or:<id>:free@low" -> ("or:<id>:free", "low"); no suffix -> (model, None) = the provider's default effort."""
+    if '@' in model:
+        base, effort = model.rsplit('@', 1)
+        if effort not in OR_EFFORTS:
+            raise ValueError(f'{model}: effort must be one of {", ".join(OR_EFFORTS)}')
+        return base, effort
+    return model, None
+
+
 def model_id(model):
-    """The id the answering model must report: Claude's from MODELS, or the OpenRouter id without "or:"."""
+    """The id the answering model must report: Claude's from MODELS, or the OpenRouter id without "or:" (and
+    without an "@effort" suffix)."""
+    model = split_effort(model)[0]
     if model.startswith(OR_PREFIX):
         want = model[len(OR_PREFIX):]
         if not want.endswith(':free'):
@@ -72,10 +87,13 @@ def _until_utc_midnight():
     return ((now + timedelta(days=1)).replace(hour=0, minute=2, second=0, microsecond=0) - now).total_seconds()
 
 
-def _openrouter(want, system, user, timeout):
+def _openrouter(want, system, user, timeout, effort=None):
     """One chat call; returns the parsed JSON body. Waits through per-minute 429s and the free daily cap."""
-    body = json.dumps({'model': want, 'max_tokens': OR_MAX_TOKENS, 'usage': {'include': True},
-                       'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]}).encode()
+    req_body = {'model': want, 'max_tokens': OR_MAX_TOKENS, 'usage': {'include': True},
+                'messages': [{'role': 'system', 'content': system}, {'role': 'user', 'content': user}]}
+    if effort:
+        req_body['reasoning'] = {'effort': effort}
+    body = json.dumps(req_body).encode()
     hdr = {'Authorization': 'Bearer ' + os.environ['OPENROUTER_API_KEY'], 'Content-Type': 'application/json'}
     wait, tries = 20, 0
     while True:
@@ -99,10 +117,10 @@ def _openrouter(want, system, user, timeout):
             return {'error': {'code': e.code, 'message': msg}}
 
 
-def _call_openrouter(want, system, user, timeout):
+def _call_openrouter(want, system, user, timeout, effort=None):
     t0 = time.time()
     try:
-        j = _openrouter(want, system, user, timeout)
+        j = _openrouter(want, system, user, timeout, effort) if effort else _openrouter(want, system, user, timeout)
     except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as e:
         j = {'error': {'message': f'{type(e).__name__}: {e}'[:200]}}
     if 'error' in j and not j.get('choices'):
@@ -140,8 +158,9 @@ def call(model, system, user, sample=0, timeout=600):
             return d
     want = model_id(model)
     if model.startswith(OR_PREFIX):
+        effort = split_effort(model)[1]
         for attempt in range(3):
-            d = _call_openrouter(want, system, user, timeout)
+            d = _call_openrouter(want, system, user, timeout, effort) if effort else _call_openrouter(want, system, user, timeout)
             with _lock:
                 STATS['calls'] += 1
             if d['ok']:
