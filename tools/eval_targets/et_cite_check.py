@@ -1,6 +1,6 @@
 """R2 of the Muse research rounds: check every arXiv citation in the replies against arXiv itself.
 
-    python3 tools/eval_targets/cite_check.py OUT.json REPLY.md [REPLY.md ...]
+    python3 tools/eval_targets/et_cite_check.py OUT.json REPLY.md [REPLY.md ...]
 
 For each (reply, line) that cites an arXiv id: the title Muse gave (first *italic* or "quoted" span before the id on
 that line), the year, the numbers it attributes (only when the line cites exactly one id; numbers with a decimal

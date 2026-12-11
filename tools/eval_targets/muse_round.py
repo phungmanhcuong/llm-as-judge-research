@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -54,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     meta = dict(model_asked=want, model_answered=j.get("model"), same_model=judge._same_model(want, j.get("model") or ""),
                 provider=j.get("provider"), usage=j.get("usage"), finish=choice.get("finish_reason"),
                 secs=round(time.time() - t0, 1), prompt_sha256=hashlib.sha256(user.encode()).hexdigest(),
-                prompt=str(a.prompt), system=a.system, max_tokens=a.max_tokens)
+                prompt=os.path.relpath(a.prompt.resolve(), Path(__file__).resolve().parents[2]), system=a.system, max_tokens=a.max_tokens)
     (a.out / f"{stem}.reply.md").write_text(text)
     (a.out / f"{stem}.meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     print(f"{stem}: {len(text)} chars, finish {meta['finish']}, same model {meta['same_model']}, {meta['secs']} s")

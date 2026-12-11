@@ -14,9 +14,9 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "eval_targets"))
-import common  # noqa: E402
-import run as runner  # noqa: E402
-import score  # noqa: E402
+import et_common as common  # noqa: E402
+import et_run as runner  # noqa: E402
+import et_score as score  # noqa: E402
 import teams  # noqa: E402
 
 

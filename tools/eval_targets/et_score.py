@@ -1,6 +1,6 @@
 """Score judge-team runs on the eval-target testbeds.
 
-    python3 tools/eval_targets/score.py RUN_DIR [RUN_DIR ...] [--json out.json]
+    python3 tools/eval_targets/et_score.py RUN_DIR [RUN_DIR ...] [--json out.json]
 
 Per run: accuracy (no verdict = wrong), faulty recall (planted/actual defects caught), clean specificity (clean items
 passed), balanced accuracy, location hit rate (faulty items called faulty AND located: the judge's location names the

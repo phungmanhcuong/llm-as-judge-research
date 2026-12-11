@@ -3,7 +3,7 @@
     python3 tools/eval_targets/prs/build.py             # rebuild items.jsonl (applies every diff, runs every test)
     python3 tools/eval_targets/prs/build.py --snapshot  # also re-create the history snapshots from git
 
-Output: reports/2026-12-eval-targets/testbeds/pr/items.jsonl (format: tools/eval_targets/common.py) beside the base
+Output: reports/2026-12-eval-targets/testbeds/pr/items.jsonl (format: tools/eval_targets/et_common.py) beside the base
 snapshots in reports/2026-12-eval-targets/testbeds/pr/repos/<name>/. A judge sees `content` only: title,
 description, diff (unified, against content.repo) and the repo path.
 
@@ -77,7 +77,7 @@ def _load(name: str, path: Path):
     return mod
 
 
-common = _load("eval_targets_common", HERE.parent / "common.py")
+common = _load("eval_targets_common", HERE.parent / "et_common.py")
 prlib = _load("eval_targets_prlib", HERE / "prlib.py")
 
 BED = common.TESTBEDS / "pr"

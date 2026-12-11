@@ -1,6 +1,6 @@
 """Muse Ember reasoning-effort sweep: golden set (compare.py) and the SWE ladder (score.json per rung) per effort.
 
-    python3 tools/eval_targets/effort_report.py --runs /mnt/data/ec2-user/llj-effort --out reports/2026-12-eval-targets
+    python3 tools/eval_targets/effort_report.py --runs <run root> --out reports/2026-12-eval-targets
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Collect every eval-target run into one results file and a Markdown summary (numbers are computed, never typed).
 
-    python3 tools/eval_targets/report.py --runs /mnt/data/ec2-user/llj-effort --out reports/2026-12-eval-targets
+    python3 tools/eval_targets/report.py --runs <run root> --out reports/2026-12-eval-targets
 
 Reads <runs>/<judge>/teams/<team>-<target>/{run.json,results.jsonl} (judge = a Muse effort or ref-haiku/ref-sonnet).
 Writes results.json and results.md:
@@ -22,7 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "verification"))
-import score  # noqa: E402
+import et_score as score  # noqa: E402
 import stats  # noqa: E402
 
 N_ITEMS = 150

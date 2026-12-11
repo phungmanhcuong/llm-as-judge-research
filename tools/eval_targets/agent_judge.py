@@ -2,7 +2,7 @@
 
 The agent gets a workspace with the item as files (never the label or evidence) and may read files and run Python
 (e.g. apply a PR diff and run the tests, recompute a statistic, replay a workflow's tools). Sandbox (systemd):
-own workspace only (rw), Python venv read-only, /etc/desk and other homes hidden, no new privileges, 20 min limit,
+own workspace only (rw), Python venv read-only, the secrets directory (ET_HIDE) and other homes hidden, no new privileges, 20 min limit,
 network only to the proxy at 127.0.0.1:8797 (IPAddressDeny=any, IPAddressAllow=localhost). The proxy injects the key,
 forces the ':free' model and stops on any cost. The verdict is parsed from the session's final result text.
 
@@ -11,6 +11,7 @@ forces the ':free' model and stops on any cost. The verdict is parsed from the s
 
 from __future__ import annotations
 
+import getpass
 import json
 import os
 import shutil
@@ -21,12 +22,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import common  # noqa: E402
+import et_common as common  # noqa: E402
 
 MODEL = "meta/muse-ember-1.1:free"
 PORT = int(os.environ.get("ET_PROXY_PORT", "8797"))
-VENV = Path(os.environ.get("ET_VENV", "/mnt/data/ec2-user/swe-muse/venv"))
-WORK = Path(os.environ.get("ET_AGENT_WORK", "/mnt/data/ec2-user/llj-open/eval-runs/agent-work"))
+VENV = Path(os.environ.get("ET_VENV", sys.prefix))
+WORK = Path(os.environ.get("ET_AGENT_WORK", Path(__file__).resolve().parents[3] / "eval-runs" / "agent-work"))
+USER = os.environ.get("ET_AGENT_USER", getpass.getuser())
+HIDE = os.environ.get("ET_HIDE", "/srv /opt /var/log /root")
+DATA = os.environ.get("ET_DATA_ROOT", "/mnt/data")
 LIMIT = int(os.environ.get("ET_AGENT_LIMIT", "1200"))
 
 TASK = {
@@ -93,11 +97,11 @@ def run_agent(item: dict) -> dict:
     prepare(item, ws)
     shutil.move(str(d / "prompt.txt"), str(home / "prompt.txt"))
     unit = "et-agent-" + item["id"].replace("_", "-")
-    cmd = ["sudo", "systemd-run", "--wait", "--quiet", "--collect", f"--unit={unit}", "--uid=ec2-user", "--gid=ec2-user",
+    cmd = ["sudo", "systemd-run", "--wait", "--quiet", "--collect", f"--unit={unit}", f"--uid={USER}", f"--gid={USER}",
            "-p", "Nice=10", "-p", f"RuntimeMaxSec={LIMIT}", "-p", "MemoryMax=6G", "-p", "NoNewPrivileges=yes",
            "-p", "ProtectSystem=strict", "-p", "ProtectHome=tmpfs", "-p", "PrivateTmp=yes",
-           "-p", "TemporaryFileSystem=/mnt/data:ro", "-p", f"BindPaths={ws} {home}", "-p", f"BindReadOnlyPaths={VENV}",
-           "-p", "InaccessiblePaths=/etc/desk /srv /opt /var/log /root",
+           "-p", f"TemporaryFileSystem={DATA}:ro", "-p", f"BindPaths={ws} {home}", "-p", f"BindReadOnlyPaths={VENV}",
+           "-p", f"InaccessiblePaths={HIDE}",
            "-p", "IPAddressDeny=any", "-p", "IPAddressAllow=localhost",
            "-p", f"StandardOutput=file:{d}/session.jsonl", "-p", f"StandardError=file:{d}/stderr",
            f"--working-directory={ws}", f"--setenv=HOME={home}", f"--setenv=PATH={VENV}/bin:/usr/local/bin:/usr/bin:/bin",

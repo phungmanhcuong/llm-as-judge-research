@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.eval_targets import common  # noqa: E402
+from tools.eval_targets import et_common as common  # noqa: E402
 from tools.eval_targets.workflows import build, harvest, pipeline, toolbox  # noqa: E402
 
 ENV = build.DATA_DIR

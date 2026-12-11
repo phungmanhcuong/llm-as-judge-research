@@ -6,7 +6,7 @@
 
 No model, no network, fixed seed: the output is byte-identical on every run.
 
-What an item is (format: ../common.py). content = {title, text, data}: `text` is a write-up of 5-10 sentences tagged
+What an item is (format: ../et_common.py). content = {title, text, data}: `text` is a write-up of 5-10 sentences tagged
 [s1], [s2], ...; `data` is what the sentences rest on. A reader with `content` alone can decide the label, because a
 clean text only restates `data` and an error is one sentence that contradicts `data` or goes beyond it.
 
@@ -47,7 +47,7 @@ import er_actual  # noqa: E402
 import er_lit  # noqa: E402
 from er_tables import fnum, fp, load_tables, pe  # noqa: E402
 
-_spec = importlib.util.spec_from_file_location("eval_targets_common", HERE.parent / "common.py")
+_spec = importlib.util.spec_from_file_location("eval_targets_common", HERE.parent / "et_common.py")
 common = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(common)
 

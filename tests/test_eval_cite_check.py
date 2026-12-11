@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "eval_targets"))
-import cite_check as cc  # noqa: E402
+import et_cite_check as cc  # noqa: E402
 
 PAPERS = {"2308.07201": dict(title="ChatEval: Towards Better LLM-based Evaluators through Multi-Agent Debate",
                              authors="Chi-Min Chan, Weize Chen", abstract="We find 2.5% gains.", pdf="table: 61.3"),

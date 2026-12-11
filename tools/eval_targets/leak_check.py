@@ -23,8 +23,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import common  # noqa: E402
-import score  # noqa: E402
+import et_common as common  # noqa: E402
+import et_score as score  # noqa: E402
 import teams  # noqa: E402
 
 TOK = re.compile(r"[a-z_]+|\d+(?:\.\d+)?")

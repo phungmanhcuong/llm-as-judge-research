@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.eval_targets import common  # noqa: E402
+from tools.eval_targets import et_common as common  # noqa: E402
 from tools.eval_targets.workflows import pipeline, toolbox  # noqa: E402
 
 OUT_DIR = common.TESTBEDS / "workflow"

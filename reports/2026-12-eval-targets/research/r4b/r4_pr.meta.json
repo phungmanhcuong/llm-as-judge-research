@@ -29,7 +29,7 @@
  "finish": "stop",
  "secs": 62.0,
  "prompt_sha256": "3ca2fcec74ca26a8f762d3478d1d386facae3f424c5f5d5111a19db2ab46cae5",
- "prompt": "/mnt/data/ec2-user/llj-open/repo/reports/2026-12-eval-targets/research/prompts/r4_pr.md",
+ "prompt": "reports/2026-12-eval-targets/research/prompts/r4_pr.md",
  "system": "You are a careful research assistant. Cite papers only by arXiv id or DOI that you are sure exist; mark any number or citation you are not sure of with [UNSURE]. Prefer fewer, correct citations to many.",
  "max_tokens": 64000
 }

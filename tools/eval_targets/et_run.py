@@ -1,6 +1,6 @@
 """Run one judge team over one testbed; one JSON line per item in <out>/results.jsonl.
 
-    python3 tools/eval_targets/run.py --team T1 --target pr --out runs/T1-pr [--model or:meta/muse-ember-1.1:free]
+    python3 tools/eval_targets/et_run.py --team T1 --target pr --out runs/T1-pr [--model or:meta/muse-ember-1.1:free]
                                       [--workers 8] [--limit N] [--items PATH] [--fake right|wrong|random|silent|faulty]
 
 Calls are cached (judge.py) under <out>/results/cache, so a stopped run resumes. --fake replaces every model call by
@@ -21,7 +21,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import common  # noqa: E402
+import et_common as common  # noqa: E402
 
 
 def fake_judge(rule: str):

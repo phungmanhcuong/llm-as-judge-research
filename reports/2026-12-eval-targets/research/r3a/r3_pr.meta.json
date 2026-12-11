@@ -29,6 +29,6 @@
  "finish": "stop",
  "secs": 120.4,
  "prompt_sha256": "94497b4226e8832e1668de374a7681d63a8b961807c56cab3b9f37f2735a90f6",
- "prompt": "/mnt/data/ec2-user/llj-open/repo/reports/2026-12-eval-targets/research/prompts/r3_pr.md",
+ "prompt": "reports/2026-12-eval-targets/research/prompts/r3_pr.md",
  "system": "You are a careful research assistant. Cite papers only by arXiv id or DOI that you are sure exist; mark any number or citation you are not sure of with [UNSURE]. Prefer fewer, correct citations to many."
 }

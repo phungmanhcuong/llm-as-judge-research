@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "eval_targets"))
-import common  # noqa: E402
+import et_common as common  # noqa: E402
 import leak_check  # noqa: E402
 
 
