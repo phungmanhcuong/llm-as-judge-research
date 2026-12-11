@@ -36,6 +36,7 @@ from pathlib import Path
 
 CLI = "/mnt/data/ladder50/cli/node_modules/.bin/claude"
 AGENT_TOOLS = "Read,Grep,Glob,Bash,Write,Edit"
+READ_TOOLS = "Read,Grep,Glob"   # "read" and "exec" arms: same reading tools; "exec" adds only the MCP tool `run`
 UNIT = ["ProtectSystem=strict", "ProtectHome=yes", "PrivateTmp=yes", "PrivateDevices=yes", "NoNewPrivileges=yes",
         "MemoryMax=4G", "MemorySwapMax=0", "TasksMax=512", "Nice=5", "RuntimeMaxSec=2400", "LimitCORE=0"]
 # agent units reach only the Anthropic API (its published range) and the VPC resolver
@@ -122,6 +123,15 @@ def fill_pr(body: str, t: dict, mode: str) -> str:
                 "repository's source at the commit before the change (no git history). You have a shell: copy the "
                 "repository to the current folder, apply the change, and read or run code as you need (no network; "
                 "the project's own dependencies may be missing). The hidden tests are not available.")
+    elif mode in ("read", "exec"):
+        out += ("\n\nThe same material is in the read-only folder in/ (issue.md, change.diff). in/repo/ holds the "
+                "repository's source at the commit before the change and in/patched/ the same source with the change "
+                "applied (no git history). You can read and search these files. The hidden tests are not available.")
+        if mode == "exec":
+            out += (" You also have a tool `run` that executes bash commands in a container where /testbed holds the "
+                    "repository with the change applied, the project's dependencies are installed, and /base holds the "
+                    "unchanged repository (read-only); there is no network. Use it to run the project's existing tests "
+                    "or your own scripts and tests, on the changed and on the unchanged code, as you see fit.")
     return out
 
 
@@ -139,11 +149,15 @@ def parse(text: str) -> dict:
     return dict(verdict=None, line=None)
 
 
-def claude_cmd(a, prompt_file: Path | None) -> list[str]:
+def claude_cmd(a, mcp_config: Path | None) -> list[str]:
     cmd = [a.cli, "-p", "--model", a.model, "--effort", a.effort, "--no-session-persistence", "--strict-mcp-config",
            "--output-format", "stream-json", "--verbose", "--setting-sources", ""]
     if a.mode == "single":
         cmd += ["--tools", ""]
+    elif a.mode in ("read", "exec"):
+        cmd += ["--tools", READ_TOOLS, "--permission-mode", "bypassPermissions", "--max-turns", str(a.max_turns)]
+        if mcp_config:
+            cmd += ["--mcp-config", str(mcp_config)]
     else:
         cmd += ["--tools", AGENT_TOOLS, "--permission-mode", "bypassPermissions", "--max-turns", str(a.max_turns)]
     return cmd
@@ -155,7 +169,8 @@ def call(a, t: dict, prompt: str, token: str) -> dict:
     for _ in range(96):
         with tempfile.TemporaryDirectory(prefix="crr-", dir=a.scratch) as tmp:
             tmp = Path(tmp)
-            if a.mode == "agent":
+            box = broker = None
+            if a.mode != "single":
                 name = "sol.py" if t["language"] == "python3" else "sol.cpp"
                 inp = tmp / "in"
                 inp.mkdir()
@@ -168,11 +183,30 @@ def call(a, t: dict, prompt: str, token: str) -> dict:
                 if t["kind"] == "change":
                     (inp / f"base_{name}").write_text(t["base"])
                     (inp / "change.diff").write_text(t["diff"])
+                mcp = None
+                if a.mode in ("read", "exec") and t["kind"] == "pr":   # both arms see the changed tree
+                    shutil.copytree(t["repo"], inp / "patched", symlinks=True)
+                    ap_ = subprocess.run(["git", "apply", "--recount", "--whitespace=nowarn", "-"], input=t["diff"],
+                                         text=True, cwd=inp / "patched", capture_output=True)
+                    if ap_.returncode:
+                        return dict(error="apply: " + ap_.stderr[-200:], seconds=0)
+                if a.mode == "exec":
+                    from exec_sandbox import Broker, Sandbox
+                    try:
+                        box = Sandbox(t["group"], t["repo"], t["diff"], tmp)
+                    except Exception as e:  # noqa: BLE001
+                        return dict(error=f"sandbox: {e}"[:300], seconds=0)
+                    broker = Broker(box, tmp / "run.sock")
+                    broker.start()
+                    (tmp / "mcp_run.py").write_text((Path(__file__).parent / "mcp_run.py").read_text())
+                    mcp = tmp / "mcp.json"
+                    mcp.write_text(json.dumps({"mcpServers": {"sandbox": {
+                        "command": "/usr/bin/python3", "args": [str(tmp / "mcp_run.py"), str(tmp / "run.sock")]}}}))
                 (tmp / ".prompt").write_text(prompt)
                 (tmp / ".token").write_text(token)
                 os.chmod(tmp / ".token", 0o600)
                 inner = ("export CLAUDE_CODE_OAUTH_TOKEN=$(cat .token); rm -f .token; exec "
-                         + " ".join(map(sh_quote, claude_cmd(a, None))) + " < .prompt")
+                         + " ".join(map(sh_quote, claude_cmd(a, mcp))) + " < .prompt")
                 cmd = ["sudo", "-n", "systemd-run", "--wait", "--collect", "--pipe", "--quiet",
                        f"--working-directory={tmp}", "--setenv=HOME=" + str(tmp), "--setenv=PATH=/usr/bin:/bin",
                        "--setenv=DISABLE_AUTOUPDATER=1", "--setenv=CLAUDE_CODE_MAX_OUTPUT_TOKENS=64000",
@@ -191,7 +225,13 @@ def call(a, t: dict, prompt: str, token: str) -> dict:
                 r = subprocess.run(cmd, **run_kw)
             except subprocess.TimeoutExpired:
                 return dict(error="timeout", seconds=round(time.time() - t0, 1))
+            finally:
+                if broker:
+                    broker.close()
+                if box:
+                    box.stop()
             secs = round(time.time() - t0, 1)
+            run_calls = len(broker.calls) if broker else None
         events = []
         for line in r.stdout.splitlines():
             try:
@@ -214,7 +254,7 @@ def call(a, t: dict, prompt: str, token: str) -> dict:
         tools_used = [c.get("name") for e in events if e.get("type") == "assistant"
                       for c in (e.get("message") or {}).get("content") or [] if c.get("type") == "tool_use"]
         out = dict(text=res, seconds=secs, turns=d.get("num_turns"), answered_model=",".join(models),
-                   tool_calls=len(tools_used), bash_calls=tools_used.count("Bash"),
+                   tool_calls=len(tools_used), bash_calls=tools_used.count("Bash"), run_calls=run_calls,
                    in_tokens=(u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0)
                    + (u.get("cache_creation_input_tokens") or 0), out_tokens=u.get("output_tokens"),
                    subtype=d.get("subtype"))
@@ -274,7 +314,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--method", required=True, type=Path)
     ap.add_argument("--model", required=True)
     ap.add_argument("--effort", default="high")
-    ap.add_argument("--mode", choices=["single", "agent"], required=True)
+    ap.add_argument("--mode", choices=["single", "agent", "read", "exec"], required=True)
     ap.add_argument("--split", choices=["dev", "heldout", "all"], default="dev")
     ap.add_argument("--kinds", default="verify,change")
     ap.add_argument("--out", required=True, type=Path)
@@ -314,7 +354,7 @@ def main(argv: list[str]) -> int:
                    bug_line=t.get("bug_line"),
                    model=a.model, effort=a.effort, mode=a.mode, method=a.method.name, **p, **score_one(t, p),
                    **{k: r.get(k) for k in ("error", "seconds", "turns", "in_tokens", "out_tokens", "answered_model",
-                                            "tool_calls", "bash_calls")},
+                                            "tool_calls", "bash_calls", "run_calls")},
                    reply=r.get("text", "")[-1500:])
         with LOCK:
             with open(a.out, "a") as f:

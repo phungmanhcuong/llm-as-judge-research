@@ -23,6 +23,7 @@ import argparse
 import hashlib
 import json
 import random
+import re
 import subprocess
 import sys
 import urllib.request
@@ -71,6 +72,38 @@ def select(a) -> int:
         for k in kept:
             f.write(json.dumps(k) + "\n")
     print(len(kept), "tasks from", len(pool), "candidates")
+    return 0
+
+
+OK_SYSTEMS = ("20250117_wandb_programmer_o1_crosscheck5", "20241029_OpenHands-CodeAct-2.1-sonnet-20241022")
+
+
+def okpatches(a) -> int:
+    """Control for authorship: a model-written patch the official run marked as resolved (OK), per task where one of
+    OK_SYSTEMS has it. With it, OK and BUG can both be model-written, so a reviewer cannot score by telling a human
+    fix from a model patch."""
+    out = Path(a.out)
+    tasks = [json.loads(l) for l in open(out / "tasks.jsonl")]
+    n = 0
+    with open(out / "preds_modelok.jsonl", "w") as f:
+        for t in tasks:
+            iid = t["instance_id"]
+            for system in OK_SYSTEMS:
+                base = "https://swe-bench-submissions.s3.amazonaws.com/verified/" + system + "/logs/" + iid + "/"
+                rep = fetch(base + "report.json")
+                if not rep or not json.loads(rep).get(iid, {}).get("resolved"):
+                    continue
+                patch = fetch(base + "patch.diff")
+                if patch and patch.strip():
+                    t["model_ok_patch"], t["model_ok_system"] = patch.decode(errors="replace"), system
+                    f.write(json.dumps(dict(instance_id=iid, model_name_or_path="modelok",
+                                            model_patch=t["model_ok_patch"])) + "\n")
+                    n += 1
+                    break
+    with open(out / "tasks.jsonl", "w") as f:
+        for t in tasks:
+            f.write(json.dumps(t) + "\n")
+    print(n, "tasks with a resolved model patch")
     return 0
 
 
@@ -135,11 +168,65 @@ def after_patch(repo: Path, patch: str) -> dict[str, str]:
         return {f: (d / f).read_text(errors="replace") if (d / f).exists() else "" for f in changed_files(patch)}
 
 
+PKG_DIRS = ("sympy/", "django/", "src/", "requests/")
+
+
+def is_test_path(f: str) -> bool:
+    b = f.rsplit("/", 1)[-1]
+    return bool(re.search(r"(^|/)(tests?|testing)/", f)) or b.startswith("test") or b.endswith("_test.py") \
+        or b == "conftest.py"
+
+
+def clean_patch(patch: str, repo: Path) -> str:
+    """Remove what tells a model patch from a human fix without saying anything about correctness: git `index` lines,
+    new files outside the package source (reproduction scripts, scratch projects), and edits to test files. The
+    hidden tests replace test files anyway, so the label must be re-run on the cleaned patch (stage `clean`)."""
+    keep = []
+    for blk in re.split(r"(?=^diff --git )", patch, flags=re.M):
+        m = re.match(r"diff --git a/(\S+) b/(\S+)", blk)
+        if not m:
+            continue
+        f = m.group(2)
+        new = not (repo / f).exists()
+        if is_test_path(f) or (new and not f.startswith(PKG_DIRS)):
+            continue
+        keep.append("".join(l for l in blk.splitlines(keepends=True) if not l.startswith("index ")))
+    return "".join(keep)
+
+
+def clean(a) -> int:
+    """preds_cmodel / preds_cmodelok: the cleaned model patches, for an official re-run of their labels."""
+    out = Path(a.out)
+    tasks = [json.loads(l) for l in open(out / "tasks.jsonl")]
+    n = dict(model=0, modelok=0, empty=0)
+    files = {k: open(out / f"preds_c{k}.jsonl", "w") for k in ("model", "modelok")}
+    for t in tasks:
+        repo = out / "repos" / t["instance_id"]
+        for kind, key in (("model", "model_patch"), ("modelok", "model_ok_patch")):
+            if not t.get(key):
+                continue
+            c = clean_patch(t[key], repo)
+            t["clean_" + key] = c
+            if not c.strip():
+                n["empty"] += 1
+                continue
+            n[kind] += 1
+            files[kind].write(json.dumps(dict(instance_id=t["instance_id"], model_name_or_path="c" + kind,
+                                              model_patch=c)) + "\n")
+    for f in files.values():
+        f.close()
+    with open(out / "tasks.jsonl", "w") as f:
+        for t in tasks:
+            f.write(json.dumps(t) + "\n")
+    print(n)
+    return 0
+
+
 def items(a) -> int:
     """pr.jsonl: a change is kept only if our own run agrees with its label (gold resolves, model patch does not)."""
     out = Path(a.out)
     n = dict(kept=0, gold_not_resolved=0, model_resolved=0, missing=0)
-    with open(out / "pr.jsonl", "w") as f:
+    with open(out / ("pr_clean.jsonl" if a.clean else "pr.jsonl"), "w") as f:
         for t in map(json.loads, open(out / "tasks.jsonl")):
             iid = t["instance_id"]
             g, m = report(out, a.run_id, "gold", iid), report(out, a.run_id, "model", iid)
@@ -155,7 +242,22 @@ def items(a) -> int:
             repo = out / "repos" / iid
             common = dict(language="python3", task=t["problem_statement"], repo=str(repo), split=split_of(iid),
                           group=iid, ladder="swe", pid=iid)
-            for kind, key, gold in (("gold", "gold_patch", "OK"), ("model", "model_patch", "BUG")):
+            arms = [("gold", "gold_patch", "OK"), ("model", "model_patch", "BUG")]
+            mo = report(out, a.run_id, "modelok", iid)
+            if t.get("model_ok_patch") and mo is not None and mo.get("resolved"):
+                arms.append(("modelok", "model_ok_patch", "OK"))   # model-written and resolves: authorship control
+            if a.clean:   # cleaned model patches, each kept only if the re-run keeps its label
+                cm, co = report(out, a.run_id, "cmodel", iid), report(out, a.run_id, "cmodelok", iid)
+                arms = [("gold", "gold_patch", "OK")]
+                if t.get("clean_model_patch") and cm is not None and not cm.get("resolved"):
+                    arms.append(("model", "clean_model_patch", "BUG"))
+                else:
+                    n["clean_model_dropped"] = n.get("clean_model_dropped", 0) + 1
+                if t.get("clean_model_ok_patch") and co is not None and co.get("resolved"):
+                    arms.append(("modelok", "clean_model_ok_patch", "OK"))
+                elif t.get("model_ok_patch"):
+                    n["clean_modelok_dropped"] = n.get("clean_modelok_dropped", 0) + 1
+            for kind, key, gold in arms:
                 files = after_patch(repo, t[key])
                 n["diff_only"] = n.get("diff_only", 0) + (not files)
                 f.write(json.dumps(dict(id=f"{iid}/{kind}", kind="pr", gold=gold, diff=t[key],
@@ -167,14 +269,15 @@ def items(a) -> int:
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("stage", choices=["select", "preds", "export", "items"])
+    ap.add_argument("stage", choices=["select", "preds", "export", "items", "okpatches", "clean"])
+    ap.add_argument("--clean", action="store_true", help="items: use the cleaned model patches (stage clean)")
     ap.add_argument("--dataset")
     ap.add_argument("--out", required=True)
     ap.add_argument("--n", type=int, default=60)
     ap.add_argument("--run-id", default="stageb")
     ap.add_argument("--harness-site", default="")
     a = ap.parse_args(argv)
-    return dict(select=select, preds=preds, export=export, items=items)[a.stage](a)
+    return dict(select=select, preds=preds, export=export, items=items, okpatches=okpatches, clean=clean)[a.stage](a)
 
 
 if __name__ == "__main__":
