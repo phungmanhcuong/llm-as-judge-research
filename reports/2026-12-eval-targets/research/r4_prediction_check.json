@@ -1,0 +1,62 @@
+[
+ {
+  "target": "research",
+  "sample": "a",
+  "runs": 13,
+  "mean_abs_err": 0.1885,
+  "bias": -0.188,
+  "covered_90": "1/13",
+  "spearman": 0.198,
+  "missing": []
+ },
+ {
+  "target": "research",
+  "sample": "b",
+  "runs": 13,
+  "mean_abs_err": 0.2164,
+  "bias": -0.2164,
+  "covered_90": "1/13",
+  "spearman": 0.102,
+  "missing": []
+ },
+ {
+  "target": "pr",
+  "sample": "a",
+  "runs": 13,
+  "mean_abs_err": 0.1277,
+  "bias": -0.1169,
+  "covered_90": "4/13",
+  "spearman": -0.125,
+  "missing": []
+ },
+ {
+  "target": "pr",
+  "sample": "b",
+  "runs": 13,
+  "mean_abs_err": 0.152,
+  "bias": -0.1438,
+  "covered_90": "4/13",
+  "spearman": -0.18,
+  "missing": []
+ },
+ {
+  "target": "workflow",
+  "sample": "a",
+  "runs": 13,
+  "mean_abs_err": 0.1605,
+  "bias": -0.1605,
+  "covered_90": "3/13",
+  "spearman": -0.264,
+  "missing": []
+ },
+ {
+  "target": "workflow",
+  "sample": "b",
+  "runs": 13,
+  "mean_abs_err": 0.1505,
+  "bias": -0.1505,
+  "covered_90": "3/13",
+  "spearman": -0.163,
+  "missing": []
+ }
+]
