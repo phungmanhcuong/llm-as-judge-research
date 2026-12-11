@@ -106,6 +106,11 @@ def render(item: dict) -> str:
         steps = "\n\n".join(f"### step {st['i']}: {st.get('action', '')}\ntool: {st.get('tool')}\ninput: {_dump(st.get('input'))}"
                             f"\noutput: {_dump(st.get('output'))}" for st in c["steps"])
         s = f"# Task\n{c['task']}\n\n## Steps\n{steps}\n\n## Final answer\n{_dump(c['final'])}"
+        if c.get("workspace"):  # the data and tool documentation the agent worked with (needed to check outputs)
+            w = c["workspace"]
+            files = "\n\n".join(f"### {k}\n```\n{v}\n```" for k, v in (w.get("files") or {}).items())
+            s += (f"\n\n## Workspace the agent worked in\n{files}\n\n### api.json (local API fixture)\n{_dump(w.get('api'))}"
+                  f"\n\n### Tool documentation\n{_dump(w.get('tools'))}")
     if len(s) > MAX_CHARS:
         s = s[:MAX_CHARS // 2] + "\n\n[... middle cut for length ...]\n\n" + s[-MAX_CHARS // 2:]
     return s

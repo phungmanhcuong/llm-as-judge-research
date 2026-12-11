@@ -28,7 +28,6 @@ PORT = int(os.environ.get("ET_PROXY_PORT", "8797"))
 VENV = Path(os.environ.get("ET_VENV", "/mnt/data/ec2-user/swe-muse/venv"))
 WORK = Path(os.environ.get("ET_AGENT_WORK", "/mnt/data/ec2-user/llj-open/eval-runs/agent-work"))
 LIMIT = int(os.environ.get("ET_AGENT_LIMIT", "1200"))
-EXTRA = {"workflow": os.environ.get("ET_WORKFLOW_TOOLBOX", "")}  # path of the workflow toolbox to copy in, if any
 
 TASK = {
     "research": ("a research result write-up. writeup.md has the text (sentences tagged [s1], [s2], ...); data.json has "
@@ -40,8 +39,8 @@ TASK = {
            "write your own quick checks. Decide whether the PR is correct and does what it says.",
            "path:line in the new file"),
     "workflow": ("an agent's multi-step workflow. task.md has the task, steps.json every step (tool, input, output), "
-                 "final.md the final answer; if toolbox/ exists it holds the tools the steps used, so you may re-run "
-                 "steps to check their outputs. Check that every step is real and correct and that the final answer "
+                 "final.md the final answer; for simulated runs data/, api.json and TOOLS.md hold what the agent worked "
+                 "with and toolbox/ the real tools (see toolbox/README.md), so you may re-run steps to check outputs. Check that every step is real and correct and that the final answer "
                  "is right for the right reasons.", "the step, e.g. step 4"),
 }
 
@@ -62,8 +61,19 @@ def prepare(item: dict, ws: Path) -> None:
         (ws / "task.md").write_text(str(c["task"]) + "\n")
         (ws / "steps.json").write_text(json.dumps(c["steps"], indent=1, ensure_ascii=False) + "\n")
         (ws / "final.md").write_text(c["final"] if isinstance(c["final"], str) else json.dumps(c["final"], indent=1))
-        if EXTRA["workflow"]:
-            shutil.copytree(EXTRA["workflow"], ws / "toolbox")
+        w = c.get("workspace")
+        if w:  # the agent's data, API fixture and tool docs, and the real toolbox so steps can be re-run
+            for rel, text in (w.get("files") or {}).items():
+                (ws / rel).parent.mkdir(parents=True, exist_ok=True)
+                (ws / rel).write_text(text)
+            (ws / "api.json").write_text(json.dumps(w.get("api"), indent=1, sort_keys=True) + "\n")
+            (ws / "TOOLS.md").write_text(json.dumps(w.get("tools"), indent=1, ensure_ascii=False) + "\n")
+            (ws / "toolbox").mkdir()
+            shutil.copy(HERE / "workflows" / "toolbox.py", ws / "toolbox" / "toolbox.py")
+            (ws / "toolbox" / "README.md").write_text(
+                "Re-run a step: cd .. && python -c \"import sys; sys.path.insert(0, 'toolbox'); from toolbox import run_tool; "
+                "from pathlib import Path; print(run_tool(Path('.'), 'read_csv', {'path': 'data/x.csv'}))\"\n"
+                "Steps refer to earlier outputs as $<step>; pass the earlier output's value itself.\n")
     what, where = TASK[t]
     (ws.parent / "prompt.txt").write_text(
         f"You are a meticulous reviewer. Your current directory holds {what}\n"
