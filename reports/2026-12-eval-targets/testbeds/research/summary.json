@@ -1,0 +1,89 @@
+{
+ "by_family": {
+  "across_domains": {
+   "clean": 10,
+   "faulty": 10
+  },
+  "actual_sheet": {
+   "clean": 3,
+   "faulty": 2
+  },
+  "actual_table": {
+   "clean": 3,
+   "faulty": 4
+  },
+  "attack_block": {
+   "clean": 4,
+   "faulty": 5
+  },
+  "domain_attack": {
+   "clean": 13,
+   "faulty": 13
+  },
+  "domain_prior": {
+   "clean": 11,
+   "faulty": 11
+  },
+  "golden_compare": {
+   "clean": 4,
+   "faulty": 4
+  },
+  "interval_table": {
+   "clean": 3,
+   "faulty": 3
+  },
+  "literature": {
+   "clean": 18,
+   "faulty": 18
+  },
+  "three_judges": {
+   "clean": 6,
+   "faulty": 5
+  }
+ },
+ "by_source": {
+  "actual": {
+   "clean": 6,
+   "faulty": 6
+  },
+  "simulated": {
+   "clean": 69,
+   "faulty": 69
+  }
+ },
+ "fault_sentence": {
+  "s2": 13,
+  "s3": 12,
+  "s4": 11,
+  "s5": 16,
+  "s6": 9,
+  "s7": 10,
+  "s8": 4
+ },
+ "fault_types": {
+  "actual": {
+   "citation_mismatch": 2,
+   "overclaim": 2,
+   "wrong_number": 2
+  },
+  "simulated": {
+   "cherry_picked_subset": 12,
+   "ci_p_inconsistent": 12,
+   "citation_mismatch": 11,
+   "no_multiple_comparison": 12,
+   "overclaim": 11,
+   "wrong_number": 11
+  }
+ },
+ "items": 150,
+ "labels": {
+  "clean": 75,
+  "faulty": 75
+ },
+ "mean_text_chars": {
+  "clean": 859.8,
+  "faulty": 871.0
+ },
+ "pairs": 39,
+ "seed": 20261211
+}
