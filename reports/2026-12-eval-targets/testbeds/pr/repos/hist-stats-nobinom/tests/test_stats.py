@@ -1,0 +1,67 @@
+"""The exact tests and corrections behind every verdict word: each one against a brute-force or textbook value."""
+
+import itertools
+import math
+
+import pytest
+
+import stats
+
+
+def brute_signflip(diffs):
+    nz = [d for d in diffs if d]
+    obs = abs(sum(nz))
+    hits = sum(abs(sum(s * d for s, d in zip(signs, nz))) >= obs - 1e-12
+               for signs in itertools.product((1, -1), repeat=len(nz)))
+    return hits / 2 ** len(nz)
+
+
+@pytest.mark.parametrize("diffs", [
+    [1, 0.5, -0.5, 1, 1, 0.25, 0, 1],
+    [0.5, 0.5, 0.5, -1, 0, 0, 0.25, 0.75, -0.25, 1, 1],
+    [1 / 3, 2 / 3, -1 / 3, 1, 1 / 6, 0.5],
+    [-1, -1, -1, -0.5],
+])
+def test_signflip_equals_full_enumeration(diffs):
+    assert stats.signflip_p(diffs) == pytest.approx(brute_signflip(diffs), abs=1e-12)
+
+
+def test_signflip_edge_cases():
+    assert stats.signflip_p([]) == 1.0 and stats.signflip_p([0, 0, 0]) == 1.0
+    assert stats.signflip_p([1] * 6) == pytest.approx(2 / 64)  # all six moved the same way: 2 of 64 sign patterns
+    assert stats.signflip_p([0.5] * 300 + [-0.5] * 260) < 0.2  # large samples stay exact and fast
+
+
+def test_clopper_pearson_gives_zero_of_n_an_upper_bound():
+    lo, hi = stats.clopper_pearson(0, 99)
+    assert lo == 0.0 and hi == pytest.approx(1 - 0.025 ** (1 / 99), abs=1e-4)  # 3.66%, not [0, 0]
+    assert stats.clopper_pearson(99, 99)[1] == 1.0
+    lo, hi = stats.clopper_pearson(6, 99)
+    assert (lo, hi) == (pytest.approx(0.0226, abs=2e-4), pytest.approx(0.1273, abs=2e-4))
+    assert stats.clopper_pearson(0, 0) is None
+
+
+def test_holm_and_bh_against_hand_values():
+    assert stats.holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
+    assert stats.bh([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.04, 0.04])
+    assert stats.holm([0.5]) == [0.5] and stats.bh([]) == []
+    assert stats.holm([0.4, 0.4, 0.4]) == pytest.approx([1.0, 1.0, 1.0])  # capped at 1
+
+
+def test_cohen_d_uses_the_two_variances_not_the_paired_sd():
+    x, y = [1, 2, 3, 4], [2, 3, 4, 5]
+    assert stats.cohen_d(x, y) == pytest.approx(-1 / math.sqrt(5 / 3), abs=1e-3)
+    assert stats.cohen_d([1], [2]) is None
+
+
+def test_contrast_summarises_a_paired_difference():
+    c = stats.contrast([1, 1, 0, -1, 1])
+    assert c["n"] == 5 and c["mean"] == 0.4 and c["up"] == 3 and c["down"] == 1
+    assert c["p"] == pytest.approx(brute_signflip([1, 1, 0, -1, 1]))
+    assert stats.contrast([])["p"] is None
+
+
+def test_fisher_exact_against_textbook_tables():
+    assert stats.fisher_exact([[3, 1], [1, 3]]) == pytest.approx(0.4857, abs=1e-4)  # the tea-tasting table
+    assert stats.fisher_exact([[8, 2], [1, 5]]) == pytest.approx(0.0350, abs=1e-4)
+    assert stats.fisher_exact([[0, 5], [5, 0]]) == pytest.approx(2 / 252, abs=1e-6)
