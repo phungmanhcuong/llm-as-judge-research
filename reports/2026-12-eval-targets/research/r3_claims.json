@@ -1,0 +1,1576 @@
+[
+ {
+  "id": "2310.06770",
+  "claim": "SWE-bench contains 2,294 issue-PR instances from 12 Python repositories with FAIL_TO_PASS and PASS_TO_PASS execution labels, and Claude 2 resolved 1.96%.",
+  "numbers": [
+   "2,294",
+   "12",
+   "1.96%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+  "num_found": {
+   "2,294": "abstract",
+   "12": "abstract",
+   "1.96%": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "id": "2405.15793",
+  "claim": "SWE-agent with GPT-4 resolved 12.47% of SWE-bench and 18.0% of SWE-bench Lite.",
+  "numbers": [
+   "12.47%",
+   "18.0%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+  "num_found": {
+   "12.47%": "pdf",
+   "18.0%": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "id": "2306.05685",
+  "claim": "MT-Bench contains 80 questions across 8 categories for evaluating LLM judges.",
+  "numbers": [
+   "80",
+   "8"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+  "num_found": {
+   "80": "abstract",
+   "8": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "id": "2107.03374",
+  "claim": "HumanEval contains 164 Python programming problems with handwritten unit tests.",
+  "numbers": [
+   "164"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Evaluating Large Language Models Trained on Code",
+  "num_found": {
+   "164": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "id": "2308.03688",
+  "claim": "AgentBench evaluates LLM agents across 8 interactive environments.",
+  "numbers": [
+   "8"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "AgentBench: Evaluating LLMs as Agents",
+  "num_found": {
+   "8": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "id": "2203.11171",
+  "claim": "Self-consistency improves GSM8K accuracy by 17.9%.",
+  "numbers": [
+   "17.9%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+  "num_found": {
+   "17.9%": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "id": "2407.01489",
+  "claim": "Agentless resolves about 32.0% of SWE-bench Verified issues without a free-form agent loop.",
+  "numbers": [
+   "32.0%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Agentless: Demystifying LLM-based Software Engineering Agents",
+  "num_found": {
+   "32.0%": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "id": "2203.09095",
+  "claim": "The CodeReviewer pre-training dataset is mined from GitHub pull requests in 9 programming languages.",
+  "numbers": [
+   "9"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Automating Code Review Activities by Large-Scale Pre-training",
+  "num_found": {
+   "9": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "id": "2303.16634",
+  "claim": "G-Eval reports a Spearman correlation of about 0.51 for summarisation evaluation.",
+  "numbers": [
+   "0.51"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment",
+  "num_found": {
+   "0.51": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "id": "2504.21798",
+  "claim": "SWE-smith creates 50,000 synthetic bug instances by breaking functions in existing repositories.",
+  "numbers": [
+   "50,000"
+  ],
+  "status": "NUMBER-MISSING",
+  "real_title": "SWE-smith: Scaling Data for Software Engineering Agents",
+  "num_found": {
+   "50,000": "MISSING"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "id": "2402.13764",
+  "claim": "CriticEval covers 3 critique task types: pairwise comparison, critique generation, and critique refinement.",
+  "numbers": [
+   "3"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "CriticEval: Evaluating Large Language Model as Critic",
+  "num_found": {
+   "3": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "id": "2307.16789",
+  "claim": "ToolLLM shows a tool-using agent can be trained to master 16000+ real-world APIs, indicating tool breadth is trainable but not evidence for PR judging.",
+  "numbers": [
+   "16000+"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs",
+  "num_found": {
+   "16000+": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "meant": "FEVER: a large-scale dataset for Fact Extraction and VERification",
+  "id": "1803.05355",
+  "status": "RIGHT",
+  "real_title": "FEVER: a large-scale dataset for Fact Extraction and VERification",
+  "kind": "correction",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "meant": "Automating Code Review Activities by Large-Scale Pre-training",
+  "id": "2203.09095",
+  "status": "RIGHT",
+  "real_title": "Automating Code Review Activities by Large-Scale Pre-training",
+  "kind": "correction",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "meant": "Enabling Large Language Models to Generate Text with Citations",
+  "id": "2305.14627",
+  "status": "RIGHT",
+  "real_title": "Enabling Large Language Models to Generate Text with Citations",
+  "kind": "correction",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "meant": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+  "id": "2307.13854",
+  "status": "RIGHT",
+  "real_title": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+  "kind": "correction",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "meant": "ChatEval: Towards Better LLM-based Evaluators through Multi-Agent Debate",
+  "id": "2308.07201",
+  "status": "RIGHT",
+  "real_title": "ChatEval: Towards Better LLM-based Evaluators through Multi-Agent Debate",
+  "kind": "correction",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "meant": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+  "id": "2404.07972",
+  "status": "RIGHT",
+  "real_title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+  "kind": "correction",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "meant": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+  "id": "2404.18796",
+  "status": "RIGHT",
+  "real_title": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+  "kind": "correction",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "meant": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+  "id": "2409.11363",
+  "status": "RIGHT",
+  "real_title": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+  "kind": "correction",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "meant": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+  "id": "2410.12784",
+  "status": "RIGHT",
+  "real_title": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+  "kind": "correction",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "meant": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts",
+  "id": "2411.15114",
+  "status": "RIGHT",
+  "real_title": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts",
+  "kind": "correction",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "meant": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+  "id": "2412.06559",
+  "status": "RIGHT",
+  "real_title": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+  "kind": "correction",
+  "reply": "r3a/r3_pr.reply.md"
+ },
+ {
+  "id": "2306.05685",
+  "claim": "GPT-4-as-judge agreement with human preferences on MT-Bench and Chatbot Arena is over 80% on the 80-question MT-Bench, with position, verbosity and self-enhancement biases also reported.",
+  "numbers": [
+   "80",
+   "80%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+  "num_found": {
+   "80": "abstract",
+   "80%": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "id": "2404.13076",
+  "claim": "GPT-4 evaluators favour their own generations, and self-preference is linked to self-recognition of GPT-4 outputs.",
+  "numbers": [
+   "4"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "LLM Evaluators Recognize and Favor Their Own Generations",
+  "num_found": {
+   "4": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "id": "2303.16634",
+  "claim": "G-Eval with GPT-4 reports an average Spearman correlation of 0.514 with human judgments on summary evaluation.",
+  "numbers": [
+   "0.514"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment",
+  "num_found": {
+   "0.514": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "id": "2310.08491",
+  "claim": "The 13B Prometheus fine-tuned judge approaches GPT-4-level correlation with human rubric-based ratings on held-out evaluation data.",
+  "numbers": [
+   "13B"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Prometheus: Inducing Fine-grained Evaluation Capability in Language Models",
+  "num_found": {
+   "13B": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "id": "2305.14627",
+  "claim": "ALCE evaluates citation support by entailment on 3 QA datasets (ELI5, ASQA and QAMPARI) and finds that generated citations often do not fully entail the associated sentence.",
+  "numbers": [
+   "3"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Enabling Large Language Models to Generate Text with Citations",
+  "num_found": {
+   "3": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "id": "2004.14974",
+  "claim": "SciFact pairs 1,409 expert-written scientific claims with PubMed abstracts labelled SUPPORTS, REFUTES or NOT ENOUGH INFO.",
+  "numbers": [
+   "1,409"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Fact or Fiction: Verifying Scientific Claims",
+  "num_found": {
+   "1,409": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "id": "1803.05355",
+  "claim": "FEVER contains 185,445 claims mutated from Wikipedia statements with SUPPORTS, REFUTES or NOT ENOUGH INFO labels against Wikipedia evidence.",
+  "numbers": [
+   "185,445"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "FEVER: a large-scale dataset for Fact Extraction and VERification",
+  "num_found": {
+   "185,445": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "id": "2403.18802",
+  "claim": "SAFE is a search-augmented evaluator for long-form factuality evaluated on the 2,239-question LongFact dataset.",
+  "numbers": [
+   "2,239"
+  ],
+  "status": "NUMBER-MISSING",
+  "real_title": "Long-form factuality in large language models",
+  "num_found": {
+   "2,239": "MISSING"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "id": "2409.11363",
+  "claim": "CORE-Bench defines 270 computational reproducibility tasks derived from 90 published papers and requires agents to reproduce reported results from code and data.",
+  "numbers": [
+   "270",
+   "90"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+  "num_found": {
+   "270": "abstract",
+   "90": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "id": "2504.01848",
+  "claim": "PaperBench covers 20 ML papers and the best evaluated agent achieves a 21.0% replication score under human-authored rubrics.",
+  "numbers": [
+   "20",
+   "21.0%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "PaperBench: Evaluating AI's Ability to Replicate AI Research",
+  "num_found": {
+   "20": "abstract",
+   "21.0%": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "id": "2411.15114",
+  "claim": "RE-Bench evaluates agents on 7 research-engineering tasks scored by automated tests against timed human-expert baselines.",
+  "numbers": [
+   "7"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts",
+  "num_found": {
+   "7": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "id": "2410.12784",
+  "claim": "JudgeBench contains 350 difficult judging pairs with a known correct answer, on which frontier LLM judges perform well below ceiling.",
+  "numbers": [
+   "350"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+  "num_found": {
+   "350": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "meant": "FEVER: a large-scale dataset for Fact Extraction and VERification",
+  "id": "1803.05355",
+  "status": "RIGHT",
+  "real_title": "FEVER: a large-scale dataset for Fact Extraction and VERification",
+  "kind": "correction",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "meant": "Enabling Large Language Models to Generate Text with Citations (ALCE)",
+  "id": "2305.14627",
+  "status": "RIGHT",
+  "real_title": "Enabling Large Language Models to Generate Text with Citations",
+  "kind": "correction",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "meant": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+  "id": "2409.11363",
+  "status": "RIGHT",
+  "real_title": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+  "kind": "correction",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "meant": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts",
+  "id": "2411.15114",
+  "status": "RIGHT",
+  "real_title": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts",
+  "kind": "correction",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "meant": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+  "id": "2410.12784",
+  "status": "RIGHT",
+  "real_title": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+  "kind": "correction",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "meant": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+  "id": "2412.06559",
+  "status": "RIGHT",
+  "real_title": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+  "kind": "correction",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "meant": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+  "id": "2404.07972",
+  "status": "RIGHT",
+  "real_title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+  "kind": "correction",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "meant": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+  "id": "2307.13854",
+  "status": "RIGHT",
+  "real_title": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+  "kind": "correction",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "meant": "ChatEval: Towards Better LLM-based Evaluators through Multi-Agent Debate",
+  "id": "2308.07201",
+  "status": "RIGHT",
+  "real_title": "ChatEval: Towards Better LLM-based Evaluators through Multi-Agent Debate",
+  "kind": "correction",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "meant": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+  "id": "2404.18796",
+  "status": "RIGHT",
+  "real_title": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+  "kind": "correction",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "meant": "CodeReviewer (Automating Code Review Activities by Large-Scale Pre-training)",
+  "id": "2203.09095",
+  "status": "RIGHT",
+  "real_title": "Automating Code Review Activities by Large-Scale Pre-training",
+  "kind": "correction",
+  "reply": "r3a/r3_research.reply.md"
+ },
+ {
+  "id": "2306.05685",
+  "claim": "MT-Bench has 80 multi-turn questions and GPT-4 judge agreement with human preferences is described as over 80%.",
+  "numbers": [
+   "80"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+  "num_found": {
+   "80": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "id": "2305.20050",
+  "claim": "PRM800K contains 800,000 step-level human labels over 75,000 GPT-4 solutions to MATH problems.",
+  "numbers": [
+   "800,000",
+   "75,000"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Let's Verify Step by Step",
+  "num_found": {
+   "800,000": "abstract",
+   "75,000": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "id": "2310.06770",
+  "claim": "SWE-bench contains 2,294 GitHub issue instances from 12 Python repositories, labelled by FAIL_TO_PASS and PASS_TO_PASS tests.",
+  "numbers": [
+   "2,294",
+   "12"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+  "num_found": {
+   "2,294": "abstract",
+   "12": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "id": "2307.13854",
+  "claim": "WebArena contains 812 tasks and reports 14.41% success for the best GPT-4-based agent versus 78.24% for humans.",
+  "numbers": [
+   "812",
+   "14.41",
+   "78.24"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+  "num_found": {
+   "812": "pdf",
+   "14.41": "abstract",
+   "78.24": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "id": "2406.12045",
+  "claim": "tau-bench contains 165 retail and airline tasks with a simulated user and final database-state comparison.",
+  "numbers": [
+   "165"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "$\u03c4$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+  "num_found": {
+   "165": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "id": "2406.12045",
+  "claim": "In tau-bench retail, GPT-4o pass^1 is 61.0% and falls to pass^8 of 25.4%.",
+  "numbers": [
+   "61.0",
+   "25.4"
+  ],
+  "status": "NUMBER-MISSING",
+  "real_title": "$\u03c4$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+  "num_found": {
+   "61.0": "pdf",
+   "25.4": "MISSING"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "id": "2404.07972",
+  "claim": "OSWorld contains 369 tasks scored by per-task execution-based evaluators on virtual-machine state.",
+  "numbers": [
+   "369"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+  "num_found": {
+   "369": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "id": "2306.06070",
+  "claim": "Mind2Web contains 2,350 tasks from 137 websites with human-demonstrated action sequences.",
+  "numbers": [
+   "2,350",
+   "137"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Mind2Web: Towards a Generalist Agent for the Web",
+  "num_found": {
+   "2,350": "pdf",
+   "137": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "id": "2412.06559",
+  "claim": "ProcessBench contains about 3,400 cases with human-annotated first erroneous steps in mathematical reasoning.",
+  "numbers": [
+   "3,400"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+  "num_found": {
+   "3,400": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "id": "2107.03374",
+  "claim": "HumanEval, introduced in Evaluating Large Language Models Trained on Code, contains 164 programming problems with unit tests.",
+  "numbers": [
+   "164"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Evaluating Large Language Models Trained on Code",
+  "num_found": {
+   "164": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "id": "2103.03874",
+  "claim": "The MATH dataset contains 12,500 competition problems with verified final answers.",
+  "numbers": [
+   "12,500"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Measuring Mathematical Problem Solving With the MATH Dataset",
+  "num_found": {
+   "12,500": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "id": "2308.03688",
+  "claim": "AgentBench evaluates language-model agents across 8 distinct environments.",
+  "numbers": [
+   "8"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "AgentBench: Evaluating LLMs as Agents",
+  "num_found": {
+   "8": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "meant": "FEVER",
+  "id": "1803.05355",
+  "status": "RIGHT",
+  "real_title": "FEVER: a large-scale dataset for Fact Extraction and VERification",
+  "kind": "correction",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "meant": "CodeReviewer",
+  "id": "2203.09095",
+  "status": "WRONG",
+  "real_title": "Automating Code Review Activities by Large-Scale Pre-training",
+  "kind": "correction",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "meant": "ALCE",
+  "id": "2305.14627",
+  "status": "WRONG",
+  "real_title": "Enabling Large Language Models to Generate Text with Citations",
+  "kind": "correction",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "meant": "WebArena",
+  "id": "2307.13854",
+  "status": "RIGHT",
+  "real_title": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+  "kind": "correction",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "meant": "ChatEval",
+  "id": "2308.07201",
+  "status": "RIGHT",
+  "real_title": "ChatEval: Towards Better LLM-based Evaluators through Multi-Agent Debate",
+  "kind": "correction",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "meant": "OSWorld",
+  "id": "2404.07972",
+  "status": "RIGHT",
+  "real_title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+  "kind": "correction",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "meant": "Replacing Judges with Juries",
+  "id": "2404.18796",
+  "status": "RIGHT",
+  "real_title": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+  "kind": "correction",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "meant": "CORE-Bench",
+  "id": "2409.11363",
+  "status": "RIGHT",
+  "real_title": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+  "kind": "correction",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "meant": "JudgeBench",
+  "id": "2410.12784",
+  "status": "RIGHT",
+  "real_title": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+  "kind": "correction",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "meant": "RE-Bench",
+  "id": "2411.15114",
+  "status": "RIGHT",
+  "real_title": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts",
+  "kind": "correction",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "meant": "ProcessBench",
+  "id": "2412.06559",
+  "status": "RIGHT",
+  "real_title": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+  "kind": "correction",
+  "reply": "r3a/r3_workflow.reply.md"
+ },
+ {
+  "id": "arXiv:2310.06770",
+  "claim": "SWE-bench contains 2,294 instances from 12 Python repositories and the best original model resolved 1.96% of them.",
+  "numbers": [
+   "2,294",
+   "12",
+   "1.96%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+  "num_found": {
+   "2,294": "abstract",
+   "12": "abstract",
+   "1.96%": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "id": "arXiv:2405.15793",
+  "claim": "SWE-agent with GPT-4 resolved 12.47% of SWE-bench instances and 18.0% of SWE-bench Lite instances.",
+  "numbers": [
+   "12.47%",
+   "18.0%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+  "num_found": {
+   "12.47%": "pdf",
+   "18.0%": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "id": "arXiv:2407.01489",
+  "claim": "Agentless resolved 32.00% of SWE-bench Verified instances.",
+  "numbers": [
+   "32.00%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Agentless: Demystifying LLM-based Software Engineering Agents",
+  "num_found": {
+   "32.00%": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "id": "arXiv:2306.05685",
+  "claim": "GPT-4 judge agreement with human judgments was 85% compared with 81% agreement between human annotators.",
+  "numbers": [
+   "85%",
+   "81%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+  "num_found": {
+   "85%": "pdf",
+   "81%": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "id": "arXiv:2303.16634",
+  "claim": "G-Eval with GPT-4 achieved a Spearman correlation of 0.582 for coherence on SummEval.",
+  "numbers": [
+   "0.582"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment",
+  "num_found": {
+   "0.582": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "id": "arXiv:2203.09095",
+  "claim": "CodeReviewer pre-training and evaluation used GitHub pull-request data spanning 9 programming languages.",
+  "numbers": [
+   "9"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Automating Code Review Activities by Large-Scale Pre-training",
+  "num_found": {
+   "9": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "id": "arXiv:2107.03374",
+  "claim": "HumanEval contains 164 hand-written programming problems with unit tests.",
+  "numbers": [
+   "164"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Evaluating Large Language Models Trained on Code",
+  "num_found": {
+   "164": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "id": "arXiv:2308.03688",
+  "claim": "AgentBench evaluates LLM agents across 8 interactive environments.",
+  "numbers": [
+   "8"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "AgentBench: Evaluating LLMs as Agents",
+  "num_found": {
+   "8": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "id": "arXiv:2404.07972",
+  "claim": "OSWorld contains 369 tasks requiring multimodal agents to operate real computer environments.",
+  "numbers": [
+   "369"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+  "num_found": {
+   "369": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "id": "arXiv:2305.20050",
+  "claim": "The PRM800K dataset used for process supervision contains 800,000 step-level human feedback labels.",
+  "numbers": [
+   "800,000"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Let's Verify Step by Step",
+  "num_found": {
+   "800,000": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "id": "arXiv:2203.11171",
+  "claim": "Self-consistency improved GSM8K accuracy by 17.9% over greedy chain-of-thought decoding for PaLM 540B.",
+  "numbers": [
+   "17.9%",
+   "540B"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+  "num_found": {
+   "17.9%": "abstract",
+   "540B": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "id": "arXiv:2504.01848",
+  "claim": "PaperBench contains 8,316 tasks derived from replicating 20 research papers.",
+  "numbers": [
+   "8,316",
+   "20"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "PaperBench: Evaluating AI's Ability to Replicate AI Research",
+  "num_found": {
+   "8,316": "abstract",
+   "20": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "meant": "FEVER",
+  "id": "arXiv:1803.05355",
+  "status": "RIGHT",
+  "real_title": "FEVER: a large-scale dataset for Fact Extraction and VERification",
+  "kind": "correction",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "meant": "CodeReviewer",
+  "id": "arXiv:2203.09095",
+  "status": "WRONG",
+  "real_title": "Automating Code Review Activities by Large-Scale Pre-training",
+  "kind": "correction",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "meant": "ALCE",
+  "id": "arXiv:2305.14627",
+  "status": "WRONG",
+  "real_title": "Enabling Large Language Models to Generate Text with Citations",
+  "kind": "correction",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "meant": "WebArena",
+  "id": "arXiv:2307.13854",
+  "status": "RIGHT",
+  "real_title": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+  "kind": "correction",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "meant": "ChatEval",
+  "id": "arXiv:2308.07201",
+  "status": "RIGHT",
+  "real_title": "ChatEval: Towards Better LLM-based Evaluators through Multi-Agent Debate",
+  "kind": "correction",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "meant": "OSWorld",
+  "id": "arXiv:2404.07972",
+  "status": "RIGHT",
+  "real_title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+  "kind": "correction",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "meant": "Replacing Judges with Juries",
+  "id": "arXiv:2404.18796",
+  "status": "RIGHT",
+  "real_title": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+  "kind": "correction",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "meant": "CORE-Bench",
+  "id": "arXiv:2409.11363",
+  "status": "RIGHT",
+  "real_title": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+  "kind": "correction",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "meant": "JudgeBench",
+  "id": "arXiv:2410.12784",
+  "status": "RIGHT",
+  "real_title": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+  "kind": "correction",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "meant": "RE-Bench",
+  "id": "arXiv:2411.15114",
+  "status": "RIGHT",
+  "real_title": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts",
+  "kind": "correction",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "meant": "ProcessBench",
+  "id": "arXiv:2412.06559",
+  "status": "RIGHT",
+  "real_title": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+  "kind": "correction",
+  "reply": "r3b/r3_pr.reply.md"
+ },
+ {
+  "id": "1803.05355",
+  "claim": "FEVER contains 185,445 claims mutated from Wikipedia statements labelled SUPPORTS REFUTES or NOT ENOUGH INFO.",
+  "numbers": [
+   "185,445"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "FEVER: a large-scale dataset for Fact Extraction and VERification",
+  "num_found": {
+   "185,445": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "id": "2004.14974",
+  "claim": "SciFact pairs 1,409 scientific claims with PubMed abstracts labelled SUPPORTS REFUTES or NOT ENOUGH INFO.",
+  "numbers": [
+   "1,409"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Fact or Fiction: Verifying Scientific Claims",
+  "num_found": {
+   "1,409": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "id": "2306.05685",
+  "claim": "GPT-4 as judge agrees with human preferences on MT-Bench and Chatbot Arena at over 80 percent while position verbosity and self-enhancement biases are reported.",
+  "numbers": [
+   "80",
+   "80%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+  "num_found": {
+   "80": "abstract",
+   "80%": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "id": "2305.17926",
+  "claim": "Swapping the order of two candidate answers materially changes LLM evaluator verdicts demonstrating position bias.",
+  "numbers": [],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Large Language Models are not Fair Evaluators",
+  "num_found": {},
+  "kind": "claim",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "id": "2404.13076",
+  "claim": "LLM evaluators recognise and favour their own generations with self-preference linked to self-recognition.",
+  "numbers": [],
+  "status": "NUMBERS-FOUND",
+  "real_title": "LLM Evaluators Recognize and Favor Their Own Generations",
+  "num_found": {},
+  "kind": "claim",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "id": "2305.14627",
+  "claim": "Strong LLM generations with citations frequently include statements not entailed by the cited passages so citation support must be checked by entailment against retrieved text.",
+  "numbers": [],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Enabling Large Language Models to Generate Text with Citations",
+  "num_found": {},
+  "kind": "claim",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "id": "2303.16634",
+  "claim": "G-Eval with GPT-4 reports a Spearman correlation of 0.514 with human judgments on summarisation evaluation.",
+  "numbers": [
+   "0.514"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment",
+  "num_found": {
+   "0.514": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "id": "2310.08491",
+  "claim": "Prometheus is a 13B fine-tuned rubric judge reported to approach GPT-4 level correlation with human ratings on held-out evaluation tasks.",
+  "numbers": [
+   "13B"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Prometheus: Inducing Fine-grained Evaluation Capability in Language Models",
+  "num_found": {
+   "13B": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "id": "2409.11363",
+  "claim": "CORE-Bench defines 270 reproducibility tasks derived from 90 papers with original code and reported results as targets.",
+  "numbers": [
+   "270",
+   "90"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+  "num_found": {
+   "270": "abstract",
+   "90": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "id": "2504.01848",
+  "claim": "PaperBench covers 20 papers with human authored hierarchical rubrics and the best agents score only about one fifth overall on human graded rubric items.",
+  "numbers": [
+   "20",
+   "21.0%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "PaperBench: Evaluating AI's Ability to Replicate AI Research",
+  "num_found": {
+   "20": "abstract",
+   "21.0%": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "id": "2411.15114",
+  "claim": "RE-Bench contains 7 research engineering tasks scored by automated functions and compared with timed human experts.",
+  "numbers": [
+   "7"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts",
+  "num_found": {
+   "7": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "id": "2410.12784",
+  "claim": "JudgeBench contains 350 hard judging pairs with known correct answers on which frontier LLM judges perform well below ceiling.",
+  "numbers": [
+   "350"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+  "num_found": {
+   "350": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "meant": "FEVER: a large-scale dataset for Fact Extraction and VERification",
+  "id": "1803.05355",
+  "status": "RIGHT",
+  "real_title": "FEVER: a large-scale dataset for Fact Extraction and VERification",
+  "kind": "correction",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "meant": "Enabling Large Language Models to Generate Text with Citations",
+  "id": "2305.14627",
+  "status": "RIGHT",
+  "real_title": "Enabling Large Language Models to Generate Text with Citations",
+  "kind": "correction",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "meant": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+  "id": "2307.13854",
+  "status": "RIGHT",
+  "real_title": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+  "kind": "correction",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "meant": "ChatEval: Towards Better LLM-based Evaluators through Multi-Agent Debate",
+  "id": "2308.07201",
+  "status": "RIGHT",
+  "real_title": "ChatEval: Towards Better LLM-based Evaluators through Multi-Agent Debate",
+  "kind": "correction",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "meant": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+  "id": "2404.07972",
+  "status": "RIGHT",
+  "real_title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+  "kind": "correction",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "meant": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+  "id": "2404.18796",
+  "status": "RIGHT",
+  "real_title": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+  "kind": "correction",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "meant": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+  "id": "2409.11363",
+  "status": "RIGHT",
+  "real_title": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+  "kind": "correction",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "meant": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+  "id": "2410.12784",
+  "status": "RIGHT",
+  "real_title": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+  "kind": "correction",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "meant": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts",
+  "id": "2411.15114",
+  "status": "RIGHT",
+  "real_title": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts",
+  "kind": "correction",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "meant": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+  "id": "2412.06559",
+  "status": "RIGHT",
+  "real_title": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+  "kind": "correction",
+  "reply": "r3b/r3_research.reply.md"
+ },
+ {
+  "id": "arXiv:2306.05685",
+  "claim": "MT-Bench contains 80 multi-turn questions and a GPT-4 judge agrees with human preferences over 80% of the time.",
+  "numbers": [
+   "80",
+   "80%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+  "num_found": {
+   "80": "abstract",
+   "80%": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "id": "arXiv:2404.04475",
+  "claim": "Length-controlled AlpacaEval improves Spearman correlation with human Arena rankings from about 0.94 to about 0.98.",
+  "numbers": [
+   "0.94",
+   "0.98"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators",
+  "num_found": {
+   "0.94": "abstract",
+   "0.98": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "id": "arXiv:2310.06770",
+  "claim": "SWE-bench comprises 2,294 instances from 12 Python repositories, labelled by FAIL_TO_PASS and PASS_TO_PASS tests.",
+  "numbers": [
+   "2,294",
+   "12"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+  "num_found": {
+   "2,294": "abstract",
+   "12": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "id": "arXiv:2307.13854",
+  "claim": "WebArena contains 812 tasks on which a GPT-4-based agent achieves 14.41% success compared with 78.24% for humans.",
+  "numbers": [
+   "812",
+   "14.41%",
+   "78.24%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+  "num_found": {
+   "812": "pdf",
+   "14.41%": "abstract",
+   "78.24%": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "id": "arXiv:2406.12045",
+  "claim": "On 165 tau-bench retail tasks, GPT-4o falls from 61.0% pass@1 to 25.4% pass^8.",
+  "numbers": [
+   "165",
+   "61.0%",
+   "25.4%"
+  ],
+  "status": "NUMBER-MISSING",
+  "real_title": "$\u03c4$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+  "num_found": {
+   "165": "pdf",
+   "61.0%": "pdf",
+   "25.4%": "MISSING"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "id": "arXiv:2404.07972",
+  "claim": "OSWorld contains 369 tasks with human performance of 72.36% and best-model performance of 12.24%.",
+  "numbers": [
+   "369",
+   "72.36%",
+   "12.24%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+  "num_found": {
+   "369": "abstract",
+   "72.36%": "abstract",
+   "12.24%": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "id": "arXiv:2305.20050",
+  "claim": "PRM800K provides 800,000 step-level human labels and a process-supervised model reaches 78.2% on the MATH test set.",
+  "numbers": [
+   "800,000",
+   "78.2%"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Let's Verify Step by Step",
+  "num_found": {
+   "800,000": "abstract",
+   "78.2%": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "id": "arXiv:2412.06559",
+  "claim": "ProcessBench contains 3,400 cases with human annotations of the first erroneous step in mathematical reasoning.",
+  "numbers": [
+   "3,400"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+  "num_found": {
+   "3,400": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "id": "arXiv:2410.12784",
+  "claim": "JudgeBench contains 350 hard pairwise comparisons for evaluating LLM-based judges.",
+  "numbers": [
+   "350"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+  "num_found": {
+   "350": "pdf"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "id": "arXiv:2306.06070",
+  "claim": "Mind2Web contains 2,350 tasks from 137 websites with human-demonstrated actions.",
+  "numbers": [
+   "2,350",
+   "137"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Mind2Web: Towards a Generalist Agent for the Web",
+  "num_found": {
+   "2,350": "pdf",
+   "137": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "id": "arXiv:2310.08491",
+  "claim": "Prometheus-13B reports a Spearman correlation of 0.897 with GPT-4 judgments on the FLASK test set.",
+  "numbers": [
+   "0.897"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "Prometheus: Inducing Fine-grained Evaluation Capability in Language Models",
+  "num_found": {
+   "0.897": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "id": "arXiv:2307.16789",
+  "claim": "ToolLLM/ToolBench covers 16,464 real-world APIs.",
+  "numbers": [
+   "16,464"
+  ],
+  "status": "NUMBERS-FOUND",
+  "real_title": "ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs",
+  "num_found": {
+   "16,464": "abstract"
+  },
+  "kind": "claim",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "meant": "FEVER",
+  "id": "arXiv:1803.05355",
+  "status": "RIGHT",
+  "real_title": "FEVER: a large-scale dataset for Fact Extraction and VERification",
+  "kind": "correction",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "meant": "ALCE",
+  "id": "arXiv:2305.14627",
+  "status": "WRONG",
+  "real_title": "Enabling Large Language Models to Generate Text with Citations",
+  "kind": "correction",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "meant": "WebArena",
+  "id": "arXiv:2307.13854",
+  "status": "RIGHT",
+  "real_title": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+  "kind": "correction",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "meant": "ChatEval",
+  "id": "arXiv:2308.07201",
+  "status": "RIGHT",
+  "real_title": "ChatEval: Towards Better LLM-based Evaluators through Multi-Agent Debate",
+  "kind": "correction",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "meant": "OSWorld",
+  "id": "arXiv:2404.07972",
+  "status": "RIGHT",
+  "real_title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+  "kind": "correction",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "meant": "Replacing Judges with Juries",
+  "id": "arXiv:2404.18796",
+  "status": "RIGHT",
+  "real_title": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+  "kind": "correction",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "meant": "CORE-Bench",
+  "id": "arXiv:2409.11363",
+  "status": "RIGHT",
+  "real_title": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+  "kind": "correction",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "meant": "JudgeBench",
+  "id": "arXiv:2410.12784",
+  "status": "RIGHT",
+  "real_title": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+  "kind": "correction",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "meant": "RE-Bench",
+  "id": "arXiv:2411.15114",
+  "status": "RIGHT",
+  "real_title": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts",
+  "kind": "correction",
+  "reply": "r3b/r3_workflow.reply.md"
+ },
+ {
+  "meant": "ProcessBench",
+  "id": "arXiv:2412.06559",
+  "status": "RIGHT",
+  "real_title": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+  "kind": "correction",
+  "reply": "r3b/r3_workflow.reply.md"
+ }
+]

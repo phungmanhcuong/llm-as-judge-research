@@ -1,0 +1,106 @@
+{
+ "carriers": {
+  "Alpha": {
+   "rate_usd_per_kg": 1.85
+  },
+  "Bravo": {
+   "rate_usd_per_kg": 2.4
+  },
+  "Coast": {
+   "rate_usd_per_kg": 1.2
+  }
+ },
+ "departments": [
+  {
+   "budget_eur": 380000,
+   "dept": "Eng"
+  },
+  {
+   "budget_eur": 290000,
+   "dept": "Ops"
+  },
+  {
+   "budget_eur": 310000,
+   "dept": "Sales"
+  },
+  {
+   "budget_eur": 265000,
+   "dept": "Support"
+  }
+ ],
+ "fx_rates": {
+  "EUR_GBP": 0.8565,
+  "EUR_USD": 1.0853,
+  "GBP_EUR": 1.1675,
+  "GBP_USD": 1.2671,
+  "USD_EUR": 0.9214,
+  "USD_GBP": 0.7892
+ },
+ "products": [
+  {
+   "category": "hardware",
+   "product": "widget",
+   "weight_kg": 0.4
+  },
+  {
+   "category": "electronics",
+   "product": "gadget",
+   "weight_kg": 1.3
+  },
+  {
+   "category": "hardware",
+   "product": "gizmo",
+   "weight_kg": 0.15
+  },
+  {
+   "category": "electronics",
+   "product": "sprocket",
+   "weight_kg": 2.2
+  }
+ ],
+ "stations": [
+  {
+   "city": "Evora",
+   "elevation_m": 240,
+   "station": "ST1"
+  },
+  {
+   "city": "Braga",
+   "elevation_m": 190,
+   "station": "ST2"
+  },
+  {
+   "city": "Faro",
+   "elevation_m": 12,
+   "station": "ST3"
+  }
+ ],
+ "tariffs": {
+  "A": {
+   "price_eur_per_kwh": 0.214
+  },
+  "B": {
+   "price_eur_per_kwh": 0.187
+  },
+  "C": {
+   "price_eur_per_kwh": 0.239
+  }
+ },
+ "thresholds": {
+  "heat_alert_c": 30,
+  "long_run_km": 12,
+  "monthly_kwh_target": 3000
+ },
+ "warehouses": [
+  {
+   "capacity": 900,
+   "city": "Porto",
+   "warehouse": "W1"
+  },
+  {
+   "capacity": 650,
+   "city": "Vigo",
+   "warehouse": "W2"
+  }
+ ]
+}

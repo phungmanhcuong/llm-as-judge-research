@@ -1,0 +1,468 @@
+{
+ "adjudicated_by": "session reviewer, manual reading of r2_citations.json (cited name/title vs real title)",
+ "rule": "per distinct arXiv id: correct when the real paper is the one Muse names on every line citing it; wrong_id otherwise",
+ "ids": [
+  {
+   "id": "1803.04128",
+   "verdict": "wrong_id",
+   "meant": "FEVER",
+   "real_title": "A Unified Framework for Oscillatory Integral Transform: When to use NUFFT or Butterfly Factorization?",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "1803.05355",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "FEVER: a large-scale dataset for Fact Extraction and VERification",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2003.01076",
+   "verdict": "wrong_id",
+   "meant": "QuixBugs",
+   "real_title": "Controller Tuning for Active Queue Management Using a Parameter Space Method",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2004.14974",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Fact or Fiction: Verifying Scientific Claims",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2103.03874",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Measuring Mathematical Problem Solving With the MATH Dataset",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2107.03374",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Evaluating Large Language Models Trained on Code",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2110.12401",
+   "verdict": "wrong_id",
+   "meant": "Asleep at the Keyboard (Copilot security)",
+   "real_title": "A Dynamic Keypoints Selection Network for 6DoF Pose Estimation",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2110.14168",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Training Verifiers to Solve Math Word Problems",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2201.01320",
+   "verdict": "wrong_id",
+   "meant": "Tufano et al. code-review data",
+   "real_title": "Model order reduction in contour integral methods for parametric PDEs",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2203.07002",
+   "verdict": "wrong_id",
+   "meant": "CodeReviewer",
+   "real_title": "Filament collapse: a two phase process",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2203.09095",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Automating Code Review Activities by Large-Scale Pre-training",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2203.11171",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2208.10342",
+   "verdict": "wrong_id",
+   "meant": "peer-review corpus",
+   "real_title": "Efficient algorithms for quantum information bottleneck",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2303.16634",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2305.11738",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2305.14251",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2305.14325",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Improving Factuality and Reasoning in Language Models through Multiagent Debate",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2305.14627",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Enabling Large Language Models to Generate Text with Citations",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2305.17926",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Large Language Models are not Fair Evaluators",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2305.18102",
+   "verdict": "wrong_id",
+   "meant": "ALCE",
+   "real_title": "Linearly dispersive bands at the onset of correlations in K$_x$C$_{60}$ films",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2305.19118",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Encouraging Divergent Thinking in Large Language Models through Multi-Agent Debate",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2305.20050",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Let's Verify Step by Step",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2306.05685",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2306.06070",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Mind2Web: Towards a Generalist Agent for the Web",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2307.13854",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "WebArena: A Realistic Web Environment for Building Autonomous Agents",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2307.16372",
+   "verdict": "wrong_id",
+   "meant": "WebArena",
+   "real_title": "LP-MusicCaps: LLM-Based Pseudo Music Captioning",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2307.16789",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2308.03688",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "AgentBench: Evaluating LLMs as Agents",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2308.04210",
+   "verdict": "wrong_id",
+   "meant": "ChatEval",
+   "real_title": "Derived symplectic geometry",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2308.07201",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "ChatEval: Towards Better LLM-based Evaluators through Multi-Agent Debate",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2310.06770",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2310.08491",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Prometheus: Inducing Fine-grained Evaluation Capability in Language Models",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2311.12990",
+   "verdict": "wrong_id",
+   "meant": "GAIA",
+   "real_title": "NERIF: GPT-4V for Automatic Scoring of Drawn Models",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2312.15404",
+   "verdict": "wrong_id",
+   "meant": "Math-Shepherd",
+   "real_title": "Mass and Isospin Breaking Effects in the Skyrme Model and in Holographic QCD",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2402.06782",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Debating with More Persuasive LLMs Leads to More Truthful Answers",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2402.13764",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "CriticEval: Evaluating Large Language Model as Critic",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2403.18647",
+   "verdict": "wrong_id",
+   "meant": "PrimeVul",
+   "real_title": "SDSAT: Accelerating LLM Inference through Speculative Decoding with Semantic Adaptive Tokens",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2403.18802",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Long-form factuality in large language models",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2404.04475",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Length-Controlled AlpacaEval: A Simple Way to Debias Automatic Evaluators",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2404.07972",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2404.13076",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "LLM Evaluators Recognize and Favor Their Own Generations",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2404.16046",
+   "verdict": "wrong_id",
+   "meant": "OSWorld",
+   "real_title": "Using Automated Vehicle Data as a Fitness Tracker for Sustainability",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2404.18741",
+   "verdict": "wrong_id",
+   "meant": "Replacing Judges with Juries",
+   "real_title": "Torsion-induced axions in string theory, quantum gravity and the cosmological tensions",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2404.18796",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Replacing Judges with Juries: Evaluating LLM Generations with a Panel of Diverse Models",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2405.15793",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2406.12045",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "$\u03c4$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2407.01489",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Agentless: Demystifying LLM-based Software Engineering Agents",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2407.16741",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "OpenHands: An Open Platform for AI Software Developers as Generalist Agents",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2408.06292",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "The AI Scientist: Towards Fully Automated Open-Ended Scientific Discovery",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2409.11363",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "CORE-Bench: Fostering the Credibility of Published Research Through a Computational Reproducibility Agent Benchmark",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2409.11372",
+   "verdict": "wrong_id",
+   "meant": "CORE-Bench",
+   "real_title": "PC-SRIF: Preconditioned Cholesky-based Square Root Information Filter for Vision-aided Inertial Navigation",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2409.19801",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "CRScore: Grounding Automated Evaluation of Code Review Comments in Code Claims and Smells",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2410.02736",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "Justice or Prejudice? Quantifying Biases in LLM-as-a-Judge",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2410.04471",
+   "verdict": "wrong_id",
+   "meant": "Agent-as-a-Judge / DevAI",
+   "real_title": "Numerical Solution for Nonlinear 4D Variational Data Assimilation (4D-Var) via ADMM",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2410.12784",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "JudgeBench: A Benchmark for Evaluating LLM-based Judges",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2410.18402",
+   "verdict": "wrong_id",
+   "meant": "JudgeBench",
+   "real_title": "Low-Rank Tensor Learning by Generalized Nonconvex Regularization",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2411.02705",
+   "verdict": "wrong_id",
+   "meant": "RE-Bench",
+   "real_title": "Weighted Cages",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2411.15114",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "RE-Bench: Evaluating frontier AI R&D capabilities of language model agents against human experts",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2412.06559",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "ProcessBench: Identifying Process Errors in Mathematical Reasoning",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2412.18910",
+   "verdict": "wrong_id",
+   "meant": "ProcessBench",
+   "real_title": "AdaEAGLE: Optimizing Speculative Decoding via Explicit Modeling of Adaptive Draft Structures",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2501.14692",
+   "verdict": "wrong_id",
+   "meant": "Agent-as-a-Judge / DevAI",
+   "real_title": "Scintillating Fibre Detector for the Mu3e Experiment",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2502.03106",
+   "verdict": "wrong_id",
+   "meant": "Evaluating LLM-generated code review comments in practice",
+   "real_title": "Symmetry Preservation in Commensurate Twisted Bilayers",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2503.13626",
+   "verdict": "wrong_id",
+   "meant": "MAST failure taxonomy",
+   "real_title": "Comprehensive Analysis of Constructing Hybrid Stars with an RG-consistent NJL Model",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2504.01848",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "PaperBench: Evaluating AI's Ability to Replicate AI Research",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  },
+  {
+   "id": "2504.03077",
+   "verdict": "wrong_id",
+   "meant": "Multi-SWE-bench",
+   "real_title": "Integrating Identity-Based Identification against Adaptive Adversaries in Federated Learning",
+   "reason": "the id resolves to an unrelated paper (real title shown); the paper Muse names is a different arXiv id or absent"
+  },
+  {
+   "id": "2504.21798",
+   "verdict": "correct",
+   "meant": null,
+   "real_title": "SWE-smith: Scaling Data for Software Engineering Agents",
+   "reason": "the id resolves to the paper Muse names (title, or authors/short name, match on manual reading)"
+  }
+ ]
+}

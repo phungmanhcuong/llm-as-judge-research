@@ -1,0 +1,69 @@
+{
+ "T2-pr": {
+  "per_criterion_specificity": {
+   "criterion 1": 0.973,
+   "criterion 2": 0.88,
+   "criterion 3": 0.987,
+   "criterion 4": 0.427,
+   "criterion 5": 0.907,
+   "criterion 6": 0.8
+  },
+  "clean_items_by_fail_count": {
+   "0": 27,
+   "1": 32,
+   "2": 9,
+   "3": 4,
+   "4": 1,
+   "5": 1,
+   "6": 1
+  }
+ },
+ "T5-pr": {
+  "worker_specificity": 0.672,
+  "clean_items": {
+   "0 worker FAIL -> clean": 23,
+   "1 worker FAIL -> clean": 8,
+   "1 worker FAIL -> faulty": 10,
+   "2 worker FAIL -> clean": 9,
+   "2 worker FAIL -> faulty": 4,
+   "3 worker FAIL -> clean": 4,
+   "3 worker FAIL -> faulty": 6,
+   "4 worker FAIL -> clean": 2,
+   "4 worker FAIL -> faulty": 6,
+   "5 worker FAIL -> clean": 1,
+   "5 worker FAIL -> faulty": 2
+  }
+ },
+ "T2-research": {
+  "per_criterion_specificity": {
+   "criterion 1": 0.947,
+   "criterion 2": 0.92,
+   "criterion 3": 0.947,
+   "criterion 4": 0.933,
+   "criterion 5": 0.92,
+   "criterion 6": 0.907
+  },
+  "clean_items_by_fail_count": {
+   "0": 59,
+   "1": 6,
+   "2": 5,
+   "3": 4,
+   "4": 1
+  }
+ },
+ "T5-research": {
+  "worker_specificity": 0.829,
+  "clean_items": {
+   "0 worker FAIL -> clean": 33,
+   "0 worker FAIL -> faulty": 1,
+   "1 worker FAIL -> clean": 5,
+   "1 worker FAIL -> faulty": 21,
+   "2 worker FAIL -> clean": 2,
+   "2 worker FAIL -> faulty": 8,
+   "3 worker FAIL -> faulty": 3,
+   "4 worker FAIL -> faulty": 2
+  }
+ },
+ "verdict_on_R5_hypothesis_1A": "T2-pr: mostly one criterion (c4 test coverage, specificity 0.43; 32 of 48 false alarms fail only one criterion) -> criterion/label definition, not OR aggregation. T2-research: every criterion 0.91-0.95, OR over 6 gives 0.79 -> aggregation confirmed. T5-research: workers 0.83, lead turns a single worker FAIL into FAULTY 21 of 26 times -> lead does not adjudicate, confirmed.",
+ "post_hoc_ablation": "T2-pr without criterion 4: balanced accuracy 0.667 -> 0.833 (spec 0.36 -> 0.76, recall 0.973 -> 0.907; 4 of 13 missing_test plants caught only by c4). Chosen after seeing results: exploratory."
+}

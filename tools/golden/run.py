@@ -150,10 +150,10 @@ def run(items: list[dict], call, asked: str, model: str, path: Path, workers: in
                 n += 1
                 if n % 50 == 0:
                     print(f"{n}/{len(jobs)} calls, {time.time() - t0:.0f}s", flush=True)
-        except Exception as e:  # judge.LimitHit: stop asking, keep what is written
-            if type(e).__name__ != "LimitHit":
+        except Exception as e:  # judge.LimitHit or judge.CostGuard: stop asking, keep what is written
+            if type(e).__name__ not in ("LimitHit", "CostGuard"):
                 raise
-            end = f"STOPPED: usage limit: {str(e)[:120]}"
+            end = f"STOPPED: {'usage limit' if type(e).__name__ == 'LimitHit' else 'cost guard'}: {str(e)[:120]}"
             for fu in futs:
                 fu.cancel()
     return n, end
@@ -161,7 +161,7 @@ def run(items: list[dict], call, asked: str, model: str, path: Path, workers: in
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--model", required=True, choices=MODELS)
+    ap.add_argument("--model", required=True, help=f"{', '.join(MODELS)}, or or:<openrouter id>:free")
     ap.add_argument("--out", required=True, type=Path, help="run folder: golden.jsonl, results/cache, home/")
     ap.add_argument("--golden", type=Path, default=GOLDEN, help="folder with the item files and statements.json")
     ap.add_argument("--ids", help="comma-separated item ids")
@@ -184,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
         os.chdir(out)
     else:
         judge = load_judge(out)
-        call, asked = judge.call, judge.MODELS[a.model]
+        call, asked = judge.call, judge.model_id(a.model)
     (out / "run.json").write_text(json.dumps(dict(model=a.model, model_asked=asked, items=len(items), golden=str(golden),
                                                   ids=[i["id"] for i in items]), indent=0) + "\n")
     print(f"START model={a.model} asked={asked} items={len(items)} workers={a.workers}", flush=True)

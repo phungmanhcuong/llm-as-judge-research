@@ -1,0 +1,4 @@
+attempt 1: {'code': 504, 'message': '{"error":{"message":"The operation was aborted","code":504,"metadata":{"provider_name":"Meta","previous_errors":[{"code":429,"message":"Provider returned error","provider_nam
+r1_workflow: 30185 chars, finish stop, same model True, 60.0 s
+r1_pr: 25471 chars, finish stop, same model True, 60.9 s
+r1_research: 26448 chars, finish stop, same model True, 150.2 s
