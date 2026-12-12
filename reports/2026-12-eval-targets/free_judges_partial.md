@@ -1,6 +1,6 @@
-# Free OpenRouter judges on the golden set: INTERIM (runs paused by the daily free cap)
+# Free OpenRouter judges on the golden set: partial runs (final)
 
-Each free model compared with the four complete judges on the items it has finished so far (its first items in run order, so the category mix may differ from the full set). Strict rows count unfinished items as wrong and are left out here. Regenerate with tools/golden/compare.py opus=… sonnet=… haiku=… muse=… <model>=<run folder>. Generated 2026-12-11 12:19 SGT.
+The runs were stopped on 2026-12-11 at the operator's choice, because the daily free cap (about 1,000 calls per account) would have needed about 4 more days; these partial results are final. Each free model compared with the four complete judges on the items it has finished so far (its first items in run order, so the category mix may differ from the full set). Strict rows count unfinished items as wrong and are left out here. Regenerate with tools/golden/compare.py opus=… sonnet=… haiku=… muse=… <model>=<run folder>. Generated 2026-12-11 12:19 SGT.
 
 ## nemotron-super (508 of 1,623 calls)
 
